@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>瀚海撷星 · 范连璟</title>
-<meta name="description" content="三四百个小故事，挂在一条星链上。抽一颗，或者自己找。" />
+<title>瀚海撷星 · 小碗的小故事</title>
+<meta name="description" content="小碗的小故事：幼儿园与小学，2004—2016，高密，三百篇。" />
 <meta name="color-scheme" content="dark light" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<script src="js/look.js?v3kuwmy"></script>
-<link rel="stylesheet" href="css/style.css?v3kuwmy" />
-<link rel="stylesheet" href="css/main.css?v3kuwmy" />
-<link rel="stylesheet" href="css/pages.css?v3kuwmy" />
-<link rel="stylesheet" href="css/fx.css?v3kuwmy" />
+<script src="js/look.js?vdny8ps"></script>
+<link rel="stylesheet" href="css/style.css?vdny8ps" />
+<link rel="stylesheet" href="css/main.css?vdny8ps" />
+<link rel="stylesheet" href="css/pages.css?vdny8ps" />
+<link rel="stylesheet" href="css/fx.css?vdny8ps" />
 <script>document.documentElement.classList.add('js');</script>
 <style>
   .st-wrap { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: clamp(84px,8vw,110px) clamp(14px,3.4vw,28px) 60px; }
@@ -65,7 +65,7 @@
   .st-meta { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; color: var(--fg-faint); display: flex; gap: 12px; flex-wrap: wrap; }
   .st-empty { color: var(--fg-faint); font-size: 13px; line-height: 2; }
 
-  .st-list { margin-top: 26px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .st-list { margin-top: 26px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
   .st-item {
     text-align: left; padding: 12px 14px; border-radius: 4px; cursor: pointer;
     border: 1px solid var(--line); background: transparent; color: var(--fg-dim);
@@ -95,7 +95,8 @@
     <div>
       <p class="kicker">故事 · 瀚海撷星</p>
       <h1>从海里<em>捞一颗星</em></h1>
-      <p class="st-sub">每一个小故事都是一颗星，挂在同一条链上。抽一颗，或者自己在星链上找。<br />目标是四百到五百颗 —— 现在还只是开头。</p>
+      <p class="st-sub">幼儿园与小学，2004—2016，高密。编号 001—300，一篇一件事，各自起落，可以单独读。<br />
+        凡例：文中同学、老师一律用姓名拼音首字母代称；地名、校名、店名照旧。</p>
     </div>
     <p class="st-count" id="stCount">— 颗星</p>
   </div>
@@ -124,23 +125,23 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/kernel.js?v3kuwmy"></script>
-<script src="js/pool.js?v3kuwmy"></script>
-<script src="js/content.js?v3kuwmy"></script>
-<script src="js/stories.js?v3kuwmy"></script>
-<script src="js/scenes.js?v3kuwmy"></script>
-<script src="js/scene.js?v3kuwmy"></script>
-<script src="js/panel.js?v3kuwmy"></script>
-<script src="js/nav.js?v3kuwmy"></script>
-<script src="js/i18n.js?v3kuwmy"></script>
-<script src="js/settings.js?v3kuwmy"></script>
-<script src="js/music.js?v3kuwmy"></script>
-<script src="js/fx.js?v3kuwmy"></script>
-<script src="js/main.js?v3kuwmy"></script>
-<script src="js/eggs.js?v3kuwmy"></script>
-<script src="js/audio.js?v3kuwmy"></script>
-<script src="js/polish.js?v3kuwmy"></script>
-<script src="js/fxkit.js?v3kuwmy"></script>
+<script src="js/kernel.js?vdny8ps"></script>
+<script src="js/pool.js?vdny8ps"></script>
+<script src="js/content.js?vdny8ps"></script>
+<script src="js/stories.js?vdny8ps"></script>
+<script src="js/scenes.js?vdny8ps"></script>
+<script src="js/scene.js?vdny8ps"></script>
+<script src="js/panel.js?vdny8ps"></script>
+<script src="js/nav.js?vdny8ps"></script>
+<script src="js/i18n.js?vdny8ps"></script>
+<script src="js/settings.js?vdny8ps"></script>
+<script src="js/music.js?vdny8ps"></script>
+<script src="js/fx.js?vdny8ps"></script>
+<script src="js/main.js?vdny8ps"></script>
+<script src="js/eggs.js?vdny8ps"></script>
+<script src="js/audio.js?vdny8ps"></script>
+<script src="js/polish.js?vdny8ps"></script>
+<script src="js/fxkit.js?vdny8ps"></script>
 <script>
 (function () {
   'use strict';
@@ -175,7 +176,8 @@
     stars = STORIES.map(function (s, i) {
       /* 螺旋 + 轻微扰动，像一条被拉长的星链 */
       const t = i / Math.max(1, n - 1);
-      const ang = t * Math.PI * 2.1 - Math.PI / 2;
+      const turns = STORIES.length > 120 ? 3.4 : 2.1;
+      const ang = t * Math.PI * turns - Math.PI / 2;
       const r = (0.14 + t * 0.34) * Math.min(W, H) * 1.05;
       const jitter = 0.035 * Math.min(W, H);
       const rx = (Math.sin(i * 12.9898) * 43758.5453) % 1;
@@ -220,7 +222,7 @@
       const a = stars[i - 1], b = stars[i];
       const on = matches(STORIES[a.i]) && matches(STORIES[b.i]);
       ctx.strokeStyle = on
-        ? 'rgba(124,243,255,' + (0.10 + (i === active ? 0.22 : 0)) + ')'
+        ? 'rgba(124,243,255,' + (0.16 + (i === active ? 0.2 : 0)) + ')'
         : 'rgba(255,255,255,0.03)';
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
@@ -244,20 +246,21 @@
       let rad = s.r * (isHover ? 2.1 : isActive ? 2.6 : 1) * (on ? 1 : 0.5);
       if (isActive) rad *= 1 + 0.12 * Math.sin(t / 260);
 
-      /* 光晕 */
-      const halo = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, rad * 9);
-      halo.addColorStop(0, on ? 'rgba(124,243,255,' + (0.22 * tw + (isHover ? 0.2 : 0)) + ')' : 'rgba(255,255,255,0.03)');
-      halo.addColorStop(1, 'rgba(124,243,255,0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, rad * 9, 0, Math.PI * 2);
-      ctx.fill();
+      /* 光晕只给两三颗画，三百颗全画会垮 */
+      if (isHover || isActive) {
+        const halo = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, rad * 9);
+        halo.addColorStop(0, 'rgba(124,243,255,' + (0.22 * tw + (isHover ? 0.2 : 0)) + ')');
+        halo.addColorStop(1, 'rgba(124,243,255,0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, rad * 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      /* 星体 */
       ctx.beginPath();
       ctx.arc(s.x, s.y, rad, 0, Math.PI * 2);
       ctx.fillStyle = on ? COL.a1 : COL.dim;
-      ctx.globalAlpha = on ? (0.55 + 0.45 * tw) : 0.22;
+      ctx.globalAlpha = on ? (0.5 + 0.5 * tw) : 0.18;
       ctx.fill();
       ctx.globalAlpha = 1;
     });
@@ -267,7 +270,7 @@
 
   /* ---------- 交互 ---------- */
   function hit(x, y) {
-    let best = -1, bd = 22 * 22;
+    let best = -1, bd = (STORIES.length > 120 ? 11 : 20) ** 2;
     stars.forEach(function (s) {
       const d = (s.x - x) * (s.x - x) + (s.y - y) * (s.y - y);
       if (d < bd) { bd = d; best = s.i; }
@@ -294,7 +297,7 @@
     const s = STORIES[i];
     if (!s) return;
     panel.innerHTML =
-      '<p class="st-kicker">第 ' + String(i + 1).padStart(3, '0') + ' 颗 · ' + (s.y || '') + '</p>' +
+      '<p class="st-kicker">第 ' + String(i + 1).padStart(3, '0') + ' 颗' + (s.y ? ' · ' + s.y : '') + '</p>' +
       '<h2 class="st-t">' + s.t + '</h2>' +
       '<p class="st-b">' + s.b + '</p>' +
       '<p class="st-meta">' + (s.tags || []).map(function (x) { return '#' + x; }).join('  ') + '</p>';
