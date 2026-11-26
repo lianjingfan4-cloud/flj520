@@ -1,11 +1,14 @@
-# 范连璟的个人网站
+# 范连璟的个人网站 · 一个人的内心房间
 
-静态站点，没有构建步骤，没有后端。
+静态站点，没有构建步骤，没有后端，纯手写。
 
 - 入口：index.html
-- 画册：atlas.html
-- 拾趣：works.html
-- 故事：stories.html
-- 隐藏页：room.html / letter.html / codex.html / train.html
+- 十个入口：我 / 履历 / 画册 / 拾趣 / 创意 / 写作 / 故事 / 图寻 / 玩 / 联系
+- 外观：5 个色系 × 12 色 = 60 套颜色，10 种风格，右上角小太阳里换
+- 照片：9804 张（640px 网页版）在 assets/photos-web/
+- 画册：九幅大都会博物馆公有领域作品 + 照片墙
+- 故事：300 篇；图寻：528 道题 / 147 座城市
+- 音乐：WebAudio 实时合成，10 首，无音频文件
+- 隐藏页：room.html / letter.html / codex.html / train.html / capsule.html
 
-照片库全量上线（640px 网页版），本地另存 1100px 母版。
+1100px 照片母版只在本地 me/assets/photos/，不进仓库。

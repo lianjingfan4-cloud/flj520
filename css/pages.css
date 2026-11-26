@@ -1581,3 +1581,37 @@ a.bk.dl .go { color: var(--a1-t); }
   margin-top: 12px; font-family: var(--font-mono); font-size: 8.5px;
   letter-spacing: .16em; color: var(--fg-faint);
 }
+
+/* ---------------- 窄屏顶栏 ----------------
+   手机上图标的个子太大，一排挤到屏幕外面去，最后那个小太阳被切掉一半。
+   这里把整套顶栏一起收小：字号、间距、圆形按钮直径，全部按同一比例降一档。
+   320–560 之间都按这一套走，不做第二套断点。 */
+@media (max-width: 560px) {
+  .nav { height: 64px; padding: 0 14px; gap: 8px; }
+  .brand { gap: 7px; font-size: 12px; letter-spacing: .1em; }
+  .brand-mark { width: 7px; height: 7px; }
+  .brand-sup { font-size: 9px; margin-left: -2px; }
+  .nav-back { width: 28px; height: 28px; margin-right: 4px; }
+  .nav-back svg { width: 14px; height: 14px; }
+  .nav-toggle { width: 30px; height: 30px; }
+  .nav-right { gap: 7px; margin-left: auto; }
+  .music-btn, .icon-btn { width: 32px; height: 32px; }
+  .music-btn svg, .icon-btn svg { width: 13px; height: 13px; }
+  .music-btn .mbars { height: 10px; }
+  .lang-btn { height: 26px; min-width: 29px; padding: 0 7px; font-size: 9px; }
+  .sun { width: 38px; height: 38px; }
+  .sun svg { width: 21px; height: 21px; }
+  .sun::after { inset: -4px; }
+}
+
+/* 320–380：再紧一档，这个宽度上五个图标 + 名字 + 菜单必须同时站得下 */
+@media (max-width: 380px) {
+  .nav { padding: 0 12px; gap: 6px; }
+  .brand { font-size: 11px; letter-spacing: .06em; }
+  .nav-toggle { width: 28px; height: 28px; }
+  .nav-right { gap: 6px; }
+  .music-btn, .icon-btn { width: 30px; height: 30px; }
+  .lang-btn { height: 24px; min-width: 27px; padding: 0 6px; font-size: 8.5px; }
+  .sun { width: 36px; height: 36px; }
+  .sun svg { width: 20px; height: 20px; }
+}
