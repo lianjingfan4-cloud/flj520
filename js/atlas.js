@@ -197,7 +197,12 @@
     if (busy) return;
     const target = idx(current + 1);
     fadeTo(target);
-    return;
+    // 彩蛋：连翻九页，第十页不是画（以前挂在 nextOld 上，那条路早就不走了）
+    flips++;
+    if (flips >= 9 && !glitched) {
+      glitched = true;
+      setTimeout(showGlitch, reduceMotion ? 0 : 420);
+    }
   }
   function nextOld() {
     const target = idx(current + 1);

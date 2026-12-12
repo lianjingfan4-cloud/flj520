@@ -39,6 +39,7 @@
   }
 
   function toast(msg) {
+    if (window.Site && window.Site.toast) { window.Site.toast(msg, { ms: 2000 }); return; }
     const t = document.getElementById('toast');
     if (!t) return;
     t.textContent = msg;
@@ -80,14 +81,14 @@
     console.log('4  信的口令：空天2202');
     console.log('5  输入「抬头」两个字');
     console.log('6  按 / 看快捷键');
-    console.log('7  停手 45 秒，画面会暗下来，只剩星星');
+    console.log('7  停手 45 秒，画面会暗下来；再久一点，只剩星星');
     console.log('8  深夜进房间，窗外会下雪');
     console.log('9  房间里还有一扇门 → 去莫斯科的那趟车');
     console.log('10 房间里那本《密码本》，集齐三个口令才会亮');
     console.log('11 画册连翻 9 页，第 10 页不是画');
     console.log('12 点信上的印章，会盖一枚新的，可以存下来');
-    console.log('13 手机倒过来（没试过的人不会信）');
-    console.log('14 birthday("04-12") —— 把那天空出来');
+    console.log('13 手机倒过来（会翻过来，任何一页都行）');
+    console.log('14 birthday("03-25") —— 把那天空出来');
     return '一共 14 个。';
   };
 
@@ -103,7 +104,7 @@
       box.className = 'keys-box';
       box.innerHTML =
         '<div class="kb-in"><h4>快捷键</h4><ul>' +
-        '<li><kbd>T</kbd> 外观面板</li><li><kbd>1</kbd>–<kbd>8</kbd> 换风格</li>' +
+        '<li><kbd>T</kbd> 外观面板</li><li><kbd>1</kbd>–<kbd>0</kbd> 换风格</li>' +
         '<li><kbd>[</kbd> <kbd>]</kbd> 换颜色</li><li><kbd>G</kbd> 颗粒</li>' +
         '<li><kbd>←</kbd> <kbd>→</kbd> 画册翻页</li><li><kbd>/</kbd> 这张表</li>' +
         '<li><kbd>Esc</kbd> 关闭</li><li>打字「抬头」</li></ul></div>';
@@ -133,6 +134,19 @@
     window.addEventListener(ev, resetIdle, { passive: true });
   });
   resetIdle();
+
+  /* 手机倒过来：整页翻过来（任何一页都行，转回去就恢复） */
+  (function tiltFlip() {
+    if (!window.DeviceOrientationEvent) return;
+    let flipped = false;
+    window.addEventListener('deviceorientation', function (e) {
+      const upside = Math.abs(e.beta || 0) > 135;
+      if (upside === flipped) return;
+      flipped = upside;
+      document.body.classList.toggle('ceiling', upside);
+      if (upside) { bump('flip'); toast('倒过来了。'); }
+    });
+  })();
 
   /* 生日：把日期写进本地，那天打开会多一句 */
   window.birthday = function (mmdd) {
@@ -166,5 +180,10 @@
     setTimeout(function () { el.remove(); }, 9000);
   })();
 
-  window.EggKit = { bump: bump, count: function () { return Object.keys(JSON.parse(localStorage.getItem(KEY) || '{}')).length; } };
+  window.EggKit = {
+    bump: bump,
+    count: function () {
+      try { return Object.keys(JSON.parse(localStorage.getItem(KEY) || '{}')).length; } catch (e) { return 0; }
+    }
+  };
 })();

@@ -110,11 +110,16 @@
   function idleStars() {
     let timer = 0;
     let armed = false;   // 先动一下鼠标，才开始算"停手"
+    let byIdle = false;  // 只清自己加的那次，别把「抬头」彩蛋一起清掉
     function reset() {
-      document.documentElement.classList.remove('only-stars');
+      if (byIdle) {
+        document.documentElement.classList.remove('only-stars');
+        byIdle = false;
+      }
       if (!armed) return;
       clearTimeout(timer);
       timer = setTimeout(function () {
+        byIdle = true;
         document.documentElement.classList.add('only-stars');
       }, 60000);
     }

@@ -135,6 +135,18 @@
 
   window.SettingsKit = {
     get: function (id) { return state[id]; },
-    set: function (id, on) { state[id] = !!on; apply(); save(); }
+    set: function (id, on) {
+      state[id] = !!on;
+      apply();
+      save();
+      // 别的地方（比如键盘 G）改了状态，面板上的开关也得跟着动
+      if (panel) {
+        const row = panel.querySelector('.sp-row[data-id="' + id + '"]');
+        if (row) {
+          row.setAttribute('aria-checked', on ? 'true' : 'false');
+          row.classList.toggle('off', !on);
+        }
+      }
+    }
   };
 })();

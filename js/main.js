@@ -215,17 +215,23 @@
 
       if (k === 'g' || k === 'G') {
         e.preventDefault();
-        if (!grain) return;
-        grain.classList.toggle('off');
-        toast(grain.classList.contains('off') ? '颗粒感：关' : '颗粒感：开');
+        // 和设置面板共用一个开关，别各开各的
+        const now = window.SettingsKit ? !window.SettingsKit.get('grain') : !document.documentElement.classList.contains('off-grain');
+        if (window.SettingsKit) window.SettingsKit.set('grain', now);
+        else document.documentElement.classList.toggle('off-grain', !now);
+        toast(now ? '颗粒感：开' : '颗粒感：关');
         return;
       }
 
       if (k === '?') { toast('彩蛋：你大概也是那种会按问号的人 ✦'); return; }
 
-      if (/^[1-8]$/.test(k) && L()) {
+      if (/^[1-9]$/.test(k) && L()) {
         const s = L().styles[parseInt(k, 10) - 1];
         if (s) L().setStyle(s.id, true);
+        return;
+      }
+      if (k === '0' && L() && L().styles[9]) {
+        L().setStyle(L().styles[9].id, true);
         return;
       }
 

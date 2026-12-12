@@ -28,6 +28,87 @@
     '简历': 'Chronicle',
     '分享卡': 'A card to share',
 
+    /* ---------- 顶栏 / 页脚 / 面板骨架 ---------- */
+    'T 开关': 'T for the panel',
+    '我': 'Myself',
+    '履历': 'Ledger',
+    '画册': 'Atlas',
+    '拾趣': 'Trifles',
+    '创意': 'Devices',
+    '写作': 'Writings',
+    '故事': 'Stories',
+    '图寻': 'Geo',
+    '联系': 'Parley',
+    '玩': 'Play',
+
+    /* ---------- 数字卡 ---------- */
+    '学积分排名 / 25': 'Rank in class / 25',
+    '牵头活动场次': 'Events led',
+    '服务师生人次': 'Souls served',
+    '行业实习总评': 'Internship grade',
+
+    /* ---------- 故事页 ---------- */
+    '幼儿园与小学，2004—2016，高密。编号 001—300，一篇一件事，各自起落，可以单独读。':
+      'Kindergarten and lower school, 2004–2016, in Gaomi. Numbered 001–300: one thing apiece, each rising and falling on its own.',
+    '凡例：文中同学、老师一律用姓名拼音首字母代称；地名、校名、店名照旧。':
+      'A note upon names: classmates and teachers are given by initials; places, schools and shops stand as they were.',
+    '没有匹配的故事。': 'No star answereth to that word.',
+
+    /* ---------- 设置面板 ---------- */
+    '设置': 'Settings',
+    '随时开，随时关': 'On when thou wilt, off when thou wilt',
+    '换一张背景': 'Another background',
+    '还没接上的': 'Not yet joined',
+    '可用': 'ready',
+    '待定': 'undecided',
+    '背景画': 'Backdrop',
+    '每页那一大幅风景': 'The great landscape on each page',
+    '每次换一张': 'A new one each time',
+    '打开始随机挑一张背景': 'Pick one at random when the page opens',
+    '颗粒感': 'Grain',
+    '胶片一样的噪点': 'Noise, as of film',
+    '鼠标云雾': 'Mist at the pointer',
+    '跟着鼠标拖的雾': 'Fog that followeth the mouse',
+    '漂浮粒子': 'Drifting motes',
+    '空气里的尘': 'Dust in the air',
+    '自定义光标': 'A cursor of mine own',
+    '换成小圆点': 'A little round dot',
+    '动效': 'Motion',
+    '视差和浮动': 'Parallax and float',
+    '照片墙': 'The wall of photographs',
+    '画册里你自己那一面墙': 'Thine own wall within the atlas',
+    '自动换色': 'Colours of themselves',
+    '每 60 秒换一套颜色和背景': 'A new hue and backdrop every sixty seconds',
+    '现在的我': 'My present self',
+    '右下角那张小卡': 'The little card at the lower right',
+    '等高线': 'Contour lines',
+    '背景里极淡的地形线': 'Faint lines of the land behind',
+    '海拔尺': 'The altitude rule',
+    '右边那根 0–100 km 的尺': 'The 0–100 km rule upon the right',
+    '点击声': 'A sound at the click',
+    '很轻的一下': 'Ever so light',
+    '雪的声音': 'The sound of snow',
+    '合成的风雪底噪': 'A woven hush of wind and snow',
+
+    /* ---------- 声音面板 ---------- */
+    '声音': 'Sound',
+    '声音设置': 'Sound settings',
+    '正在放：': 'Now playing: ',
+    '音量': 'Loudness',
+    '播放': 'Play',
+    '暂停': 'Pause',
+    '随机换一首': 'Another at random',
+    '卡农': 'Canon',
+    '山谷': 'Valley',
+    '夜曲': 'Nocturne',
+    '极光': 'Aurora',
+    '雨': 'Rain',
+    '白桦': 'Birch',
+    '星轨': 'Star Orbit',
+    '归途': 'Homecoming',
+    '冻土': 'Frozen Ground',
+    '莫斯科': 'Moscow',
+
     /* ---------- 首页 ---------- */
     '你好，我是': 'Hail, I am',
     '走进来': 'Enter, pray',
@@ -409,7 +490,8 @@
     applyTo(document.body, l);
     if (window.NavKit) window.NavKit.repaint();
     if (window.SettingsKit && window.SettingsKit.repaint) window.SettingsKit.repaint();
-    window.dispatchEvent(new CustomEvent('langchange', { detail: l }));
+    // 在 document 上发、允许冒泡：document 和 window 上的监听都能收到
+    document.dispatchEvent(new CustomEvent('langchange', { detail: l, bubbles: true }));
   }
 
   function set(l) {

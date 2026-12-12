@@ -64,21 +64,7 @@
       bump('snow');
     }
 
-    /* 2. 手机倒过来 → 天花板视角 */
-    let flipped = false;
-    function onOrient(e) {
-      const b = e.beta || 0;
-      const upside = Math.abs(b) > 135;
-      if (upside && !flipped) {
-        flipped = true;
-        document.body.classList.add('ceiling');
-        bump('flip');
-      } else if (!upside && flipped) {
-        flipped = false;
-        document.body.classList.remove('ceiling');
-      }
-    }
-    if (window.DeviceOrientationEvent) window.addEventListener('deviceorientation', onOrient);
+    /* 2. 手机倒过来 → 天花板视角（全局那份在 eggs.js，这里不再重复绑） */
 
     /* 3. 窗外那趟车 */
     if (!document.querySelector('.to-train')) {

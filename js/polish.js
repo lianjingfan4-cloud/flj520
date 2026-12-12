@@ -170,7 +170,7 @@
     if (document.querySelector('.skip-link')) return;
     const a = document.createElement('a');
     a.className = 'skip-link';
-    a.href = '#main, main';
+    a.href = '#main';
     a.textContent = '跳到正文';
     a.addEventListener('click', function (e) {
       const m = document.querySelector('main');

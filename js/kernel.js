@@ -30,7 +30,12 @@
     'works':      { zh: '拾趣',   en: 'TRIFLES',  section: 'works' },
     'ideas':      { zh: '创意',   en: 'DEVICES',  section: 'ideas' },
     'writing':    { zh: '写作',   en: 'WRITINGS', section: 'writing' },
+    'stories':    { zh: '故事',   en: 'STORIES',  section: 'stories' },
     'guess':      { zh: '图寻',   en: 'GEO',      section: 'geo' },
+    'play':       { zh: '玩',     en: 'PLAY',     section: 'play' },
+    'replays':    { zh: '回放库', en: 'REPLAYS',  section: 'stories' },
+    'label':      { zh: '标注',   en: 'LABEL',    section: 'other' },
+    '404':        { zh: '走错了', en: 'LOST',     section: 'other' },
     'doodle':     { zh: '幼稚园', en: 'SCRIBBLES', section: 'doodle' },
     'garden':     { zh: '一盆花', en: 'GARDEN',   section: 'garden' },
     'puzzle':     { zh: '拼图',   en: 'PUZZLE',   section: 'works' },
@@ -164,9 +169,11 @@
     lastMsg = msg; lastAt = now;
     const el = ensureToast();
     el.textContent = msg;
-    el.classList.add('on');
+    // 可见状态用的是 .show（main.css 里只有 .toast.show 这一条）
+    el.classList.remove('on');
+    el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('on'); }, opts.ms || 2600);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, opts.ms || 2600);
     hooks.emit('toast', msg);
   }
 

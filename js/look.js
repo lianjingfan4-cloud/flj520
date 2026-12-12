@@ -17,6 +17,7 @@
     {
       id: 'vivid', name: '霓彩', en: 'Vivid', mode: 'dark',
       blurb: '高饱和、带电。像深夜里一场不肯停的烟火 —— 冲，亮，敢撞色。',
+      blurbEn: 'Saturated and charged: a firework that refuseth to end. Loud, bright, and glad to clash.',
       palettes: [
         { id: 'aurora',   name: '极光',   en: 'Aurora',    bg: '#05060f', fg: '#eaf2ff', a1: '#6ff3ff', a2: '#a98bff', a3: '#ff5fc8' },
         { id: 'acid',     name: '酸柠',   en: 'Acid',      bg: '#060805', fg: '#f0ffe8', a1: '#c8ff2e', a2: '#2bff9b', a3: '#16e0ff' },
@@ -35,6 +36,7 @@
     {
       id: 'morandi', name: '莫兰迪', en: 'Morandi', mode: 'light',
       blurb: '所有颜色里都掺了一点灰，像被时间和光磨过一遍。安静，克制，久看不累。',
+      blurbEn: 'Every hue beareth a little grey, as though worn by time and light. Quiet, sober, not wearying.',
       palettes: [
         { id: 'mist-sage',  name: '雾苔',   en: 'Mist Sage',   bg: '#e8e9e3', fg: '#2e332f', a1: '#8ea58d', a2: '#b6a894', a3: '#6d8279' },
         { id: 'dust-rose',  name: '灰玫瑰', en: 'Dust Rose',   bg: '#ece3e3', fg: '#382f30', a1: '#b1838a', a2: '#9b8e86', a3: '#7c6a6b' },
@@ -53,6 +55,7 @@
     {
       id: 'pastel', name: '淡彩', en: 'Pastel', mode: 'light',
       blurb: '几乎是白纸，只在上头轻轻染了一层。轻盈，透气，像刚洗过的晴天。',
+      blurbEn: 'Almost bare paper, stained but lightly. Airy and clean as a washed sky.',
       palettes: [
         { id: 'peach',    name: '蜜桃',   en: 'Peach',    bg: '#fdf5f0', fg: '#4a3730', a1: '#f0a487', a2: '#f3c9a8', a3: '#c98f7e' },
         { id: 'mint',     name: '薄荷',   en: 'Mint',     bg: '#f0faf6', fg: '#2f4540', a1: '#7fd8bb', a2: '#a8e3cd', a3: '#5aa79a' },
@@ -71,6 +74,7 @@
     {
       id: 'oriental', name: '东方', en: 'Oriental', mode: 'light',
       blurb: '宣纸、松烟、朱砂、青瓷。不是复古，是把老的颜色重新用一遍。',
+      blurbEn: 'Rice paper, pine soot, cinnabar, celadon. Not a revival, but old colours spent anew.',
       palettes: [
         { id: 'xuan',      name: '宣纸', en: 'Xuan Paper', bg: '#efe7d9', fg: '#16130f', a1: '#c03a24', a2: '#2f4b46', a3: '#8b7f68' },
         { id: 'celadon',   name: '青瓷', en: 'Celadon',   bg: '#e9efe9', fg: '#1b2620', a1: '#4f8a72', a2: '#9db8a8', a3: '#2f5c4c' },
@@ -89,6 +93,7 @@
     {
       id: 'nocturne', name: '暗夜', en: 'Nocturne', mode: 'dark',
       blurb: '黑底上的宝石色。不喧哗，但很贵 —— 适合深夜一个人安静地看。',
+      blurbEn: 'Jewels upon black. No clamour, but costly — for one soul reading late.',
       palettes: [
         { id: 'midnight',  name: '午夜', en: 'Midnight',  bg: '#05070f', fg: '#e6ecff', a1: '#4b6bff', a2: '#6f8cff', a3: '#b9c7ff' },
         { id: 'emerald',   name: '翡翠', en: 'Emerald',   bg: '#03110d', fg: '#dcfff2', a1: '#2fbf8f', a2: '#57e3b8', a3: '#b8f5dd' },
@@ -419,23 +424,62 @@
   // 这个文件在 <head> 里执行，DOM 还没解析，所以元素一律现取
   const $ = function (id) { return document.getElementById(id); };
 
+  /* ---------- 界面文字跟着语言走 ----------
+     数据里每个色系/颜色/风格本来就有 en，面板没必要永远说中文。 */
+  const HINT_EN = {
+    '无衬线 · 干净': 'Grotesque · clean',
+    '宋体 · 纸感 · 网点': 'Song serif · paper · halftone',
+    '细宋 + 斜体 · 宽字距': 'Thin serif & italic · wide tracking',
+    '等宽 · 大写 · 硬边': 'Monospace · capitals · hard edges',
+    '卡通圆体 · 大圆角': 'Rounded cartoon · generous radii',
+    '细无衬线 · 字距很开': 'Light grotesque · loose tracking',
+    '粗无衬线 · 毛玻璃': 'Heavy grotesque · frosted glass',
+    '超粗黑体 · 全大写': 'Black weight · all caps',
+    '毛笔字 · 印章边': 'Brush · seal edge',
+    '钢笔字 · 草稿纸': 'Pen · drafting paper'
+  };
+  function isEn() {
+    return document.documentElement.getAttribute('lang') === 'en';
+  }
+  function nm(o) {
+    if (!o) return '';
+    return (isEn() && o.en) ? o.en : (o.name || '');
+  }
+  function hintOf(s) {
+    if (!s) return '';
+    return isEn() ? (HINT_EN[s.hint] || s.hint) : s.hint;
+  }
+  function blurbOf(f) {
+    if (!f) return '';
+    return (isEn() && f.blurbEn) ? f.blurbEn : f.blurb;
+  }
+
   function syncUI() {
     const found = findPalette(curPaletteId);
     const label = $('themeLabel');
     const btn = $('themeBtn');
     if (label) {
-      label.textContent = found.palette.name;
-      label.title = found.family.name + ' · ' + found.palette.name;
+      label.setAttribute('data-no-i18n', '');
+      label.textContent = nm(found.palette);
+      label.title = nm(found.family) + ' · ' + nm(found.palette);
     }
     if (btn) {
-      btn.setAttribute('aria-label', '外观设置（当前：' + found.family.name + ' ' + found.palette.name + ' / ' + findStyle(curStyleId).name + '）');
+      btn.setAttribute('aria-label', isEn()
+        ? 'Appearance — now: ' + nm(found.family) + ' ' + nm(found.palette) + ' / ' + nm(findStyle(curStyleId)) + '. Sixty hues, ten manners.'
+        : '外观设置（当前：' + found.family.name + ' ' + found.palette.name + ' / ' + findStyle(curStyleId).name + '）');
     }
+    const blurb = document.getElementById('famBlurb');
+    if (blurb) blurb.textContent = blurbOf(found.family);
     const famNow = document.getElementById('famNow');
-    if (famNow) famNow.textContent = found.family.name;
+    if (famNow) famNow.textContent = nm(found.family);
     const styleNow = document.getElementById('styleNow');
-    if (styleNow) styleNow.textContent = findStyle(curStyleId).name;
+    if (styleNow) styleNow.textContent = nm(findStyle(curStyleId));
     const foot = document.getElementById('tpFoot');
-    if (foot) foot.textContent = FAMILIES.length + ' 个色系 · ' + totalPalettes() + ' 种颜色 · ' + STYLES.length + ' 种风格';
+    if (foot) {
+      foot.textContent = isEn()
+        ? FAMILIES.length + ' houses · ' + totalPalettes() + ' hues · ' + STYLES.length + ' manners'
+        : FAMILIES.length + ' 个色系 · ' + totalPalettes() + ' 种颜色 · ' + STYLES.length + ' 种风格';
+    }
 
     // 家族高亮
     const famBox = document.getElementById('famList');
@@ -463,6 +507,38 @@
   function totalPalettes() {
     return FAMILIES.reduce(function (n, f) { return n + f.palettes.length; }, 0);
   }
+
+  /* 语言一换，面板里的名字当场跟着换（数据里本来就有 en） */
+  function repaint() {
+    const famBox = document.getElementById('famList');
+    if (famBox) {
+      Array.prototype.forEach.call(famBox.children, function (el) {
+        const f = FAMILIES.filter(function (x) { return x.id === el.dataset.family; })[0];
+        if (!f || !el.firstChild || el.firstChild.nodeType !== 3) return;
+        el.firstChild.nodeValue = nm(f);
+      });
+    }
+    const swBox = document.getElementById('swList');
+    if (swBox) {
+      Array.prototype.forEach.call(swBox.children, function (el) {
+        const found = findPalette(el.dataset.palette);
+        const name = el.querySelector('.sw-name');
+        if (found && name) name.textContent = nm(found.palette);
+      });
+    }
+    const stBox = document.getElementById('styleList');
+    if (stBox) {
+      Array.prototype.forEach.call(stBox.children, function (el) {
+        const s = findStyle(el.dataset.style);
+        const txt = el.querySelector('.st-txt');
+        if (!s || !txt) return;
+        txt.innerHTML = nm(s) + '<i>' + hintOf(s) + '</i>';
+        el.title = s.en + ' · ' + hintOf(s);
+      });
+    }
+    syncUI();
+  }
+  window.addEventListener('langchange', repaint);
 
   function openPanel() {
     const panel = $('themePanel');
@@ -501,7 +577,7 @@
     const box = document.getElementById('swList');
     const blurb = document.getElementById('famBlurb');
     const fam = FAMILIES.filter(function (f) { return f.id === familyId; })[0] || FAMILIES[0];
-    if (blurb) blurb.textContent = fam.blurb;
+    if (blurb) blurb.textContent = blurbOf(fam);
     if (!box) return;
     box.innerHTML = '';
     fam.palettes.forEach(function (p) {
@@ -509,9 +585,10 @@
       b.type = 'button';
       b.className = 'sw-item';
       b.dataset.palette = p.id;
+      b.setAttribute('data-no-i18n', '');   // 名字由 look.js 自己按语言写，别让 i18n 覆盖
       b.innerHTML =
         '<span class="sw-dot" style="background:conic-gradient(from 140deg,' + p.a1 + ',' + p.a2 + ',' + p.a3 + ',' + p.a1 + ');box-shadow:inset 0 0 0 3px ' + p.bg + '"></span>' +
-        '<span class="sw-name">' + p.name + '</span>';
+        '<span class="sw-name">' + nm(p) + '</span>';
       b.addEventListener('click', function () { switchPalette(p.id, true); });
       box.appendChild(b);
     });
@@ -525,7 +602,8 @@
         b.type = 'button';
         b.className = 'fam-chip';
         b.dataset.family = f.id;
-        b.innerHTML = f.name + '<i>' + f.palettes.length + '</i>';
+        b.setAttribute('data-no-i18n', '');
+        b.innerHTML = nm(f) + '<i>' + f.palettes.length + '</i>';
         b.addEventListener('click', function () {
           renderSwatches(f.id);
           // 顺手把这一系的第一个颜色也用上，换系立刻有感觉
@@ -546,10 +624,11 @@
         b.type = 'button';
         b.className = 'st-item';
         b.dataset.style = s.id;
-        b.title = s.en + ' · ' + s.hint;
+        b.setAttribute('data-no-i18n', '');
+        b.title = s.en + ' · ' + hintOf(s);
         b.innerHTML =
           '<span class="st-aa" aria-hidden="true" data-s="' + s.id + '">Aa</span>' +
-          '<span class="st-txt">' + s.name + '<i>' + s.hint + '</i></span>';
+          '<span class="st-txt">' + nm(s) + '<i>' + hintOf(s) + '</i></span>';
         b.addEventListener('click', function () { switchStyle(s.id, true); });
         stBox.appendChild(b);
       });
