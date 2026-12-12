@@ -53,6 +53,15 @@
     '凡例：文中同学、老师一律用姓名拼音首字母代称；地名、校名、店名照旧。':
       'A note upon names: classmates and teachers are given by initials; places, schools and shops stand as they were.',
     '没有匹配的故事。': 'No star answereth to that word.',
+    '巡游': 'Wander',
+    '停止巡游': 'Halt',
+    '存一张星图': 'Save the chart',
+    '还没有选中': 'Nothing chosen yet',
+    '连线 = 同一簇的故事（吃的、老屋、钱、学校…）；星越大 = 这篇越长。':
+      'Lines bind one cluster together (food, the old house, money, school…); the greater the star, the longer the tale.',
+    '上次停在这儿': 'Thou stoppedst here',
+    '接着读？或者按「抽一颗」换一颗。': 'Read on? Or draw another.',
+    '接着读这一颗': 'Read this star',
 
     /* ---------- 设置面板 ---------- */
     '设置': 'Settings',
@@ -89,6 +98,8 @@
     '很轻的一下': 'Ever so light',
     '雪的声音': 'The sound of snow',
     '合成的风雪底噪': 'A woven hush of wind and snow',
+    '在场证明': 'Proof of presence',
+    '莫斯科的天气、时差、第几次来': 'Moscow’s weather, the hour, how oft thou camest',
 
     /* ---------- 声音面板 ---------- */
     '声音': 'Sound',

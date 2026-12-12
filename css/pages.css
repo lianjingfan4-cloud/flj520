@@ -1615,3 +1615,67 @@ a.bk.dl .go { color: var(--a1-t); }
   .sun { width: 36px; height: 36px; }
   .sun svg { width: 20px; height: 20px; }
 }
+
+/* ---------------- 在场证明（首页那一行小字） ---------------- */
+.hero-presence {
+  margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em;
+  color: var(--fg-faint); min-height: 14px;
+}
+.hero-presence span { display: inline-flex; align-items: center; gap: 6px; }
+.hero-presence i { font-style: normal; opacity: .35; }
+.hero-presence b { font-weight: 400; color: var(--fg-dim); }
+.hero-presence .hp-live { width: 5px; height: 5px; border-radius: 50%; background: var(--a1); box-shadow: 0 0 8px var(--a1); animation: pulseMark 3.2s ease-in-out infinite; }
+html.off-presence .hero-presence { display: none !important; }
+/* ---------------- 年表（Y） ---------------- */
+.eras {
+  position: fixed; inset: 0; z-index: 9600; display: grid; place-items: center; padding: 24px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  opacity: 0; visibility: hidden; transition: opacity .35s var(--ease), visibility .35s;
+}
+.eras.on { opacity: 1; visibility: visible; }
+.eras-in {
+  width: min(900px, 100%); max-height: 90vh; overflow: auto;
+  border: 1px solid var(--line-strong); border-radius: 18px;
+  padding: clamp(20px, 3vw, 38px);
+  background: color-mix(in srgb, var(--bg) 93%, transparent);
+  box-shadow: 0 50px 120px -40px rgba(0, 0, 0, .8);
+}
+.eras-head { display: flex; align-items: center; justify-content: space-between; }
+.eras-kicker { font-family: var(--font-mono); font-size: 9px; letter-spacing: .22em; color: var(--fg-faint); }
+.eras-x {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
+  background: transparent; color: var(--fg-dim); cursor: pointer; font-size: 12px;
+}
+.eras-x:hover { border-color: var(--a1); color: var(--fg); }
+.eras-stage { display: grid; grid-template-columns: minmax(150px, .9fr) 1.4fr; gap: clamp(18px, 4vw, 48px); align-items: start; margin-top: clamp(18px, 4vw, 34px); }
+.eras-years { font-family: var(--font-display); font-size: clamp(26px, 3.7vw, 46px); line-height: 1.1; letter-spacing: -.02em; color: var(--a1-t); white-space: nowrap; }
+.eras-k { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .2em; color: var(--fg-faint); }
+.eras-t { margin: 10px 0 12px; font-family: var(--font-song); font-weight: 400; font-size: clamp(20px, 2.6vw, 30px); line-height: 1.35; }
+.eras-t.in { animation: erasIn .5s var(--ease-out); }
+.eras-b { font-size: 14px; line-height: 2.05; color: var(--fg-dim); max-width: 56ch; }
+.eras-links { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 18px; }
+.eras-links a {
+  font-size: 12px; padding: 8px 15px; border-radius: 999px; border: 1px solid var(--line);
+  color: var(--fg-dim); text-decoration: none; transition: border-color .3s, color .3s;
+}
+.eras-links a:hover { border-color: var(--a1); color: var(--fg); }
+.eras-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: clamp(20px, 4vw, 34px); }
+.eras-dots { display: flex; gap: 8px; }
+.eras-dot { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; cursor: pointer; }
+.eras-dot.on { background: var(--a1); border-color: var(--a1); box-shadow: 0 0 10px var(--a1); }
+.eras-nav { display: flex; gap: 8px; }
+.eras-nav button {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line);
+  background: transparent; color: var(--fg-dim); cursor: pointer;
+}
+.eras-nav button:hover:not(:disabled) { border-color: var(--a1); color: var(--fg); }
+.eras-nav button:disabled { opacity: .25; cursor: default; }
+@keyframes erasIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+html.eras-open { overflow: hidden; }
+@media (max-width: 640px) {
+  .eras-stage { grid-template-columns: 1fr; gap: 12px; }
+  .eras-in { max-height: 88vh; }
+  .eras-years { white-space: normal; font-size: clamp(24px, 8vw, 34px); }
+}
