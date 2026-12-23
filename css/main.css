@@ -154,6 +154,15 @@ kbd {
 .nav-links a:hover::after { transform: scaleX(1); }
 
 .nav-right { display: flex; align-items: center; gap: 12px; margin-left: clamp(10px, 2vw, 26px); }
+/* 12 项导航在英文下字更长：桌面档收一点字号与间距（1181px 仍全部放得下）；手机菜单不受影响 */
+@media (min-width: 981px) {
+  html[lang="en"] .nav-links { gap: clamp(10px, 1.1vw, 14px); }
+  html[lang="en"] .nav-links a { font-size: 11.5px; }
+  html[lang="en"] .nav-right { gap: 8px; margin-left: 12px; }
+  /* 英文调色板名可以很长（Muted Violet / Bubblegum），12 项导航下放不下这个装饰标签；
+     面板里仍能看见，中文界面保留 */
+  html[lang="en"] .theme-label { display: none; }
+}
 .theme-label {
   font-family: var(--font-mono); font-size: 10px; letter-spacing: .22em;
   text-transform: uppercase; color: var(--fg); opacity: .62;

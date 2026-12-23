@@ -29,6 +29,7 @@
     'atlas':      { zh: '画册',   en: 'ATLAS',    section: 'atlas' },
     'works':      { zh: '拾趣',   en: 'TRIFLES',  section: 'works' },
     'ideas':      { zh: '创意',   en: 'DEVICES',  section: 'ideas' },
+    'projects':   { zh: '项目',   en: 'PROJECTS', section: 'works' },
     'writing':    { zh: '写作',   en: 'WRITINGS', section: 'writing' },
     'stories':    { zh: '故事',   en: 'STORIES',  section: 'stories' },
     'lexicon':    { zh: '索引',   en: 'INDEX',    section: 'stories' },

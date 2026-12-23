@@ -13,6 +13,13 @@
   will-change: transform, opacity;
 }
 .fx-split-ready.fx-in .fx-ch { opacity: 1; transform: none; filter: none; }
+/* 渐变字的 em 被 fxkit 拆成 .fx-ch 后继承不到 background-clip，字会透明；
+   让每个字各自裁一次自己的渐变（修复「这些都能玩」后半截消失）。 */
+.section-title em .fx-ch {
+  background-image: inherit;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+}
 
 /* ---------- ShinyText ---------- */
 .fx-shine-on {
