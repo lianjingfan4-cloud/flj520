@@ -369,14 +369,14 @@ window.LEXICON = {
   /* 全书章节：索引只管故事，这一页是整座屋子。 */
   chapters: [
     { zh: '我 · 履历', en: 'Myself · Ledger', note: ['我从山东高密到上海读书，后来去了莫斯科，如今又回到上海读研究生。', 'From Gaomi to Shanghai, to Moscow, and back.'], href: 'index.html' },
-    { zh: '画册', en: 'Atlas', note: ['九幅从大都会博物馆开放版权藏品里选来的画，和九千八百零四张照片。每换一个色系，画上的光也跟着换。', 'Nine paintings and nine thousand eight hundred and four photographs; all take their light from the palette.'], href: 'atlas.html' },
-    { zh: '拾趣', en: 'Trifles', note: ['十七件能当场点开玩的小东西，时间胶囊和打印版画册也收在这里。', 'Seventeen small things to play right here, the time capsule and printable atlas among them.'], href: 'works.html' },
+    { zh: '画册', en: 'Atlas', note: ['先看九千八百零四张照片，再看一百零八幅从克利夫兰美术馆开放版权藏品里挑来的画；画下面都写了几句话。', 'Nine thousand eight hundred and four photographs, then one hundred and eight open-access paintings from the Cleveland Museum of Art, each with a note.'], href: 'atlas.html' },
+    { zh: '拾趣', en: 'Trifles', note: ['十件能当场点开玩的小东西：一盆花、幼稚园、拼图、记忆翻牌、轨道小课堂、乒乓、发射窗口、字体实验室、时间胶囊和打印版画册。', 'Ten small things to play right here, from a pot of flowers and a kindergarten to puzzles, a time capsule and a printable atlas.'], href: 'works.html' },
     { zh: '项目', en: 'Projects', note: ['十个主题仓库里放着五十七个做出来的项目，每一个都链到了它在 GitHub 上的目录。仓库现在是私有的，得登录有权限的账号才打得开。', 'Ten repositories, fifty-seven projects; each leads to its GitHub directory.'], href: 'projects.html' },
     { zh: '创意', en: 'Ideas', note: ['十四个还没做的想法，比如 Qoder 也来比花、Shared Star、句寻；先记在这里，等以后慢慢做。', 'Fourteen ideas not yet made: Qoder’s flowers, Shared Star, a game of lines…'], href: 'ideas.html' },
     { zh: '写作', en: 'Writings', note: ['寒砚清写的十二本番茄小说，还有《潘宫的秘密》的原作和续写，各十二册，都收在这里。', 'Han Yanqing: twelve novels; with twenty-four volumes of the Panggong secret, original and continued.'], href: 'writing.html' },
     { zh: '瀚海撷星', en: 'Stories', note: ['三百篇小故事，像三百颗星。这本索引里的词条，都是从里头一篇一篇捞出来的。', 'Three hundred stars. Every headword in this index was fished out of them.'], href: 'stories.html' },
     { zh: '图寻', en: 'Geo', note: ['五百二十八道看图猜地的照片题，来自一百四十七座城市，每一局随机抽五道。', 'Five hundred and twenty-eight photograph riddles across a hundred and forty-seven cities; five to a round.'], href: 'guess.html' },
-    { zh: '玩', en: 'Play', note: ['一盆点一下浇一滴、要慢慢养到开花的花，还有一间全是手画线条的幼稚园。', 'A pot of flowers, and a kindergarten.'], href: 'play.html' },
+    { zh: '环游', en: 'Voyage', note: ['小组成员一起做的旅行规划 Agent：说一句想去哪儿，它把吃住行和预算排成一张行程单。每位访客每日两次、每周三次、每月五次的 AI 额度。', 'A trip-planning agent built with teammates: tell it where you want to go and it lays out the days, meals, stays and budget. Each visitor gets a small AI allowance.'], href: 'travel/index.html' },
     { zh: '年表', en: 'Eras', note: ['从二〇〇四年到现在，分成六段记着；在页面里按一下 Y，也能把年表打开。', 'Six seasons from 2004 to now; press Y anywhere.'], href: 'index.html', era: true }
   ]
 };

@@ -16,7 +16,7 @@
     { zh: '写作', en: 'WRITINGS', href: 'writing.html' },
     { zh: '故事', en: 'STORIES', href: 'stories.html' },
     { zh: '图寻', en: 'GEO', href: 'guess.html' },
-    { zh: '玩', en: 'PLAY', href: 'play.html' },
+    { zh: '环游', en: 'VOYAGE', href: 'travel/index.html' },
     { zh: '联系', en: 'PARLEY', href: 'index.html#contact' }
   ];
 
