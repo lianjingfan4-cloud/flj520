@@ -9,11 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
-<script src="js/look.js?vzn24di"></script>
-<link rel="stylesheet" href="css/style.css?vzn24di" />
-<link rel="stylesheet" href="css/main.css?vzn24di" />
-<link rel="stylesheet" href="css/pages.css?vzn24di" />
-<link rel="stylesheet" href="css/fx.css?vzn24di" />
+<script src="js/look.js?vzsuf3g"></script>
+<link rel="stylesheet" href="css/style.css?vzsuf3g" />
+<link rel="stylesheet" href="css/main.css?vzsuf3g" />
+<link rel="stylesheet" href="css/pages.css?vzsuf3g" />
+<link rel="stylesheet" href="css/fx.css?vzsuf3g" />
 <script>document.documentElement.classList.add('js');</script>
 <style>
   /* ============================================================
@@ -73,9 +73,11 @@
   .pj-side-sub { margin-top: 12px; font-family: var(--font-mono); font-size: 8px; line-height: 2; letter-spacing: .16em; color: var(--fg-faint); text-transform: uppercase; }
 
   /* ---------- 搜索 ---------- */
+  .pj #pjBranch { margin-top: clamp(18px, 2.4vw, 28px); }
+  .pj #pjBranch .branch-bar { margin-bottom: 0; }
   .pj-tools {
     display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-    margin-top: clamp(30px, 4.4vw, 48px); padding: 14px 0 12px; border-bottom: 1.5px solid var(--fg);
+    margin-top: clamp(22px, 3vw, 34px); padding: 14px 0 12px; border-bottom: 1.5px solid var(--fg);
   }
   .pj-search { flex: 1 1 240px; display: flex; align-items: center; gap: 11px; min-width: 0; }
   .pj-search svg { width: 18px; height: 18px; flex: 0 0 auto; color: var(--a1-t); }
@@ -260,6 +262,7 @@
   <div class="pj-wrap">
     <div data-no-i18n>
       <div id="pjHero"></div>
+      <div id="pjBranch"></div>
 
       <div class="pj-tools" role="search">
         <label class="pj-search">
@@ -284,20 +287,20 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/kernel.js?vzn24di"></script>
-<script src="js/panel.js?vzn24di"></script>
-<script src="js/nav.js?vzn24di"></script>
-<script src="js/i18n.js?vzn24di"></script>
-<script src="js/settings.js?vzn24di"></script>
-<script src="js/music.js?vzn24di"></script>
-<script src="js/fx.js?vzn24di"></script>
-<script src="js/main.js?vzn24di"></script>
-<script src="js/eggs.js?vzn24di"></script>
-<script src="js/audio.js?vzn24di"></script>
-<script src="js/polish.js?vzn24di"></script>
-<script src="js/fxkit.js?vzn24di"></script>
-<script src="js/eras.js?vzn24di"></script>
-<script src="js/projects.js?vzn24di"></script>
+<script src="js/kernel.js?vzsuf3g"></script>
+<script src="js/panel.js?vzsuf3g"></script>
+<script src="js/nav.js?vzsuf3g"></script>
+<script src="js/i18n.js?vzsuf3g"></script>
+<script src="js/settings.js?vzsuf3g"></script>
+<script src="js/music.js?vzsuf3g"></script>
+<script src="js/fx.js?vzsuf3g"></script>
+<script src="js/main.js?vzsuf3g"></script>
+<script src="js/eggs.js?vzsuf3g"></script>
+<script src="js/audio.js?vzsuf3g"></script>
+<script src="js/polish.js?vzsuf3g"></script>
+<script src="js/fxkit.js?vzsuf3g"></script>
+<script src="js/eras.js?vzsuf3g"></script>
+<script src="js/projects.js?vzsuf3g"></script>
 <script>
 (function () {
   'use strict';
@@ -372,6 +375,15 @@
     Q.placeholder = T('搜一个项目：黑洞、狼人杀、辞典、钢琴、盲盒…', 'Search: blackhole, werewolf, archive, piano, blindbox…');
     Q.setAttribute('aria-label', T('搜项目', 'Search projects'));
     clearBtn.setAttribute('aria-label', T('清空', 'Clear'));
+  }
+
+  /* 三个板块的分支条：拾趣（能当场玩的）/ 项目（做出来的）/ 创意（还没做的） */
+  function branchHTML() {
+    return '<div class="branch-wrap"><nav class="branch-bar" aria-label="' + esc(T('三个板块的分工', 'Three branches')) + '">' +
+      '<a href="works.html"><b>' + T('拾趣', 'Trifles') + '</b><span>' + T('能当场玩的', 'Play right here') + '</span></a>' +
+      '<a href="projects.html" aria-current="page"><b>' + T('项目', 'Projects') + '</b><span>' + T('做出来的 57 个', 'the 57 made') + '</span></a>' +
+      '<a href="ideas.html"><b>' + T('创意', 'Ideas') + '</b><span>' + T('还没做的想法', 'ideas not yet made') + '</span></a>' +
+    '</nav></div>';
   }
 
   /* ---------------- 目录 ---------------- */
@@ -514,7 +526,9 @@
   }
 
   function paintAll() {
-    paintHero(); paintStatic(); paintToc(); paintList();
+    paintHero(); paintStatic();
+    document.getElementById('pjBranch').innerHTML = branchHTML();
+    paintToc(); paintList();
   }
 
   function pickRepo(id) {

@@ -34,7 +34,7 @@
     '履历': 'Ledger',
     '画册': 'Atlas',
     '拾趣': 'Trifles',
-    '创意': 'Devices',
+    '创意': 'Ideas',
     '写作': 'Writings',
     '故事': 'Stories',
     '索引': 'Index',
@@ -42,6 +42,10 @@
     '2026.12 · 新': '2026.12 · NEW',
     '十个主题仓库，五十七个子项目 —— 都收进了新的项目页。': 'Ten themed repositories, fifty-seven sub-projects — all gathered in the new projects page.',
     '去项目页 →': 'See the projects →',
+    '三个板块的分工': 'Three branches',
+    '能当场玩的': 'Play right here',
+    '做出来的 57 个': 'the 57 made',
+    '还没做的想法': 'ideas not yet made',
     '一个人的索引': 'An Index of One',
     '一个人的索引 →': 'An Index of One →',
     '星图': 'Star map',
@@ -239,6 +243,10 @@
     '来一局 →': 'Play a bout →',
     '点火 →': 'Light the fire →',
     '试试 →': 'Try it →',
+    '时间胶囊': 'The Time Capsule',
+    '打印版画册': 'Print the Atlas',
+    '封一颗 →': 'Seal one →',
+    '翻一册 →': 'Turn a volume →',
     '02 — 书': '02 — BOOKS',
     '写了十几本长篇，都在番茄小说上。':
       'Some dozen long tales, all upon Fanqie.',
@@ -248,7 +256,7 @@
       'Search “寒砚清” upon Fanqie; all my works wait upon the author’s page.',
 
     /* ---------- 创意 ---------- */
-    '创意 · EXPERIMENTS': 'DEVICES',
+    '创意 · EXPERIMENTS': 'IDEAS',
     '算完结构之后，': 'When the sums are done,',
     '我还想做点什么。': 'I would yet make something.',
     '这里不放游戏（那些在拾趣），放的是实验、模拟和写了一半的工具。':
@@ -259,6 +267,13 @@
     '文档 · 未整理': 'Documents · not yet ordered',
     '文档 · 未做成网页': 'Documents · not yet a page',
     '项目 · 部分素材未公开': 'A project · some matter not made public',
+    '创意 · IDEAS IN WAITING': 'IDEAS IN WAITING',
+    '做出来的五十七个项目，都在「项目」页。': 'The fifty-seven things already made all live in Projects.',
+    '这一页只留还没做的想法：先记在这儿，不一定都做。': 'Here remain only ideas not yet made: set down, not promised.',
+    '想做 · 还没动手': 'Wanted · not yet begun',
+    '部分素材未公开': 'Some matter not yet public',
+    '等你给试读文本': 'Waiting on a sample chapter',
+    '提案 · 还没做': 'A proposal · not yet made',
 
     /* ---------- 写作 ---------- */
     '写作 · FICTION': 'WRITINGS',

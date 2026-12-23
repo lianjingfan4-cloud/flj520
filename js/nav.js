@@ -11,7 +11,7 @@
     { zh: '履历', en: 'LEDGER', href: 'index.html#record' },
     { zh: '画册', en: 'ATLAS', href: 'atlas.html' },
     { zh: '拾趣', en: 'TRIFLES', href: 'works.html' },
-    { zh: '创意', en: 'DEVICES', href: 'ideas.html' },
+    { zh: '创意', en: 'IDEAS', href: 'ideas.html' },
     { zh: '项目', en: 'PROJECTS', href: 'projects.html' },
     { zh: '写作', en: 'WRITINGS', href: 'writing.html' },
     { zh: '故事', en: 'STORIES', href: 'stories.html' },

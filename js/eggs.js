@@ -90,7 +90,8 @@
     console.log('13 手机倒过来（会翻过来，任何一页都行）');
     console.log('14 birthday("03-25") —— 把那天空出来');
     console.log('15 按 Y（或页脚的「年表」）看 2004→现在');
-    return '一共 15 个。';
+    console.log('16 index.html?intro=1 → 重播开场（平时只在本次会话第一次进首页时播）');
+    return '一共 16 个。';
   };
 
   /* / 快捷键面板 */

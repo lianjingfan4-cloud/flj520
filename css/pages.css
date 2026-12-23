@@ -10,6 +10,8 @@
   transition: opacity 1s var(--ease), visibility 1s;
 }
 .cover.go { opacity: 0; visibility: hidden; pointer-events: none; }
+/* 从 #about / #record 进来，或本次会话已看过：连第一帧都不要出现 */
+html.skip-cover .cover { display: none !important; }
 .cover-inner { text-align: center; position: relative; padding: 0 24px; }
 .cover-kicker {
   font-family: var(--font-mono); font-size: 10px; letter-spacing: .38em;
@@ -1680,24 +1682,32 @@ html.eras-open { overflow: hidden; }
   .eras-years { white-space: normal; font-size: clamp(24px, 8vw, 34px); }
 }
 
-/* ---------- 项目页（projects.html）在旧页面上的入口条 ---------- */
-.proj-cross-wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
-.proj-cross {
-  display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap;
-  margin: 0 0 clamp(16px, 2.4vw, 26px); padding: 12px 15px;
-  border: 1px solid var(--line); border-radius: 4px; text-decoration: none;
-  background: color-mix(in srgb, var(--a1) 6%, transparent);
-  font-family: var(--font-song); font-size: 13px; line-height: 1.8; color: var(--fg-dim);
-  transition: border-color .3s, background-color .3s;
+/* ---------- 三个板块的分支条：拾趣（能当场玩的）/ 项目（做出来的）/ 创意（还没做的） ---------- */
+.branch-wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
+.branch-bar {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  margin: 0 0 clamp(16px, 2.4vw, 26px);
 }
-.proj-cross:hover { border-color: var(--a1); background: color-mix(in srgb, var(--a1) 10%, transparent); }
-.proj-cross .pc-k {
-  flex: 0 0 auto; font-family: var(--font-mono); font-size: 8px; letter-spacing: .14em;
-  color: var(--a1-t); border: 1px solid color-mix(in srgb, var(--a1) 45%, transparent);
-  border-radius: 2px; padding: 2px 6px; white-space: nowrap;
+.branch-bar a {
+  display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
+  padding: 10px 13px; border: 1px solid var(--line); border-radius: 3px;
+  background: transparent; text-decoration: none; color: var(--fg-dim);
+  transition: border-color .25s, background-color .25s;
 }
-.proj-cross .pc-t { flex: 1 1 220px; color: var(--fg); }
-.proj-cross .pc-go { flex: 0 0 auto; font-family: var(--font-mono); font-size: 9px; letter-spacing: .06em; color: var(--a1-t); white-space: nowrap; }
-.proj-cross:hover .pc-go { text-decoration: underline; text-underline-offset: 3px; }
-.idea[id] { scroll-margin-top: 96px; }
+.branch-bar a b { font-family: var(--font-song); font-weight: 600; font-size: 15px; letter-spacing: .03em; color: var(--fg); transition: color .25s; }
+.branch-bar a span { font-family: var(--font-mono); font-size: 8px; letter-spacing: .08em; color: var(--fg-faint); }
+.branch-bar a::after {
+  content: "→"; margin-left: auto; font-family: var(--font-mono); font-size: 10px;
+  color: var(--a1-t); opacity: .55; transition: transform .3s var(--ease-out), opacity .25s;
+}
+.branch-bar a:hover { border-color: var(--a1); background: color-mix(in srgb, var(--a1) 6%, transparent); }
+.branch-bar a:hover::after { transform: translateX(3px); opacity: 1; }
+.branch-bar a[aria-current="page"] { border-color: color-mix(in srgb, var(--a1) 60%, var(--line)); background: color-mix(in srgb, var(--a1) 9%, transparent); }
+.branch-bar a[aria-current="page"] b { color: var(--a1-t); }
+.branch-bar a[aria-current="page"]::after { content: "·"; opacity: .5; }
+@media (max-width: 680px) {
+  .branch-bar { grid-template-columns: 1fr; gap: 6px; }
+  .branch-bar a { padding: 8px 11px; }
+}
+#writing-projects { scroll-margin-top: 90px; }
 #writing-projects .bks { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }

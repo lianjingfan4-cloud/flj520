@@ -370,8 +370,9 @@ window.LEXICON = {
   chapters: [
     { zh: '我 · 履历', en: 'Myself · Ledger', note: ['从高密到上海，从上海到莫斯科，再回来。', 'From Gaomi to Shanghai, to Moscow, and back.'], href: 'index.html' },
     { zh: '画册', en: 'Atlas', note: ['九幅画、九千八百零四张照片，会跟着色系换光。', 'Nine paintings and nine thousand eight hundred and four photographs; all take their light from the palette.'], href: 'atlas.html' },
-    { zh: '拾趣', en: 'Trifles', note: ['十五件自己搭的小东西。', 'Fifteen small things built by hand.'], href: 'works.html' },
-    { zh: '创意', en: 'Devices', note: ['十二张项目卡：做过的、想到的、还没做完的。', 'Twelve cards of projects: made, imagined, and not yet finished.'], href: 'ideas.html' },
+    { zh: '拾趣', en: 'Trifles', note: ['十七件能当场玩的小东西（含时间胶囊、打印版画册）。', 'Seventeen small things to play right here, the time capsule and printable atlas among them.'], href: 'works.html' },
+    { zh: '项目', en: 'Projects', note: ['十个主题仓库、五十七个子项目；每个都链到它的 GitHub 目录。', 'Ten repositories, fifty-seven projects; each leads to its GitHub directory.'], href: 'projects.html' },
+    { zh: '创意', en: 'Ideas', note: ['十四张还没做的想法：Qoder 比花、Shared Star、句寻……', 'Fourteen ideas not yet made: Qoder’s flowers, Shared Star, a game of lines…'], href: 'ideas.html' },
     { zh: '写作', en: 'Writings', note: ['寒砚清：十二本番茄小说；另收《潘宫的秘密》原作与续写二十四册。', 'Han Yanqing: twelve novels; with twenty-four volumes of the Panggong secret, original and continued.'], href: 'writing.html' },
     { zh: '瀚海撷星', en: 'Stories', note: ['三百颗星。这本索引的词条，全是从这里捞出来的。', 'Three hundred stars. Every headword in this index was fished out of them.'], href: 'stories.html' },
     { zh: '图寻', en: 'Geo', note: ['五百二十八道照片题，一百四十七座城市；每轮抽五道。', 'Five hundred and twenty-eight photograph riddles across a hundred and forty-seven cities; five to a round.'], href: 'guess.html' },

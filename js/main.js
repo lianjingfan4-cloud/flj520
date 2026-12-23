@@ -256,6 +256,19 @@
   function initCover() {
     const cover = document.getElementById('cover');
     if (!cover) return;
+    // 开场只在「第一次真正进首页」时放：
+    //   · 从导航点「我 / 履历」来的（带 #about / #record）不重播；
+    //   · 本次会话已经看过一次，也不再重播；
+    //   · 想看的话用 index.html?intro=1（会强制播一遍）。
+    // 以前每次进入 index.html 都放，于是点「我」「履历」都会先看一分钟粒子，太怪了。
+    const force = /[?&]intro=1\b/.test(location.search);
+    let seen = false;
+    try { seen = sessionStorage.getItem('nova-intro-seen') === '1'; } catch (e) { }
+    if (!force && (location.hash || seen)) {
+      cover.remove();
+      return;
+    }
+    try { sessionStorage.setItem('nova-intro-seen', '1'); } catch (e) { }
     let done = false;
     function hide() {
       if (done) return;

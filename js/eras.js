@@ -65,7 +65,8 @@
       },
       links: [
         { t: { zh: '拾趣', en: 'Trifles' }, h: 'works.html' },
-        { t: { zh: '创意', en: 'Devices' }, h: 'ideas.html' }
+        { t: { zh: '项目', en: 'Projects' }, h: 'projects.html' },
+        { t: { zh: '创意', en: 'Ideas' }, h: 'ideas.html' }
       ]
     },
     {

@@ -219,11 +219,7 @@ window.PROJECT_GALLERY = {
         "本地应用"
       ],
       "batch": 1,
-      "related": {
-        "href": "ideas.html#idea-ai-chat",
-        "zh": "创意页",
-        "en": "Ideas page"
-      }
+      "related": null
     },
     {
       "n": 2,
@@ -654,11 +650,7 @@ window.PROJECT_GALLERY = {
         "Fluent"
       ],
       "batch": 1,
-      "related": {
-        "href": "ideas.html#idea-science",
-        "zh": "创意页",
-        "en": "Ideas page"
-      }
+      "related": null
     },
     {
       "n": 23,
@@ -716,11 +708,7 @@ window.PROJECT_GALLERY = {
         "MIDI"
       ],
       "batch": 1,
-      "related": {
-        "href": "ideas.html#idea-matlab",
-        "zh": "创意页",
-        "en": "Ideas page"
-      }
+      "related": null
     },
     {
       "n": 26,
@@ -758,9 +746,9 @@ window.PROJECT_GALLERY = {
       ],
       "batch": 1,
       "related": {
-        "href": "writing.html",
-        "zh": "写作页",
-        "en": "Writing page"
+        "href": "writing.html#writing-projects",
+        "zh": "写作工程",
+        "en": "Writing notes"
       }
     },
     {
@@ -781,9 +769,9 @@ window.PROJECT_GALLERY = {
       ],
       "batch": 1,
       "related": {
-        "href": "writing.html",
-        "zh": "写作页",
-        "en": "Writing page"
+        "href": "writing.html#writing-projects",
+        "zh": "写作工程",
+        "en": "Writing notes"
       }
     },
     {
@@ -802,7 +790,11 @@ window.PROJECT_GALLERY = {
         "PDF"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "writing.html#writing-projects",
+        "zh": "写作工程",
+        "en": "Writing notes"
+      }
     },
     {
       "n": 30,
@@ -821,9 +813,9 @@ window.PROJECT_GALLERY = {
       ],
       "batch": 1,
       "related": {
-        "href": "ideas.html#idea-ai-philosophy",
-        "zh": "创意页",
-        "en": "Ideas page"
+        "href": "writing.html#writing-projects",
+        "zh": "写作工程",
+        "en": "Writing notes"
       }
     },
     {
@@ -843,9 +835,9 @@ window.PROJECT_GALLERY = {
       ],
       "batch": 1,
       "related": {
-        "href": "ideas.html#idea-geoguess",
-        "zh": "创意页",
-        "en": "Ideas page"
+        "href": "writing.html#writing-projects",
+        "zh": "写作工程",
+        "en": "Writing notes"
       }
     },
     {

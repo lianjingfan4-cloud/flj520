@@ -4,16 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>创意 · 范连璟</title>
-<meta name="description" content="范连璟的创意与科研项目：文明模拟、电子日记、MATLAB 音乐、AI 实验。" />
+<meta name="description" content="范连璟的创意：还没做出来的想法与提案 —— Qoder 比花、Shared Star、句寻、页内词条链接、天光……做出来的项目在项目页。" />
 <meta name="color-scheme" content="dark light" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
-<script src="js/look.js?vzn24di"></script>
-<link rel="stylesheet" href="css/style.css?vzn24di" />
-<link rel="stylesheet" href="css/main.css?vzn24di" />
-<link rel="stylesheet" href="css/pages.css?vzn24di" />
-<link rel="stylesheet" href="css/scene.css?vzn24di" />
+<script src="js/look.js?vzsuf3g"></script>
+<link rel="stylesheet" href="css/style.css?vzsuf3g" />
+<link rel="stylesheet" href="css/main.css?vzsuf3g" />
+<link rel="stylesheet" href="css/pages.css?vzsuf3g" />
+<link rel="stylesheet" href="css/scene.css?vzsuf3g" />
 <script>document.documentElement.classList.add('js');</script>
 <style>
   .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 24px; }
@@ -29,7 +29,7 @@
   .idea .tag { font-family: var(--font-mono); font-size: 8px; letter-spacing: .16em; color: var(--a1-t); }
   .idea .tag.pending { color: var(--fg-faint); }
 </style>
-<link rel="stylesheet" href="css/fx.css?vzn24di" />
+<link rel="stylesheet" href="css/fx.css?vzsuf3g" />
 </head>
 <body>
 <div class="backdrop" aria-hidden="true">
@@ -64,148 +64,146 @@
 
 <main>
   <section class="atlas-hero">
-    <p class="kicker" data-reveal>创意 · EXPERIMENTS</p>
+    <p class="kicker" data-reveal>创意 · IDEAS IN WAITING</p>
     <h1 data-reveal style="--i:1">算完结构之后，<em>我还想做点什么。</em></h1>
     <p class="atlas-sub" data-reveal style="--i:2">
-      这里不放游戏（那些在拾趣），放的是实验、模拟和写了一半的工具。<br />
-      有的是网页，有的是脚本，有的只有一张表。
+      做出来的五十七个项目，都在「项目」页。<br />
+      这一页只留还没做的想法：先记在这儿，不一定都做。
     </p>
   </section>
 
-  <div class="proj-cross-wrap">
-    <a class="proj-cross" href="projects.html">
-      <span class="pc-k">2026.12 · 新</span>
-      <span class="pc-t">十个主题仓库，五十七个子项目 —— 都收进了新的项目页。</span>
-      <span class="pc-go">去项目页 →</span>
-    </a>
+  <div class="branch-wrap">
+    <nav class="branch-bar" aria-label="三个板块的分工">
+      <a href="works.html"><b>拾趣</b><span>能当场玩的</span></a>
+      <a href="projects.html"><b>项目</b><span>做出来的 57 个</span></a>
+      <a href="ideas.html" aria-current="page"><b>创意</b><span>还没做的想法</span></a>
+    </nav>
   </div>
 
   <section class="section" style="padding-top: 8px">
     <div class="grid2">
-      <a class="idea" href="works/nianlun.html">
-        <span class="k">01 · 2016 年至今</span>
-        <h3>人类文明年轮</h3>
-        <p>5016 个真实事件、1258 个年份，绕成一个可以拖动的年轮。数据整理 + 交互设计。</p>
-        <span class="tag">打开 →</span>
-      </a>
-
-      <a class="idea" href="replays.html">
-        <span class="k">02 · 模拟实验</span>
-        <h3>文明模拟器</h3>
-        <p>24 组参数（资源、科技、合作、灾变、贸易、侵略），跑了 24 个文明 —— 每一个都有完整回放。</p>
-        <span class="tag">看回放库 →</span>
-      </a>
-
-      <a class="idea" href="works/diary.html">
-        <span class="k">03 · 工具</span>
-        <h3>电子日记</h3>
-        <p>离线可用的日记程序，纯前端，数据只存在本机。写给自己看的那种。</p>
-        <span class="tag">打开 →</span>
-      </a>
-
-      <a class="idea" id="idea-matlab" href="https://github.com/lianjingfan4-cloud/matlab-audio/tree/main/piano-matlab" target="_blank" rel="noopener">
-        <span class="k">04 · MATLAB</span>
-        <h3>用 MATLAB 弹钢琴</h3>
-        <p>MusicXML / MIDI 乐谱导入、加法合成钢琴音色自动演奏，还能导出五线谱与简谱 PDF。<b>当年做这个，是为了搞清楚傅里叶到底在干嘛。</b></p>
-        <span class="tag">GitHub ↗</span>
-      </a>
-
       <div class="idea">
-        <span class="k">05 · 生成艺术</span>
+        <span class="k">01 · 想做的 · 生成艺术</span>
         <h3>Qoder 也来比花</h3>
-        <p>让几个模型各自生成"花"，再放在一起比。程序生成 + 视觉比较。</p>
-        <span class="tag pending">代码项目 · 未做成网页</span>
+        <p>让几个模型各自生成「花」，再放在一起比。程序生成 + 视觉比较。</p>
+        <span class="tag pending">想做 · 还没动手</span>
       </div>
 
-      <a class="idea" id="idea-ai-philosophy" href="https://github.com/lianjingfan4-cloud/writing-and-notes/tree/main/ai-philosophy" target="_blank" rel="noopener">
-        <span class="k">06 · AI 实验</span>
-        <h3>《共生之后》书稿工程</h3>
-        <p>一本 10–12 万字的 AI 哲学书：项目圣经（命题、文献地图）＋阶段三详细大纲。</p>
-        <span class="tag">GitHub ↗</span>
-      </a>
-
-      <a class="idea" id="idea-ai-chat" href="https://github.com/lianjingfan4-cloud/ai-agents/tree/main/ai-chat-studio" target="_blank" rel="noopener">
-        <span class="k">07 · AI 实验</span>
-        <h3>AI 人聊天</h3>
-        <p>仿微信界面的本地 AI 聊天软件：学习聊天对象的语气与性格，生成人格档案并与之对话。</p>
-        <span class="tag">GitHub ↗</span>
-      </a>
-
-      <a class="idea" id="idea-science" href="https://github.com/lianjingfan4-cloud/science-lab/tree/main/ai-guided-science" target="_blank" rel="noopener">
-        <span class="k">08 · 科学计算</span>
-        <h3>AI 带我畅游科学</h3>
-        <p>FEniCS 有限元、十章量子力学数值实验、圆筒 / 翼型气动流场、DCD 喷管特征线法与权函数文献库。</p>
-        <span class="tag">GitHub ↗</span>
-      </a>
-
-      <a class="idea" id="idea-geoguess" href="https://github.com/lianjingfan4-cloud/writing-and-notes/tree/main/geoguess-handbook" target="_blank" rel="noopener">
-        <span class="k">09 · 地理手册</span>
-        <h3>GeoGuessr 全球辨识手册</h3>
-        <p>按大洲组织的地理辨识方法论（总览 + 各洲分册），另附 100 座世界城堡的图谱。</p>
-        <span class="tag">GitHub ↗</span>
-      </a>
-
-      <a class="idea" href="capsule.html">
-        <span class="k">11 · 长期</span>
-        <h3>时间胶囊</h3>
-        <p>写一段话，锁到某一天。在那之前只有倒计时。</p>
-        <span class="tag">封一颗 →</span>
-      </a>
-
-      <a class="idea" href="print-atlas.html">
-        <span class="k">12 · 纸</span>
-        <h3>打印版画册</h3>
-        <p>九幅画排成一本小册子，一页一幅，可以直接打印或存成 PDF。</p>
-        <span class="tag">打开 →</span>
-      </a>
-
       <div class="idea">
-        <span class="k">10 · 科研</span>
+        <span class="k">02 · 想做的 · 科研</span>
         <h3>Shared Star</h3>
         <p>面向上合组织青少年的航空航天教育平台。做过课程结构、交互原型和一批科普素材。</p>
-        <span class="tag pending">项目 · 部分素材未公开</span>
+        <span class="tag pending">部分素材未公开</span>
+      </div>
+
+      <div class="idea">
+        <span class="k">03 · 想做的 · 写作</span>
+        <h3>小说试读</h3>
+        <p>把《镜淵書》第一章排进写作页，后文压暗。不用跳去番茄，也能先读一段。</p>
+        <span class="tag pending">等你给试读文本</span>
+      </div>
+
+      <div class="idea">
+        <span class="k">04 · 提案 · 游戏</span>
+        <h3>句寻 · 寻章摘句</h3>
+        <p>从三百篇里摘一句，四选一猜它出自哪一篇。答对点亮那颗星，每天一题、连对天数记本地。</p>
+        <span class="tag pending">提案 · 还没做</span>
+      </div>
+
+      <div class="idea">
+        <span class="k">05 · 提案 · 索引</span>
+        <h3>页内词条链接</h3>
+        <p>读故事时，正文里的「母亲、摩托、玻璃、雨」自动变成索引词条的链接；点一下翻到那个词的原文摘句。</p>
+        <span class="tag pending">提案 · 还没做</span>
+      </div>
+
+      <div class="idea">
+        <span class="k">06 · 提案 · 索引</span>
+        <h3>主题阅读线</h3>
+        <p>在索引里点一个词，不只是看摘句，还能「沿这条线读 8 篇」：把命中的篇目排成一条路线，← → 一篇篇读完。</p>
+        <span class="tag pending">提案 · 还没做</span>
+      </div>
+
+      <div class="idea">
+        <span class="k">07 · 提案 · 星图</span>
+        <h3>读到哪里了</h3>
+        <p>星图记住你读过哪些星：已读变暖色、索引里标已读、还剩多少颗。只记在这台机器上。</p>
+        <span class="tag pending">提案 · 还没做</span>
+      </div>
+
+      <div class="idea">
+        <span class="k">08 · 提案 · 外观</span>
+        <h3>天光 · 按时辰换色</h3>
+        <p>按你那里的时辰换色：清晨宣纸、白天淡彩、黄昏铜、夜里午夜。比随机换色温柔一点。</p>
+        <span class="tag pending">提案 · 还没做</span>
+      </div>
+
+      <div class="idea">
+        <span class="k">09 · 提案 · 首页</span>
+        <h3>今日一页</h3>
+        <p>每天一根日期种子：一篇故事、一张照片、一联诗。当天不变，跨天翻新。</p>
+        <span class="tag pending">提案 · 还没做</span>
+      </div>
+
+      <div class="idea">
+        <span class="k">10 · 提案 · 年表</span>
+        <h3>人生地图 · 四站</h3>
+        <p>高密 → 上海 → 莫斯科 → 上海：四站各挂年表、照片、故事和一封信。</p>
+        <span class="tag pending">提案 · 还没做</span>
+      </div>
+
+      <div class="idea">
+        <span class="k">11 · 提案 · 房间</span>
+        <h3>房间平面图</h3>
+        <p>把 room.html 画成真的房间：点书桌去写作、点窗看天气、台灯管全站亮暗。</p>
+        <span class="tag pending">提案 · 还没做</span>
+      </div>
+
+      <div class="idea">
+        <span class="k">12 · 提案 · 写作</span>
+        <h3>同一件事的三个版本</h3>
+        <p>同一篇故事写三遍：原文 / 文言 / 英文，或者原文 / 一句话 / 一首诗。</p>
+        <span class="tag pending">提案 · 还没做</span>
+      </div>
+
+      <div class="idea">
+        <span class="k">13 · 提案 · 长期</span>
+        <h3>年度小结</h3>
+        <p>本地记（来过几次、读了哪些星、收藏了哪些画），年底或生日生成一张「这一年」。不收集、不上传。</p>
+        <span class="tag pending">提案 · 还没做</span>
+      </div>
+
+      <div class="idea">
+        <span class="k">14 · 提案 · 索引</span>
+        <h3>空白词条</h3>
+        <p>搜「雪」不该只是找不到：这三百篇里没下过雪，但别处下过——给三扇门，再送一场雪。</p>
+        <span class="tag pending">提案 · 还没做</span>
       </div>
     </div>
   </section>
 
   <footer class="footer">
     <span>© 2026 范连璟 · 创意</span>
-    <span class="f-c"><a class="door-link" href="room.html">房间</a><a href="index.html">← 回到主页</a></span>
+    <span class="f-c"><a class="door-link" href="room.html">房间</a><a href="projects.html">项目</a><a href="index.html">← 回到主页</a></span>
   </footer>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/scenes.js?vzn24di"></script>
-<script src="js/scene.js?vzn24di"></script>
-<script src="js/kernel.js?vzn24di"></script>
-<script src="js/panel.js?vzn24di"></script>
-<script src="js/nav.js?vzn24di"></script>
-<script src="js/i18n.js?vzn24di"></script>
-<script src="js/settings.js?vzn24di"></script>
-<script src="js/music.js?vzn24di"></script>
-<script src="js/fx.js?vzn24di"></script>
-<script src="js/main.js?vzn24di"></script>
-<script src="js/eggs.js?vzn24di"></script>
-<script src="js/audio.js?vzn24di"></script>
-<script src="js/polish.js?vzn24di"></script>
-<script src="js/fxkit.js?vzn24di"></script>
-<script src="js/eras.js?vzn24di"></script>
-<script>
-/* 从项目页深链过来的 #idea-xxx：字体/布局落定后，再对准那张卡一次 */
-(function () {
-  function jumpToHash() {
-    var h = location.hash;
-    if (!h || h.length < 2) return;
-    var el = document.getElementById(h.slice(1));
-    if (!el) return;
-    var y = el.getBoundingClientRect().top + window.scrollY - 96;
-    window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
-  }
-  window.addEventListener('load', function () { setTimeout(jumpToHash, 260); });
-  window.addEventListener('hashchange', jumpToHash);
-  document.addEventListener('langchange', function () { setTimeout(jumpToHash, 140); });
-})();
-</script>
+<script src="js/scenes.js?vzsuf3g"></script>
+<script src="js/scene.js?vzsuf3g"></script>
+<script src="js/kernel.js?vzsuf3g"></script>
+<script src="js/panel.js?vzsuf3g"></script>
+<script src="js/nav.js?vzsuf3g"></script>
+<script src="js/i18n.js?vzsuf3g"></script>
+<script src="js/settings.js?vzsuf3g"></script>
+<script src="js/music.js?vzsuf3g"></script>
+<script src="js/fx.js?vzsuf3g"></script>
+<script src="js/main.js?vzsuf3g"></script>
+<script src="js/eggs.js?vzsuf3g"></script>
+<script src="js/audio.js?vzsuf3g"></script>
+<script src="js/polish.js?vzsuf3g"></script>
+<script src="js/fxkit.js?vzsuf3g"></script>
+<script src="js/eras.js?vzsuf3g"></script>
 </body>
 </html>
