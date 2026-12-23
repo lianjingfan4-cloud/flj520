@@ -11,11 +11,10 @@
     { zh: '履历', en: 'LEDGER', href: 'index.html#record' },
     { zh: '画册', en: 'ATLAS', href: 'atlas.html' },
     { zh: '拾趣', en: 'TRIFLES', href: 'works.html' },
-    { zh: '创意', en: 'IDEAS', href: 'ideas.html' },
     { zh: '项目', en: 'PROJECTS', href: 'projects.html' },
+    { zh: '创意', en: 'IDEAS', href: 'ideas.html' },
     { zh: '写作', en: 'WRITINGS', href: 'writing.html' },
     { zh: '故事', en: 'STORIES', href: 'stories.html' },
-    { zh: '索引', en: 'INDEX', href: 'lexicon.html' },
     { zh: '图寻', en: 'GEO', href: 'guess.html' },
     { zh: '玩', en: 'PLAY', href: 'play.html' },
     { zh: '联系', en: 'PARLEY', href: 'index.html#contact' }
@@ -37,11 +36,9 @@
   function putIndexLink() {
     const foot = document.querySelector('.footer .f-c');
     if (!foot || foot.querySelector('.idx-link')) return;
-    const here = (location.pathname.split('/').pop() || '').toLowerCase();
-    if (here === 'lexicon.html') return;
     const a = document.createElement('a');
     a.className = 'idx-link';
-    a.href = 'lexicon.html';
+    a.href = 'stories.html#index';
     a.textContent = lang() === 'en' ? 'INDEX' : '索引';
     foot.insertBefore(a, foot.firstChild);
   }

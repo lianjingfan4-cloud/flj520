@@ -13,7 +13,7 @@
     /* ---------------------------------------------------------- */
     {
       id: 'sky', title: '夜空', en: 'Night Sky', tone: '背景', hidden: true,
-      note: '首页的背景。只有星、极光和一道很远的山脊。',
+      note: '这是首页背后那幅画，只有星星、极光和一道很远的山脊。',
       svg: `<svg viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <linearGradient id="sk-a" x1="0" y1="0" x2="1" y2="0.6">
@@ -56,8 +56,8 @@
 
     /* ---------------------------------------------------------- */
     {
-      id: 'peaks', title: '柏树', en: 'Cypresses', tone: '梵高 · 1889', photo: 'assets/art/m437980.jpg', year: 1889, whisper: '这些树看起来像在往上烧。', pal: 'moss-noir',
-      note: '雪线以上没有信号，只有风和光。我想去那儿站一会儿。',
+      id: 'peaks', title: '柏树', en: 'Cypresses', tone: '梵高 · 1889', photo: 'assets/art/m437980.jpg', year: 1889, whisper: '这些树看久了，像在慢慢往上烧。', pal: 'moss-noir',
+      note: '梵高画的柏树像在往上烧。我老觉得，雪线以上没有信号的地方，长的就是这样的树。',
       svg: `<svg viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <linearGradient id="pk-a" x1="0" y1="0" x2="1" y2="0.5">
@@ -121,8 +121,8 @@
 
     /* ---------------------------------------------------------- */
     {
-      id: 'eye', title: '自画像', en: 'Self-Portrait', tone: '梵高 · 1887', photo: 'assets/art/m436532.jpg', year: 1887, whisper: '他画自己的时候，比画麦田还狠。', pal: 'copper',
-      note: '我的眼睛是棕色的。但如果可以选，我想是红的、蓝的、紫的 —— 绿的就不必了。',
+      id: 'eye', title: '自画像', en: 'Self-Portrait', tone: '梵高 · 1887', photo: 'assets/art/m436532.jpg', year: 1887, whisper: '他画自己的时候，下手比画麦田还重。', pal: 'copper',
+      note: '我的眼睛是棕色的。要是能自己挑，我想试试红的、蓝的，或者紫的；绿的就算了。',
       svg: `<svg viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <radialGradient id="ey-i" cx="0.42" cy="0.34" r="0.78">
@@ -165,8 +165,8 @@
 
     /* ---------------------------------------------------------- */
     {
-      id: 'soviet', title: '苏格拉底之死', en: 'The Death of Socrates', tone: '大卫 · 1787', photo: 'assets/art/m436105.jpg', year: 1787, whisper: '死之前，他还在跟人辩论。', pal: 'graphite',
-      note: '那些老的苏联海报有一种蛮不讲理的力量：一块红、一个星、一条斜线，就够了。',
+      id: 'soviet', title: '苏格拉底之死', en: 'The Death of Socrates', tone: '大卫 · 1787', photo: 'assets/art/m436105.jpg', year: 1787, whisper: '都到那份上了，他还在跟人辩论。', pal: 'graphite',
+      note: '我挺喜欢老苏联海报的直脾气：一块红、一颗星、一条斜线，就够人看半天。',
       svg: `<svg viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <linearGradient id="sv-beam" x1="0" y1="1" x2="1" y2="0">
@@ -211,8 +211,8 @@
 
     /* ---------------------------------------------------------- */
     {
-      id: 'wave', title: '神奈川冲浪里', en: 'The Great Wave', tone: '葛饰北斋 · 1831', photo: 'assets/art/m45434.jpg', year: 1831, whisper: '浪要落下来了，船上的人还在划。', pal: 'indigo',
-      note: '浮世绘里的浪不是水，是一口气提起来又砸下去的东西。',
+      id: 'wave', title: '神奈川冲浪里', en: 'The Great Wave', tone: '葛饰北斋 · 1831', photo: 'assets/art/m45434.jpg', year: 1831, whisper: '浪眼看要落下来，船上的人还在划。', pal: 'indigo',
+      note: '看久了，这排浪像一口气提起来，悬在半空还没落下。船上的人已经伏得很低了。',
       svg: `<svg viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <linearGradient id="wv-body" x1="0" y1="1" x2="0.3" y2="0">
@@ -254,8 +254,8 @@
 
     /* ---------------------------------------------------------- */
     {
-      id: 'ink', title: '亚里士多德', en: 'Aristotle', tone: '伦勃朗 · 1653', photo: 'assets/art/m437394.jpg', year: 1653, whisper: '他摸的不是石头，是一个人。', pal: 'ochre',
-      note: '水墨最好的地方是留白 —— 没画的地方，才是我要说的话。',
+      id: 'ink', title: '亚里士多德', en: 'Aristotle', tone: '伦勃朗 · 1653', photo: 'assets/art/m437394.jpg', year: 1653, whisper: '他手底下摸着的，是荷马。', pal: 'ochre',
+      note: '光只照在他的脸和手上，其余的都沉在暗里。我猜他正在想一个很久以前的人。',
       svg: `<svg viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <filter id="ik-rough" x="-15%" y="-15%" width="130%" height="130%">
@@ -301,8 +301,8 @@
 
     /* ---------------------------------------------------------- */
     {
-      id: 'room', title: '倒水的女人', en: 'Young Woman with a Water Pitcher', tone: '维米尔 · 1664', photo: 'assets/art/m437881.jpg', year: 1664, whisper: '光从左边来，屋子就会安静。', pal: 'xuan',
-      note: '一个人的房间，就是他没说完的那部分自己。',
+      id: 'room', title: '倒水的女人', en: 'Young Woman with a Water Pitcher', tone: '维米尔 · 1664', photo: 'assets/art/m437881.jpg', year: 1664, whisper: '光从左边来，屋子就安静了。', pal: 'xuan',
+      note: '她只是站在窗边倒水，整间屋子就静下来了。我总觉得，维米尔把光留得刚刚好。',
       svg: `<svg viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <radialGradient id="rm-lamp">
@@ -355,8 +355,8 @@
     },
     /* ---------------------------------------------------------- */
     {
-      id: 'still', title: '鸢尾花', en: 'Irises', tone: '梵高 · 1890', photo: 'assets/art/m436528.jpg', year: 1890, whisper: '花是刚剪的，叶子还立着。', pal: 'celadon',
-      note: '花剪下来就不长了，但它在你桌上还能好看一个礼拜。',
+      id: 'still', title: '鸢尾花', en: 'Irises', tone: '梵高 · 1890', photo: 'assets/art/m436528.jpg', year: 1890, whisper: '花是刚剪的，叶子还直直地立着。', pal: 'celadon',
+      note: '花剪下来就不长了，插在瓶里，还能替你好看一个礼拜。',
       svg: `<svg viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <linearGradient id="sl-vase" x1="0" y1="0" x2="1" y2="1">
@@ -396,8 +396,8 @@
 
     /* ---------------------------------------------------------- */
     {
-      id: 'figure', title: '舞蹈课', en: 'The Dance Class', tone: '德加 · 1874', photo: 'assets/art/m438817.jpg', year: 1874, whisper: '排练的时候，没人看她们。', pal: 'dust-rose',
-      note: '一笔画到底。画完才发现，人原来是一根很长的线。',
+      id: 'figure', title: '舞蹈课', en: 'The Dance Class', tone: '德加 · 1874', photo: 'assets/art/m438817.jpg', year: 1874, whisper: '排练的时候，其实谁也没闲着。', pal: 'dust-rose',
+      note: '一屋子白纱裙，有的在转圈，有的站在后头等。老师拄着拐杖，站在最右边看。',
       svg: `<svg viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <ellipse cx="300" cy="420" rx="200" ry="270" fill="var(--a1)" opacity=".07"/>
   <circle cx="300" cy="168" r="42" fill="var(--bg)" stroke="var(--fg)" stroke-width="2.6" opacity=".95"/>
@@ -421,8 +421,8 @@
 
     /* ---------------------------------------------------------- */
     {
-      id: 'stars', title: '麦田与柏树', en: 'Wheat Field with Cypresses', tone: '梵高 · 1889', photo: 'assets/art/m436535.jpg', year: 1889, whisper: '天空在转，树却一动不动。', pal: 'royal',
-      note: '抬头看久了会发现，星星之间是人自己连的线。',
+      id: 'stars', title: '麦田与柏树', en: 'Wheat Field with Cypresses', tone: '梵高 · 1889', photo: 'assets/art/m436535.jpg', year: 1889, whisper: '云在转，麦子在晃，只有柏树一动不动。', pal: 'royal',
+      note: '云在头顶卷成一圈一圈，麦子跟着风走。只有那几棵柏树，站得笔直。',
       svg: `<svg viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <circle cx="300" cy="380" r="250" fill="none" stroke="var(--fg)" stroke-width="1" opacity=".12" stroke-dasharray="3 9"/>
   <circle cx="300" cy="380" r="180" fill="none" stroke="var(--fg)" stroke-width="1" opacity=".09" stroke-dasharray="2 7"/>

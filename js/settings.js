@@ -10,21 +10,21 @@
   const KEY = 'nova-settings-v1';
 
   const ITEMS = [
-    { id: 'scene',  name: '背景画',   desc: '每页那一大幅风景', on: true },
-    { id: 'random', name: '每次换一张', desc: '打开始随机挑一张背景', on: true },
-    { id: 'grain',  name: '颗粒感',   desc: '胶片一样的噪点', on: true },
-    { id: 'fog',    name: '鼠标云雾', desc: '跟着鼠标拖的雾', on: true },
-    { id: 'dust',   name: '漂浮粒子', desc: '空气里的尘', on: true },
-    { id: 'cursor', name: '自定义光标', desc: '换成小圆点', on: true },
-    { id: 'motion', name: '动效',     desc: '视差和浮动', on: true },
-    { id: 'photos', name: '照片墙',   desc: '画册里你自己那一面墙', on: true },
-    { id: 'autoPalette', name: '自动换色', desc: '每 60 秒换一套颜色和背景', on: true },
-    { id: 'nowCard', name: '现在的我', desc: '右下角那张小卡', on: false },
-    { id: 'contours', name: '等高线', desc: '背景里极淡的地形线', on: true },
-    { id: 'altRuler', name: '海拔尺', desc: '右边那根 0–100 km 的尺', on: true },
-    { id: 'sfx', name: '点击声', desc: '很轻的一下', on: true },
-    { id: 'snowsound', name: '雪的声音', desc: '合成的风雪底噪', on: false },
-    { id: 'presence', name: '在场证明', desc: '莫斯科的天气、时差、第几次来', on: true }
+    { id: 'scene',  name: '背景画',   desc: '每一页背后铺着的那张风景照。', on: true },
+    { id: 'random', name: '每次换一张', desc: '每次打开页面时，随机挑一张背景。', on: true },
+    { id: 'grain',  name: '颗粒感',   desc: '给页面蒙上一层像老胶片那样的细噪点。', on: true },
+    { id: 'fog',    name: '鼠标云雾', desc: '鼠标移动时，会带出一小片跟着走的雾。', on: true },
+    { id: 'dust',   name: '漂浮粒子', desc: '让画面里飘着些很轻的尘埃。', on: true },
+    { id: 'cursor', name: '自定义光标', desc: '把鼠标箭头换成一颗小圆点。', on: true },
+    { id: 'motion', name: '动效',     desc: '页面里那些缓慢的视差和浮动效果。', on: true },
+    { id: 'photos', name: '照片墙',   desc: '画册里留给你自己的那面照片墙。', on: true },
+    { id: 'autoPalette', name: '自动换色', desc: '每隔一分钟，自动换一套颜色和背景。', on: true },
+    { id: 'nowCard', name: '现在的我', desc: '右下角那张小卡，记着天气和在听什么。', on: false },
+    { id: 'contours', name: '等高线', desc: '背景上画着很淡的地形线。', on: true },
+    { id: 'altRuler', name: '海拔尺', desc: '页面右边那根从 0 到 100 km 的尺子。', on: true },
+    { id: 'sfx', name: '点击声', desc: '每次点击时，会有一声很轻的嗒。', on: true },
+    { id: 'snowsound', name: '雪的声音', desc: '用合成声做出来的一层风雪底噪。', on: false },
+    { id: 'presence', name: '在场证明', desc: '首页那句小字：莫斯科的天气、时差，还有你是第几次来。', on: true }
   ];
 
   const CLASS = {
@@ -77,7 +77,7 @@
     panel.id = 'settingsPanel';
     panel.setAttribute('aria-hidden', 'true');
     panel.innerHTML =
-      '<div class="sp-head"><span>设置</span><em>随时开，随时关</em></div>' +
+      '<div class="sp-head"><span>设置</span><em>开或关都随你，选好就会记下来。</em></div>' +
       '<div class="sp-list">' +
       ITEMS.map(function (it) {
         return '<button class="sp-row" type="button" data-id="' + it.id + '" role="switch" aria-checked="true">' +

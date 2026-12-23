@@ -16,7 +16,7 @@
   const FAMILIES = [
     {
       id: 'vivid', name: '霓彩', en: 'Vivid', mode: 'dark',
-      blurb: '高饱和、带电。像深夜里一场不肯停的烟火 —— 冲，亮，敢撞色。',
+      blurb: '这些颜色饱和度很高，亮得有点带电，放在一起会有些冲，像深夜里一场还没放完的烟火。',
       blurbEn: 'Saturated and charged: a firework that refuseth to end. Loud, bright, and glad to clash.',
       palettes: [
         { id: 'aurora',   name: '极光',   en: 'Aurora',    bg: '#05060f', fg: '#eaf2ff', a1: '#6ff3ff', a2: '#a98bff', a3: '#ff5fc8' },
@@ -35,7 +35,7 @@
     },
     {
       id: 'morandi', name: '莫兰迪', en: 'Morandi', mode: 'light',
-      blurb: '所有颜色里都掺了一点灰，像被时间和光磨过一遍。安静，克制，久看不累。',
+      blurb: '每个颜色里都掺了一点灰，像被时间和光慢慢磨过一遍。看着安静，不抢眼，久了眼睛也不容易累。',
       blurbEn: 'Every hue beareth a little grey, as though worn by time and light. Quiet, sober, not wearying.',
       palettes: [
         { id: 'mist-sage',  name: '雾苔',   en: 'Mist Sage',   bg: '#e8e9e3', fg: '#2e332f', a1: '#8ea58d', a2: '#b6a894', a3: '#6d8279' },
@@ -54,7 +54,7 @@
     },
     {
       id: 'pastel', name: '淡彩', en: 'Pastel', mode: 'light',
-      blurb: '几乎是白纸，只在上头轻轻染了一层。轻盈，透气，像刚洗过的晴天。',
+      blurb: '底色几乎是白的，只在上头轻轻染了一层颜色，很淡，看着也轻，像雨后刚放晴的天。',
       blurbEn: 'Almost bare paper, stained but lightly. Airy and clean as a washed sky.',
       palettes: [
         { id: 'peach',    name: '蜜桃',   en: 'Peach',    bg: '#fdf5f0', fg: '#4a3730', a1: '#f0a487', a2: '#f3c9a8', a3: '#c98f7e' },
@@ -73,7 +73,7 @@
     },
     {
       id: 'oriental', name: '东方', en: 'Oriental', mode: 'light',
-      blurb: '宣纸、松烟、朱砂、青瓷。不是复古，是把老的颜色重新用一遍。',
+      blurb: '宣纸、松烟、朱砂、青瓷，名字和颜色都是旧的。我把它们重新配了一遍，放在今天的页面上，看着倒也很妥帖。',
       blurbEn: 'Rice paper, pine soot, cinnabar, celadon. Not a revival, but old colours spent anew.',
       palettes: [
         { id: 'xuan',      name: '宣纸', en: 'Xuan Paper', bg: '#efe7d9', fg: '#16130f', a1: '#c03a24', a2: '#2f4b46', a3: '#8b7f68' },
@@ -92,7 +92,7 @@
     },
     {
       id: 'nocturne', name: '暗夜', en: 'Nocturne', mode: 'dark',
-      blurb: '黑底上的宝石色。不喧哗，但很贵 —— 适合深夜一个人安静地看。',
+      blurb: '黑色底上放着几种像宝石一样的颜色，不吵，细看又觉得有些贵气。深夜一个人开着，安安静静的正好。',
       blurbEn: 'Jewels upon black. No clamour, but costly — for one soul reading late.',
       palettes: [
         { id: 'midnight',  name: '午夜', en: 'Midnight',  bg: '#05070f', fg: '#e6ecff', a1: '#4b6bff', a2: '#6f8cff', a3: '#b9c7ff' },
@@ -115,16 +115,16 @@
      二、风格数据（字体 / 形状 / 质感 / 粒子运动）
      ============================================================ */
   const STYLES = [
-    { id: 'minimal',   name: '极简', en: 'Minimal',   hint: '无衬线 · 干净', particles: { motion: 'drift', size: 1.5, count: 60 } },
-    { id: 'print',     name: '印刷', en: 'Print',     hint: '宋体 · 纸感 · 网点', particles: { motion: 'drift', size: 1.2, count: 40 } },
-    { id: 'cinematic', name: '电影', en: 'Cinematic', hint: '细宋 + 斜体 · 宽字距', particles: { motion: 'rise', size: 2.2, count: 55 } },
-    { id: 'cyber',     name: '赛博', en: 'Cyber',     hint: '等宽 · 大写 · 硬边', particles: { motion: 'drift', size: 1.5, count: 80 } },
-    { id: 'soft',      name: '柔和', en: 'Soft',      hint: '卡通圆体 · 大圆角', particles: { motion: 'fall', size: 3.6, count: 44 } },
-    { id: 'ocean',     name: '深海', en: 'Ocean',     hint: '细无衬线 · 字距很开', particles: { motion: 'rise', size: 2.0, count: 64 } },
-    { id: 'glass',     name: '玻璃', en: 'Glass',     hint: '粗无衬线 · 毛玻璃', particles: { motion: 'drift', size: 1.1, count: 40 } },
-    { id: 'poster',    name: '海报', en: 'Poster',    hint: '超粗黑体 · 全大写', particles: { motion: 'rise', size: 2.4, count: 46 } },
-    { id: 'ink',       name: '书法', en: 'Calligraphy', hint: '毛笔字 · 印章边', particles: { motion: 'drift', size: 1.8, count: 46 } },
-    { id: 'hand',      name: '手写', en: 'Handwriting', hint: '钢笔字 · 草稿纸', particles: { motion: 'drift', size: 1.6, count: 42 } }
+    { id: 'minimal',   name: '极简', en: 'Minimal',   hint: '干净的无衬线字', particles: { motion: 'drift', size: 1.5, count: 60 } },
+    { id: 'print',     name: '印刷', en: 'Print',     hint: '宋体字，带纸感和网点', particles: { motion: 'drift', size: 1.2, count: 40 } },
+    { id: 'cinematic', name: '电影', en: 'Cinematic', hint: '细宋斜体，字距很宽', particles: { motion: 'rise', size: 2.2, count: 55 } },
+    { id: 'cyber',     name: '赛博', en: 'Cyber',     hint: '等宽大写字，边角硬朗', particles: { motion: 'drift', size: 1.5, count: 80 } },
+    { id: 'soft',      name: '柔和', en: 'Soft',      hint: '圆润的卡通字和大圆角', particles: { motion: 'fall', size: 3.6, count: 44 } },
+    { id: 'ocean',     name: '深海', en: 'Ocean',     hint: '细无衬线字，字距很开', particles: { motion: 'rise', size: 2.0, count: 64 } },
+    { id: 'glass',     name: '玻璃', en: 'Glass',     hint: '粗无衬线，配毛玻璃', particles: { motion: 'drift', size: 1.1, count: 40 } },
+    { id: 'poster',    name: '海报', en: 'Poster',    hint: '超粗黑体，全部大写', particles: { motion: 'rise', size: 2.4, count: 46 } },
+    { id: 'ink',       name: '书法', en: 'Calligraphy', hint: '毛笔字，带一点印章边', particles: { motion: 'drift', size: 1.8, count: 46 } },
+    { id: 'hand',      name: '手写', en: 'Handwriting', hint: '像钢笔写在草稿纸上', particles: { motion: 'drift', size: 1.6, count: 42 } }
   ];
 
   const DEFAULT_PALETTE = 'aurora';
@@ -411,7 +411,7 @@
       setTimeout(function () {
         const t = document.getElementById('toast');
         if (!t) return;
-        t.textContent = '夜深了，我把它调暗了一点';
+        t.textContent = '夜深了，我把页面调暗了一点，免得晃眼。';
         t.classList.add('show');
         setTimeout(function () { t.classList.remove('show'); }, 2600);
       }, 1800);
@@ -427,16 +427,16 @@
   /* ---------- 界面文字跟着语言走 ----------
      数据里每个色系/颜色/风格本来就有 en，面板没必要永远说中文。 */
   const HINT_EN = {
-    '无衬线 · 干净': 'Grotesque · clean',
-    '宋体 · 纸感 · 网点': 'Song serif · paper · halftone',
-    '细宋 + 斜体 · 宽字距': 'Thin serif & italic · wide tracking',
-    '等宽 · 大写 · 硬边': 'Monospace · capitals · hard edges',
-    '卡通圆体 · 大圆角': 'Rounded cartoon · generous radii',
-    '细无衬线 · 字距很开': 'Light grotesque · loose tracking',
-    '粗无衬线 · 毛玻璃': 'Heavy grotesque · frosted glass',
-    '超粗黑体 · 全大写': 'Black weight · all caps',
-    '毛笔字 · 印章边': 'Brush · seal edge',
-    '钢笔字 · 草稿纸': 'Pen · drafting paper'
+    '干净的无衬线字': 'Grotesque · clean',
+    '宋体字，带纸感和网点': 'Song serif · paper · halftone',
+    '细宋斜体，字距很宽': 'Thin serif & italic · wide tracking',
+    '等宽大写字，边角硬朗': 'Monospace · capitals · hard edges',
+    '圆润的卡通字和大圆角': 'Rounded cartoon · generous radii',
+    '细无衬线字，字距很开': 'Light grotesque · loose tracking',
+    '粗无衬线，配毛玻璃': 'Heavy grotesque · frosted glass',
+    '超粗黑体，全部大写': 'Black weight · all caps',
+    '毛笔字，带一点印章边': 'Brush · seal edge',
+    '像钢笔写在草稿纸上': 'Pen · drafting paper'
   };
   function isEn() {
     return document.documentElement.getAttribute('lang') === 'en';

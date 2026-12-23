@@ -30,18 +30,18 @@
   };
 
   const TERM_NOTES = {
-    '山': '越高越安静，风也越大。',
-    '极光': '在莫斯科见过一次，绿得像有人在天空里划了一刀。',
-    '苏联': '海报、印刷体、混凝土 —— 一种很硬的审美。',
-    '莫斯科': '2025.3–2026.7，我在那儿读书。',
-    '雪': '落在窗台上不化，这是我对莫斯科的第一印象。',
-    '星星': '深夜是我的白天。',
-    '星空': '抬头看，别说话。',
-    '海': '在青岛看过一次大雾里的海。',
-    '走廊': '宿舍走廊的灯是声控的。',
-    '高密': '一望无际的平地，站上去能看见很远的天。',
-    '上海': '现在的城市，湿冷。',
-    '书': '不读书会的，写不出东西来。'
+    '山': '越往高处走，人声越少，风倒是一阵比一阵大。',
+    '极光': '在莫斯科见过一次，绿光从天上慢慢铺开，看久了有点不真实。',
+    '苏联': '海报、印刷体和混凝土楼房，看久了会觉得它们都带着一股很硬的劲儿。',
+    '莫斯科': '2025 年 3 月到 2026 年 7 月，我在那儿读书。',
+    '雪': '雪落在窗台上，好久都没有化。这是我到莫斯科后的第一印象。',
+    '星星': '我常常在深夜里还醒着，那时候反而觉得比白天清醒。',
+    '星空': '站在星空底下，人会不自觉地安静下来，连话也少了。',
+    '海': '在青岛看过一次大雾里的海，白茫茫的一片，只听得见浪声。',
+    '走廊': '宿舍走廊的灯是声控的，晚上走过去，得先出点声音它才亮。',
+    '高密': '高密是一望无际的平地，站在那儿，能看见很远很远的天。',
+    '上海': '现在住在上海，这儿的冬天是湿冷的，空气里总像带着水汽。',
+    '书': '多读些书，写的时候才有东西可拿。要是一点都不读，我大概写不出什么来。'
   };
 
   let bubble = null;
@@ -159,7 +159,7 @@
       const q = e.target.closest && e.target.closest('[data-qr]');
       if (!q) return;
       e.preventDefault();
-      openPhoto(q.dataset.qr, '微信 · 扫码加我');
+      openPhoto(q.dataset.qr, '微信二维码，扫一下就能加我。');
     });
   }
 
@@ -211,7 +211,7 @@
         const d = Math.abs(a.x - lastX) + Math.abs(a.y - lastY) + Math.abs(a.z - lastZ);
         if (d > 34) {
           window.LookKit.cyclePalette(1);
-          if (window.toast) window.toast('摇一摇，换了一种光');
+          if (window.toast) window.toast('你摇了摇手机，我顺手给你换了一套颜色。');
         }
       }
       lastX = a.x; lastY = a.y; lastZ = a.z;
@@ -257,7 +257,7 @@
         localStorage.setItem('nova-lock-theme', locked ? '1' : '0');
       } catch (e) { }
       if (auto) apply();
-      return auto ? '已跟随系统' : '已锁死当前外观';
+      return auto ? '现在会跟着系统的深浅色一起变。' : '现在固定用这套外观，不再跟着系统换了。';
     };
 
     if (auto) apply();
@@ -336,7 +336,7 @@
     }
     const url = safeDataURL(c);
     box.innerHTML = '<div class="sb-in"><img src="' + url + '" alt="分享卡" style="width:min(300px,70vw);height:auto" />' +
-      '<p>存下来，发给别人。</p>' +
+      '<p>存下来，想给谁看的时候再发给谁。</p>' +
       '<a class="g-btn" download="fanlianjing-card.png" href="' + url + '">保存这张卡</a>' +
       '<button class="g-btn" type="button" onclick="document.getElementById(\'shareBox\').classList.remove(\'on\')">收起来</button></div>';
     box.classList.add('on');

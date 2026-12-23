@@ -4,16 +4,17 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>瀚海撷星 · 小碗的小故事</title>
-<meta name="description" content="小碗的小故事：幼儿园与小学，2004—2016，高密，三百篇。" />
+<meta name="description" content="瀚海撷星 · 小碗的小故事：写的是 2004 到 2016 年在高密读幼儿园和小学的那些事，一共三百篇，一篇只讲一件，编成一张可以点的星图。" />
 <meta name="color-scheme" content="dark light" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<script src="js/look.js?vzsuf3g"></script>
-<link rel="stylesheet" href="css/style.css?vzsuf3g" />
-<link rel="stylesheet" href="css/main.css?vzsuf3g" />
-<link rel="stylesheet" href="css/pages.css?vzsuf3g" />
-<link rel="stylesheet" href="css/fx.css?vzsuf3g" />
+<script src="js/look.js?v09wt2i"></script>
+<link rel="stylesheet" href="css/style.css?v09wt2i" />
+<link rel="stylesheet" href="css/main.css?v09wt2i" />
+<link rel="stylesheet" href="css/pages.css?v09wt2i" />
+<link rel="stylesheet" href="css/lexicon.css?v09wt2i" />
+<link rel="stylesheet" href="css/fx.css?v09wt2i" />
 <script>document.documentElement.classList.add('js');</script>
 <style>
   .st-wrap { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: clamp(84px,8vw,110px) clamp(14px,3.4vw,28px) 60px; }
@@ -88,6 +89,65 @@
   }
   .st-item:hover { border-color: var(--a1); color: var(--fg); background: color-mix(in srgb, var(--a1) 6%, transparent); }
   .st-item b { display: block; font-weight: 400; font-size: 13.5px; color: var(--fg); margin-bottom: 3px; }
+
+  /* ---------- 新版：天空更沉浸，抽一颗有流星盘桓，题目缩成流动的小河 ---------- */
+  .st-sky { aspect-ratio: 16 / 10; box-shadow: inset 0 0 90px rgba(0, 0, 0, .42); }
+  .st-sky::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(130% 100% at 50% 0%, transparent 56%, color-mix(in srgb, var(--bg) 68%, transparent));
+  }
+  .st-sky canvas { position: relative; z-index: 1; }
+  .st-panel .st-kicker { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .st-readtime { color: var(--fg-faint); opacity: .7; }
+  .st-draw { position: relative; min-width: 108px; justify-content: center; transition: transform .3s var(--ease-out), box-shadow .3s var(--ease), opacity .25s; }
+  .st-draw.busy { opacity: .72; cursor: progress; pointer-events: none; }
+  .st-draw.busy::after {
+    content: ""; width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--on-accent) 35%, transparent);
+    border-top-color: var(--on-accent); animation: stSpin .7s linear infinite;
+  }
+  @keyframes stSpin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .st-draw.busy::after { display: none; } }
+
+  .st-listcap {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px 18px; flex-wrap: wrap;
+    margin-top: clamp(30px, 4.4vw, 48px); padding-top: 15px; border-top: 1px solid var(--line);
+    font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .16em; color: var(--fg-faint); text-transform: uppercase;
+  }
+  .st-listcap span:last-child { opacity: .65; letter-spacing: .1em; }
+  .st-marquee { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+  .st-mq-row {
+    position: relative; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .st-mq-track { display: flex; width: max-content; animation: stMq var(--dur, 60s) linear infinite; will-change: transform; }
+  .st-mq-row.rev .st-mq-track { animation-direction: reverse; }
+  .st-mq-row:hover .st-mq-track, .st-mq-row:focus-within .st-mq-track { animation-play-state: paused; }
+  @keyframes stMq { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+  .st-mq-set { display: inline-flex; align-items: center; gap: 7px; padding-right: 7px; flex: 0 0 auto; }
+  .st-pill {
+    flex: 0 0 auto; display: inline-flex; align-items: baseline; gap: 5px; padding: 5px 11px 6px;
+    border-radius: 999px; border: 1px solid color-mix(in srgb, var(--fg) 9%, transparent);
+    background: color-mix(in srgb, var(--fg) 1.8%, transparent); color: var(--fg-dim);
+    font-family: var(--font-song); font-size: 12px; line-height: 1.2; letter-spacing: .02em; white-space: nowrap;
+    cursor: pointer; transition: color .25s, border-color .25s, background-color .25s;
+  }
+  .st-pill i { font-style: normal; font-family: var(--font-mono); font-size: 7.5px; color: var(--fg-faint); letter-spacing: .04em; }
+  .st-pill:hover, .st-pill.on { color: var(--fg); border-color: color-mix(in srgb, var(--a1) 58%, transparent); background: color-mix(in srgb, var(--a1) 9%, transparent); }
+  .st-pill.on i { color: var(--a1-t); }
+  .st-hits { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+  .st-hits .st-pill { font-size: 12.5px; padding: 7px 13px; }
+  @media (max-width: 640px) {
+    .st-mq-row { gap: 0; }
+    .st-pill { font-size: 11.5px; padding: 4px 9px 5px; }
+    .st-mq-row:nth-child(n+7) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .st-mq-track { animation: none; }
+    .st-mq-row { overflow-x: auto; -webkit-mask-image: none; mask-image: none; padding-bottom: 3px; }
+    .st-mq-set + .st-mq-set { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -108,35 +168,60 @@
 <main class="st-wrap">
   <div class="st-head">
     <div>
-      <p class="kicker">故事 · 瀚海撷星</p>
-      <h1>从海里<em>捞一颗星</em></h1>
-      <p class="st-sub">幼儿园与小学，2004—2016，高密。编号 001—300，一篇一件事，各自起落，可以单独读。<br />
-        凡例：文中同学、老师一律用姓名拼音首字母代称；地名、校名、店名照旧。</p>
+      <p class="kicker">小碗的小故事 · 瀚海撷星</p>
+      <h1>小时候的事，我<em>都挂在了这儿</em></h1>
+      <p class="st-sub">这三百篇写的是我小时候的事，从幼儿园到小学，2004 到 2016 年，都在高密。编号从 001 排到 300，一篇只讲一件事；有的我自己记得，有的后来听大人讲起，从哪一篇读起都行。<br />
+        凡例：文里的同学和老师，一律用姓名拼音首字母代称；地名、校名、店名照旧。</p>
     </div>
     <div class="st-head-r">
       <p class="st-count" id="stCount">— 颗星</p>
-      <a class="st-index" href="lexicon.html">一个人的索引 →</a>
+      <a class="st-index" href="#index">一个人的索引 ↓</a>
     </div>
   </div>
 
   <div class="st-bar">
     <button class="st-draw" id="drawBtn" type="button">抽一颗 ✦</button>
-    <input class="st-search" id="search" type="search" placeholder="找一句话、一个词…" />
-    <button class="st-aux" id="tourBtn" type="button">巡游</button>
+    <input class="st-search" id="search" type="search" placeholder="想找哪句话，或者哪个词？" />
     <button class="st-aux" id="mapBtn" type="button">存一张星图</button>
-    <div class="st-tags" id="tagBar"></div>
   </div>
 
   <div class="st-stage">
     <div class="st-sky"><canvas id="sky"></canvas></div>
     <aside class="st-panel" id="panel">
-      <p class="st-kicker">还没有选中</p>
-      <p class="st-empty">点星链上的任意一颗星，或者按「抽一颗」。<br /><br />鼠标划过星链，会有微光跟过去 —— 那是我在写的时候心里那点光。</p>
+      <p class="st-kicker">还没选中哪一颗</p>
+      <p class="st-empty">点星图上的任意一颗，它就会亮起来，这里会换成那一篇。拿不定主意的话，就点「抽一颗」：会有一颗流星在星图里转上几圈，然后替你落在一颗星上。<br /><br />在搜索框里打几个字，对不上的星会暗下去；把字删掉，它们就又亮回来了。</p>
     </aside>
   </div>
-  <p class="st-legend">连线 = 同一簇的故事（吃的、老屋、钱、学校…）；星越大 = 这篇越长。</p>
+  <p class="st-legend">连线牵着的是同一簇的故事（吃的、老屋、钱、学校、物件、母亲）；星越大，这一篇越长。<br />下面几行是收着全部三百篇题目的星河；再往下，还附了一份一个人的索引，想按词找旧事，可以从那儿翻。</p>
 
-  <div class="st-list" id="list"></div>
+  <div class="st-listcap"><span>全部三百篇 · 题目像一条河</span><span>点一下题目，上面就翻开那一篇</span></div>
+  <div class="st-marquee" id="list" aria-label="全部故事题目"></div>
+
+  <!-- ============ 一个人的索引（从单独的 lexicon.html 并进来的一节） ============ -->
+  <section class="lx lx-embed" id="index" aria-label="一个人的索引">
+    <div class="lx-wrap" id="lxApp">
+      <div data-no-i18n>
+        <div id="lxHero"></div>
+        <div class="lx-toolslot">
+          <div class="lx-tools" id="lxTools" role="search">
+            <div class="lx-toolsrow">
+              <label class="lx-search">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.2" stroke="currentColor" stroke-width="1.5"/><path d="M15.6 15.6 20 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <input id="lxQ" type="search" autocomplete="off" spellcheck="false" placeholder="在词条里查：母亲、摩托、玻璃、雨…" aria-label="在词条里查一个词" />
+                <button class="lx-clear" id="lxClear" type="button" aria-label="清空">✕</button>
+              </label>
+              <button class="lx-rand" id="lxRand" type="button">随便翻一个 ✦</button>
+            </div>
+            <div class="lx-chips" id="lxChips" role="tablist" aria-label="按类看"></div>
+          </div>
+        </div>
+        <div class="lx-cols">
+          <aside class="lx-rail" id="lxRail" aria-label="按类看"></aside>
+          <div class="lx-main" id="lxBody"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <footer class="footer" style="margin-top:48px">
     <span>© 2026 范连璟 · 瀚海撷星</span>
@@ -146,24 +231,26 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/kernel.js?vzsuf3g"></script>
-<script src="js/pool.js?vzsuf3g"></script>
-<script src="js/content.js?vzsuf3g"></script>
-<script src="js/stories.js?vzsuf3g"></script>
-<script src="js/scenes.js?vzsuf3g"></script>
-<script src="js/scene.js?vzsuf3g"></script>
-<script src="js/panel.js?vzsuf3g"></script>
-<script src="js/nav.js?vzsuf3g"></script>
-<script src="js/i18n.js?vzsuf3g"></script>
-<script src="js/settings.js?vzsuf3g"></script>
-<script src="js/music.js?vzsuf3g"></script>
-<script src="js/fx.js?vzsuf3g"></script>
-<script src="js/main.js?vzsuf3g"></script>
-<script src="js/eggs.js?vzsuf3g"></script>
-<script src="js/audio.js?vzsuf3g"></script>
-<script src="js/polish.js?vzsuf3g"></script>
-<script src="js/fxkit.js?vzsuf3g"></script>
-<script src="js/storysky.js?vzsuf3g"></script>
-<script src="js/eras.js?vzsuf3g"></script>
+<script src="js/kernel.js?v09wt2i"></script>
+<script src="js/pool.js?v09wt2i"></script>
+<script src="js/content.js?v09wt2i"></script>
+<script src="js/stories.js?v09wt2i"></script>
+<script src="js/scenes.js?v09wt2i"></script>
+<script src="js/scene.js?v09wt2i"></script>
+<script src="js/panel.js?v09wt2i"></script>
+<script src="js/nav.js?v09wt2i"></script>
+<script src="js/i18n.js?v09wt2i"></script>
+<script src="js/settings.js?v09wt2i"></script>
+<script src="js/music.js?v09wt2i"></script>
+<script src="js/fx.js?v09wt2i"></script>
+<script src="js/main.js?v09wt2i"></script>
+<script src="js/eggs.js?v09wt2i"></script>
+<script src="js/audio.js?v09wt2i"></script>
+<script src="js/polish.js?v09wt2i"></script>
+<script src="js/fxkit.js?v09wt2i"></script>
+<script src="js/storysky.js?v09wt2i"></script>
+<script src="js/lexicon.js?v09wt2i"></script>
+<script src="js/lexicon-view.js?v09wt2i"></script>
+<script src="js/eras.js?v09wt2i"></script>
 </body>
 </html>

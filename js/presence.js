@@ -56,7 +56,7 @@
 
   function diffText(d) {
     if (d === null) return '';
-    if (d === 0) return T('和上海同一时刻', 'the same hour as Shanghai');
+    if (d === 0) return T('和上海是同一时间', 'the same hour as Shanghai');
     const h = Math.abs(d);
     const hs = h % 1 === 0 ? String(h) : h.toFixed(1);
     if (en()) return h === 1 ? 'one hour ' + (d > 0 ? 'ahead of' : 'behind') + ' Shanghai' : hs + ' hours ' + (d > 0 ? 'ahead of' : 'behind') + ' Shanghai';
@@ -102,9 +102,9 @@
     const dt = diffText(d);
     if (dt) bits.push('<span>' + dt + '</span>');
 
-    bits.push('<span>' + T('第 <b>' + n + '</b> 次来', 'visit <b>' + n + '</b>') + '</span>');
+    bits.push('<span>' + T('这是你第 <b>' + n + '</b> 次来', 'visit <b>' + n + '</b>') + '</span>');
 
-    if (lastNo) bits.push('<span>' + T('上次停在 <b>' + String(lastNo).padStart(3, '0') + '</b> 颗星', 'last star <b>' + String(lastNo).padStart(3, '0') + '</b>') + '</span>');
+    if (lastNo) bits.push('<span>' + T('你上次停在 <b>' + String(lastNo).padStart(3, '0') + '</b> 颗星', 'last star <b>' + String(lastNo).padStart(3, '0') + '</b>') + '</span>');
 
     el.innerHTML = bits.join('<i>·</i>');
   }

@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
-<script src="js/look.js?vzsuf3g"></script>
-<link rel="stylesheet" href="css/style.css?vzsuf3g" />
-<link rel="stylesheet" href="css/main.css?vzsuf3g" />
-<link rel="stylesheet" href="css/pages.css?vzsuf3g" />
+<script src="js/look.js?v09wt2i"></script>
+<link rel="stylesheet" href="css/style.css?v09wt2i" />
+<link rel="stylesheet" href="css/main.css?v09wt2i" />
+<link rel="stylesheet" href="css/pages.css?v09wt2i" />
 <style>
   .letter-wrap {
     position: relative; z-index: 2; min-height: 100svh;
@@ -70,7 +70,7 @@
   @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 </style>
 <script>document.documentElement.classList.add('js');</script>
-<link rel="stylesheet" href="css/fx.css?vzsuf3g" />
+<link rel="stylesheet" href="css/fx.css?v09wt2i" />
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -79,8 +79,8 @@
 
 <div class="gate" id="gate">
   <div class="gate-card" id="gateCard">
-    <h1>还有一封信。</h1>
-    <p>它没寄出去，也没打算寄。<br />要打开，得先说出我的班号。</p>
+    <h1>还有一封信，放在这里。</h1>
+    <p>它没寄出去，也没打算寄。<br />要打开它，得先说出我的班号。</p>
     <form class="gate-form" id="gateForm" autocomplete="off">
       <input id="gateInput" type="text" placeholder="四个字 + 四个数字" aria-label="口令" maxlength="16" />
       <button type="submit">拆开</button>
@@ -101,7 +101,7 @@
       <p>提笔时正落雪。莫斯科的雪下得慢，落在窗台上不化；不像上海，湿冷，往骨头缝里钻。</p>
       <p>近来在算一块蜂窝夹层。数字跑完，屏幕暗下去，才想起该问一问你：这些年，还抬头么？</p>
       <p>我素来是个看着寡淡的人。事来了便做，做不完便熬，熬过了喝口水，第二日照旧上课。旁人说这是看得开，其实只是把话都留在了纸上。</p>
-      <p>若你仍在为一桩小事反复较真，甚好，说明还没被磨钝；若已不甚较真，也不坏 —— 那必是寻到了更值得较真的东西。</p>
+      <p>若你仍在为一桩小事反复较真，甚好，说明还没被磨钝；若已不甚较真，也不坏，那必是寻到了更值得较真的东西。</p>
       <p>望你还记得高密。一望无际的平地，站上去能望见很远的天。人从那样的地方出来，走再远，心里也该空着一块，留给风。</p>
       <p>望你还能打两板球，还能一眼认出照片里是哪个县。<em>图寻</em>这点本事，留着罢，它是我少有的、纯粹为了好玩才练的东西。</p>
       <p>也望你别只做一个会算的人。算得再准，不如看得清。山、雪、星，看的时候不必问它有什么用。</p>
@@ -125,17 +125,17 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="wipe" id="wipe" aria-hidden="true"></div>
 
-<script src="js/kernel.js?vzsuf3g"></script>
-<script src="js/panel.js?vzsuf3g"></script>
-<script src="js/nav.js?vzsuf3g"></script>
-<script src="js/i18n.js?vzsuf3g"></script>
-<script src="js/settings.js?vzsuf3g"></script>
-<script src="js/music.js?vzsuf3g"></script>
-<script src="js/fx.js?vzsuf3g"></script>
-<script src="js/main.js?vzsuf3g"></script>
-<script src="js/eggs.js?vzsuf3g"></script>
-<script src="js/audio.js?vzsuf3g"></script>
-<script src="js/extras.js?vzsuf3g"></script>
+<script src="js/kernel.js?v09wt2i"></script>
+<script src="js/panel.js?v09wt2i"></script>
+<script src="js/nav.js?v09wt2i"></script>
+<script src="js/i18n.js?v09wt2i"></script>
+<script src="js/settings.js?v09wt2i"></script>
+<script src="js/music.js?v09wt2i"></script>
+<script src="js/fx.js?v09wt2i"></script>
+<script src="js/main.js?v09wt2i"></script>
+<script src="js/eggs.js?v09wt2i"></script>
+<script src="js/audio.js?v09wt2i"></script>
+<script src="js/extras.js?v09wt2i"></script>
 <script>
 (function () {
   'use strict';
@@ -162,7 +162,7 @@
         gate.classList.add('go');
         setTimeout(function () { gate.remove(); }, 800);
       } else {
-        err.textContent = v ? '不是这个班号。' : '写点什么。';
+        err.textContent = v ? '这个班号不对，再想想。' : '还没写呢，先把班号写下来吧。';
         card.classList.remove('shake');
         void card.offsetWidth;
         card.classList.add('shake');
@@ -172,8 +172,8 @@
   }
 })();
 </script>
-<script src="js/polish.js?vzsuf3g"></script>
-<script src="js/fxkit.js?vzsuf3g"></script>
-<script src="js/eras.js?vzsuf3g"></script>
+<script src="js/polish.js?v09wt2i"></script>
+<script src="js/fxkit.js?v09wt2i"></script>
+<script src="js/eras.js?v09wt2i"></script>
 </body>
 </html>

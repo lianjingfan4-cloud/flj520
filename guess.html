@@ -4,16 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>图寻 · 范连璟</title>
-<meta name="description" content="看图猜地方。六张照片，凭感觉。答案是我标的，可能不准。" />
+<meta name="description" content="一张照片，四个地名，凭感觉猜猜它在哪儿拍的。每局随机抽 5 张，答案是我自己标的，可能不准。" />
 <meta name="color-scheme" content="dark light" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
-<script src="js/look.js?vzsuf3g"></script>
-<link rel="stylesheet" href="css/style.css?vzsuf3g" />
-<link rel="stylesheet" href="css/main.css?vzsuf3g" />
-<link rel="stylesheet" href="css/pages.css?vzsuf3g" />
-<link rel="stylesheet" href="css/scene.css?vzsuf3g" />
+<script src="js/look.js?v09wt2i"></script>
+<link rel="stylesheet" href="css/style.css?v09wt2i" />
+<link rel="stylesheet" href="css/main.css?v09wt2i" />
+<link rel="stylesheet" href="css/pages.css?v09wt2i" />
+<link rel="stylesheet" href="css/scene.css?v09wt2i" />
 <style>
   .guess-wrap { position: relative; z-index: 2; max-width: 980px; margin: 0 auto; padding: clamp(96px, 11vw, 140px) clamp(16px, 4vw, 32px) 70px; }
   .g-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -56,7 +56,7 @@
   .note { margin-top: 18px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .14em; color: var(--fg-faint); line-height: 1.9; }
 </style>
 <script>document.documentElement.classList.add('js');</script>
-<link rel="stylesheet" href="css/fx.css?vzsuf3g" />
+<link rel="stylesheet" href="css/fx.css?v09wt2i" />
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -98,14 +98,14 @@
   <div class="g-head">
     <div>
       <p class="kicker" style="margin-bottom:10px">图寻 · GEOGUESS</p>
-      <h1 class="g-title">这是<em>哪儿</em>？</h1>
+      <h1 class="g-title">看着照片，<em>猜猜这是哪儿</em></h1>
     </div>
-    <div class="score">得分 <b id="score">0</b> / <span id="total">6</span></div>
+    <div class="score">得分 <b id="score">0</b> / <span id="total">5</span></div>
   </div>
 
   <div class="photo-box">
-    <img id="photo" alt="待猜的照片" />
-    <span class="q-no" id="qno">01 / 06</span>
+    <img id="photo" alt="一张等着你猜出地点的照片" />
+    <span class="q-no" id="qno">01 / 05</span>
   </div>
 
   <div class="options" id="options"></div>
@@ -113,39 +113,39 @@
   <button class="next-btn" id="nextBtn" type="button" hidden>下一张 →</button>
 
   <div class="result" id="result">
-    <h2 id="resultTitle">看完了。</h2>
+    <h2 id="resultTitle">这一轮猜完了。</h2>
     <p id="resultText"></p>
-    <p class="note">答案是我按图的特征标的，可能不准 —— 你要是发现了错的，告诉我，我改。</p>
+    <p class="note">答案是我照着照片里的景物和细节一个个标的，不一定都准。要是你发现哪里标错了，跟我说一声，我来改。</p>
     <button class="next-btn" id="againBtn" type="button">再来一轮</button>
   </div>
 
-  <p class="note">题库是我自己攒的照片：世界各地的街景与风物，来源 Wikimedia Commons。每局随机抽 5 道，四选一。</p>
+  <p class="note">题库里这些照片是我一张一张攒起来的，拍的多是世界各地的街景和风物，都来自 Wikimedia Commons（维基共享资源）。现在一共有 528 张，来自 147 座城市；每局随机抽 5 张，每张配四个地名，挑一个你觉得最像的就行。</p>
   <section class="tuxun-cta">
-    <p class="tc-k">还想玩真的？</p>
-    <h2 class="tc-t">去「图寻」<em>自己玩</em></h2>
-    <p class="tc-s">上面这些是照片题库，一道一道猜。真正的图寻是一张街头照片，你要说出它在中国哪条路 —— 那个本事，我还在练。</p>
+    <p class="tc-k">要是觉得不过瘾，想玩点真的</p>
+    <h2 class="tc-t">去「图寻」<em>自己玩一玩</em></h2>
+    <p class="tc-s">上面这些是照片题库，一道一道猜着玩。真正的图寻只给你一张街头照片，要你说出它在中国哪条路上。这种本事我到现在也还在练，偶尔认对一条，能高兴好一阵。</p>
     <a class="tc-btn" href="https://tuxun.fun/" target="_blank" rel="noopener">
       <span>打开 tuxun.fun</span>
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
-    <p class="tc-n">题库还能加 —— <a href="label.html">标一张照片</a>，标完导出就能变成新的题。</p>
+    <p class="tc-n">题库也还能继续加。你可以去<a href="label.html">标一张照片</a>，标完导出，它就能变成这里的新题。</p>
   </section>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="wipe" id="wipe" aria-hidden="true"></div>
-<script src="js/geo-bank.js?vzsuf3g"></script>
-<script src="js/scenes.js?vzsuf3g"></script>
-<script src="js/kernel.js?vzsuf3g"></script>
-<script src="js/panel.js?vzsuf3g"></script>
-<script src="js/nav.js?vzsuf3g"></script>
-<script src="js/i18n.js?vzsuf3g"></script>
-<script src="js/settings.js?vzsuf3g"></script>
-<script src="js/music.js?vzsuf3g"></script>
-<script src="js/fx.js?vzsuf3g"></script>
-<script src="js/main.js?vzsuf3g"></script>
-<script src="js/eggs.js?vzsuf3g"></script>
-<script src="js/audio.js?vzsuf3g"></script>
+<script src="js/geo-bank.js?v09wt2i"></script>
+<script src="js/scenes.js?v09wt2i"></script>
+<script src="js/kernel.js?v09wt2i"></script>
+<script src="js/panel.js?v09wt2i"></script>
+<script src="js/nav.js?v09wt2i"></script>
+<script src="js/i18n.js?v09wt2i"></script>
+<script src="js/settings.js?v09wt2i"></script>
+<script src="js/music.js?v09wt2i"></script>
+<script src="js/fx.js?v09wt2i"></script>
+<script src="js/main.js?v09wt2i"></script>
+<script src="js/eggs.js?v09wt2i"></script>
+<script src="js/audio.js?v09wt2i"></script>
 <script>
 (function () {
   'use strict';
@@ -183,7 +183,7 @@
     const usePhoto = PHOTO_BANK.length >= 4;
     if (!usePhoto) {
       const board = document.getElementById('board') || document.querySelector('.guess-board');
-      if (board) board.innerHTML = '<p style="padding:40px;text-align:center;color:var(--fg-dim)">题库还没接上照片 —— 去 <a href="label.html" style="color:var(--a1-t)">标几张</a>，或者直接去 tuxun.fun 玩。</p>';
+      if (board) board.innerHTML = '<p style="padding:40px;text-align:center;color:var(--fg-dim)">题库里还没有接上照片。你可以先去 <a href="label.html" style="color:var(--a1-t)">标几张</a>，或者直接去 tuxun.fun 玩。</p>';
       return [];
     }
     const pool = shuffle(PHOTO_BANK.slice());
@@ -243,10 +243,10 @@
     });
     if (name === r.answer) {
       score++;
-      $('feedback').innerHTML = '对了。<b>' + r.answer + '</b>';
+      $('feedback').innerHTML = '猜对了，这里就是<b>' + r.answer + '</b>。';
     } else {
       btn.classList.add('wrong');
-      $('feedback').innerHTML = '不是这里 —— 是<b>' + r.answer + '</b>。';
+      $('feedback').innerHTML = '这次没猜中，照片里其实是<b>' + r.answer + '</b>。';
     }
     $('score').textContent = score;
     $('nextBtn').hidden = false;
@@ -257,10 +257,10 @@
     if (i < ROUNDS.length - 1) { i++; render(); }
     else {
       $('result').classList.add('on');
-      $('resultTitle').textContent = '你答对了 ' + score + ' / ' + ROUNDS.length;
+      $('resultTitle').textContent = '这一轮，你猜对了 ' + score + ' 个，一共 ' + ROUNDS.length + ' 个。';
       $('resultText').textContent = score === ROUNDS.length
-        ? '全中。你大概也认得那些山。'
-        : (score >= ROUNDS.length / 2 ? '还行 —— 至少方向没跑偏。' : '不太熟这些地方，也正常。');
+        ? '全都答对了。看来这些地方你大多认得，不然就是今天的直觉特别准。'
+        : (score >= ROUNDS.length / 2 ? '猜对了不少，至少大方向没跑偏，有几个地方大概只是名字一时没想起来。' : '这些地方你大概不太熟，也正常，换几张照片，说不定就有你走过的地方了。');
       $('nextBtn').hidden = true;
     }
   });
@@ -273,8 +273,8 @@
   render();
 })();
 </script>
-<script src="js/polish.js?vzsuf3g"></script>
-<script src="js/fxkit.js?vzsuf3g"></script>
-<script src="js/eras.js?vzsuf3g"></script>
+<script src="js/polish.js?v09wt2i"></script>
+<script src="js/fxkit.js?v09wt2i"></script>
+<script src="js/eras.js?v09wt2i"></script>
 </body>
 </html>

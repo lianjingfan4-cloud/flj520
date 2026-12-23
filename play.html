@@ -4,16 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>玩 · 范连璟</title>
-<meta name="description" content="点一下浇一滴水，慢慢养。养到开花为止。" />
+<meta name="description" content="一盆花要你点一下、浇一滴水，慢慢养到开花；幼稚园里放着几幅随手画的简笔画。关掉网页再回来，花还在这里长着。" />
 <meta name="color-scheme" content="light dark" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
-<script src="js/look.js?vzsuf3g"></script>
-<link rel="stylesheet" href="css/style.css?vzsuf3g" />
-<link rel="stylesheet" href="css/main.css?vzsuf3g" />
-<link rel="stylesheet" href="css/pages.css?vzsuf3g" />
-<link rel="stylesheet" href="css/scene.css?vzsuf3g" />
+<script src="js/look.js?v09wt2i"></script>
+<link rel="stylesheet" href="css/style.css?v09wt2i" />
+<link rel="stylesheet" href="css/main.css?v09wt2i" />
+<link rel="stylesheet" href="css/pages.css?v09wt2i" />
+<link rel="stylesheet" href="css/scene.css?v09wt2i" />
 <style>
   .game-wrap { position: relative; z-index: 2; max-width: 1040px; margin: 0 auto; padding: clamp(96px, 11vw, 130px) clamp(16px, 4vw, 32px) 60px; }
 
@@ -150,7 +150,7 @@
     .doodle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
-<link rel="stylesheet" href="css/fx.css?vzsuf3g" />
+<link rel="stylesheet" href="css/fx.css?v09wt2i" />
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -209,9 +209,9 @@
   <div class="g-head">
     <div>
       <p class="kicker" style="margin-bottom:10px">小游戏 · 一盆花</p>
-      <h1 class="g-title">点一下，<em>浇一滴。</em></h1>
+      <h1 class="g-title">陪我<em>浇一会儿花</em>。</h1>
     </div>
-    <p class="g-sub">它不会催你，也不会掉线。<br />你什么时候回来，它都还在长。</p>
+    <p class="g-sub">它不会催你，也不会因为你几天没来就枯掉。<br />你什么时候想起来，回来浇几滴水，它都还在原来的地方长着。</p>
   </div>
 
   <div class="hud">
@@ -220,7 +220,7 @@
     <div class="hud-cell"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21v-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 14c-4.4 0-6.6-2-6.6-5.4 4.4 0 6.6 2 6.6 5.4zM12 14c4.4 0 6.6-2 6.6-5.4-4.4 0-6.6 2-6.6 5.4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></i><div class="hud-txt"><b id="hudStage">0 / 5</b><span>开花进度</span></div></div>
   </div>
 
-  <div class="stage-box" id="stageBox" role="button" tabindex="0" aria-label="点击浇水">
+  <div class="stage-box" id="stageBox" role="button" tabindex="0" aria-label="点一下，给花浇一滴水">
     <svg viewBox="0 0 800 520" id="scene" aria-hidden="true">
       <defs>
         <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1">
@@ -252,7 +252,7 @@
   </div>
 
   <div class="grow-bar"><i id="growFill"></i></div>
-  <div class="grow-note"><span id="growText">还差 6 滴水发芽</span><span id="stageName">种子</span></div>
+  <div class="grow-note"><span id="growText">再浇 6 滴水，就冒出芽来了。</span><span id="stageName">种子</span></div>
 
   <div class="g-actions">
     <button class="g-btn primary" id="waterBtn" type="button">浇一滴水 ＋1</button>
@@ -262,22 +262,22 @@
   </div>
 
   <p class="g-tip">
-    小鸡会自己下蛋（每 10 秒一颗），蛋可以换水。点<b>画面</b>也能浇水。
-    关掉网页也记得你浇到哪儿了。
+    画面里的小鸡会自己下蛋，大概每十秒就有一颗。蛋攒到三个，就能换十滴水；你点一下<b>画面</b>，或者点上面的浇水按钮，都能给花浇水。
+    关掉网页也没关系，下次打开，这页还记着你浇到了哪儿。
   </p>
 </main>
 </div>
 
 <div class="play-pane" id="paneDoodle" role="tabpanel" hidden>
   <div class="paper-grid" aria-hidden="true"></div>
-  <p class="doodle-note">这里是我的幼稚园 —— 全是手画的线，没有一个模板。</p>
+  <p class="doodle-note">这里是我的幼稚园，收着几幅我随手画的简笔画。画里的每一根线都是我一下一下手画出来的，没有用模板，也谈不上什么技法。</p>
   <div class="doodle-main" id="mainDoodle">
   <section class="doodle-hero">
     <div>
       <p class="dh-note">幼稚园 · DOODLE</p>
-      <h1>这是我最<br /><em>不酷</em>的一页。</h1>
-      <p>小时候画的东西都是歪的，但那时候我更敢画。<br />这一页留给我所有画歪的东西。</p>
-      <p class="dh-note">点一下，它们会抖</p>
+      <h1>这大概是我<br /><em>最不酷</em>的一页。</h1>
+      <p>小时候画的东西都是歪的，可那时候我反而更敢下笔，想到什么就画什么，画坏了也不觉得丢人。<br />这一页就留给我那些画歪的东西，歪一点也没关系，自己看着高兴就行。</p>
+      <p class="dh-note">随便点一下，它们会轻轻抖一抖</p>
     </div>
     <div class="dh-art" aria-hidden="true">
       <svg viewBox="0 0 400 400" filter="url(#wob)">
@@ -420,7 +420,7 @@
   </section>
 
   <div class="doodle-foot">
-    <span>画歪了也没关系 —— 小时候没人管这个。</span>
+    <span>画歪了也没关系，小时候画画，本来也没人管你画得像不像。</span>
     <span><a class="door-link" href="room.html">房间</a> · <a href="atlas.html">← 去正经画册</a></span>
   </div>
 </div>
@@ -430,19 +430,19 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="wipe" id="wipe" aria-hidden="true"></div>
 
-<script src="js/scenes.js?vzsuf3g"></script>
-<script src="js/scene.js?vzsuf3g"></script>
-<script src="js/kernel.js?vzsuf3g"></script>
-<script src="js/panel.js?vzsuf3g"></script>
-<script src="js/nav.js?vzsuf3g"></script>
-<script src="js/i18n.js?vzsuf3g"></script>
-<script src="js/settings.js?vzsuf3g"></script>
-<script src="js/music.js?vzsuf3g"></script>
-<script src="js/fx.js?vzsuf3g"></script>
-<script src="js/main.js?vzsuf3g"></script>
-<script src="js/arcade.js?vzsuf3g"></script>
-<script src="js/eggs.js?vzsuf3g"></script>
-<script src="js/audio.js?vzsuf3g"></script>
+<script src="js/scenes.js?v09wt2i"></script>
+<script src="js/scene.js?v09wt2i"></script>
+<script src="js/kernel.js?v09wt2i"></script>
+<script src="js/panel.js?v09wt2i"></script>
+<script src="js/nav.js?v09wt2i"></script>
+<script src="js/i18n.js?v09wt2i"></script>
+<script src="js/settings.js?v09wt2i"></script>
+<script src="js/music.js?v09wt2i"></script>
+<script src="js/fx.js?v09wt2i"></script>
+<script src="js/main.js?v09wt2i"></script>
+<script src="js/arcade.js?v09wt2i"></script>
+<script src="js/eggs.js?v09wt2i"></script>
+<script src="js/audio.js?v09wt2i"></script>
 <script>
 (function () {
   'use strict';
@@ -473,10 +473,10 @@
 
   /* ---------------- 天气：按日期定，今天是什么就是什么 ---------------- */
   const WX = [
-    { id: 'sun',   name: '晴', icon: '☀', mult: 2, tip: '太阳好，浇一滴顶两滴' },
-    { id: 'cloud', name: '阴', icon: '☁', mult: 1, tip: '阴天，长得慢一点' },
-    { id: 'rain',  name: '雨', icon: '☂', mult: 3, tip: '下雨了，接住' },
-    { id: 'snow',  name: '雪', icon: '❄', mult: 2, tip: '雪落在叶子上不化' }
+    { id: 'sun',   name: '晴', icon: '☀', mult: 2, tip: '今天太阳好，浇一滴水能顶两滴用。' },
+    { id: 'cloud', name: '阴', icon: '☁', mult: 1, tip: '今天阴天，花长得慢一些，浇一滴只算一滴。' },
+    { id: 'rain',  name: '雨', icon: '☂', mult: 3, tip: '今天下雨，花盆里能接住雨水，浇一滴能算三滴。' },
+    { id: 'snow',  name: '雪', icon: '❄', mult: 2, tip: '今天下雪，雪落在叶子上不化，浇一滴能算两滴。' }
   ];
   const now = new Date();
   const seed = now.getFullYear() * 1000 + (now.getMonth() + 1) * 40 + now.getDate();
@@ -512,11 +512,11 @@
         lv[idx[0]] = k + 1;
         state.eggs += k * 2;
         save(); render();
-        toast('两只 ' + k + ' 级合成了一只 ' + (k + 1) + ' 级，还多下了 ' + (k * 2) + ' 个蛋');
+        toast('两只 ' + k + ' 级的小鸡合成了一只 ' + (k + 1) + ' 级的，还多下了 ' + (k * 2) + ' 个蛋。');
         return true;
       }
     }
-    toast('没有两只同级的小鸡可以合');
+    toast('眼下没有两只同级的小鸡能合在一起，先让它们安心下蛋吧。');
     return false;
   }
 
@@ -549,10 +549,10 @@
     if (window.Arcade) {
       Arcade.add(5);
       setTimeout(function () {
-        if (confirm('极光花开了。要一张开花的证书吗？')) {
+        if (confirm('极光花开了。要不要领一张开花的证书？')) {
           Arcade.certificate({
             title: '一盆花',
-            lines: ['极光花开了', '浇水 ' + state.total + ' 次', '露水 +5']
+            lines: ['极光花开了', '一共浇了 ' + state.total + ' 次水', '露水 +5']
           });
         }
       }, 500);
@@ -642,11 +642,12 @@
     const need = needNow();
     if (state.stage >= 5) {
       $('growFill').style.width = '100%';
-      $('growText').textContent = '它开花了 —— 而且不会再谢';
+      $('growText').textContent = '它开花了，会一直这样开着，不会再谢。';
     } else {
       const pct = Math.min(100, (state.water / need) * 100);
       $('growFill').style.width = pct + '%';
-      $('growText').textContent = '还差 ' + Math.max(0, need - state.water) + ' 滴水' + (state.stage < 2 ? '发芽' : state.stage < 3 ? '抽叶' : state.stage < 4 ? '结蕾' : '开花');
+      $('growText').textContent = '再浇 ' + Math.max(0, need - state.water) + ' 滴水，就' +
+        (state.stage === 0 ? '冒出芽来' : state.stage === 1 ? '长出新叶' : state.stage === 2 ? '结出花蕾' : state.stage === 3 ? '开出花来' : '开成极光花') + '了。';
     }
     $('tradeBtn').disabled = state.eggs < 3;
     save();
@@ -686,7 +687,7 @@
     if (x !== undefined) floatAt(x, y, '+1');
     if (leveled) {
       const name = STAGES[state.stage];
-      toast(state.stage >= 5 ? '开花了 ✦ 这盆花叫「极光」' : '长到「' + name + '」了');
+      toast(state.stage >= 5 ? '它开花了，这盆花叫「极光」。' : '它又往前长了一点，现在是「' + name + '」了。');
       if (state.stage >= 5) { bloomReward(); }
     }
   }
@@ -708,7 +709,7 @@
     state.water += 10;
     render();
     floatAt(e.clientX, e.clientY, '＋10 滴');
-    toast('3 个蛋换了 10 滴水');
+    toast('用 3 个蛋换了 10 滴水。');
   });
 
   $('petBtn').addEventListener('click', function (e) {
@@ -722,14 +723,14 @@
     state.eggs += 1;
     render();
     floatAt(e.clientX, e.clientY, '+1 🥚');
-    toast('小鸡被摸得很开心，下了一颗蛋');
+    toast('小鸡被摸得很开心，顺势下了一颗蛋。');
   });
 
   $('resetBtn').addEventListener('click', function () {
-    if (!confirm('要把这盆花铲掉，重新种吗？')) return;
+    if (!confirm('要把这盆花铲掉，从头再种一盆吗？浇过的水、攒下的蛋，还有合过的小鸡，就都留不住了。')) return;
     state = { water: 0, eggs: 0, stage: 0, total: 0 };
     render();
-    toast('重新种下了');
+    toast('重新种下了，这回又从一颗种子开始。');
   });
 
   /* ---------------- 小鸡下蛋 ---------------- */
@@ -752,8 +753,8 @@
   }
 })();
 </script>
-<script src="js/polish.js?vzsuf3g"></script>
-<script src="js/fxkit.js?vzsuf3g"></script>
+<script src="js/polish.js?v09wt2i"></script>
+<script src="js/fxkit.js?v09wt2i"></script>
 
 <script>
 (function () {
@@ -783,6 +784,6 @@
 })();
 </script>
 
-<script src="js/eras.js?vzsuf3g"></script>
+<script src="js/eras.js?v09wt2i"></script>
 </body>
 </html>

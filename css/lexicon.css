@@ -1,0 +1,324 @@
+/* ============================================================
+     一个人的索引 — 一本书最后面那几页
+     颜色全走主题变量；默认「东方 · 宣纸 + 印刷」，像一张老纸。
+     ============================================================ */
+  .lx { position: relative; z-index: 2; min-height: 100vh; }
+  .lx-wrap {
+    position: relative; max-width: 1160px; margin: 0 auto;
+    padding: clamp(96px, 11vw, 148px) clamp(16px, 4vw, 48px) 0;
+  }
+
+  /* ---------- 页首 ---------- */
+  .lx-hero {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px; align-items: end; padding-bottom: clamp(26px, 4vw, 44px);
+  }
+  .lx-kicker {
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .26em;
+    color: var(--a1-t); text-transform: uppercase;
+  }
+  .lx-kicker::before { content: ""; width: 32px; height: 1px; background: var(--a1); flex: 0 0 auto; }
+  .lx-h1 {
+    margin: 16px 0 0; font-family: var(--font-display); font-weight: var(--display-w);
+    font-size: clamp(42px, 7.6vw, 98px); line-height: 1.05; letter-spacing: -.01em; color: var(--fg);
+  }
+  .lx-h1 em { font-style: normal; color: var(--a1); position: relative; }
+  .lx-h1 em::after {
+    content: ""; position: absolute; left: 0; right: .08em; bottom: .06em; height: .06em;
+    background: var(--a1); opacity: .35; transform: rotate(-.6deg);
+  }
+  .lx-lede {
+    margin-top: clamp(16px, 2.4vw, 26px); max-width: 46em;
+    font-family: var(--font-song); font-size: clamp(14px, 1.45vw, 16.5px); line-height: 2.05; color: var(--fg-dim);
+  }
+  .lx-lede b { color: var(--fg); font-weight: 600; }
+  .lx-stats {
+    display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 18px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em; color: var(--fg-faint);
+  }
+  .lx-stats b { color: var(--fg); font-weight: 500; }
+  .lx-hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; padding-bottom: 4px; }
+  .lx-seal {
+    writing-mode: vertical-rl; width: 46px; padding: 9px 6px;
+    border: 1.6px solid var(--a1); border-radius: 4px; color: var(--a1);
+    font-family: var(--font-song); font-weight: 600; font-size: 23px; line-height: 1.15; letter-spacing: .08em;
+    display: flex; align-items: center; justify-content: center; transform: rotate(3deg); opacity: .9;
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--a1) 12%, transparent);
+    user-select: none;
+  }
+  .lx-side-note {
+    font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .22em; color: var(--fg-faint);
+    text-transform: uppercase; text-align: right; line-height: 1.8;
+  }
+
+  /* ---------- 工具条（滚过页首后钉在顶上；body 有 overflow-x hidden，sticky 会失效，所以用 JS 切 fixed） ---------- */
+  .lx-toolslot { position: relative; }
+  .lx-tools {
+    z-index: 30;
+    margin: 0 calc(-1 * clamp(16px, 4vw, 48px));
+    padding: 10px clamp(16px, 4vw, 48px) 10px;
+    display: flex; flex-direction: column; gap: 8px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line);
+  }
+  .lx-tools.is-fixed {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 1160px; margin: 0;
+    box-shadow: 0 18px 36px -28px rgba(0, 0, 0, .55);
+  }
+  .lx-toolsrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .lx-search {
+    flex: 1 1 160px; display: flex; align-items: center; gap: 10px; min-width: 0;
+    padding: 6px 2px 7px; border-bottom: 1px solid var(--line-strong);
+    transition: border-color .3s var(--ease);
+  }
+  .lx-search:focus-within { border-color: var(--a1); }
+  .lx-search svg { width: 17px; height: 17px; flex: 0 0 auto; color: var(--a1-t); }
+  .lx-search input {
+    flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent;
+    color: var(--fg); font-family: var(--font-song); font-size: clamp(16px, 1.7vw, 19px);
+    letter-spacing: .02em; padding: 4px 0;
+  }
+  .lx-search input::placeholder { color: var(--fg-faint); opacity: .9; }
+  .lx-search input::-webkit-search-cancel-button { display: none; }
+  .lx-clear {
+    display: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line);
+    background: transparent; color: var(--fg-dim); cursor: pointer; font-size: 11px; line-height: 1; flex: 0 0 auto;
+  }
+  .lx-clear.on { display: grid; place-items: center; }
+  .lx-clear:hover { border-color: var(--a1); color: var(--a1-t); }
+  .lx-rand {
+    flex: 0 0 auto; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line-strong);
+    background: transparent; color: var(--fg-dim); font-family: var(--font-song); font-size: 12.5px;
+    letter-spacing: .06em; cursor: pointer; transition: border-color .3s, color .3s, background-color .3s;
+  }
+  .lx-rand:hover { border-color: var(--a1); color: var(--a1-t); background: color-mix(in srgb, var(--a1) 6%, transparent); }
+  .lx-chips { display: none; gap: 6px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .lx-chips::-webkit-scrollbar { display: none; }
+  .lx-chip {
+    flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: transparent; color: var(--fg-dim); font-family: var(--font-song); font-size: 12.5px;
+    cursor: pointer; white-space: nowrap; transition: border-color .25s, color .25s, background-color .25s;
+  }
+  .lx-chip i { font-style: normal; font-family: var(--font-mono); font-size: 9px; color: var(--fg-faint); margin-left: 2px; }
+  .lx-chip.on { border-color: var(--a1); color: var(--a1-t); background: color-mix(in srgb, var(--a1) 9%, transparent); }
+  .lx-chip.on i { color: var(--a1-t); }
+
+  /* ---------- 两栏：左类目，右条目 ---------- */
+  .lx-cols { display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: clamp(26px, 4.5vw, 60px); align-items: start; padding-top: 26px; }
+  .lx-rail { position: sticky; top: 132px; padding-top: 10px; border-top: 2px solid var(--fg); }
+  .lx-rail-title {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .2em; color: var(--fg-faint);
+    text-transform: uppercase; padding: 0 2px 10px;
+  }
+  .lx-rail-item {
+    display: flex; align-items: baseline; gap: 7px; width: 100%; padding: 8px 4px 8px 12px;
+    border: 0; border-bottom: 1px solid var(--line); background: transparent;
+    color: var(--fg-dim); text-align: left; cursor: pointer; position: relative;
+    transition: color .25s, padding-left .3s var(--ease-out), background-color .25s;
+  }
+  .lx-rail-item .rw { font-family: var(--font-song); font-size: 15px; letter-spacing: .06em; color: inherit; white-space: nowrap; }
+  .lx-rail-item .re { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .14em; color: var(--fg-faint); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lx-rail-item .rn { margin-left: auto; font-family: var(--font-mono); font-size: 9.5px; color: var(--fg-faint); }
+  .lx-rail-item:hover { color: var(--fg); padding-left: 16px; }
+  .lx-rail-item.on { color: var(--a1-t); }
+  .lx-rail-item.on::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 2px; background: var(--a1); }
+  .lx-rail-item.on .rn { color: var(--a1-t); }
+  .lx-rail-note { margin-top: 16px; padding: 0 2px; font-family: var(--font-song); font-size: 11.5px; line-height: 1.9; color: var(--fg-faint); }
+
+  /* ---------- 类目标题 ---------- */
+  .lx-cat { margin-bottom: clamp(34px, 5vw, 58px); scroll-margin-top: 150px; }
+  .lx-cat-head { display: flex; align-items: baseline; gap: 10px; padding-bottom: 9px; border-bottom: 1.5px solid var(--fg); margin-bottom: 2px; flex-wrap: wrap; }
+  .lx-cat-no { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em; color: var(--a1-t); }
+  .lx-cat-head h2 { margin: 0; font-family: var(--font-song); font-size: clamp(22px, 2.4vw, 27px); font-weight: 600; letter-spacing: .08em; color: var(--fg); }
+  .lx-cat-en { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .18em; color: var(--fg-faint); text-transform: uppercase; }
+  .lx-cat-hint { margin-left: auto; font-family: var(--font-serif); font-style: italic; font-size: 12.5px; color: var(--fg-faint); letter-spacing: .02em; }
+  .lx-cat-n { font-family: var(--font-mono); font-size: 9px; color: var(--fg-faint); margin-left: 10px; }
+
+  /* ---------- 词条 ---------- */
+  .lx-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(22px, 3.6vw, 44px); }
+  .lx-entry { border-bottom: 1px solid var(--line); min-width: 0; }
+  .lx-entry.open {
+    background: color-mix(in srgb, var(--a1) 4%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--a1) 16%, transparent);
+    border-radius: 3px; border-bottom-color: transparent; padding: 0 4px 2px; margin: 0 -4px;
+  }
+  .lx-row {
+    display: flex; align-items: baseline; gap: 9px; width: 100%; padding: 11px 3px 10px;
+    border: 0; background: transparent; color: var(--fg); cursor: pointer; text-align: left;
+    font: inherit; position: relative;
+  }
+  .lx-word { font-family: var(--font-song); font-weight: 600; font-size: clamp(19px, 2vw, 23px); letter-spacing: .04em; color: var(--fg); white-space: nowrap; transition: color .25s; line-height: 1.3; }
+  .lx-en { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42%; }
+  .lx-dots { flex: 1 1 14px; min-width: 12px; border-bottom: 1.5px dotted var(--line-strong); transform: translateY(-4px); opacity: .85; transition: border-color .25s; }
+  .lx-n { font-family: var(--font-mono); font-size: 11px; color: var(--fg-dim); min-width: 1.7em; text-align: right; font-variant-numeric: tabular-nums; transition: color .25s; }
+  .lx-row:hover .lx-word, .lx-entry.open .lx-word { color: var(--a1-t); }
+  .lx-row:hover .lx-dots { border-color: var(--a1); }
+  .lx-row:hover .lx-n, .lx-entry.open .lx-n { color: var(--a1-t); }
+
+  .lx-panel { display: none; padding: 2px 3px 16px; }
+  .lx-entry.open .lx-panel { display: block; animation: lxIn .4s var(--ease-out); }
+  .lx-gloss {
+    margin: 0 0 6px; padding: 2px 0 2px 12px; border-left: 2px solid var(--a1);
+    font-family: var(--font-song); font-size: 14px; line-height: 1.95; color: var(--fg);
+  }
+  .lx-hitlist { display: flex; flex-direction: column; margin-top: 10px; }
+  .lx-hit {
+    display: flex; align-items: baseline; gap: 10px; padding: 7px 4px 8px;
+    border-top: 1px dashed var(--line); text-decoration: none; color: inherit;
+    transition: background-color .2s;
+  }
+  .lx-hit:hover { background: color-mix(in srgb, var(--a1) 6%, transparent); }
+  .lx-hit .no { flex: 0 0 auto; min-width: 2.3em; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .08em; color: var(--fg-faint); padding-top: 2px; }
+  .lx-hit .tx { flex: 1 1 auto; min-width: 0; }
+  .lx-hit .tt { display: block; font-family: var(--font-song); font-size: 13px; font-weight: 600; color: var(--fg); letter-spacing: .02em; margin-bottom: 1px; }
+  .lx-hit .tt .go { font-family: var(--font-mono); font-size: 8px; font-weight: 400; letter-spacing: .04em; color: var(--a1-t); margin-left: 7px; opacity: 0; transition: opacity .2s; }
+  .lx-hit:hover .go { opacity: 1; }
+  .lx-hit .sn { display: block; font-family: var(--font-song); font-size: 12px; line-height: 1.8; color: var(--fg-dim); }
+  .lx-hit mark { background: color-mix(in srgb, var(--a1) 22%, transparent); color: var(--fg); padding: 0 2px; border-radius: 1px; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--a1) 45%, transparent); }
+  .lx-hit:hover .tt { color: var(--a1-t); }
+
+  .lx-efoot { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .lx-more {
+    padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent;
+    color: var(--fg-dim); font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; cursor: pointer;
+    transition: border-color .25s, color .25s;
+  }
+  .lx-more:hover { border-color: var(--a1); color: var(--a1-t); }
+  .lx-go {
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: .06em; color: var(--a1-t);
+    text-decoration: none; border-bottom: 1px solid transparent; padding: 2px 0;
+  }
+  .lx-go:hover { border-color: var(--a1); }
+  .lx-also { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .14em; color: var(--fg-faint); }
+  .lx-also button {
+    padding: 1px 2px; border: 0; border-bottom: 1px dotted var(--line-strong); background: transparent;
+    color: var(--fg-dim); font-family: var(--font-song); font-size: 12.5px; letter-spacing: .02em; cursor: pointer;
+  }
+  .lx-also button:hover { color: var(--a1-t); border-bottom-color: var(--a1); }
+
+  /* ---------- 查词结果 ---------- */
+  .lx-srch-note { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em; color: var(--fg-faint); padding: 2px 0 22px; }
+  .lx-srch-note b { color: var(--fg); font-weight: 500; }
+  .lx-srch-note em { font-style: normal; color: var(--a1-t); }
+  .lx-sresult { display: flex; flex-direction: column; margin-top: 2px; }
+  .lx-sresult .lx-hit { padding: 9px 4px 10px; }
+  .lx-empty { padding: 14px 0 34px; }
+  .lx-empty-big { font-family: var(--font-song); font-size: clamp(18px, 2.2vw, 23px); line-height: 1.7; color: var(--fg); margin: 0 0 8px; }
+  .lx-empty p { font-family: var(--font-song); font-size: 14px; line-height: 1.9; color: var(--fg-dim); margin: 0; }
+  .lx-sugg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .lx-sugg button {
+    padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent;
+    color: var(--fg-dim); font-family: var(--font-song); font-size: 13.5px; cursor: pointer; transition: border-color .25s, color .25s;
+  }
+  .lx-sugg button:hover { border-color: var(--a1); color: var(--a1-t); }
+
+  /* ---------- 全书章节 ---------- */
+  .lx-chapsec { margin-top: clamp(26px, 5vw, 54px); padding-top: clamp(26px, 4vw, 40px); border-top: 2px solid var(--fg); }
+  .lx-chapsec .lx-kicker { margin-bottom: 12px; }
+  .lx-chapsec h2 { margin: 0; font-family: var(--font-display); font-weight: var(--display-w); font-size: clamp(26px, 3.6vw, 44px); line-height: 1.22; letter-spacing: -.01em; color: var(--fg); }
+  .lx-chapsec h2 em { font-style: normal; color: var(--a1-t); }
+  .lx-chapgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 52px); margin-top: 22px; }
+  .lx-chap {
+    display: flex; flex-direction: column; gap: 3px; padding: 12px 2px 11px; border: 0;
+    border-bottom: 1px solid var(--line); background: transparent; text-decoration: none; color: inherit;
+    text-align: left; cursor: pointer; font: inherit;
+  }
+  .lx-chap-top { display: flex; align-items: baseline; gap: 9px; }
+  .lx-chap-top b { font-family: var(--font-song); font-size: 17px; font-weight: 600; letter-spacing: .04em; color: var(--fg); white-space: nowrap; transition: color .25s; }
+  .lx-chap-top i { font-style: normal; font-family: var(--font-mono); font-size: 8px; letter-spacing: .16em; text-transform: uppercase; color: var(--fg-faint); white-space: nowrap; }
+  .lx-chap-top .lx-dots { transform: translateY(-4px); }
+  .lx-chap-top .go { font-family: var(--font-mono); font-size: 10px; color: var(--fg-faint); transition: transform .3s var(--ease-out), color .25s; }
+  .lx-chap-note { font-family: var(--font-song); font-size: 12.5px; line-height: 1.8; color: var(--fg-dim); }
+  .lx-chap:hover .lx-chap-top b { color: var(--a1-t); }
+  .lx-chap:hover .go { color: var(--a1); transform: translateX(3px); }
+  .lx-hidden { margin-top: 20px; font-family: var(--font-song); font-size: 12.5px; line-height: 2; color: var(--fg-faint); }
+  .lx-hidden a { color: var(--fg-dim); text-decoration: none; border-bottom: 1px dotted var(--line-strong); padding-bottom: 1px; margin: 0 2px; }
+  .lx-hidden a:hover { color: var(--a1-t); border-color: var(--a1); }
+
+  .lx .footer { margin-top: clamp(40px, 6vw, 70px); }
+
+  /* ---------- 动效 ---------- */
+  @keyframes lxIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+  @keyframes lxUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .lx-hero > * { animation: lxUp .7s var(--ease-out) both; }
+  .lx-hero-side { animation-delay: .12s; }
+  @media (prefers-reduced-motion: reduce) {
+    .lx-hero > * { animation: none; }
+  }
+
+  /* ---------- 窄屏 ---------- */
+  @media (max-width: 900px) {
+    .lx-cols { grid-template-columns: 1fr; padding-top: 18px; }
+    .lx-rail { display: none; }
+    .lx-chips { display: flex; }
+    .lx-list { grid-template-columns: 1fr; }
+    .lx-hero { grid-template-columns: 1fr; }
+    .lx-hero-side { display: none; }
+    .lx-cat-hint { display: none; }
+    .lx-chapgrid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .lx-wrap { padding-top: 88px; }
+    .lx-toolsrow { gap: 8px; }
+    .lx-rand { padding: 8px 12px; font-size: 11.5px; }
+    .lx-row { gap: 7px; }
+    .lx-en { display: none; }
+    .lx-hit .tt .go { display: none; }
+    .lx-cat-head { gap: 7px; }
+  }
+
+/* ============================================================
+   嵌在故事页里的索引（stories.html#index）
+   ------------------------------------------------------------
+   不再单独成页：去掉整页最小高度、页首大留白、固定搜索条，
+   只用原来的词条/摘句/类目样式，让它像故事星图后面的一节。
+   ============================================================ */
+.lx-embed {
+  min-height: 0; padding: 0; margin-top: clamp(44px, 6vw, 76px);
+  padding-top: clamp(30px, 4.6vw, 52px);
+  border-top: 1px solid var(--line-strong);
+  scroll-margin-top: 78px;
+}
+.lx-embed .lx-wrap { max-width: none; margin: 0; padding: 0; }
+.lx-embed .lx-hero { align-items: end; gap: 20px; padding-bottom: clamp(18px, 2.8vw, 30px); }
+.lx-embed .lx-h1 { font-size: clamp(30px, 4.6vw, 56px); margin-top: 10px; line-height: 1.12; }
+.lx-embed .lx-h1 em::after { bottom: .02em; }
+.lx-embed .lx-lede { margin-top: 12px; max-width: 51em; font-size: clamp(13px, 1.2vw, 14.5px); line-height: 1.95; }
+.lx-embed .lx-stats { margin-top: 12px; gap: 5px 18px; }
+.lx-embed .lx-hero-side { gap: 8px; padding-bottom: 2px; }
+.lx-embed .lx-seal { width: 38px; padding: 7px 5px; font-size: 19px; }
+.lx-embed .lx-side-note { font-size: 7.5px; }
+.lx-embed .lx-tools {
+  position: static !important; transform: none !important;
+  margin: 0 !important; width: auto !important; max-width: none !important;
+  padding: 12px 0 11px !important; background: transparent !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: none !important; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line);
+}
+.lx-embed .lx-search { flex: 1 1 220px; }
+.lx-embed .lx-search input { font-size: clamp(15px, 1.45vw, 17.5px); }
+.lx-embed .lx-rand { padding: 8px 14px; font-size: 12px; }
+.lx-embed .lx-cols { padding-top: 20px; grid-template-columns: 164px minmax(0, 1fr); gap: clamp(20px, 3.4vw, 42px); }
+.lx-embed .lx-rail { position: static; top: auto; padding-top: 8px; }
+.lx-embed .lx-cat { margin-bottom: clamp(28px, 4vw, 46px); }
+.lx-embed .lx-cat-head h2 { font-size: clamp(20px, 2.2vw, 25px); }
+.lx-embed .lx-cat-hint { font-size: 12px; max-width: 46%; text-align: right; }
+.lx-embed .lx-word { font-size: clamp(18px, 1.8vw, 21px); }
+.lx-embed .lx-entry.open { border-radius: 4px; }
+@media (max-width: 900px) {
+  .lx-embed .lx-cols { grid-template-columns: 1fr; padding-top: 14px; }
+  .lx-embed .lx-hero { grid-template-columns: 1fr; }
+  .lx-embed .lx-cat-hint { display: none; }
+  .lx-embed .lx-toolslot { height: auto !important; }
+}
+@media (max-width: 560px) {
+  .lx-embed .lx-wrap { padding-top: 0; }
+  .lx-embed .lx-hero { padding-bottom: 16px; }
+  .lx-embed .lx-h1 { font-size: 31px; }
+  .lx-embed .lx-list { grid-template-columns: 1fr; }
+  .lx-embed .lx-tools { padding: 10px 0 9px !important; }
+}

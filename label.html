@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<script src="js/look.js?vzsuf3g"></script>
-<link rel="stylesheet" href="css/style.css?vzsuf3g" />
-<link rel="stylesheet" href="css/main.css?vzsuf3g" />
-<link rel="stylesheet" href="css/pages.css?vzsuf3g" />
+<script src="js/look.js?v09wt2i"></script>
+<link rel="stylesheet" href="css/style.css?v09wt2i" />
+<link rel="stylesheet" href="css/main.css?v09wt2i" />
+<link rel="stylesheet" href="css/pages.css?v09wt2i" />
 <style>
   .wrap { max-width: 820px; margin: 0 auto; padding: 84px 20px 60px; position: relative; z-index: 2; }
   h1 { font-family: var(--font-display); font-size: clamp(22px, 3.4vw, 34px); font-weight: var(--display-w); }
@@ -38,18 +38,18 @@
   .meta { margin-top: 14px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .14em; color: var(--fg-faint); }
   .done-list { margin-top: 18px; font-size: 12px; color: var(--fg-dim); line-height: 1.9; max-height: 150px; overflow-y: auto; }
 </style>
-<link rel="stylesheet" href="css/fx.css?vzsuf3g" />
+<link rel="stylesheet" href="css/fx.css?v09wt2i" />
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
 <main class="wrap">
-  <h1>标一张照片，<em>多一道题</em></h1>
-  <p class="sub">照片一张一张看，打一个地名回车就存下。<b>至少标 4 个不同的地方</b>，图寻就会从卫星图换成这套照片题库。</p>
+  <h1>标一张照片，<em>给图寻多添一道题</em></h1>
+  <p class="sub">照片会一张一张过，你认出是哪儿，就把地名写在下面，按回车存下来。<b>至少标出 4 个不同的地方</b>，图寻那边就会从卫星图换成这套照片题库。</p>
 
   <div class="shot"><img id="img" alt="" /></div>
 
   <div class="bar">
-    <input id="place" placeholder="这是哪儿？例：莫斯科 / 上海 / 高密" autocomplete="off" list="places" />
+    <input id="place" placeholder="这是哪儿？比如莫斯科、上海、高密" autocomplete="off" list="places" />
     <button class="g-btn primary" id="saveBtn" type="button">存下 ⏎</button>
     <button class="g-btn" id="skipBtn" type="button">跳过</button>
   </div>
@@ -66,11 +66,11 @@
   <div class="done-list" id="doneList"></div>
 </main>
 
-<script src="js/kernel.js?vzsuf3g"></script>
-<script src="js/i18n.js?vzsuf3g"></script>
-<script src="js/fx.js?vzsuf3g"></script>
-<script src="js/main.js?vzsuf3g"></script>
-<script src="js/photos.js?vzsuf3g"></script>
+<script src="js/kernel.js?v09wt2i"></script>
+<script src="js/i18n.js?v09wt2i"></script>
+<script src="js/fx.js?v09wt2i"></script>
+<script src="js/main.js?v09wt2i"></script>
+<script src="js/photos.js?v09wt2i"></script>
 <script>
 (function () {
   'use strict';
@@ -94,7 +94,7 @@
     queue = unlabeled();
     if (!queue.length) {
       img.removeAttribute('src');
-      meta.textContent = '照片标完了 —— 一共 ' + Object.keys(labels).length + ' 张。可以导出了。';
+      meta.textContent = '照片都标完了，一共 ' + Object.keys(labels).length + ' 张，现在可以导出了。';
       return;
     }
     cur = queue[Math.floor(Math.random() * Math.min(queue.length, 40))];
@@ -107,7 +107,7 @@
   function paint() {
     const n = Object.keys(labels).length;
     const kinds = new Set(Object.values(labels));
-    meta.textContent = '已标 ' + n + ' 张 · ' + kinds.size + ' 个地方 · 还剩 ' + unlabeled().length + ' 张没标';
+    meta.textContent = '已经标了 ' + n + ' 张，记下了 ' + kinds.size + ' 个地方，还有 ' + unlabeled().length + ' 张没标。';
     const counts = {};
     Object.values(labels).forEach(function (v) { counts[v] = (counts[v] || 0) + 1; });
     doneList.innerHTML = Object.keys(counts).map(function (k) { return k + ' ×' + counts[k]; }).join(' · ');
@@ -137,7 +137,7 @@
 
   document.getElementById('exportBtn').addEventListener('click', function () {
     const names = Object.keys(labels);
-    if (names.length < 4) { alert('至少标 4 张不同地方的照片，题库才能出四个选项。'); return; }
+    if (names.length < 4) { alert('至少得标出 4 个不同的地方，题库才凑得出四个选项。'); return; }
     const unique = Array.from(new Set(Object.values(labels)));
     const lines = names.map(function (src) {
       const ans = labels[src];
@@ -161,14 +161,14 @@
   });
 
   document.getElementById('clearBtn').addEventListener('click', function () {
-    if (!confirm('清空所有标注？')) return;
+    if (!confirm('确定要把所有标注都清空吗？')) return;
     labels = {}; save(); next();
   });
 
   next();
 })();
 </script>
-<script src="js/polish.js?vzsuf3g"></script>
-<script src="js/fxkit.js?vzsuf3g"></script>
+<script src="js/polish.js?v09wt2i"></script>
+<script src="js/fxkit.js?v09wt2i"></script>
 </body>
 </html>

@@ -1,684 +1,437 @@
 /* ============================================================
-   atlas.js — 画册：立体书翻页 / 网格 / 照片墙
+   atlas.js — 画册（2026-12-23 重排）
    ------------------------------------------------------------
-   书的结构（物理上说得通）：
-     左页 = 当前这幅画
-     右页 = 下一页的字（被"叶子"盖着）
-     叶子正面 = 当前这页的字
-     叶子背面 = 下一页的画
-   往前翻：叶子绕书脊转 -180°，落到左边，露出下面的右页。
-   往后翻：左边那层叶子转回 0°，把左页盖回去、把右页的字露出来。
+   顺序：先照片，后画作。
+   一、照片 · 9804 张
+       默认「相册」：三张一组（一大两小，五种版式轮换），上一组 / 随机一组 / 下一组。
+       可切「照片墙」：一次 180 张，按颜色筛，懒加载。点任意一张开大图。
+   二、画作 · 108 幅（Cleveland Museum of Art Open Access, CC0）
+       三幅一组，每组随机一种版式；换一组 = 从总库随机抽三幅。
+       每幅都有介绍；点图片看大图（可左右翻、可去 CMA 原页）。
    ============================================================ */
 (function () {
   'use strict';
 
-  const plates = ((window.ArtKit && window.ArtKit.plates) || []).filter(function (p) { return !p.hidden; });
-  if (!plates.length) return;
-
   const $ = function (id) { return document.getElementById(id); };
-  const book = $('book');
-  const pageL = $('pageL');
-  const pageR = $('pageR');
-  const leafF = $('leafF');
-  const leafB = $('leafB');
-  const leafFFront = $('leafFFront');
-  const leafFBack = $('leafFBack');
-  const leafBFront = $('leafBFront');
-  const leafBBack = $('leafBBack');
-  const noL = $('noL');
-  const noR = $('noR');
-  const stageCount = $('stageCount');
-  const prevBtn = $('prevBtn');
-  const nextBtn = $('nextBtn');
-  const grid = $('plateGrid');
-  const wall = $('photoWall');
-
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wideQuery = window.matchMedia('(min-width: 901px)');
-
-  let current = 0;
-  // 预加载九幅画，翻页时不再等图片加载
-  plates.forEach(function (p) { if (p.photo) { const im = new Image(); im.src = p.photo; } });
-
-  let busy = false;
-
-  const FAV_KEY = 'nova-fav';
-  function favs() {
-    try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]') || []; } catch (e) { return []; }
-  }
-  function isFav(id) { return favs().indexOf(id) >= 0; }
-  function toggleFav(id) {
-    let list = favs();
-    if (list.indexOf(id) >= 0) list = list.filter(function (x) { return x !== id; });
-    else list.push(id);
-    try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (e) { }
-    return list.indexOf(id) >= 0;
-  }
-
   const pad = function (n) { return n < 10 ? '0' + n : '' + n; };
-  const n = function () { return plates.length; };
-  const idx = function (i) { return ((i % plates.length) + plates.length) % plates.length; };
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const PHOTOS = ((window.PHOTOS || []).filter(function (p) { return p && p.src; }));
+  const GALLERY = ((window.GALLERY || []).filter(function (g) { return g && g.img; }));
+  const tocEl = $('toast');
 
-  // 书页里让画"整幅装进去"（像一张裱好的印张），不要裁掉
-  const fitSvg = function (p) {
-    if (p.photo) {
-      return '<span class="plate-shot"><img src="' + p.photo + '" alt="' + p.title + '" decoding="sync" /></span>';
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
     }
-    return p.svg.replace('preserveAspectRatio="xMidYMid slice"', 'preserveAspectRatio="xMidYMid meet"');
-  };
-  const artHTML = function (p) { return '<div class="page-art">' + fitSvg(p) + '</div>'; };
-  function swatches(p) {
-    let out = '';
-    try {
-      const found = window.LookKit && window.LookKit.find ? window.LookKit.find(p.pal) : null;
-      const q = found && found.palette;
-      if (q) {
-        out = '<div class="pt-colors">' +
-          '<i>这幅配的色</i>' +
-          [q.a1, q.a2, q.a3].map(function (c) {
-            return '<button type="button" class="pt-sw" data-pal="' + p.pal + '" style="background:' + c + '" title="' + c + ' → 换到这套"></button>';
-          }).join('') +
-          '<span>' + (q.name || p.pal) + '</span></div>';
-      }
-    } catch (e) { }
-    return out;
+    return a;
   }
 
-  const textHTML = function (p, i) {
-    return '<div class="page-text">' +
-      '<p class="pt-k">' + p.tone + '</p>' +
-      '<h2>' + p.title + '</h2>' +
-      '<p class="pt-n">' + p.note + '</p>' +
-      (p.whisper ? '<button type="button" class="pt-w">你可能会想的一句话<i>+</i></button>' +
-        '<p class="pt-whisper">' + ((window.Pool && Pool.all('atlasNotes').length) ? Pool.pick('atlasNotes', 1)[0] : p.whisper) + '</p>' : '') +
-      '<button type="button" class="pt-fav" data-fav="' + p.id + '">' +
-        (isFav(p.id) ? '♥ 已收藏' : '♡ 收藏') + '</button>' +
-      swatches(p) +
-      '<p class="pt-m">PLATE ' + pad(i + 1) + ' / ' + pad(n()) + '</p>' +
-      '</div>';
-  };
-
-  function set(el, html) { if (el) el.innerHTML = html; }
-
-  /* 同一个 <img> 只换 src：浏览器用已解码的那张，翻页不再等 (解码) */
-  function setArt(el, p) {
-    if (!el) return;
-    let shot = el.querySelector('.page-art .plate-shot');
-    if (!p.photo) {
-      el.innerHTML = artHTML(p);
-      return;
-    }
-    if (!shot) {
-      el.innerHTML = '<div class="page-art"><span class="plate-shot"><img alt="" /></span></div>';
-      shot = el.querySelector('.plate-shot');
-    }
-    const img = shot.querySelector('img');
-    const src = p.photo;
-    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
-    img.alt = p.title;
-  }
-
-  /* 瞬间把叶子放回原位：关掉过渡 → 改 transform → 强制重排 → 恢复过渡 */
-  function resetLeaf(el) {
-    if (!el) return;
-    el.style.transition = 'none';
-    el.style.transform = '';
-    void el.offsetWidth;
-    el.style.transition = '';
-  }
-
-  function paintMeta() {
-    if (stageCount) stageCount.textContent = pad(current + 1) + ' / ' + pad(n());
-    if (grid) {
-      Array.prototype.forEach.call(grid.children, function (el, i) {
-        el.classList.toggle('on', i === current);
-      });
-    }
-  }
-
-  /* 把整本书摆到 state 这一页（noAnim=true 时不做过渡） */
-  function sync(state, noAnim) {
-    if (!book) return;
-
-    if (wideQuery.matches) {
-      // 桌面：左页画 / 右页（被叶子盖着）下一页的字 / 叶子前后两面
-      setArt(pageL, plates[state]);
-      set(pageR, textHTML(plates[idx(state + 1)], idx(state + 1)));
-      set(leafFFront, textHTML(plates[state], state));
-      setArt(leafFBack, plates[idx(state + 1)]);
-      set(leafBFront, textHTML(plates[idx(state - 1)], idx(state - 1)));
-      setArt(leafBBack, plates[state]);
-      resetLeaf(leafF);
-      resetLeaf(leafB);
-      if (noR) noR.textContent = pad(idx(state + 1) + 1);
-    } else {
-      // 手机：上画下字，同一页
-      setArt(pageL, plates[state]);
-      set(pageR, textHTML(plates[state], state));
-      if (noR) noR.textContent = pad(state + 1);
-    }
-
-    if (noL) noL.textContent = pad(state + 1);
-    paintMeta();
-  }
-
-  /* ---------------- 翻页 ---------------- */
-  function fadeTo(state) {
-    current = state;
-    sync(state, true);
-    if (reduceMotion || !pageL.animate) return;
-    const frames = [{ opacity: .2, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }];
-    pageL.animate(frames, { duration: 340, easing: 'cubic-bezier(.16,1,.3,1)' });
-    if (pageR) pageR.animate(frames, { duration: 340, easing: 'cubic-bezier(.16,1,.3,1)' });
-  }
-
-  let flips = 0, glitched = false;
-
-  function showGlitch() {
-    let box = document.getElementById('glitchBox');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'glitchBox';
-      box.className = 'glitch-box';
-      box.innerHTML = '<div class="gl-in"><pre>PLATE 10 / 09</pre>' +
-        '<div class="gl-canvas"></div>' +
-        '<h3>这张画不存在</h3>' +
-        '<p>你翻了九页。第十页是空的 —— 但书还想再给你一页。</p>' +
-        '<button type="button" class="g-btn" id="glClose">合上</button></div>';
-      document.body.appendChild(box);
-      box.querySelector('#glClose').addEventListener('click', function () { box.classList.remove('on'); });
-      box.addEventListener('click', function (e) { if (e.target === box) box.classList.remove('on'); });
-    }
-    box.classList.add('on');
-    setTimeout(function () { box.classList.remove('on'); }, 6000);
-  }
-
-  function next() {
-    if (busy) return;
-    const target = idx(current + 1);
-    fadeTo(target);
-    // 彩蛋：连翻九页，第十页不是画（以前挂在 nextOld 上，那条路早就不走了）
-    flips++;
-    if (flips >= 9 && !glitched) {
-      glitched = true;
-      setTimeout(showGlitch, reduceMotion ? 0 : 420);
-    }
-  }
-  function nextOld() {
-    const target = idx(current + 1);
-    if (!wideQuery.matches) { fadeTo(target); return; }
-    flips++;
-    if (flips >= 9 && !glitched) { glitched = true; showGlitch(); return; }
-    busy = true;
-    // 先把底下那页换成目标页 —— 此刻它被叶子盖着，看不见
-    setArt(pageL, plates[target]);
-    set(pageR, textHTML(plates[idx(target + 1)], idx(target + 1)));
-    if (noL) noL.textContent = pad(target + 1);
-    if (leafF) leafF.style.transform = 'rotateY(-180deg)';
-    setTimeout(function () {
-      current = target;
-      sync(current, true);
-      busy = false;
-    }, reduceMotion ? 20 : 1000);
-  }
-
-  function prev() {
-    if (busy) return;
-    fadeTo(idx(current - 1));
-    return;
-  }
-  function prevOld() {
-    if (false) { return; }
-    busy = true;
-    // 叶子左面下方先换成上一页的画（被盖着，看不见）
-    setArt(pageL, plates[idx(current - 1)]);
-    if (noL) noL.textContent = pad(idx(current - 1) + 1);
-    if (leafB) leafB.style.transform = 'rotateY(0deg)';
-    setTimeout(function () {
-      current = idx(current - 1);
-      sync(current, true);
-      busy = false;
-    }, reduceMotion ? 20 : 1000);
-  }
-
-  function goTo(i) {
-    if (i === current) return;
-    // 一次只翻一页，保证书上每一页都对得上；远处的点按方向翻
-    if (i > current) next(); else prev();
-  }
-
-  if (prevBtn) prevBtn.addEventListener('click', function (e) { e.stopPropagation(); prev(); });
-  if (nextBtn) nextBtn.addEventListener('click', function (e) { e.stopPropagation(); next(); });
-  if (pageR) pageR.addEventListener('click', next);
-  if (leafF) leafF.addEventListener('click', next);
-
-  /* 一句话 / 色号 */
-  document.addEventListener('click', function (e) {
-    const w = e.target.closest && e.target.closest('.pt-w');
-    if (w) {
-      const box = w.parentNode.querySelector('.pt-whisper');
-      if (box) { box.classList.toggle('on'); w.classList.toggle('open'); }
-      return;
-    }
-    const fav = e.target.closest && e.target.closest('.pt-fav');
-    if (fav) {
-      const on = toggleFav(fav.dataset.fav);
-      fav.textContent = on ? '♥ 已收藏' : '♡ 收藏';
-      fav.classList.toggle('on', on);
-      if (grid) {
-        Array.prototype.forEach.call(grid.children, function (el, i) {
-          el.classList.toggle('is-fav', isFav(plates[i].id));
-        });
-      }
-      if (window.EggKit) window.EggKit.bump('fav');
-      return;
-    }
-    const sw = e.target.closest && e.target.closest('.pt-sw');
-    if (sw && window.LookKit) {
-      window.LookKit.setPalette(sw.dataset.pal, true);
-    }
-  });
-
-  document.addEventListener('keydown', function (e) {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const tag = (e.target && e.target.tagName) || '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if (lightboxOpen()) {
-      if (e.key === 'Escape') { closeLightbox(); return; }
-      if (e.key === 'ArrowRight') { e.preventDefault(); stepLightbox(1); return; }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); stepLightbox(-1); return; }
-      return;
-    }
-    if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
-    if (/^[1-8]$/.test(e.key)) {
-      const i = parseInt(e.key, 10) - 1;
-      if (i < n() && i !== current) {
-        if (i > current) next(); else prev();
-      }
-    }
-  });
-
-  /* ---------------- 网格 ---------------- */
-  if (grid) {
-    plates.forEach(function (p, i) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'plate-card';
-      b.innerHTML =
-        '<span class="plate-frame">' + fitSvg(p) + '</span>' +
-        '<span class="pc-meta"><b>' + p.title + '</b><i>' + p.tone + '</i></span>';
-      b.addEventListener('click', function () { goTo(i); });
-      grid.appendChild(b);
-    });
-  }
-
-  /* ---------------- 照片墙 ---------------- */
-  /* ---------------- 照片墙 + 大图 ---------------- */
-  let lb = null, lbImg = null, lbCap = null, lbIdx = 0, photos = [];
-
-  function lightboxOpen() { return lb && lb.classList.contains('on'); }
+  /* ============================================================
+     一、照片：相册（3 张一组）+ 照片墙（多张）+ 大图
+     ============================================================ */
+  const wall = $('photoWall');
+  let lightbox = null, lbImg = null, lbCap = null, lbAt = 0, lbList = [];
+  let photoView = 'album';
+  let allPhotos = PHOTOS.slice();
+  let wallPhotos = allPhotos.slice();
+  let shown = 0;
+  const CHUNK = 180;
+  let deck = [], groupAt = 0;
+  let albumEl = null, tabsEl = null, colorBarEl = null, wallBarEl = null, albumBarEl = null;
 
   function buildLightbox() {
-    if (lb) return;
-    lb = document.createElement('div');
-    lb.className = 'lightbox';
-    lb.innerHTML =
+    if (lightbox) return;
+    lightbox = document.createElement('div');
+    lightbox.className = 'lightbox';
+    lightbox.setAttribute('role', 'dialog');
+    lightbox.setAttribute('aria-modal', 'true');
+    lightbox.setAttribute('aria-label', '照片大图');
+    lightbox.innerHTML =
       '<button class="lb-close" type="button" aria-label="关闭">✕</button>' +
       '<button class="lb-nav prev" type="button" aria-label="上一张">←</button>' +
       '<figure><img alt="" /><figcaption></figcaption></figure>' +
       '<button class="lb-nav next" type="button" aria-label="下一张">→</button>';
-    document.body.appendChild(lb);
-    lbImg = lb.querySelector('img');
-    lbCap = lb.querySelector('figcaption');
-
-    lb.querySelector('.lb-close').addEventListener('click', closeLightbox);
-    lb.querySelector('.lb-nav.prev').addEventListener('click', function (e) { e.stopPropagation(); stepLightbox(-1); });
-    lb.querySelector('.lb-nav.next').addEventListener('click', function (e) { e.stopPropagation(); stepLightbox(1); });
-    lb.addEventListener('click', function (e) { if (e.target === lb) closeLightbox(); });
+    document.body.appendChild(lightbox);
+    lbImg = lightbox.querySelector('img');
+    lbCap = lightbox.querySelector('figcaption');
+    lightbox.querySelector('.lb-close').addEventListener('click', closeLightbox);
+    lightbox.querySelector('.lb-nav.prev').addEventListener('click', function (e) { e.stopPropagation(); stepLightbox(-1); });
+    lightbox.querySelector('.lb-nav.next').addEventListener('click', function (e) { e.stopPropagation(); stepLightbox(1); });
+    lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
   }
-
-  function openLightbox(i) {
-    if (!photos.length) return;
+  function openLightbox(i, list) {
+    if (!PHOTOS.length) return;
     buildLightbox();
-    lbIdx = (i + photos.length) % photos.length;
-    lbImg.src = photos[lbIdx].src;
-    lbCap.textContent = (lbIdx + 1) + ' / ' + photos.length;
-    lb.classList.add('on');
+    lbList = list || PHOTOS;
+    lbAt = ((i % lbList.length) + lbList.length) % lbList.length;
+    lbImg.src = lbList[lbAt].src;
+    lbImg.alt = '照片 NO.' + pad(lbAt + 1);
+    lbCap.textContent = '照片 NO.' + pad(lbAt + 1) + ' / 共 ' + lbList.length + ' 张';
+    lightbox.classList.add('on');
     document.body.style.overflow = 'hidden';
   }
-
   function closeLightbox() {
-    if (!lb) return;
-    lb.classList.remove('on');
+    if (!lightbox) return;
+    lightbox.classList.remove('on');
     document.body.style.overflow = '';
   }
-
   function stepLightbox(d) {
-    lbIdx = (lbIdx + d + photos.length) % photos.length;
-    lbImg.src = photos[lbIdx].src;
-    lbCap.textContent = (lbIdx + 1) + ' / ' + photos.length;
+    if (!lbList.length) return;
+    lbAt = (lbAt + d + lbList.length) % lbList.length;
+    lbImg.src = lbList[lbAt].src;
+    lbImg.alt = '照片 NO.' + pad(lbAt + 1);
+    lbCap.textContent = '照片 NO.' + pad(lbAt + 1) + ' / 共 ' + lbList.length + ' 张';
   }
 
-  function emptyTile(i, word) {
-    const d = document.createElement('div');
-    d.className = 'photo-tile';
-    d.innerHTML = '<span class="pt-mono">PHOTO ' + pad(i + 1) + '</span>' +
-      '<span class="pt-word">' + (word || '等你') + '</span>';
-    return d;
+  function shufflePhotos() {
+    deck = shuffle(allPhotos.map(function (_, i) { return i; }));
+    groupAt = 0;
   }
+  function photoGroups() { return Math.max(1, Math.ceil(deck.length / 3)); }
 
-  if (wall) {
-    photos = (window.PHOTOS || []).filter(function (p) { return p && p.src; });
-
-    if (photos.length) {
-      /* ---- 两种看法：墙 / 相册 ---- */
-      const tabs = document.createElement('div');
-      tabs.className = 'wall-tabs';
-      tabs.innerHTML =
-        '<button type="button" class="wt on" data-v="album">相册</button>' +
-        '<button type="button" class="wt" data-v="wall">照片墙</button>' +
-        '<span class="wt-count">' + photos.length + ' 张</span>';
-      wall.parentNode.insertBefore(tabs, wall);
-
-      /* 墙：一次先给 180 张，剩下的按需加载 */
-      const CHUNK = 180;
-      const allPhotos = photos.slice();
-      let nowFilter = 'all';
-
-      const colorBar = document.createElement('div');
-      colorBar.className = 'color-bar';
-      colorBar.innerHTML = '<span>按颜色</span>' +
-        [['all', '全部'], ['r', '红'], ['o', '橙'], ['y', '黄'], ['g', '绿'], ['c', '青'], ['b', '蓝'], ['p', '紫'], ['k', '粉']]
-          .map(function (c) { return '<button type="button" class="cb" data-c="' + c[0] + '"' + (c[0] === 'all' ? ' class="cb on" data-c="all"' : '') + '>' + c[1] + '</button>'; })
-          .join('');
-      wall.parentNode.insertBefore(colorBar, wall);
-      let shown = 0;
-      const bar = document.createElement('div');
-      bar.className = 'photo-bar';
-      bar.innerHTML = '<span id="wallCount"></span>' +
-        '<span><button type="button" class="g-btn" id="morePhoto" hidden>再看一些</button> ' +
-        '<button type="button" class="g-btn" id="randomPhoto">随便看一张</button></span>';
-
-      function addTiles() {
-        const end = Math.min(photos.length, shown + CHUNK);
-        for (let i = shown; i < end; i++) {
-          const p = photos[i];
-          const d = document.createElement('button');
-          d.type = 'button';
-          d.className = 'photo-tile has-img';
-          d.innerHTML =
-            '<img src="' + p.src + '" alt="" loading="lazy" decoding="async" />' +
-            '<span class="pt-cap">NO.' + pad(i + 1) + '</span>';
-          d.addEventListener('click', function () { openLightbox(i); });
-          wall.appendChild(d);
-        }
-        shown = end;
-        const c = document.getElementById('wallCount');
-        if (c) c.textContent = '已显示 ' + shown + ' / ' + photos.length;
-        function inBucket(p, c) {
-        if (c === 'all') return true;
-        const h = p.h || 0, s = p.s || 0;
-        const range = { r: [345, 15], o: [15, 45], y: [45, 70], g: [70, 160], c: [160, 200], b: [200, 260], p: [260, 300], k: [300, 345] }[c];
-        if (!range || s < 0.12) return false;
-        const lo = range[0], hi = range[1];
-        return lo > hi ? (h >= lo || h <= hi) : (h >= lo && h <= hi);
-      }
-
-      Array.prototype.forEach.call(colorBar.querySelectorAll('.cb'), function (b) {
-        b.addEventListener('click', function () {
-          Array.prototype.forEach.call(colorBar.querySelectorAll('.cb'), function (x) { x.classList.remove('on'); });
-          b.classList.add('on');
-          nowFilter = b.dataset.c;
-          photos = allPhotos.filter(function (p) { return inBucket(p, nowFilter); });
-          wall.innerHTML = '';
-          shown = 0;
-          addTiles();
-        });
-      });
-
-      const more = document.getElementById('morePhoto');
-        if (more) more.hidden = shown >= photos.length;
-      }
-      addTiles();
-      wall.parentNode.insertBefore(bar, wall.nextSibling);
-
-      const more = document.getElementById('morePhoto');
-      if (more) more.addEventListener('click', addTiles);
-      const rp = document.getElementById('randomPhoto');
-      if (rp) rp.addEventListener('click', function () { openLightbox(Math.floor(Math.random() * photos.length)); });
-
-      /* 相册：一次三张，一大两小 */
-      const album = document.createElement('div');
-      album.className = 'album';
-      album.classList.remove('hide');
-      album.innerHTML =
-        '<div class="album-spread" id="albumSpread"></div>' +
-        '<div class="album-bar">' +
+  function paintAlbum() {
+    if (!albumEl) return;
+    if (!deck.length) { albumEl.innerHTML = '<p class="ga-credit">照片还没放上来。</p>'; return; }
+    const n = deck.length;
+    const picks = [0, 1, 2].map(function (o) {
+      const di = (groupAt * 3 + o) % n;
+      const i = deck[di];
+      return { i: i, di: di, p: allPhotos[i] };
+    }).filter(function (x) { return x.p; });
+    const layouts = ['big', 'strip', 'hero', 'offset', 'film'];
+    const layout = layouts[Math.floor(Math.random() * layouts.length)];
+    albumEl.innerHTML = '<div class="album-spread" data-layout="' + layout + '">' + picks.map(function (x, k) {
+      return '<button type="button" class="al' + (k === 0 ? ' big' : '') + '" data-i="' + x.i + '" aria-label="看大图：照片 NO.' + pad(x.i + 1) + '">' +
+        '<img src="' + x.p.src + '" alt="照片 NO.' + pad(x.i + 1) + '" loading="lazy" decoding="async" />' +
+        '<span>NO.' + pad(x.i + 1) + '</span></button>';
+    }).join('') + '</div>' +
+      '<div class="album-bar">' +
         '<button type="button" class="g-btn" id="albumPrev">← 上一组</button>' +
-        '<span id="albumCount"></span>' +
+        '<span id="albumCount">第 ' + (groupAt + 1) + ' 组 / 共 ' + photoGroups() + ' 组</span>' +
         '<button type="button" class="g-btn" id="albumShuffle">随机一组</button>' +
         '<button type="button" class="g-btn" id="albumNext">下一组 →</button>' +
-        '</div>';
-      wall.parentNode.insertBefore(album, bar.nextSibling);
-
-      let deck = [], at = 0;
-      const LAYOUTS = ['big', 'strip', 'hero', 'offset', 'film'];
-
-      function reshuffle() {
-        deck = photos.map(function (_, i) { return i; });
-        for (let k = deck.length - 1; k > 0; k--) {
-          const j = Math.floor(Math.random() * (k + 1));
-          const t = deck[k]; deck[k] = deck[j]; deck[j] = t;
-        }
-        at = 0;
-      }
-
-      function paintAlbum() {
-        if (!deck.length) reshuffle();
-        const spread = document.getElementById('albumSpread');
-        if (!spread) return;
-        const picks = [0, 1, 2].map(function (o) {
-          const i = deck[(at * 3 + o) % deck.length];
-          return { i: i, src: photos[i].src };
-        });
-        spread.innerHTML = picks.map(function (p, k) {
-          return '<button type="button" class="al' + (k === 0 ? ' big' : '') + '" data-i="' + p.i + '">' +
-            '<img src="' + p.src + '" alt="" loading="lazy" />' +
-            '<span>NO.' + pad(p.i + 1) + '</span></button>';
-        }).join('');
-        spread.dataset.layout = LAYOUTS[Math.floor(Math.random() * LAYOUTS.length)];
-        Array.prototype.forEach.call(spread.children, function (b) {
-          b.addEventListener('click', function () { openLightbox(parseInt(b.dataset.i, 10)); });
-        });
-        const c = document.getElementById('albumCount');
-        if (c) c.textContent = '第 ' + (at + 1) + ' 组';
-      }
-
-      const nextA = function () { at++; paintAlbum(); };
-      const prevA = function () { at = Math.max(0, at - 1); paintAlbum(); };
-
-      document.getElementById('albumNext').addEventListener('click', nextA);
-      document.getElementById('albumPrev').addEventListener('click', prevA);
-      document.getElementById('albumShuffle').addEventListener('click', function () { reshuffle(); paintAlbum(); });
-
-      wall.classList.add('hide');
-      bar.classList.add('hide');
-      reshuffle();
+      '</div>';
+    Array.prototype.forEach.call(albumEl.querySelectorAll('.al'), function (b) {
+      b.addEventListener('click', function () {
+        const idx = parseInt(b.getAttribute('data-i'), 10);
+        const hit = picks.find(function (x) { return x.i === idx; }) || picks[0];
+        // 在大图里可以按整副相册的顺序一张张翻（9804 张，共 9804 张）
+        openLightbox(hit.di, deck.map(function (k) { return allPhotos[k]; }));
+      });
+    });
+    const pv = albumEl.querySelector('#albumPrev');
+    const nx = albumEl.querySelector('#albumNext');
+    const sh = albumEl.querySelector('#albumShuffle');
+    if (pv) pv.addEventListener('click', function () { groupAt = (groupAt - 1 + photoGroups()) % photoGroups(); paintAlbum(); });
+    if (nx) nx.addEventListener('click', function () { groupAt = (groupAt + 1) % photoGroups(); paintAlbum(); });
+    if (sh) sh.addEventListener('click', function () {
+      const before = groupAt;
+      let tries = 0;
+      do { groupAt = Math.floor(Math.random() * photoGroups()); tries++; } while (groupAt === before && tries++ < 8 && photoGroups() > 1);
       paintAlbum();
-
-      Array.prototype.forEach.call(tabs.querySelectorAll('.wt'), function (t) {
-        t.addEventListener('click', function () {
-          Array.prototype.forEach.call(tabs.querySelectorAll('.wt'), function (x) { x.classList.remove('on'); });
-          t.classList.add('on');
-          const isAlbum = t.dataset.v === 'album';
-          wall.classList.toggle('hide', isAlbum);
-          bar.classList.toggle('hide', isAlbum);
-          album.classList.toggle('hide', !isAlbum);
-          if (isAlbum && !deck.length) { reshuffle(); paintAlbum(); }
-        });
-      });
-    } else {
-      ['山', '雪', '灯', '路', '手', '窗', '云', '旧'].forEach(function (t, i) {
-        wall.appendChild(emptyTile(i, t));
-      });
-    }
-  }
-
-  /* ---------------- 画册小工具：轴 / 抽卡 / 四字体 / 纸纹 ---------------- */
-  function buildTools() {
-    let host = document.querySelector('.at-tools');
-    if (!host) {
-      const bookEl = document.getElementById('book');
-      if (!bookEl) return;
-      host = document.createElement('div');
-      host.className = 'at-tools';
-      host.innerHTML =
-        '<button type="button" data-act="card">抽一张</button>' +
-        '<button type="button" data-act="fonts">四种字体</button>' +
-        '<button type="button" data-act="paper">纸纹</button>' +
-        '<button type="button" data-act="dots">网点</button>' +
-        '<button type="button" data-act="neg">底片</button>' +
-        '<div class="at-axis" id="atAxis"></div>';
-      bookEl.parentNode.insertBefore(host, bookEl);
-    }
-    const axis = document.getElementById('atAxis');
-
-    /* 年代轴 */
-    if (axis) {
-      const years = plates.map(function (p) { return p.year || 0; });
-      const lo = Math.min.apply(null, years.filter(Boolean));
-      const hi = Math.max.apply(null, years);
-      axis.innerHTML = '<span class="ax-lo">' + lo + '</span><span class="ax-line"></span><span class="ax-hi">' + hi + '</span>';
-      const line = axis.querySelector('.ax-line');
-      plates.forEach(function (p, i) {
-        if (!p.year) return;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'ax-dot';
-        b.style.left = ((p.year - lo) / (hi - lo || 1) * 100) + '%';
-        b.dataset.i = i;
-        b.title = p.title + ' · ' + p.year;
-        b.addEventListener('click', function () { goTo(i); });
-        line.appendChild(b);
-      });
-    }
-
-    /* 只看收藏 */
-    if (host && grid && !document.getElementById('favBtn')) {
-      const fb = document.createElement('button');
-      fb.type = 'button';
-      fb.id = 'favBtn';
-      fb.textContent = '只看收藏';
-      fb.addEventListener('click', function () {
-        const on = grid.classList.toggle('only-fav');
-        fb.classList.toggle('on', on);
-      });
-      host.appendChild(fb);
-    }
-
-    /* 抽一张 */
-    host.addEventListener('click', function (e) {
-      const btn = e.target.closest('button[data-act]');
-      if (!btn) return;
-      const act = btn.dataset.act;
-
-      if (act === 'card') {
-        let i = Math.floor(Math.random() * plates.length);
-        if (i === current) i = (i + 1) % plates.length;
-        drawCard(i);
-        return;
-      }
-
-      if (act === 'fonts') { fontsOverlay(); return; }
-
-      if (act === 'neg') {
-        const bk = document.getElementById('book');
-        if (!bk) return;
-        bk.classList.toggle('neg');
-        btn.classList.toggle('on', bk.classList.contains('neg'));
-        return;
-      }
-
-      if (act === 'paper' || act === 'dots') {
-        const bookEl = document.getElementById('book');
-        if (!bookEl) return;
-        const cls = act === 'paper' ? 'mode-paper' : 'mode-dots';
-        const other = act === 'paper' ? 'mode-dots' : 'mode-paper';
-        const on = !bookEl.classList.contains(cls);
-        bookEl.classList.remove(other);
-        bookEl.classList.toggle(cls, on);
-        Array.prototype.forEach.call(host.querySelectorAll('button[data-act]'), function (b) {
-          if (b.dataset.act === 'paper' || b.dataset.act === 'dots') {
-            b.classList.toggle('on', document.getElementById('book').classList.contains('mode-' + b.dataset.act));
-          }
-        });
-        return;
-      }
     });
   }
 
-  /* 抽卡：一张牌飞出来，然后翻到那一页 */
-  function drawCard(i) {
-    const p = plates[i];
-    let box = document.getElementById('drawCard');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'drawCard';
-      box.className = 'draw-card';
-      document.body.appendChild(box);
-    }
-    box.innerHTML = '<div class="dc-in"><span class="dc-k">抽到</span>' +
-      (p.photo ? '<img src="' + p.photo + '" alt="" />' : '') +
-      '<b>' + p.title + '</b><i>' + p.tone + '</i></div>';
-    box.classList.add('on');
-    setTimeout(function () {
-      box.classList.remove('on');
-      goTo(i);
-    }, 1250);
+  function inBucket(p, c) {
+    if (c === 'all') return true;
+    const h = p.h || 0, s = p.s || 0;
+    const range = { r: [345, 15], o: [15, 45], y: [45, 70], g: [70, 160], c: [160, 200], b: [200, 260], p: [260, 300], k: [300, 345] }[c];
+    if (!range || s < 0.12) return false;
+    const lo = range[0], hi = range[1];
+    return lo > hi ? (h >= lo || h <= hi) : (h >= lo && h <= hi);
   }
 
-  /* 四种字体并排 */
-  function fontsOverlay() {
-    const p = plates[current];
-    let box = document.getElementById('fontBox');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'fontBox';
-      box.className = 'font-box';
-      document.body.appendChild(box);
-      box.addEventListener('click', function (e) { if (e.target === box) box.classList.remove('on'); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.classList.remove('on'); });
+  function addWallTiles() {
+    if (!wall) return;
+    const end = Math.min(wallPhotos.length, shown + CHUNK);
+    for (let i = shown; i < end; i++) {
+      const p = wallPhotos[i];
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'photo-tile has-img';
+      d.innerHTML = '<img src="' + p.src + '" alt="照片 NO.' + pad(i + 1) + '" loading="lazy" decoding="async" /><span class="pt-cap">NO.' + pad(i + 1) + '</span>';
+      (function (idx, list) { d.addEventListener('click', function () { openLightbox(idx, list); }); })(i, wallPhotos);
+      wall.appendChild(d);
     }
-    const rows = [
-      ['极简', 'ff-min'], ['印刷', 'ff-print'],
-      ['电影', 'ff-cine'], ['书法', 'ff-ink']
-    ].map(function (r) {
-      return '<div class="fb-row"><span>' + r[0] + '</span><b class="' + r[1] + '">' + p.title + '</b></div>';
-    }).join('');
-    box.innerHTML = '<div class="fb-in"><h4>' + p.title + ' · 四种字体</h4>' + rows + '<p>点一下外面关掉</p></div>';
-    box.classList.add('on');
+    shown = end;
+    const more = $('morePhoto');
+    if (more) more.hidden = shown >= wallPhotos.length;
+    const wc = $('wallCount');
+    if (wc) wc.textContent = wallPhotos.length + ' 张 · 先摆上 ' + shown + ' 张';
   }
 
-  buildTools();
-
-  /* ---------------- 启动 ---------------- */
-  const kicker = document.getElementById('allKicker');
-  if (kicker) kicker.textContent = '全部 · ' + pad(n()) + ' 幅';
-
-  // 支持 atlas.html?plate=still 直接翻到某一幅（可以拿去分享）
-  try {
-    const want = new URLSearchParams(window.location.search).get('plate');
-    if (want) {
-      const i = plates.findIndex(function (p) { return p.id === want; });
-      if (i >= 0) current = i;
-    }
-  } catch (e) { }
-
-  sync(current, true);
-
-  // 窗口从窄变宽时，重新摆一次书
-  if (wideQuery.addEventListener) {
-    wideQuery.addEventListener('change', function () { sync(current, true); });
+  function paintWall() {
+    if (!wall) return;
+    wall.innerHTML = '';
+    shown = 0;
+    addWallTiles();
   }
+
+  function buildPhotos() {
+    if (!wall) return;
+    if (!PHOTOS.length) {
+      wall.innerHTML = '<p class="st-empty">照片还没放上来。先在墙上留了八个位置，等以后有了，再一张一张补进去。</p>';
+      return;
+    }
+    // 结构：tabs → 相册（默认）→ 照片墙 → 颜色条 → 墙工具条
+    tabsEl = document.createElement('div');
+    tabsEl.className = 'wall-tabs';
+    tabsEl.innerHTML =
+      '<button type="button" class="wt on" data-v="album" aria-pressed="true">相册</button>' +
+      '<button type="button" class="wt" data-v="wall" aria-pressed="false">照片墙</button>' +
+      '<span class="wt-count">' + PHOTOS.length + ' 张 · 三张一组</span>';
+    wall.parentNode.insertBefore(tabsEl, wall);
+
+    albumEl = document.createElement('div');
+    albumEl.className = 'album';
+    tabsEl.parentNode.insertBefore(albumEl, wall);
+
+    colorBarEl = document.createElement('div');
+    colorBarEl.className = 'color-bar hide';
+    colorBarEl.innerHTML = '<span>按颜色</span>' +
+      [['all', '全部'], ['r', '红'], ['o', '橙'], ['y', '黄'], ['g', '绿'], ['c', '青'], ['b', '蓝'], ['p', '紫'], ['k', '粉']]
+        .map(function (c) { return '<button type="button" class="cb' + (c[0] === 'all' ? ' on' : '') + '" data-c="' + c[0] + '">' + c[1] + '</button>'; }).join('');
+    wall.parentNode.insertBefore(colorBarEl, wall);
+
+    wallBarEl = document.createElement('div');
+    wallBarEl.className = 'photo-bar hide';
+    wallBarEl.innerHTML = '<span id="wallCount"></span><span><button type="button" class="g-btn" id="morePhoto" hidden>再多看几张</button> <button type="button" class="g-btn" id="randomPhoto">随便看一张</button></span>';
+    wall.parentNode.insertBefore(wallBarEl, wall.nextSibling);
+
+    wall.classList.add('hide');
+
+    Array.prototype.forEach.call(colorBarEl.querySelectorAll('.cb'), function (b) {
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(colorBarEl.querySelectorAll('.cb'), function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        wallPhotos = allPhotos.filter(function (p) { return inBucket(p, b.getAttribute('data-c')); });
+        paintWall();
+      });
+    });
+    const more = $('morePhoto');
+    if (more) more.addEventListener('click', addWallTiles);
+    const rp = $('randomPhoto');
+    if (rp) rp.addEventListener('click', function () { openLightbox(Math.floor(Math.random() * wallPhotos.length), wallPhotos); });
+
+    Array.prototype.forEach.call(tabsEl.querySelectorAll('.wt'), function (t) {
+      t.addEventListener('click', function () {
+        photoView = t.getAttribute('data-v');
+        Array.prototype.forEach.call(tabsEl.querySelectorAll('.wt'), function (x) {
+          const on = x === t;
+          x.classList.toggle('on', on);
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        const isAlbum = photoView === 'album';
+        albumEl.classList.toggle('hide', !isAlbum);
+        wall.classList.toggle('hide', isAlbum);
+        colorBarEl.classList.toggle('hide', isAlbum);
+        wallBarEl.classList.toggle('hide', isAlbum);
+        if (!isAlbum && !shown) paintWall();
+      });
+    });
+
+    shufflePhotos();
+    paintAlbum();
+  }
+
+  /* ============================================================
+     二、画作：108 幅，三幅一组，五种版式；点开看大图
+     ============================================================ */
+  const galleryEl = $('gallery');
+  const gaUi = $('gaUi');
+  let gaDeck = [], gaAt = 0, gaLayout = '', gaModal = null, gaView = [], gaViewAt = 0;
+
+  function gaGroups() { return Math.max(1, Math.ceil(gaDeck.length / 3)); }
+  function gaGroupWorks() {
+    const out = [];
+    for (let o = 0; o < 3; o++) {
+      const di = (gaAt * 3 + o) % gaDeck.length;
+      const g = GALLERY[gaDeck[di]];
+      if (g) out.push({ g: g, gi: gaDeck[di] });
+    }
+    return out;
+  }
+
+  function gaCardHTML(x, k, layout) {
+    const g = x.g;
+    const titleEn = g.titleEn && g.titleEn.toLowerCase() !== String(g.title || '').toLowerCase() ? '<i>' + esc(g.titleEn) + '</i>' : '';
+    return '<article class="ga-card' + (k === 0 ? ' ga-lead' : '') + '">' +
+      '<button type="button" class="ga-art" data-gi="' + x.gi + '" aria-label="看大图：' + esc(g.title) + '">' +
+        '<span class="ga-mat"><img src="' + esc(g.img) + '" alt="' + esc(g.title + '，' + (g.artist || '')) + '" loading="lazy" decoding="async" /></span>' +
+        '<span class="ga-zoom" aria-hidden="true">看大图 ↗</span>' +
+      '</button>' +
+      '<div class="ga-cap">' +
+        '<p class="ga-no">' + esc(g.id ? g.id.replace(/^g-/, 'G.').toUpperCase() : ('G.' + pad(x.gi + 1))) + ' <span>' + esc(g.year || '') + '</span></p>' +
+        '<h3 class="ga-title">' + esc(g.title || '') + titleEn + '</h3>' +
+        '<p class="ga-by">' + esc(g.artist || '') + (g.medium ? ' · ' + esc(g.medium) : '') + '</p>' +
+        '<p class="ga-note">' + esc(g.note || '') + '</p>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function paintGallery() {
+    if (!galleryEl) return;
+    if (!GALLERY.length) {
+      galleryEl.innerHTML = '<p class="ga-credit">画作还在路上，过一会儿再来翻。</p>';
+      return;
+    }
+    let layout = gaLayout;
+    const opts = ['feature', 'trio', 'stagger', 'feature-right', 'wide'];
+    let guard = 0;
+    do { layout = opts[Math.floor(Math.random() * opts.length)]; } while (layout === gaLayout && guard++ < 6);
+    gaLayout = layout;
+    const works = gaGroupWorks();
+    gaView = works;
+    galleryEl.innerHTML = '<div class="ga-spread" data-layout="' + layout + '">' + works.map(function (x, k) { return gaCardHTML(x, k, layout); }).join('') + '</div>';
+    Array.prototype.forEach.call(galleryEl.querySelectorAll('.ga-art'), function (b) {
+      b.addEventListener('click', function () {
+        const gi = parseInt(b.getAttribute('data-gi'), 10);
+        openGa(gi);
+      });
+    });
+    if (gaUi) {
+      const c = gaUi.querySelector('#gaCount');
+      if (c) c.textContent = '第 ' + (gaAt + 1) + ' 组 / 共 ' + gaGroups() + ' 组 · ' + GALLERY.length + ' 幅';
+    }
+  }
+
+  function buildGalleryUI() {
+    if (!gaUi) return;
+    gaUi.innerHTML = '<div class="ga-bar">' +
+      '<button type="button" class="g-btn" id="gaPrev">← 上一组</button>' +
+      '<span id="gaCount"></span>' +
+      '<button type="button" class="g-btn" id="gaShuffle">换一组</button>' +
+      '<button type="button" class="g-btn" id="gaNext">下一组 →</button>' +
+    '</div>';
+    const prev = gaUi.querySelector('#gaPrev');
+    const next = gaUi.querySelector('#gaNext');
+    const sh = gaUi.querySelector('#gaShuffle');
+    if (prev) prev.addEventListener('click', function () { gaAt = (gaAt - 1 + gaGroups()) % gaGroups(); paintGallery(); });
+    if (next) next.addEventListener('click', function () { gaAt = (gaAt + 1) % gaGroups(); paintGallery(); });
+    if (sh) sh.addEventListener('click', function () {
+      const old = gaAt;
+      if (gaGroups() > 1) {
+        let guard = 0;
+        do { gaAt = Math.floor(Math.random() * gaGroups()); } while (gaAt === old && guard++ < 10);
+      }
+      paintGallery();
+    });
+  }
+
+  /* ---------- 画作大图弹层 ---------- */
+  function buildGaModal() {
+    if (gaModal) return;
+    gaModal = document.createElement('div');
+    gaModal.className = 'ga-modal';
+    gaModal.setAttribute('role', 'dialog');
+    gaModal.setAttribute('aria-modal', 'true');
+    gaModal.setAttribute('aria-label', '画作大图与介绍');
+    gaModal.innerHTML =
+      '<button type="button" class="ga-x" aria-label="关闭">✕</button>' +
+      '<button type="button" class="ga-arrow prev" aria-label="上一幅">←</button>' +
+      '<figure class="ga-fig">' +
+        '<div class="ga-big"><img alt="" /></div>' +
+        '<figcaption>' +
+          '<p class="ga-m-no"></p>' +
+          '<h3 class="ga-m-title"></h3>' +
+          '<p class="ga-m-by"></p>' +
+          '<p class="ga-m-note"></p>' +
+          '<p class="ga-m-src"><span class="ga-m-credit"></span> <a target="_blank" rel="noopener" href="#">去美术馆原页看细节 →</a></p>' +
+        '</figcaption>' +
+      '</figure>' +
+      '<button type="button" class="ga-arrow next" aria-label="下一幅">→</button>';
+    document.body.appendChild(gaModal);
+    gaModal.querySelector('.ga-x').addEventListener('click', closeGa);
+    gaModal.querySelector('.prev').addEventListener('click', function (e) { e.stopPropagation(); stepGa(-1); });
+    gaModal.querySelector('.next').addEventListener('click', function (e) { e.stopPropagation(); stepGa(1); });
+    gaModal.addEventListener('click', function (e) { if (e.target === gaModal || e.target.classList.contains('ga-big')) closeGa(); });
+  }
+
+  // 大图按当前组顺序在「所有作品」里走：上一幅/下一幅=在当前组三幅中切换。也可以跨组。
+  function gaOpenList() {
+    const works = gaGroupWorks();
+    return works;
+  }
+  function openGa(gi) {
+    buildGaModal();
+    const works = gaOpenList();
+    let at = works.findIndex(function (x) { return x.gi === gi; });
+    if (at < 0) at = 0;
+    gaView = works;
+    gaViewAt = at;
+    paintGaModal();
+    gaModal.classList.add('on');
+    document.body.style.overflow = 'hidden';
+  }
+  function paintGaModal() {
+    const x = gaView[gaViewAt];
+    if (!x) return;
+    const g = x.g;
+    const q = function (s) { return gaModal.querySelector(s); };
+    const img = q('.ga-big img');
+    img.src = g.img;
+    img.alt = g.title + '，' + (g.artist || '');
+    q('.ga-m-no').textContent = (g.id ? g.id.replace(/^g-/, 'G.').toUpperCase() : '') + (g.year ? ' · ' + g.year : '');
+    q('.ga-m-title').textContent = g.title || '';
+    q('.ga-m-by').textContent = [g.artist, g.artistEn && g.artistEn !== g.artist ? '' : '', g.medium].filter(Boolean).join(' · ');
+    q('.ga-m-note').textContent = g.note || '';
+    q('.ga-m-credit').textContent = (g.credit || 'Cleveland Museum of Art') + ' · CC0';
+    const a = q('.ga-m-src a');
+    if (a) a.href = g.source || 'https://www.clevelandart.org/art/collection';
+  }
+  function stepGa(d) {
+    if (!gaView.length) return;
+    gaViewAt = (gaViewAt + d + gaView.length) % gaView.length;
+    paintGaModal();
+  }
+  function closeGa() {
+    if (!gaModal) return;
+    gaModal.classList.remove('on');
+    document.body.style.overflow = '';
+  }
+
+  /* ============================================================
+     启动
+     ============================================================ */
+  buildPhotos();
+  buildGalleryUI();
+  if (GALLERY.length) {
+    gaDeck = shuffle(GALLERY.map(function (_, i) { return i; }));
+    gaAt = 0;
+    paintGallery();
+  } else if (galleryEl) {
+    paintGallery();
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (gaModal && gaModal.classList.contains('on')) { closeGa(); return; }
+      if (lightbox && lightbox.classList.contains('on')) { closeLightbox(); return; }
+    }
+    if (gaModal && gaModal.classList.contains('on')) {
+      if (e.key === 'ArrowLeft') stepGa(-1);
+      if (e.key === 'ArrowRight') stepGa(1);
+      return;
+    }
+    if (lightbox && lightbox.classList.contains('on')) {
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+    }
+  });
+
+  window.Atlas = {
+    photoCount: function () { return PHOTOS.length; },
+    galleryCount: function () { return GALLERY.length; },
+    group: function () { return { at: gaAt, total: gaGroups() }; },
+    photoView: function () { return photoView; },
+    openGa: function (gi) { openGa(gi); }
+  };
 })();

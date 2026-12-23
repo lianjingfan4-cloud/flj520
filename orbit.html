@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<script src="js/look.js?vzsuf3g"></script>
-<link rel="stylesheet" href="css/style.css?vzsuf3g" />
-<link rel="stylesheet" href="css/main.css?vzsuf3g" />
-<link rel="stylesheet" href="css/pages.css?vzsuf3g" />
+<script src="js/look.js?v09wt2i"></script>
+<link rel="stylesheet" href="css/style.css?v09wt2i" />
+<link rel="stylesheet" href="css/main.css?v09wt2i" />
+<link rel="stylesheet" href="css/pages.css?v09wt2i" />
 <script>document.documentElement.classList.add('js');</script>
 <style>
   .wrap { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; padding: clamp(84px,8vw,112px) clamp(16px,4vw,28px) 60px; }
@@ -36,7 +36,7 @@
   .lesson { margin-top: 26px; font-size: 13px; line-height: 2.05; color: var(--fg-dim); max-width: 780px; }
   .lesson b { color: var(--fg); }
 </style>
-<link rel="stylesheet" href="css/fx.css?vzsuf3g" />
+<link rel="stylesheet" href="css/fx.css?v09wt2i" />
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"><div class="motif"><div class="m-grid"></div><div class="m-glow"></div></div><div class="vignette"></div></div>
@@ -54,8 +54,8 @@
 </header>
 
 <main class="wrap">
-  <h1>给它<em>一个速度</em>，看它去哪</h1>
-  <p class="sub">唯一决定轨道的，是速度对圆轨道速度的比值。小了掉下来，正好是圆，大了变椭圆，再大就飞走。</p>
+  <h1>给一颗卫星<em>一个速度</em>，看它往哪儿飞</h1>
+  <p class="sub">一条轨道长什么样，其实只由速度相对圆轨道速度的比值决定。速度小一些，卫星会往下掉；刚好相等，它就绕着地球稳稳地画一个圆；再快一些，轨道被拉长成椭圆；要是到了 √2 倍，它就会挣脱地球，飞出去再也不回来。</p>
 
   <div class="grid">
     <canvas id="cv" width="900" height="640"></canvas>
@@ -93,9 +93,11 @@
   </div>
 
   <p class="lesson">
-    <b>为什么是 7.9？</b> 第一宇宙速度是把「重力 = 向心力」解出来的：v = √(μ/r)。贴地飞是 7.9 km/s，到 400 公里高就降到 7.67 —— 越高越慢，这跟直觉相反，但必须如此。<br />
-    <b>为什么 11.2 就跑得掉？</b> 那是动能刚好等于引力势阱深度，v = √(2μ/r)，正好是圆轨道速度的 <b>√2 倍</b>。所以你把上面那个滑块推到 141%，它就再也不回来了。<br />
-    <b>这个页面想说明的事：</b> 入轨不是「飞得够高」，是「横着跑得够快」。高度只是决定了要多快。
+    <b>7.9 km/s 是怎么算出来的</b>
+    第一宇宙速度是从「重力刚好充当向心力」这个条件解出来的，写成公式是 v = √(μ/r)。贴着地面飞需要 7.9 km/s，到了 400 公里高，圆轨道速度反而降到 7.67 km/s。越高越慢，这跟直觉有点拧，但公式算出来就是这样。<br />
+    <b>11.2 km/s 为什么能跑掉</b>
+    逃逸速度是这样定出来的：卫星的动能刚好够把它从地球的引力势阱里拉出来，对应 v = √(2μ/r)，算下来正好是圆轨道速度的 <b>√2 倍</b>。所以把上面那根速度滑块推到 142%，它就不会再回来了。<br />
+    <b>这个页面想说明的事：</b> 卫星能不能入轨，关键看横向速度够不够快；飞得高不高，只决定它需要多快。掉下去、绕成圆、飞走，差别都在那个比值上。
   </p>
 
   <p class="bar" style="margin-top:22px"><a class="g-btn" href="works.html">← 回拾趣</a></p>
@@ -103,15 +105,15 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/kernel.js?vzsuf3g"></script>
-<script src="js/panel.js?vzsuf3g"></script>
-<script src="js/nav.js?vzsuf3g"></script>
-<script src="js/i18n.js?vzsuf3g"></script>
-<script src="js/settings.js?vzsuf3g"></script>
-<script src="js/music.js?vzsuf3g"></script>
-<script src="js/fx.js?vzsuf3g"></script>
-<script src="js/main.js?vzsuf3g"></script>
-<script src="js/eggs.js?vzsuf3g"></script>
+<script src="js/kernel.js?v09wt2i"></script>
+<script src="js/panel.js?v09wt2i"></script>
+<script src="js/nav.js?v09wt2i"></script>
+<script src="js/i18n.js?v09wt2i"></script>
+<script src="js/settings.js?v09wt2i"></script>
+<script src="js/music.js?v09wt2i"></script>
+<script src="js/fx.js?v09wt2i"></script>
+<script src="js/main.js?v09wt2i"></script>
+<script src="js/eggs.js?v09wt2i"></script>
 <script>
 (function () {
   'use strict';
@@ -157,10 +159,10 @@
     const { ratio } = readInputs();
     if (!sat) {
       apoEl.textContent = '—'; periEl.textContent = '—';
-      if (ratio < 0.999) verdict.textContent = '推一把，看看它掉在哪儿。';
-      else if (ratio <= 1.002) verdict.textContent = '这是圆轨道。';
-      else if (ratio < 1.412) verdict.textContent = '这是个椭圆，会绕回来。';
-      else verdict.textContent = '超过逃逸速度，它不回来了。';
+      if (ratio < 0.999) verdict.textContent = '速度还不太够。按一下「发射」，看看它最后会落在哪里。';
+      else if (ratio <= 1.002) verdict.textContent = '这个速度刚好是圆轨道速度，卫星会绕着地球画一个圆。';
+      else if (ratio < 1.412) verdict.textContent = '速度比圆轨道快了一点，轨道会被拉成椭圆，卫星绕一圈还会回来。';
+      else verdict.textContent = '速度已经超过逃逸速度了，卫星会离开地球，不会再回来。';
     }
   }
 
@@ -224,8 +226,8 @@
     if (periR < RE * 1.02 && !crashed) { periEl.textContent = '撞地'; }
     else periEl.textContent = periR < RE + 50000 ? fmtKm(periR - RE) : '—';
 
-    if (escaped) verdict.textContent = '飞走了 —— 速度超过 √2 倍，它再也不会回来。';
-    else if (crashed) verdict.textContent = '掉下来了 —— 横向速度不够，轨迹在地面上收尾。';
+    if (escaped) verdict.textContent = '飞走了。速度超过了圆轨道速度的 √2 倍，它不会再回来了。';
+    else if (crashed) verdict.textContent = '掉下来了。横向速度不够，卫星没能绕起来，轨迹最后落回了地面。';
     else if (crashed === false && running) verdict.textContent = '';
 
     draw();
@@ -297,8 +299,8 @@
   draw();
 })();
 </script>
-<script src="js/polish.js?vzsuf3g"></script>
-<script src="js/fxkit.js?vzsuf3g"></script>
-<script src="js/eras.js?vzsuf3g"></script>
+<script src="js/polish.js?v09wt2i"></script>
+<script src="js/fxkit.js?v09wt2i"></script>
+<script src="js/eras.js?v09wt2i"></script>
 </body>
 </html>

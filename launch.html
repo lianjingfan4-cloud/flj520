@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
-<script src="js/look.js?vzsuf3g"></script>
-<link rel="stylesheet" href="css/style.css?vzsuf3g" />
-<link rel="stylesheet" href="css/main.css?vzsuf3g" />
-<link rel="stylesheet" href="css/pages.css?vzsuf3g" />
+<script src="js/look.js?v09wt2i"></script>
+<link rel="stylesheet" href="css/style.css?v09wt2i" />
+<link rel="stylesheet" href="css/main.css?v09wt2i" />
+<link rel="stylesheet" href="css/pages.css?v09wt2i" />
 <script>document.documentElement.classList.add('js');</script>
 <style>
   .wrap { position: relative; z-index: 2; max-width: 980px; margin: 0 auto; padding: clamp(88px,9vw,120px) clamp(16px,4vw,28px) 60px; }
@@ -79,7 +79,7 @@
 
 <main class="wrap">
   <div class="head">
-    <h1>把卫星<em>送进窗口</em></h1>
+    <h1>把卫星<em>稳稳送进窗口里</em></h1>
     <div class="hud">
       <span>最佳<b id="best">—</b></span>
       <span>试了<b id="tries">0</b></span>
@@ -100,7 +100,7 @@
     <button class="g-btn" id="fire">点火</button>
   </div>
 
-  <p class="msg" id="msg">把卫星推进那条虚线环里，蓝色那段是"窗口" —— 得从那儿穿过去。</p>
+  <p class="msg" id="msg">调好发射角和推力，点一下「点火」，把卫星送到那条虚线环上。环上亮蓝色的那一段是窗口，只有从那儿穿过去，才算入轨。</p>
 
   <div class="foot">
     <span>露水 <b class="dew" id="dew">0</b></span>
@@ -110,17 +110,17 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/kernel.js?vzsuf3g"></script>
-<script src="js/panel.js?vzsuf3g"></script>
-<script src="js/nav.js?vzsuf3g"></script>
-<script src="js/i18n.js?vzsuf3g"></script>
-<script src="js/settings.js?vzsuf3g"></script>
-<script src="js/music.js?vzsuf3g"></script>
-<script src="js/fx.js?vzsuf3g"></script>
-<script src="js/main.js?vzsuf3g"></script>
-<script src="js/eggs.js?vzsuf3g"></script>
-<script src="js/audio.js?vzsuf3g"></script>
-<script src="js/arcade.js?vzsuf3g"></script>
+<script src="js/kernel.js?v09wt2i"></script>
+<script src="js/panel.js?v09wt2i"></script>
+<script src="js/nav.js?v09wt2i"></script>
+<script src="js/i18n.js?v09wt2i"></script>
+<script src="js/settings.js?v09wt2i"></script>
+<script src="js/music.js?v09wt2i"></script>
+<script src="js/fx.js?v09wt2i"></script>
+<script src="js/main.js?v09wt2i"></script>
+<script src="js/eggs.js?v09wt2i"></script>
+<script src="js/audio.js?v09wt2i"></script>
+<script src="js/arcade.js?v09wt2i"></script>
 <script>
 (function () {
   'use strict';
@@ -177,7 +177,7 @@
     flying = true;
     tries++;
     triesEl.textContent = tries;
-    msg.innerHTML = '在飞……';
+    msg.innerHTML = '点火了，正在飞。';
 
     let last = performance.now();
     (function step(now) {
@@ -220,7 +220,7 @@
     flying = false;
     const p = Arcade.palette();
     if (angle === null) {
-      msg.innerHTML = '掉回去了。<b>再调一下角度或推力。</b>';
+      msg.innerHTML = '掉回去了，没能穿过那道环。<b>把发射角或推力再调一调。</b>';
       draw();
       return;
     }
@@ -235,7 +235,7 @@
       if (score > best) { best = score; bestEl.textContent = score; }
       const dew = Math.max(1, Math.round(score / 20));
       Arcade.add(dew); dewEl.textContent = Arcade.coins();
-      msg.innerHTML = '入轨。<b>窗口命中</b>，偏差 ' + Math.round(offset * 57.3) + '°，得分 <b>' + score + '</b>，露水 +' + dew + '。';
+      msg.innerHTML = '入轨了，卫星<b>成功穿进窗口</b>。穿过环的位置离窗口中心偏了 ' + Math.round(offset * 57.3) + '°，这一把得 <b>' + score + '</b> 分，露水 +' + dew + '。';
       Arcade.setBest('launch', score);
       const dew2 = dew;
       setTimeout(function () {
@@ -247,7 +247,7 @@
         }
       }, 400);
     } else {
-      msg.innerHTML = '穿过了，但<b>不在窗口里</b>（偏了 ' + Math.round(offset * 57.3) + '°）。再调一点。';
+      msg.innerHTML = '卫星穿过了虚线环，但<b>不在窗口里</b>，位置偏了 ' + Math.round(offset * 57.3) + '°。把发射角或推力再微调一下吧。';
     }
     draw();
   }
@@ -338,7 +338,7 @@
   if (b) bestEl.textContent = b;
 })();
 </script>
-<script src="js/polish.js?vzsuf3g"></script>
-<script src="js/eras.js?vzsuf3g"></script>
+<script src="js/polish.js?v09wt2i"></script>
+<script src="js/eras.js?v09wt2i"></script>
 </body>
 </html>

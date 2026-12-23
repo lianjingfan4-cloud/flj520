@@ -68,7 +68,9 @@
 
     const frag = document.createDocumentFragment();
     const kids = [];
-    Array.prototype.forEach.call(el.childNodes, function (n) {
+    // 注意：下面会把原节点（<br>）搬进 frag，el.childNodes 是活的；先拍一份快照，
+    // 否则 <br> 后面的 <em> 会被 forEach 跳过（凡带 <br> 的 section-title 第二行会消失）。
+    Array.prototype.slice.call(el.childNodes).forEach(function (n) {
       if (n.nodeType === 3) {
         const parts = mode === 'word' ? n.nodeValue.split(/(\s+)/) : Array.from(n.nodeValue);
         parts.forEach(function (p) {

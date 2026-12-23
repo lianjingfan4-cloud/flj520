@@ -124,19 +124,10 @@
     sections.forEach(function (s) { io.observe(s); });
   })();
 
-  /* ---------- 5. 主按钮的磁性跟随 ---------- */
-  (function magnetic() {
-    if (rm || !Site.canHover()) return;
-    Array.prototype.forEach.call(document.querySelectorAll('.btn-primary, .btn-ghost'), function (b) {
-      b.addEventListener('pointermove', function (e) {
-        const r = b.getBoundingClientRect();
-        const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
-        const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-        b.style.transform = 'translate3d(' + (dx * 5).toFixed(2) + 'px,' + (dy * 4).toFixed(2) + 'px,0)';
-      });
-      b.addEventListener('pointerleave', function () { b.style.transform = ''; });
-    });
-  })();
+  /* ---------- 5. 首页主按钮不再做磁性跟随 ----------
+     以前这里和 main.js 的 [data-magnetic] 同时监听 .btn-primary/.btn-ghost，两套 transform
+     叠在一起，鼠标一上去按钮就跟着跑、还一大一小。现在首页两个按钮只保留 CSS 的轻抬与颜色变化，
+     磁吸只留给 index 的邮箱大链接（main.js 的 initMagnetic）。 */
 
   /* ---------- 6. Esc 关掉浮层 ---------- */
   document.addEventListener('keydown', function (e) {

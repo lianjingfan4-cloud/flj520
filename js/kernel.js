@@ -65,12 +65,12 @@
      ------------------------------------------------------------ */
   const FEATURES = {
     'audio.recording': {
-      title: '你录的十秒', ready: false, needs: '一段录音',
+      title: '你录的那十秒钟', ready: false, needs: '一段录音',
       note: '把一个 mp3 放进 assets/voice/，这里换成 new Audio(...) 播放。',
       impl: null
     },
     'photos.byDate': {
-      title: '照片按年份/地点', ready: false, needs: '照片的拍摄时间与地点',
+      title: '按年份和地点看照片', ready: false, needs: '照片的拍摄时间与地点',
       note: 'photos.js 每条现在只有 src；补上 t(时间)/p(地点) 后，这里做分组。',
       impl: null
     },
@@ -80,12 +80,12 @@
       impl: null
     },
     'leaderboard': {
-      title: '图寻排行', ready: false, needs: '一个后端',
+      title: '图寻的排行榜', ready: false, needs: '一个后端',
       note: '分数已经存在 localStorage（Arcade），这里改成上传/拉取。',
       impl: null
     },
     'share.qr': {
-      title: '分享卡带真二维码', ready: false, needs: '二维码库或接口',
+      title: '分享卡上印一张真二维码', ready: false, needs: '二维码库或接口',
       note: 'interact.js 里 makeShareCard() 预留了画二维码的位置。',
       impl: null
     },
@@ -95,12 +95,12 @@
       impl: null
     },
     'voice.intro': {
-      title: '用你的声音念开场', ready: false, needs: '录音',
+      title: '开场那段，用你的声音来念', ready: false, needs: '一段录音',
       note: '粒子的开场结束后接一段音频，Site.hooks.on("intro:done") 里挂。',
       impl: null
     },
     'daily.quote': {
-      title: '每日一句', ready: false, needs: '句子库',
+      title: '每天的一句话', ready: false, needs: '句子库',
       note: '按日期取种子，跟 daily.js 的做法一致。',
       impl: null
     }
@@ -237,19 +237,19 @@
   }
   function copy(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(function () { toast('复制了'); }).catch(function () { toast('复制不了，手动选一下吧'); });
+      return navigator.clipboard.writeText(text).then(function () { toast('复制好了，去粘贴吧。'); }).catch(function () { toast('没能复制上，你手动选中再复制一次吧。'); });
     }
     const ta = document.createElement('textarea');
     ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); toast('复制了'); } catch (e) { toast('复制不了'); }
+    try { document.execCommand('copy'); toast('复制好了，去粘贴吧。'); } catch (e) { toast('没能复制上，你手动选中再复制一次吧。'); }
     ta.remove();
   }
   function run(id) {
     const f = FEATURES[id];
     if (!f) { console.warn('[feature] 未登记：' + id); return; }
     if (!f.ready || typeof f.impl !== 'function') {
-      toast('「' + f.title + '」还没接上 —— 缺：' + (f.needs || '素材'));
+      toast('「' + f.title + '」还没做好，现在还缺' + (f.needs || '素材') + '。');
       hooks.emit('feature:blocked', id);
       return;
     }

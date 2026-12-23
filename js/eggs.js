@@ -81,14 +81,14 @@
     console.log('4  信的口令：空天2202');
     console.log('5  输入「抬头」两个字');
     console.log('6  按 / 看快捷键');
-    console.log('7  停手 45 秒，画面会暗下来；再久一点，只剩星星');
+    console.log('7  停手 45 秒，画面会慢慢暗下来；再久一点，只剩星星');
     console.log('8  深夜进房间，窗外会下雪');
     console.log('9  房间里还有一扇门 → 去莫斯科的那趟车');
     console.log('10 房间里那本《密码本》，集齐三个口令才会亮');
     console.log('11 画册连翻 9 页，第 10 页不是画');
     console.log('12 点信上的印章，会盖一枚新的，可以存下来');
     console.log('13 手机倒过来（会翻过来，任何一页都行）');
-    console.log('14 birthday("03-25") —— 把那天空出来');
+    console.log('14 birthday("03-25")：把那一天空出来');
     console.log('15 按 Y（或页脚的「年表」）看 2004→现在');
     console.log('16 index.html?intro=1 → 重播开场（平时只在本次会话第一次进首页时播）');
     return '一共 16 个。';
@@ -177,7 +177,7 @@
     if (bYears.indexOf(thisYear) < 0) { bYears.push(thisYear); try { localStorage.setItem('nova-bday-years', JSON.stringify(bYears)); } catch (e) { } }
     const el = document.createElement('div');
     el.className = 'egg-birthday';
-    el.textContent = '今天是你生日。这一页记得 —— 第 ' + bYears.length + ' 次。';
+    el.textContent = '今天是你生日，这一页替你记着，是第 ' + bYears.length + ' 次。';
     document.body.appendChild(el);
     setTimeout(function () { el.remove(); }, 9000);
   })();

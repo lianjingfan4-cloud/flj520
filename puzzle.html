@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<script src="js/look.js?vzsuf3g"></script>
-<link rel="stylesheet" href="css/style.css?vzsuf3g" />
-<link rel="stylesheet" href="css/main.css?vzsuf3g" />
-<link rel="stylesheet" href="css/pages.css?vzsuf3g" />
+<script src="js/look.js?v09wt2i"></script>
+<link rel="stylesheet" href="css/style.css?v09wt2i" />
+<link rel="stylesheet" href="css/main.css?v09wt2i" />
+<link rel="stylesheet" href="css/pages.css?v09wt2i" />
 <script>document.documentElement.classList.add('js');</script>
 <style>
   .wrap { position: relative; z-index: 2; max-width: 860px; margin: 0 auto; padding: clamp(88px,9vw,120px) clamp(16px,4vw,28px) 60px; }
@@ -36,7 +36,7 @@
   .tile span { position: absolute; right: 3px; bottom: 2px; font-family: var(--font-mono); font-size: 8px; color: #fff; opacity: .45; }
   .msg { margin-top: 14px; font-size: 13px; color: var(--fg-dim); min-height: 22px; }
 </style>
-<link rel="stylesheet" href="css/fx.css?vzsuf3g" />
+<link rel="stylesheet" href="css/fx.css?v09wt2i" />
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"><div class="motif"><div class="m-grid"></div><div class="m-glow"></div></div><div class="vignette"></div></div>
@@ -54,7 +54,7 @@
 </header>
 
 <main class="wrap">
-  <h1>拼回<em>一张照片</em></h1>
+  <h1>把一张照片，<em>拼回原来的样子</em></h1>
   <div class="bar">
     <span>步 <b id="moves">0</b></span>
     <span>时间 <b id="time">0:00</b></span>
@@ -64,24 +64,24 @@
   </div>
 
   <div class="board" id="board"></div>
-  <p class="msg" id="msg">点两块交换位置。拼好了给一滴露水。</p>
+  <p class="msg" id="msg">每次开始，我都会从站里的照片堆里随手挑一张，切成十二块、打乱顺序铺在板上。你点两块，它们就换个位置；等十二块都回到原位，照片就拼好了。用时越短，拿到的露水越多，最少也有一滴。</p>
   <p class="bar" style="margin-top:14px"><span>露水 <b id="dew">0</b></span><a class="g-btn" href="works.html">← 回拾趣</a></p>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/kernel.js?vzsuf3g"></script>
-<script src="js/panel.js?vzsuf3g"></script>
-<script src="js/nav.js?vzsuf3g"></script>
-<script src="js/i18n.js?vzsuf3g"></script>
-<script src="js/settings.js?vzsuf3g"></script>
-<script src="js/music.js?vzsuf3g"></script>
-<script src="js/fx.js?vzsuf3g"></script>
-<script src="js/main.js?vzsuf3g"></script>
-<script src="js/eggs.js?vzsuf3g"></script>
-<script src="js/audio.js?vzsuf3g"></script>
-<script src="js/photos.js?vzsuf3g"></script>
-<script src="js/arcade.js?vzsuf3g"></script>
+<script src="js/kernel.js?v09wt2i"></script>
+<script src="js/panel.js?v09wt2i"></script>
+<script src="js/nav.js?v09wt2i"></script>
+<script src="js/i18n.js?v09wt2i"></script>
+<script src="js/settings.js?v09wt2i"></script>
+<script src="js/music.js?v09wt2i"></script>
+<script src="js/fx.js?v09wt2i"></script>
+<script src="js/main.js?v09wt2i"></script>
+<script src="js/eggs.js?v09wt2i"></script>
+<script src="js/audio.js?v09wt2i"></script>
+<script src="js/photos.js?v09wt2i"></script>
+<script src="js/arcade.js?v09wt2i"></script>
 <script>
 (function () {
   'use strict';
@@ -155,9 +155,9 @@
     Arcade.add(dew);
     dewEl.textContent = Arcade.coins();
     Arcade.setBest('puzzle', Math.max(0, 1000 - secs * 2));
-    msg.innerHTML = '拼好了 —— <b>' + secs + ' 秒</b>，' + moves + ' 步，露水 +' + dew + '。';
+    msg.innerHTML = '拼好了，用了 <b>' + secs + ' 秒</b>、' + moves + ' 步，露水 +' + dew + '。';
     setTimeout(function () {
-      if (confirm('拼好了。要一张证书吗？')) {
+      if (confirm('拼好了。要不要留一张证书？')) {
         Arcade.certificate({ title: '拼图', lines: [secs + ' 秒 · ' + moves + ' 步', '露水 +' + dew] });
       }
     }, 400);
@@ -168,7 +168,7 @@
     shuffle();
     sel = -1; moves = 0; solved = false;
     movesEl.textContent = '0';
-    msg.textContent = '点两块交换位置。拼好了给一滴露水。';
+    msg.textContent = '每次开始，我都会从站里的照片堆里随手挑一张，切成十二块、打乱顺序铺在板上。你点两块，它们就换个位置；等十二块都回到原位，照片就拼好了。用时越短，拿到的露水越多，最少也有一滴。';
     t0 = Date.now();
     clearInterval(timer);
     timer = setInterval(function () {
@@ -188,8 +188,8 @@
   start();
 })();
 </script>
-<script src="js/polish.js?vzsuf3g"></script>
-<script src="js/fxkit.js?vzsuf3g"></script>
-<script src="js/eras.js?vzsuf3g"></script>
+<script src="js/polish.js?v09wt2i"></script>
+<script src="js/fxkit.js?v09wt2i"></script>
+<script src="js/eras.js?v09wt2i"></script>
 </body>
 </html>

@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
-<script src="js/look.js?vzsuf3g"></script>
-<link rel="stylesheet" href="css/style.css?vzsuf3g" />
-<link rel="stylesheet" href="css/main.css?vzsuf3g" />
-<link rel="stylesheet" href="css/pages.css?vzsuf3g" />
+<script src="js/look.js?v09wt2i"></script>
+<link rel="stylesheet" href="css/style.css?v09wt2i" />
+<link rel="stylesheet" href="css/main.css?v09wt2i" />
+<link rel="stylesheet" href="css/pages.css?v09wt2i" />
 <style>
   .room-wrap { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; padding: 20px; }
   .room-frame {
@@ -89,7 +89,7 @@
   @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
 </style>
 <script>document.documentElement.classList.add('js');</script>
-<link rel="stylesheet" href="css/fx.css?vzsuf3g" />
+<link rel="stylesheet" href="css/fx.css?v09wt2i" />
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -106,10 +106,10 @@
         <path d="M13 12h8M18 12v3M21 12v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
       </svg>
     </div>
-    <h1>这扇门，要一句话。</h1>
-    <p>四个字。我在第一页念过。<br />念对了，房间里就亮了。</p>
+    <h1>这扇门，要一句话才开。</h1>
+    <p>要说的只有四个字，我在第一页上念过。<br />念对了，房间里的灯就会亮。</p>
     <form class="gate-form" id="gateForm" autocomplete="off">
-      <input id="gateInput" type="text" placeholder="四个字" aria-label="口令" maxlength="12" />
+      <input id="gateInput" type="text" placeholder="写下那四个字" aria-label="口令" maxlength="12" />
       <button type="submit">开门</button>
     </form>
     <p class="gate-err" id="gateErr"></p>
@@ -279,17 +279,17 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="wipe" id="wipe" aria-hidden="true"></div>
 
-<script src="js/kernel.js?vzsuf3g"></script>
-<script src="js/panel.js?vzsuf3g"></script>
-<script src="js/nav.js?vzsuf3g"></script>
-<script src="js/i18n.js?vzsuf3g"></script>
-<script src="js/settings.js?vzsuf3g"></script>
-<script src="js/music.js?vzsuf3g"></script>
-<script src="js/fx.js?vzsuf3g"></script>
-<script src="js/main.js?vzsuf3g"></script>
-<script src="js/eggs.js?vzsuf3g"></script>
-<script src="js/audio.js?vzsuf3g"></script>
-<script src="js/extras.js?vzsuf3g"></script>
+<script src="js/kernel.js?v09wt2i"></script>
+<script src="js/panel.js?v09wt2i"></script>
+<script src="js/nav.js?v09wt2i"></script>
+<script src="js/i18n.js?v09wt2i"></script>
+<script src="js/settings.js?v09wt2i"></script>
+<script src="js/music.js?v09wt2i"></script>
+<script src="js/fx.js?v09wt2i"></script>
+<script src="js/main.js?v09wt2i"></script>
+<script src="js/eggs.js?v09wt2i"></script>
+<script src="js/audio.js?v09wt2i"></script>
+<script src="js/extras.js?v09wt2i"></script>
 <script>
 (function () {
   'use strict';
@@ -320,7 +320,7 @@
         try { localStorage.setItem(KEY, '1'); } catch (e2) { }
         openRoom();
       } else {
-        err.textContent = v ? '不对。再想想那四句里头。' : '总得写点什么。';
+        err.textContent = v ? '不对。再想想那四句词里头。' : '还没写呢，总得写点什么。';
         card.classList.remove('shake');
         void card.offsetWidth;
         card.classList.add('shake');
@@ -331,14 +331,14 @@
 
   /* ---------------- 房间里的东西 ---------------- */
   const NOTES = {
-    moscow: { k: '窗 · WINDOW', t: '莫斯科的窗', p: '雪会下很久，落到窗台上不化。上海不下雪，所以我还挺喜欢这儿。' },
-    poster: { k: '海报 · POSTER', t: '一张旧海报', p: '红的，斜的，一颗星。我喜欢那种蛮不讲理的力量 —— 一块颜色就够说一句话。' },
-    scope: { k: '望远镜 · SCOPE', t: '看月亮用的', p: '图寻就是从这个习惯长出来的：先看形状，再看影子，最后看那条路有几车道。' },
-    record: { k: '唱片 · CANON', t: '卡农', p: '从小听到大。写这页的时候，背景音乐也是它。' },
-    lamp: { k: '台灯 · LAMP', t: '凌晨两点', p: '它还亮着。我不是熬夜型，但一算起来就忘了时间。' },
-    desk: { k: '桌子 · DESK', t: '桌上的东西', p: '一本书停在第三章，一副球拍，一张折过的地图。都是没做完但我还惦记着的事。' },
-    cat: { k: '猫 · CAT', t: '它不叫', p: '我算不下去的时候，它就坐上来。它不知道什么叫有限元，但它知道什么时候该来。' },
-    plant: { k: '花 · PLANT', t: '养了很久', p: '隔壁有一盆更大的，在 garden.html。你可以去浇它。' }
+    moscow: { k: '窗 · WINDOW', t: '窗外是莫斯科的雪', p: '莫斯科的雪会下很久，落在窗台上也不急着化。上海不下雪，所以我挺喜欢坐在这儿，看它慢慢落。' },
+    poster: { k: '海报 · POSTER', t: '一张红色的旧海报', p: '海报是红的，斜着贴，中间一颗星。我挺喜欢它这股蛮不讲理的劲儿，一整块红摆在那儿，好像已经把话说完了。' },
+    scope: { k: '望远镜 · SCOPE', t: '看月亮用的', p: '闲着的时候，我喜欢举着它看月亮。图寻就是从这个习惯里长出来的：先看形状，再看影子，拿不准了，就数一数那条路有几条车道。' },
+    record: { k: '唱片 · CANON', t: '卡农', p: '这首曲子我从小听到大，早就不记得听过多少遍了。写这一页的时候，背景里放的也是它；听惯了，它在旁边响着，我反倒常常忘了这回事。' },
+    lamp: { k: '台灯 · LAMP', t: '凌晨两点还亮着', p: '到这个点它还亮着。我其实不是熬夜型的人，只是算起来就忘了时间，等回过神，外面已经没什么动静了。' },
+    desk: { k: '桌子 · DESK', t: '桌上摊着的东西', p: '一本书停在第三章，旁边搁着一副球拍，还有一张折过的地图。都是些没做完的事，可我总还惦记着，隔一阵就想拿起来接着弄。' },
+    cat: { k: '猫 · CAT', t: '它不叫', p: '我算不下去的时候，它就自己坐上来，也不问我同不同意。它不知道什么叫有限元，可它好像总能挑对时候，知道人什么时候该歇一歇。' },
+    plant: { k: '花 · PLANT', t: '养了很久', p: '这盆花我养了很久。隔壁还有一盆更大的，在 garden.html 里，你要是有空，可以去帮它浇浇水。' }
   };
 
   const note = document.getElementById('note');
@@ -370,8 +370,8 @@
   });
 })();
 </script>
-<script src="js/polish.js?vzsuf3g"></script>
-<script src="js/fxkit.js?vzsuf3g"></script>
-<script src="js/eras.js?vzsuf3g"></script>
+<script src="js/polish.js?v09wt2i"></script>
+<script src="js/fxkit.js?v09wt2i"></script>
+<script src="js/eras.js?v09wt2i"></script>
 </body>
 </html>
