@@ -335,6 +335,8 @@
     panel.classList.add('pool-in');
     try { localStorage.setItem(LAST_KEY, s.id); } catch (e) { }
     try { localStorage.setItem('nova-last-star-no', String(i + 1)); } catch (e) { }
+    // 深链：把当前这篇写进地址，刷新 / 分享还停在这颗星
+    try { history.replaceState(null, '', '?s=' + encodeURIComponent(s.id)); } catch (e) { }
     if (window.Site) window.Site.track('story:open', s.id);
     if (window.Arcade) window.Arcade.setBest('story', 1);
   }
@@ -512,6 +514,35 @@
           '<p class="st-meta"><button class="st-aux" type="button" id="resumeBtn">' + T('接着读这一颗', 'Read this star') + '</button></p>';
         const rb = document.getElementById('resumeBtn');
         if (rb) rb.addEventListener('click', function () { open(idx); });
+      }
+    }
+
+    // 深链：?s=p001 打开某篇 / ?tag=母亲 选标签 / ?q=玻璃 搜正文
+    let qp = null;
+    try { qp = new URLSearchParams(location.search); } catch (e) { }
+    if (qp) {
+      const qTag = qp.get('tag');
+      const qText = qp.get('q');
+      const qStory = qp.get('s');
+      if (qTag) { activeTag = qTag; paintTags(); paintList(); }
+      if (qText) { filter = qText.trim().toLowerCase(); if (searchEl) searchEl.value = qText.trim(); paintList(); }
+      if (qStory) {
+        const si = STORIES.findIndex(function (s) { return s.id === qStory; });
+        if (si >= 0) {
+          open(si);
+          setTimeout(function () {
+            if (window.matchMedia('(max-width: 940px)').matches && panel) {
+              const y = panel.getBoundingClientRect().top + window.scrollY - 84;
+              window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+            } else {
+              const stage = document.querySelector('.st-stage');
+              if (stage) {
+                const y = stage.getBoundingClientRect().top + window.scrollY - 84;
+                if (window.scrollY > y + 20) window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+              }
+            }
+          }, 220);
+        }
       }
     }
   }

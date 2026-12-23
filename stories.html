@@ -9,11 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<script src="js/look.js?vk103fw"></script>
-<link rel="stylesheet" href="css/style.css?vk103fw" />
-<link rel="stylesheet" href="css/main.css?vk103fw" />
-<link rel="stylesheet" href="css/pages.css?vk103fw" />
-<link rel="stylesheet" href="css/fx.css?vk103fw" />
+<script src="js/look.js?vzkhmoj"></script>
+<link rel="stylesheet" href="css/style.css?vzkhmoj" />
+<link rel="stylesheet" href="css/main.css?vzkhmoj" />
+<link rel="stylesheet" href="css/pages.css?vzkhmoj" />
+<link rel="stylesheet" href="css/fx.css?vzkhmoj" />
 <script>document.documentElement.classList.add('js');</script>
 <style>
   .st-wrap { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: clamp(84px,8vw,110px) clamp(14px,3.4vw,28px) 60px; }
@@ -22,6 +22,14 @@
   .st-head h1 em { font-style: normal; color: var(--a1); }
   .st-sub { margin-top: 8px; font-size: 13px; line-height: 1.95; color: var(--fg-dim); max-width: 560px; }
   .st-count { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .2em; color: var(--fg-faint); }
+  .st-head-r { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .st-index {
+    font-family: var(--font-song); font-size: 13.5px; letter-spacing: .06em; color: var(--a1-t);
+    text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--a1) 40%, transparent);
+    padding-bottom: 2px; transition: border-color .3s, color .3s;
+  }
+  .st-index:hover { border-color: var(--a1); color: var(--fg); }
+  @media (max-width: 640px) { .st-head-r { align-items: flex-start; } }
 
   .st-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
   .st-aux {
@@ -105,7 +113,10 @@
       <p class="st-sub">幼儿园与小学，2004—2016，高密。编号 001—300，一篇一件事，各自起落，可以单独读。<br />
         凡例：文中同学、老师一律用姓名拼音首字母代称；地名、校名、店名照旧。</p>
     </div>
-    <p class="st-count" id="stCount">— 颗星</p>
+    <div class="st-head-r">
+      <p class="st-count" id="stCount">— 颗星</p>
+      <a class="st-index" href="lexicon.html">一个人的索引 →</a>
+    </div>
   </div>
 
   <div class="st-bar">
@@ -135,24 +146,24 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/kernel.js?vk103fw"></script>
-<script src="js/pool.js?vk103fw"></script>
-<script src="js/content.js?vk103fw"></script>
-<script src="js/stories.js?vk103fw"></script>
-<script src="js/scenes.js?vk103fw"></script>
-<script src="js/scene.js?vk103fw"></script>
-<script src="js/panel.js?vk103fw"></script>
-<script src="js/nav.js?vk103fw"></script>
-<script src="js/i18n.js?vk103fw"></script>
-<script src="js/settings.js?vk103fw"></script>
-<script src="js/music.js?vk103fw"></script>
-<script src="js/fx.js?vk103fw"></script>
-<script src="js/main.js?vk103fw"></script>
-<script src="js/eggs.js?vk103fw"></script>
-<script src="js/audio.js?vk103fw"></script>
-<script src="js/polish.js?vk103fw"></script>
-<script src="js/fxkit.js?vk103fw"></script>
-<script src="js/storysky.js?vk103fw"></script>
-<script src="js/eras.js?vk103fw"></script>
+<script src="js/kernel.js?vzkhmoj"></script>
+<script src="js/pool.js?vzkhmoj"></script>
+<script src="js/content.js?vzkhmoj"></script>
+<script src="js/stories.js?vzkhmoj"></script>
+<script src="js/scenes.js?vzkhmoj"></script>
+<script src="js/scene.js?vzkhmoj"></script>
+<script src="js/panel.js?vzkhmoj"></script>
+<script src="js/nav.js?vzkhmoj"></script>
+<script src="js/i18n.js?vzkhmoj"></script>
+<script src="js/settings.js?vzkhmoj"></script>
+<script src="js/music.js?vzkhmoj"></script>
+<script src="js/fx.js?vzkhmoj"></script>
+<script src="js/main.js?vzkhmoj"></script>
+<script src="js/eggs.js?vzkhmoj"></script>
+<script src="js/audio.js?vzkhmoj"></script>
+<script src="js/polish.js?vzkhmoj"></script>
+<script src="js/fxkit.js?vzkhmoj"></script>
+<script src="js/storysky.js?vzkhmoj"></script>
+<script src="js/eras.js?vzkhmoj"></script>
 </body>
 </html>

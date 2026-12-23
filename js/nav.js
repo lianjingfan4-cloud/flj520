@@ -14,6 +14,7 @@
     { zh: '创意', en: 'DEVICES', href: 'ideas.html' },
     { zh: '写作', en: 'WRITINGS', href: 'writing.html' },
     { zh: '故事', en: 'STORIES', href: 'stories.html' },
+    { zh: '索引', en: 'INDEX', href: 'lexicon.html' },
     { zh: '图寻', en: 'GEO', href: 'guess.html' },
     { zh: '玩', en: 'PLAY', href: 'play.html' },
     { zh: '联系', en: 'PARLEY', href: 'index.html#contact' }
@@ -32,7 +33,20 @@
     return base === here || (isIndex && it.href.indexOf('index.html#') === 0);
   }
 
+  function putIndexLink() {
+    const foot = document.querySelector('.footer .f-c');
+    if (!foot || foot.querySelector('.idx-link')) return;
+    const here = (location.pathname.split('/').pop() || '').toLowerCase();
+    if (here === 'lexicon.html') return;
+    const a = document.createElement('a');
+    a.className = 'idx-link';
+    a.href = 'lexicon.html';
+    a.textContent = lang() === 'en' ? 'INDEX' : '索引';
+    foot.insertBefore(a, foot.firstChild);
+  }
+
   function build() {
+    putIndexLink();
     const links = document.querySelector('.nav-links');
     if (!links) return;
 
@@ -107,6 +121,8 @@
         if (ITEMS[i]) a.textContent = ITEMS[i][lang()];
       });
     }
+    const idx = document.querySelector('.idx-link');
+    if (idx) idx.textContent = lang() === 'en' ? 'INDEX' : '索引';
   }
 
   document.addEventListener('DOMContentLoaded', build);

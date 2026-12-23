@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="zh-CN" data-palette="xuan" data-family="oriental" data-style="print" data-mode="light" data-fxbg="aurora">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>一个人的索引 · 范连璟</title>
+<meta name="description" content="范连璟《瀚海撷星》三百篇的索引：五十四枚词条，带原文摘句，可搜、可按类看。" />
+<meta name="color-scheme" content="light dark" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
+<script src="js/look.js?vzkhmoj"></script>
+<link rel="stylesheet" href="css/style.css?vzkhmoj" />
+<link rel="stylesheet" href="css/main.css?vzkhmoj" />
+<link rel="stylesheet" href="css/pages.css?vzkhmoj" />
+<link rel="stylesheet" href="css/fx.css?vzkhmoj" />
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  /* ============================================================
+     一个人的索引 — 一本书最后面那几页
+     颜色全走主题变量；默认「东方 · 宣纸 + 印刷」，像一张老纸。
+     ============================================================ */
+  .lx { position: relative; z-index: 2; min-height: 100vh; }
+  .lx-wrap {
+    position: relative; max-width: 1160px; margin: 0 auto;
+    padding: clamp(96px, 11vw, 148px) clamp(16px, 4vw, 48px) 0;
+  }
+
+  /* ---------- 页首 ---------- */
+  .lx-hero {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px; align-items: end; padding-bottom: clamp(26px, 4vw, 44px);
+  }
+  .lx-kicker {
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .26em;
+    color: var(--a1-t); text-transform: uppercase;
+  }
+  .lx-kicker::before { content: ""; width: 32px; height: 1px; background: var(--a1); flex: 0 0 auto; }
+  .lx-h1 {
+    margin: 16px 0 0; font-family: var(--font-display); font-weight: var(--display-w);
+    font-size: clamp(42px, 7.6vw, 98px); line-height: 1.05; letter-spacing: -.01em; color: var(--fg);
+  }
+  .lx-h1 em { font-style: normal; color: var(--a1); position: relative; }
+  .lx-h1 em::after {
+    content: ""; position: absolute; left: 0; right: .08em; bottom: .06em; height: .06em;
+    background: var(--a1); opacity: .35; transform: rotate(-.6deg);
+  }
+  .lx-lede {
+    margin-top: clamp(16px, 2.4vw, 26px); max-width: 46em;
+    font-family: var(--font-song); font-size: clamp(14px, 1.45vw, 16.5px); line-height: 2.05; color: var(--fg-dim);
+  }
+  .lx-lede b { color: var(--fg); font-weight: 600; }
+  .lx-stats {
+    display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 18px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em; color: var(--fg-faint);
+  }
+  .lx-stats b { color: var(--fg); font-weight: 500; }
+  .lx-hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; padding-bottom: 4px; }
+  .lx-seal {
+    writing-mode: vertical-rl; width: 46px; padding: 9px 6px;
+    border: 1.6px solid var(--a1); border-radius: 4px; color: var(--a1);
+    font-family: var(--font-song); font-weight: 600; font-size: 23px; line-height: 1.15; letter-spacing: .08em;
+    display: flex; align-items: center; justify-content: center; transform: rotate(3deg); opacity: .9;
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--a1) 12%, transparent);
+    user-select: none;
+  }
+  .lx-side-note {
+    font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .22em; color: var(--fg-faint);
+    text-transform: uppercase; text-align: right; line-height: 1.8;
+  }
+
+  /* ---------- 工具条（滚过页首后钉在顶上；body 有 overflow-x hidden，sticky 会失效，所以用 JS 切 fixed） ---------- */
+  .lx-toolslot { position: relative; }
+  .lx-tools {
+    z-index: 30;
+    margin: 0 calc(-1 * clamp(16px, 4vw, 48px));
+    padding: 10px clamp(16px, 4vw, 48px) 10px;
+    display: flex; flex-direction: column; gap: 8px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line);
+  }
+  .lx-tools.is-fixed {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 1160px; margin: 0;
+    box-shadow: 0 18px 36px -28px rgba(0, 0, 0, .55);
+  }
+  .lx-toolsrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .lx-search {
+    flex: 1 1 160px; display: flex; align-items: center; gap: 10px; min-width: 0;
+    padding: 6px 2px 7px; border-bottom: 1px solid var(--line-strong);
+    transition: border-color .3s var(--ease);
+  }
+  .lx-search:focus-within { border-color: var(--a1); }
+  .lx-search svg { width: 17px; height: 17px; flex: 0 0 auto; color: var(--a1-t); }
+  .lx-search input {
+    flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent;
+    color: var(--fg); font-family: var(--font-song); font-size: clamp(16px, 1.7vw, 19px);
+    letter-spacing: .02em; padding: 4px 0;
+  }
+  .lx-search input::placeholder { color: var(--fg-faint); opacity: .9; }
+  .lx-search input::-webkit-search-cancel-button { display: none; }
+  .lx-clear {
+    display: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line);
+    background: transparent; color: var(--fg-dim); cursor: pointer; font-size: 11px; line-height: 1; flex: 0 0 auto;
+  }
+  .lx-clear.on { display: grid; place-items: center; }
+  .lx-clear:hover { border-color: var(--a1); color: var(--a1-t); }
+  .lx-rand {
+    flex: 0 0 auto; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line-strong);
+    background: transparent; color: var(--fg-dim); font-family: var(--font-song); font-size: 12.5px;
+    letter-spacing: .06em; cursor: pointer; transition: border-color .3s, color .3s, background-color .3s;
+  }
+  .lx-rand:hover { border-color: var(--a1); color: var(--a1-t); background: color-mix(in srgb, var(--a1) 6%, transparent); }
+  .lx-chips { display: none; gap: 6px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .lx-chips::-webkit-scrollbar { display: none; }
+  .lx-chip {
+    flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: transparent; color: var(--fg-dim); font-family: var(--font-song); font-size: 12.5px;
+    cursor: pointer; white-space: nowrap; transition: border-color .25s, color .25s, background-color .25s;
+  }
+  .lx-chip i { font-style: normal; font-family: var(--font-mono); font-size: 9px; color: var(--fg-faint); margin-left: 2px; }
+  .lx-chip.on { border-color: var(--a1); color: var(--a1-t); background: color-mix(in srgb, var(--a1) 9%, transparent); }
+  .lx-chip.on i { color: var(--a1-t); }
+
+  /* ---------- 两栏：左类目，右条目 ---------- */
+  .lx-cols { display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: clamp(26px, 4.5vw, 60px); align-items: start; padding-top: 26px; }
+  .lx-rail { position: sticky; top: 132px; padding-top: 10px; border-top: 2px solid var(--fg); }
+  .lx-rail-title {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .2em; color: var(--fg-faint);
+    text-transform: uppercase; padding: 0 2px 10px;
+  }
+  .lx-rail-item {
+    display: flex; align-items: baseline; gap: 7px; width: 100%; padding: 8px 4px 8px 12px;
+    border: 0; border-bottom: 1px solid var(--line); background: transparent;
+    color: var(--fg-dim); text-align: left; cursor: pointer; position: relative;
+    transition: color .25s, padding-left .3s var(--ease-out), background-color .25s;
+  }
+  .lx-rail-item .rw { font-family: var(--font-song); font-size: 15px; letter-spacing: .06em; color: inherit; white-space: nowrap; }
+  .lx-rail-item .re { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .14em; color: var(--fg-faint); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lx-rail-item .rn { margin-left: auto; font-family: var(--font-mono); font-size: 9.5px; color: var(--fg-faint); }
+  .lx-rail-item:hover { color: var(--fg); padding-left: 16px; }
+  .lx-rail-item.on { color: var(--a1-t); }
+  .lx-rail-item.on::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 2px; background: var(--a1); }
+  .lx-rail-item.on .rn { color: var(--a1-t); }
+  .lx-rail-note { margin-top: 16px; padding: 0 2px; font-family: var(--font-song); font-size: 11.5px; line-height: 1.9; color: var(--fg-faint); }
+
+  /* ---------- 类目标题 ---------- */
+  .lx-cat { margin-bottom: clamp(34px, 5vw, 58px); scroll-margin-top: 150px; }
+  .lx-cat-head { display: flex; align-items: baseline; gap: 10px; padding-bottom: 9px; border-bottom: 1.5px solid var(--fg); margin-bottom: 2px; flex-wrap: wrap; }
+  .lx-cat-no { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em; color: var(--a1-t); }
+  .lx-cat-head h2 { margin: 0; font-family: var(--font-song); font-size: clamp(22px, 2.4vw, 27px); font-weight: 600; letter-spacing: .08em; color: var(--fg); }
+  .lx-cat-en { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .18em; color: var(--fg-faint); text-transform: uppercase; }
+  .lx-cat-hint { margin-left: auto; font-family: var(--font-serif); font-style: italic; font-size: 12.5px; color: var(--fg-faint); letter-spacing: .02em; }
+  .lx-cat-n { font-family: var(--font-mono); font-size: 9px; color: var(--fg-faint); margin-left: 10px; }
+
+  /* ---------- 词条 ---------- */
+  .lx-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(22px, 3.6vw, 44px); }
+  .lx-entry { border-bottom: 1px solid var(--line); min-width: 0; }
+  .lx-entry.open {
+    background: color-mix(in srgb, var(--a1) 4%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--a1) 16%, transparent);
+    border-radius: 3px; border-bottom-color: transparent; padding: 0 4px 2px; margin: 0 -4px;
+  }
+  .lx-row {
+    display: flex; align-items: baseline; gap: 9px; width: 100%; padding: 11px 3px 10px;
+    border: 0; background: transparent; color: var(--fg); cursor: pointer; text-align: left;
+    font: inherit; position: relative;
+  }
+  .lx-word { font-family: var(--font-song); font-weight: 600; font-size: clamp(19px, 2vw, 23px); letter-spacing: .04em; color: var(--fg); white-space: nowrap; transition: color .25s; line-height: 1.3; }
+  .lx-en { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42%; }
+  .lx-dots { flex: 1 1 14px; min-width: 12px; border-bottom: 1.5px dotted var(--line-strong); transform: translateY(-4px); opacity: .85; transition: border-color .25s; }
+  .lx-n { font-family: var(--font-mono); font-size: 11px; color: var(--fg-dim); min-width: 1.7em; text-align: right; font-variant-numeric: tabular-nums; transition: color .25s; }
+  .lx-row:hover .lx-word, .lx-entry.open .lx-word { color: var(--a1-t); }
+  .lx-row:hover .lx-dots { border-color: var(--a1); }
+  .lx-row:hover .lx-n, .lx-entry.open .lx-n { color: var(--a1-t); }
+
+  .lx-panel { display: none; padding: 2px 3px 16px; }
+  .lx-entry.open .lx-panel { display: block; animation: lxIn .4s var(--ease-out); }
+  .lx-gloss {
+    margin: 0 0 6px; padding: 2px 0 2px 12px; border-left: 2px solid var(--a1);
+    font-family: var(--font-song); font-size: 14px; line-height: 1.95; color: var(--fg);
+  }
+  .lx-hitlist { display: flex; flex-direction: column; margin-top: 10px; }
+  .lx-hit {
+    display: flex; align-items: baseline; gap: 10px; padding: 7px 4px 8px;
+    border-top: 1px dashed var(--line); text-decoration: none; color: inherit;
+    transition: background-color .2s;
+  }
+  .lx-hit:hover { background: color-mix(in srgb, var(--a1) 6%, transparent); }
+  .lx-hit .no { flex: 0 0 auto; min-width: 2.3em; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .08em; color: var(--fg-faint); padding-top: 2px; }
+  .lx-hit .tx { flex: 1 1 auto; min-width: 0; }
+  .lx-hit .tt { display: block; font-family: var(--font-song); font-size: 13px; font-weight: 600; color: var(--fg); letter-spacing: .02em; margin-bottom: 1px; }
+  .lx-hit .tt .go { font-family: var(--font-mono); font-size: 8px; font-weight: 400; letter-spacing: .04em; color: var(--a1-t); margin-left: 7px; opacity: 0; transition: opacity .2s; }
+  .lx-hit:hover .go { opacity: 1; }
+  .lx-hit .sn { display: block; font-family: var(--font-song); font-size: 12px; line-height: 1.8; color: var(--fg-dim); }
+  .lx-hit mark { background: color-mix(in srgb, var(--a1) 22%, transparent); color: var(--fg); padding: 0 2px; border-radius: 1px; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--a1) 45%, transparent); }
+  .lx-hit:hover .tt { color: var(--a1-t); }
+
+  .lx-efoot { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .lx-more {
+    padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent;
+    color: var(--fg-dim); font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; cursor: pointer;
+    transition: border-color .25s, color .25s;
+  }
+  .lx-more:hover { border-color: var(--a1); color: var(--a1-t); }
+  .lx-go {
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: .06em; color: var(--a1-t);
+    text-decoration: none; border-bottom: 1px solid transparent; padding: 2px 0;
+  }
+  .lx-go:hover { border-color: var(--a1); }
+  .lx-also { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .14em; color: var(--fg-faint); }
+  .lx-also button {
+    padding: 1px 2px; border: 0; border-bottom: 1px dotted var(--line-strong); background: transparent;
+    color: var(--fg-dim); font-family: var(--font-song); font-size: 12.5px; letter-spacing: .02em; cursor: pointer;
+  }
+  .lx-also button:hover { color: var(--a1-t); border-bottom-color: var(--a1); }
+
+  /* ---------- 查词结果 ---------- */
+  .lx-srch-note { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em; color: var(--fg-faint); padding: 2px 0 22px; }
+  .lx-srch-note b { color: var(--fg); font-weight: 500; }
+  .lx-srch-note em { font-style: normal; color: var(--a1-t); }
+  .lx-sresult { display: flex; flex-direction: column; margin-top: 2px; }
+  .lx-sresult .lx-hit { padding: 9px 4px 10px; }
+  .lx-empty { padding: 14px 0 34px; }
+  .lx-empty-big { font-family: var(--font-song); font-size: clamp(18px, 2.2vw, 23px); line-height: 1.7; color: var(--fg); margin: 0 0 8px; }
+  .lx-empty p { font-family: var(--font-song); font-size: 14px; line-height: 1.9; color: var(--fg-dim); margin: 0; }
+  .lx-sugg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .lx-sugg button {
+    padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent;
+    color: var(--fg-dim); font-family: var(--font-song); font-size: 13.5px; cursor: pointer; transition: border-color .25s, color .25s;
+  }
+  .lx-sugg button:hover { border-color: var(--a1); color: var(--a1-t); }
+
+  /* ---------- 全书章节 ---------- */
+  .lx-chapsec { margin-top: clamp(26px, 5vw, 54px); padding-top: clamp(26px, 4vw, 40px); border-top: 2px solid var(--fg); }
+  .lx-chapsec .lx-kicker { margin-bottom: 12px; }
+  .lx-chapsec h2 { margin: 0; font-family: var(--font-display); font-weight: var(--display-w); font-size: clamp(26px, 3.6vw, 44px); line-height: 1.22; letter-spacing: -.01em; color: var(--fg); }
+  .lx-chapsec h2 em { font-style: normal; color: var(--a1-t); }
+  .lx-chapgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 52px); margin-top: 22px; }
+  .lx-chap {
+    display: flex; flex-direction: column; gap: 3px; padding: 12px 2px 11px; border: 0;
+    border-bottom: 1px solid var(--line); background: transparent; text-decoration: none; color: inherit;
+    text-align: left; cursor: pointer; font: inherit;
+  }
+  .lx-chap-top { display: flex; align-items: baseline; gap: 9px; }
+  .lx-chap-top b { font-family: var(--font-song); font-size: 17px; font-weight: 600; letter-spacing: .04em; color: var(--fg); white-space: nowrap; transition: color .25s; }
+  .lx-chap-top i { font-style: normal; font-family: var(--font-mono); font-size: 8px; letter-spacing: .16em; text-transform: uppercase; color: var(--fg-faint); white-space: nowrap; }
+  .lx-chap-top .lx-dots { transform: translateY(-4px); }
+  .lx-chap-top .go { font-family: var(--font-mono); font-size: 10px; color: var(--fg-faint); transition: transform .3s var(--ease-out), color .25s; }
+  .lx-chap-note { font-family: var(--font-song); font-size: 12.5px; line-height: 1.8; color: var(--fg-dim); }
+  .lx-chap:hover .lx-chap-top b { color: var(--a1-t); }
+  .lx-chap:hover .go { color: var(--a1); transform: translateX(3px); }
+  .lx-hidden { margin-top: 20px; font-family: var(--font-song); font-size: 12.5px; line-height: 2; color: var(--fg-faint); }
+  .lx-hidden a { color: var(--fg-dim); text-decoration: none; border-bottom: 1px dotted var(--line-strong); padding-bottom: 1px; margin: 0 2px; }
+  .lx-hidden a:hover { color: var(--a1-t); border-color: var(--a1); }
+
+  .lx .footer { margin-top: clamp(40px, 6vw, 70px); }
+
+  /* ---------- 动效 ---------- */
+  @keyframes lxIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+  @keyframes lxUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .lx-hero > * { animation: lxUp .7s var(--ease-out) both; }
+  .lx-hero-side { animation-delay: .12s; }
+  @media (prefers-reduced-motion: reduce) {
+    .lx-hero > * { animation: none; }
+  }
+
+  /* ---------- 窄屏 ---------- */
+  @media (max-width: 900px) {
+    .lx-cols { grid-template-columns: 1fr; padding-top: 18px; }
+    .lx-rail { display: none; }
+    .lx-chips { display: flex; }
+    .lx-list { grid-template-columns: 1fr; }
+    .lx-hero { grid-template-columns: 1fr; }
+    .lx-hero-side { display: none; }
+    .lx-cat-hint { display: none; }
+    .lx-chapgrid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .lx-wrap { padding-top: 88px; }
+    .lx-toolsrow { gap: 8px; }
+    .lx-rand { padding: 8px 12px; font-size: 11.5px; }
+    .lx-row { gap: 7px; }
+    .lx-en { display: none; }
+    .lx-hit .tt .go { display: none; }
+    .lx-cat-head { gap: 7px; }
+  }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true">
+  <div class="motif"><div class="m-halftone"></div><div class="m-glow"></div></div>
+  <div class="vignette"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-word">范连璟</span>
+    <sup class="brand-sup">°</sup>
+  </a>
+  <nav class="nav-links" aria-label="主导航"></nav>
+  <div class="nav-right">
+    <span class="theme-label" id="themeLabel">宣纸</span>
+    <button class="sun" id="themeBtn" type="button" aria-label="外观设置">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <g class="sun-rays" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <line x1="24" y1="3.5" x2="24" y2="9" /><line x1="24" y1="39" x2="24" y2="44.5" />
+          <line x1="3.5" y1="24" x2="9" y2="24" /><line x1="39" y1="24" x2="44.5" y2="24" />
+          <line x1="9.5" y1="9.5" x2="13.4" y2="13.4" /><line x1="34.6" y1="34.6" x2="38.5" y2="38.5" />
+          <line x1="9.5" y1="38.5" x2="13.4" y2="34.6" /><line x1="34.6" y1="13.4" x2="38.5" y2="9.5" />
+        </g>
+        <circle class="sun-core" cx="24" cy="24" r="8" stroke="currentColor" stroke-width="1.5" />
+        <circle class="sun-dot" cx="24" cy="24" r="3" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="lx" id="main">
+  <div class="lx-wrap">
+    <div data-no-i18n>
+      <div id="lxHero"></div>
+
+      <div class="lx-toolslot" id="lxToolslot">
+        <div class="lx-tools" id="lxTools" role="search">
+          <div class="lx-toolsrow">
+            <label class="lx-search">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.2" stroke="currentColor" stroke-width="1.5"/><path d="M15.6 15.6 20 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <input id="lxQ" type="search" autocomplete="off" spellcheck="false" placeholder="查一个词：母亲、摩托、玻璃、雨…" aria-label="查一个词" />
+              <button class="lx-clear" id="lxClear" type="button" aria-label="清空">✕</button>
+            </label>
+            <button class="lx-rand" id="lxRand" type="button">随手翻一个 ✦</button>
+          </div>
+          <div class="lx-chips" id="lxChips" role="tablist" aria-label="按类看"></div>
+        </div>
+      </div>
+
+      <div class="lx-cols">
+        <aside class="lx-rail" id="lxRail" aria-label="按类看"></aside>
+        <div class="lx-main" id="lxBody"></div>
+      </div>
+
+      <div id="lxChapters"></div>
+    </div>
+
+    <footer class="footer">
+      <span>© 2026 范连璟 · 一个人的索引</span>
+      <span class="f-c"><a class="door-link" href="room.html">房间</a><a href="stories.html">星图</a><a href="index.html">← 回到主页</a></span>
+    </footer>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/kernel.js?vzkhmoj"></script>
+<script src="js/panel.js?vzkhmoj"></script>
+<script src="js/nav.js?vzkhmoj"></script>
+<script src="js/i18n.js?vzkhmoj"></script>
+<script src="js/settings.js?vzkhmoj"></script>
+<script src="js/music.js?vzkhmoj"></script>
+<script src="js/fx.js?vzkhmoj"></script>
+<script src="js/main.js?vzkhmoj"></script>
+<script src="js/eggs.js?vzkhmoj"></script>
+<script src="js/audio.js?vzkhmoj"></script>
+<script src="js/polish.js?vzkhmoj"></script>
+<script src="js/fxkit.js?vzkhmoj"></script>
+<script src="js/eras.js?vzkhmoj"></script>
+<script src="js/stories.js?vzkhmoj"></script>
+<script src="js/lexicon.js?vzkhmoj"></script>
+<script>
+(function () {
+  'use strict';
+
+  var STORIES = window.STORIES || [];
+  var LX = window.LEXICON || { categories: [], terms: [], chapters: [] };
+  var en = function () { return document.documentElement.getAttribute('lang') === 'en'; };
+  var T = function (zh, enText) { return en() ? enText : zh; };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  };
+  var escRe = function (s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+
+  /* ---------------- 一、把词条和三百篇对上 ---------------- */
+  var TERMS = LX.terms.map(function (raw, i) {
+    var ids = [], occ = 0;
+    var re = new RegExp(raw.re, 'g');
+    STORIES.forEach(function (s, si) {
+      var text = (s.t || '') + ' ' + (s.b || '');
+      var m = text.match(re);
+      if (m && m.length) { ids.push(si); occ += m.length; }
+    });
+    return Object.assign({}, raw, { idx: i, ids: ids, n: ids.length, occ: occ });
+  });
+  var BYW = {};
+  TERMS.forEach(function (t) { BYW[t.w] = t; });
+  var TAGSET = {};
+  STORIES.forEach(function (s) { (s.tags || []).forEach(function (g) { TAGSET[g] = true; }); });
+  var TOTAL_OCC = TERMS.reduce(function (a, t) { return a + t.occ; }, 0);
+  var TOTAL_CHARS = STORIES.reduce(function (a, s) { return a + (s.b || '').length; }, 0);
+  var CAT_N = {};
+  LX.categories.forEach(function (c) { CAT_N[c.id] = TERMS.filter(function (t) { return t.cat === c.id; }).length; });
+
+  /* 另见：共现（按重合度排，不是单看谁多） */
+  var REL = {};
+  TERMS.forEach(function (a) {
+    var set = {};
+    a.ids.forEach(function (i) { set[i] = 1; });
+    var arr = [];
+    TERMS.forEach(function (b) {
+      if (b === a) return;
+      var shared = 0;
+      b.ids.forEach(function (i) { if (set[i]) shared++; });
+      if (!shared) return;
+      arr.push({ w: b.w, s: shared / Math.sqrt(a.n * b.n), shared: shared });
+    });
+    arr.sort(function (x, y) { return y.s - x.s || y.shared - x.shared; });
+    REL[a.w] = arr.slice(0, 3).map(function (x) { return x.w; });
+  });
+
+  /* ---------------- 二、高亮与摘句 ---------------- */
+  function mark(text, reStr, flags) {
+    var re = new RegExp(reStr, flags || 'g');
+    var out = '', last = 0, m;
+    while ((m = re.exec(text))) {
+      out += esc(text.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>';
+      last = m.index + m[0].length;
+      if (!m[0].length) re.lastIndex++;
+    }
+    return out + esc(text.slice(last));
+  }
+
+  function excerpt(body, reStr) {
+    body = body || '';
+    var m = new RegExp(reStr, 'g').exec(body);
+    if (!m) return esc(body.length > 88 ? body.slice(0, 88) + '…' : body);
+    if (body.length <= 88) return mark(body, reStr);
+    var start = Math.max(0, m.index - 26);
+    var end = Math.min(body.length, m.index + m[0].length + 44);
+    return (start > 0 ? '…' : '') + mark(body.slice(start, end), reStr) + (end < body.length ? '…' : '');
+  }
+
+  function literalExcerpt(body, q) {
+    body = body || '';
+    var at = body.toLowerCase().indexOf(q.toLowerCase());
+    if (at < 0) return esc(body.length > 100 ? body.slice(0, 100) + '…' : body);
+    if (body.length <= 110) return mark(body, escRe(q), 'gi');
+    var start = Math.max(0, at - 26);
+    var end = Math.min(body.length, at + q.length + 56);
+    return (start > 0 ? '…' : '') + mark(body.slice(start, end), escRe(q), 'gi') + (end < body.length ? '…' : '');
+  }
+
+  /* ---------------- 三、状态与 DOM ---------------- */
+  var $$ = function (id) { return document.getElementById(id); };
+  var lxHero = $$('lxHero'), lxBody = $$('lxBody'), lxChips = $$('lxChips'), lxRail = $$('lxRail'), lxChapters = $$('lxChapters');
+  var lxQ = $$('lxQ'), lxClear = $$('lxClear'), lxRand = $$('lxRand');
+  var lxTools = $$('lxTools'), lxToolslot = $$('lxToolslot');
+  var state = { cat: 'all', q: '', open: '', showAll: false, autoOpen: false };
+  var lxRoot = document.querySelector('.lx');
+
+  /* 工具条：body 有 overflow-x hidden，position: sticky 不生效，滚过页首后改 fixed */
+  var toolTick = 0;
+  function updateToolsFix() {
+    if (!lxTools || !lxToolslot) return;
+    var wasFixed = lxTools.classList.contains('is-fixed');
+    lxToolslot.style.height = lxTools.offsetHeight + 'px';
+    var naturalTop = lxToolslot.getBoundingClientRect().top + window.scrollY;
+    var should = window.scrollY > naturalTop - 66;
+    if (should !== wasFixed) lxTools.classList.toggle('is-fixed', should);
+  }
+  window.addEventListener('scroll', function () {
+    if (toolTick) return;
+    toolTick = requestAnimationFrame(function () { toolTick = 0; updateToolsFix(); });
+  }, { passive: true });
+  window.addEventListener('resize', updateToolsFix);
+
+  function topOffset() {
+    // 滚过去以后：导航（收起来 64px）+ 钉住的那条搜索栏 + 一点呼吸
+    return 64 + (lxTools ? lxTools.offsetHeight : 0) + 14;
+  }
+
+  function scrollToTerm(w) {
+    var el = lxBody.querySelector('.lx-entry[data-w="' + w + '"]');
+    if (!el) return;
+    var top = el.getBoundingClientRect().top + window.scrollY - topOffset();
+    window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  /* ---------------- 四、页首 ---------------- */
+  function paintHero() {
+    var ledeZh = '《瀚海撷星》' + STORIES.length + ' 篇，' + TOTAL_CHARS.toLocaleString('en-US') + ' 字。把里头的名字、地方、旧物、吃食、天气和心事，挑成 ' + TERMS.length + ' 枚词条——像一本书最后面那几页：想找什么，先来这里查。';
+    var ledeEn = 'The ' + STORIES.length + ' stories of Hanhai Xiesing, ' + TOTAL_CHARS.toLocaleString('en-US') + ' characters. From them I drew ' + TERMS.length + ' headwords — people, places, old things, food, weather, and the heart’s own business — like the pages at the back of a book. Seek a word here first.';
+    lxHero.innerHTML =
+      '<header class="lx-hero">' +
+        '<div class="lx-hero-main">' +
+          '<p class="lx-kicker">' + T('索引 · INDEX RERUM', 'INDEX RERUM · A BOOK OF NAMES') + '</p>' +
+          '<h1 class="lx-h1">' + T('一个人的', 'An Index ') + '<em>' + T('索引', 'of One') + '</em></h1>' +
+          '<p class="lx-lede">' + esc(en() ? ledeEn : ledeZh) + '</p>' +
+          '<p class="lx-stats">' +
+            '<span><b>' + TERMS.length + '</b> ' + T('词条', 'headwords') + '</span>' +
+            '<span><b>' + STORIES.length + '</b> ' + T('篇', 'stories') + '</span>' +
+            '<span><b>' + TOTAL_OCC.toLocaleString('en-US') + '</b> ' + T('次命中', 'hits') + '</span>' +
+            '<span><b>' + TOTAL_CHARS.toLocaleString('en-US') + '</b> ' + T('字', 'characters') + '</span>' +
+          '</p>' +
+        '</div>' +
+        '<div class="lx-hero-side" aria-hidden="true">' +
+          '<div class="lx-seal">索引</div>' +
+          '<p class="lx-side-note">' + T('卷末 · 全书索引', 'AT THE BACK<br />OF THE BOOK') + '</p>' +
+        '</div>' +
+      '</header>';
+  }
+
+  function paintStatic() {
+    lxQ.placeholder = T('查一个词：母亲、摩托、玻璃、雨…', 'Seek a word: mother, motorbike, glass, rain…');
+    lxQ.setAttribute('aria-label', T('查一个词', 'Seek a word'));
+    lxRand.textContent = T('随手翻一个 ✦', 'Turn a page at random ✦');
+    lxRand.title = T('随机打开一个词条', 'Open a headword at random');
+  }
+
+  /* ---------------- 五、类目：手机横条 + 桌面左栏 ---------------- */
+  function paintChips() {
+    var html = '<button type="button" class="lx-chip' + (state.cat === 'all' ? ' on' : '') + '" data-cat="all" role="tab" aria-selected="' + (state.cat === 'all') + '">' + T('全部', 'All') + ' <i>' + TERMS.length + '</i></button>';
+    LX.categories.forEach(function (c) {
+      html += '<button type="button" class="lx-chip' + (state.cat === c.id ? ' on' : '') + '" data-cat="' + c.id + '" role="tab" aria-selected="' + (state.cat === c.id) + '">' + esc(en() ? c.en : c.zh) + ' <i>' + (CAT_N[c.id] || 0) + '</i></button>';
+    });
+    lxChips.innerHTML = html;
+  }
+
+  function paintRail() {
+    var html = '<div class="lx-rail-title"><span>' + T('按类看', 'BY KIND') + '</span><span>' + T('KIND', '类') + '</span></div>';
+    function item(id, label, sub, n) {
+      return '<button type="button" class="lx-rail-item' + (state.cat === id ? ' on' : '') + '" data-cat="' + id + '">' +
+        '<span class="rw">' + esc(label) + '</span><span class="re">' + esc(sub) + '</span><span class="rn">' + n + '</span></button>';
+    }
+    html += item('all', T('全部', 'All'), T('ALL', '全部'), TERMS.length);
+    LX.categories.forEach(function (c) {
+      html += item(c.id, en() ? c.en : c.zh, en() ? c.zh : c.en, CAT_N[c.id] || 0);
+    });
+    html += '<p class="lx-rail-note">' + T('点一类，只看这一类。想让索引替你找：在上头随便打一个字。', 'Choose a kind to narrow the index. Or simply type a word above and let the index hunt for thee.') + '</p>';
+    lxRail.innerHTML = html;
+  }
+
+  /* ---------------- 六、词条 ---------------- */
+  function entryHTML(t) {
+    var isOpen = state.open === t.w;
+    var hits = t.ids.map(function (si) {
+      var s = STORIES[si];
+      return '<a class="lx-hit" href="stories.html?s=' + encodeURIComponent(s.id) + '">' +
+        '<span class="no">' + esc((s.id || '').replace(/^p/, '')) + '</span>' +
+        '<span class="tx"><span class="tt">' + esc(s.t || '') + '<span class="go">' + T('去星图里读 →', 'read in the star map →') + '</span></span>' +
+        '<span class="sn">' + excerpt(s.b, t.re) + '</span></span></a>';
+    });
+    var limit = isOpen && state.showAll ? hits.length : Math.min(4, hits.length);
+    var list = hits.slice(0, limit).join('');
+    var more = hits.length > 4
+      ? '<button type="button" class="lx-more" data-more="' + esc(t.w) + '">' + (isOpen && state.showAll ? T('收起', 'Fold up') : T('展开全部 ' + hits.length + ' 篇', 'All ' + hits.length + ' passages')) + '</button>'
+      : '';
+    var starLink = TAGSET[t.w]
+      ? '<a class="lx-go" href="stories.html?tag=' + encodeURIComponent(t.w) + '">' + T('在星图里看标签 #' + t.w + ' →', 'Open the “' + t.w + '” tag in the star map →') + '</a>'
+      : '<a class="lx-go" href="stories.html?q=' + encodeURIComponent(t.w) + '">' + T('在星图里搜「' + t.w + '」→', 'Search “' + t.w + '” in the star map →') + '</a>';
+    var links = (t.links || []).map(function (l) {
+      return '<a class="lx-go" href="' + esc(l.href) + '">' + T('在别处：' + l.zh + ' →', 'Elsewhere: ' + l.en + ' →') + '</a>';
+    }).join('');
+    var rel = (REL[t.w] || []).map(function (w) {
+      return '<button type="button" data-goto="' + esc(w) + '">' + esc(w) + '</button>';
+    }).join('');
+    var body = '';
+    if (isOpen) {
+      body = '<div class="lx-panel">' +
+        '<p class="lx-gloss">' + esc(en() ? t.glossEn : t.gloss) + '</p>' +
+        '<div class="lx-hitlist">' + list + '</div>' +
+        '<div class="lx-efoot">' + more + starLink + links + '</div>' +
+        (rel ? '<div class="lx-also"><span>' + T('另见', 'SEE ALSO') + '</span>' + rel + '</div>' : '') +
+      '</div>';
+    }
+    return '<article class="lx-entry' + (isOpen ? ' open' : '') + '" data-w="' + esc(t.w) + '">' +
+      '<button type="button" class="lx-row" data-w="' + esc(t.w) + '" aria-expanded="' + isOpen + '">' +
+        '<span class="lx-word">' + esc(t.w) + '</span>' +
+        '<span class="lx-en">' + esc(en() ? (t.en || t.w) : (t.en || '')) + '</span>' +
+        '<span class="lx-dots" aria-hidden="true"></span>' +
+        '<span class="lx-n" title="' + esc(T(t.n + ' 篇', t.n + ' stories')) + '">' + t.n + '</span>' +
+      '</button>' + body +
+    '</article>';
+  }
+
+  function renderCategory(c) {
+    var list = TERMS.filter(function (t) { return t.cat === c.id; });
+    var no = ('0' + (LX.categories.indexOf(c) + 1)).slice(-2);
+    return '<section class="lx-cat" id="cat-' + c.id + '">' +
+      '<header class="lx-cat-head">' +
+        '<span class="lx-cat-no">' + no + '</span>' +
+        '<h2>' + esc(en() ? c.en : c.zh) + '</h2>' +
+        '<span class="lx-cat-en">' + esc(en() ? c.zh : c.en) + '</span>' +
+        '<span class="lx-cat-hint">' + esc(en() ? (c.hintEn || '') : c.hint) + '</span>' +
+        '<span class="lx-cat-n">' + list.length + '</span>' +
+      '</header>' +
+      '<div class="lx-list">' + list.map(entryHTML).join('') + '</div>' +
+    '</section>';
+  }
+
+  function storyHit(s, q) {
+    return '<a class="lx-hit" href="stories.html?s=' + encodeURIComponent(s.id) + '">' +
+      '<span class="no">' + esc((s.id || '').replace(/^p/, '')) + '</span>' +
+      '<span class="tx"><span class="tt">' + mark(s.t || '', escRe(q), 'gi') + '<span class="go">' + T('去星图里读 →', 'read in the star map →') + '</span></span>' +
+      '<span class="sn">' + literalExcerpt(s.b, q) + '</span></span></a>';
+  }
+
+  function paintSearch(qRaw, qLower) {
+    var matched = TERMS.map(function (t) {
+      var score = 0;
+      if (t.w.toLowerCase() === qLower) score = 6;
+      else if (t.w.toLowerCase().indexOf(qLower) >= 0) score = 5;
+      else if ((t.en || '').toLowerCase() === qLower) score = 4;
+      else if ((t.en || '').toLowerCase().indexOf(qLower) >= 0) score = 3;
+      else { try { if (new RegExp(t.re).test(qRaw)) score = 2; } catch (e) { } }
+      if (!score && ((t.gloss || '').toLowerCase().indexOf(qLower) >= 0 || (t.glossEn || '').toLowerCase().indexOf(qLower) >= 0)) score = 1;
+      return { t: t, score: score };
+    }).filter(function (o) { return o.score > 0; })
+      .sort(function (a, b) { return b.score - a.score || a.t.idx - b.t.idx; })
+      .map(function (o) { return o.t; });
+    if (state.autoOpen) {
+      state.autoOpen = false;
+      var exact = matched.filter(function (t) { return t.w.toLowerCase() === qLower; })[0];
+      if (exact) { state.open = exact.w; state.showAll = false; }
+      else if (matched.length === 1) { state.open = matched[0].w; state.showAll = false; }
+    }
+    var literal = [];
+    STORIES.forEach(function (s) {
+      var hay = ((s.t || '') + ' ' + (s.b || '') + ' ' + (s.tags || []).join(' ')).toLowerCase();
+      if (hay.indexOf(qLower) >= 0) literal.push(s);
+    });
+
+    if (!matched.length && !literal.length) {
+      var sugg = ['母亲', '玻璃', '风', '糖', '河'];
+      lxBody.innerHTML = '<div class="lx-empty">' +
+        '<p class="lx-empty-big">「' + esc(qRaw) + '」不在索引里，也不在这三百篇正文里。</p>' +
+        '<p>' + T('可能是另一个写法，或者这件事还没被写下来。换一个词试试：', 'Perchance another spelling; perchance it is not yet written. Try another word:') + '</p>' +
+        '<div class="lx-sugg">' + sugg.map(function (w) { return '<button type="button" data-goto="' + w + '">' + w + '</button>'; }).join('') + '</div>' +
+      '</div>';
+      return;
+    }
+
+    var html = '<div class="lx-srch-note">' +
+      '<span>' + T('查', 'Search') + ' <em>「' + esc(qRaw) + '」</em></span>' +
+      '<span>' + T('词条', 'Headwords') + ' <b>' + matched.length + '</b></span>' +
+      '<span>' + T('原文', 'Passages') + ' <b>' + literal.length + '</b></span>' +
+      '</div>';
+
+    if (matched.length) {
+      html += '<section class="lx-cat"><header class="lx-cat-head">' +
+        '<span class="lx-cat-no">' + T('词条', 'HEADWORDS') + '</span>' +
+        '<h2>' + T('词条命中', 'Headwords found') + '</h2>' +
+        '<span class="lx-cat-n">' + matched.length + '</span>' +
+      '</header><div class="lx-list">' + matched.map(entryHTML).join('') + '</div></section>';
+    }
+    if (literal.length) {
+      html += '<section class="lx-cat"><header class="lx-cat-head">' +
+        '<span class="lx-cat-no">' + T('原文', 'TEXT') + '</span>' +
+        '<h2>' + T('原文里提到', 'In the text') + '</h2>' +
+        '<span class="lx-cat-en">“' + esc(qRaw) + '”</span>' +
+        '<span class="lx-cat-n">' + literal.length + ' ' + T('篇', 'stories') + '</span>' +
+      '</header><div class="lx-sresult">' + literal.map(function (s) { return storyHit(s, qRaw); }).join('') + '</div></section>';
+    }
+    lxBody.innerHTML = html;
+  }
+
+  function paintBody() {
+    var qRaw = state.q.trim();
+    var qLower = qRaw.toLowerCase();
+    if (qRaw) {
+      paintSearch(qRaw, qLower);
+      lxChapters.style.display = 'none';
+      return;
+    }
+    lxChapters.style.display = '';
+    var cats = LX.categories.filter(function (c) { return state.cat === 'all' || c.id === state.cat; });
+    lxBody.innerHTML = cats.map(renderCategory).join('');
+  }
+
+  /* ---------------- 七、全书章节 ---------------- */
+  function paintChapters() {
+    var items = LX.chapters.map(function (ch) {
+      var title = en() ? ch.en : ch.zh;
+      var other = en() ? ch.zh : ch.en;
+      var note = en() ? ch.note[1] : ch.note[0];
+      var inner = '<span class="lx-chap-top"><b>' + esc(title) + '</b><i>' + esc(other) + '</i>' +
+        '<span class="lx-dots" aria-hidden="true"></span><span class="go" aria-hidden="true">→</span></span>' +
+        '<span class="lx-chap-note">' + esc(note) + '</span>';
+      if (ch.era) return '<button type="button" class="lx-chap" data-era="1">' + inner + '</button>';
+      return '<a class="lx-chap" href="' + esc(ch.href) + '">' + inner + '</a>';
+    }).join('');
+    var hidden = '<p class="lx-hidden">' + T('夹在书里的几页：', 'Leaves tucked inside the book: ') +
+      '<a href="room.html">' + T('房间', 'The Chamber') + '</a> · ' +
+      '<a href="letter.html">' + T('一封信', 'A letter') + '</a> · ' +
+      '<a href="codex.html">' + T('密码本', 'The codex') + '</a> · ' +
+      '<a href="train.html">' + T('去莫斯科的那趟车', 'The train to Moscow') + '</a> · ' +
+      '<a href="capsule.html">' + T('时间胶囊', 'The time capsule') + '</a></p>';
+    lxChapters.innerHTML = '<section class="lx-chapsec">' +
+      '<p class="lx-kicker">' + T('全书章节 · THE WHOLE BOOK', 'THE WHOLE BOOK') + '</p>' +
+      '<h2>' + T('索引只管故事，<em>这一页是整座屋子。</em>', 'The index keeps to the stories; <em>this page is the whole house.</em>') + '</h2>' +
+      '<div class="lx-chapgrid">' + items + '</div>' + hidden +
+    '</section>';
+  }
+
+  /* ---------------- 八、交互 ---------------- */
+  function scrollToBody() {
+    var cols = document.querySelector('.lx-cols');
+    if (!cols) return;
+    var y = cols.getBoundingClientRect().top + window.scrollY - topOffset();
+    if (window.scrollY > y) window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  }
+
+  function pickCat(id) {
+    state.cat = id;
+    state.q = ''; state.open = ''; state.showAll = false; state.autoOpen = false;
+    lxQ.value = ''; lxClear.classList.remove('on');
+    paintChips(); paintRail(); paintBody();
+    scrollToBody();
+    syncURL();
+  }
+
+  function toggleTerm(w) {
+    if (state.open === w) { state.open = ''; state.showAll = false; }
+    else { state.open = w; state.showAll = false; }
+    paintBody();
+    syncURL();
+    // 键盘/焦点还回到原来的那一行
+    try { var row = lxBody.querySelector('.lx-row[data-w="' + w + '"]'); if (row) row.focus({ preventScroll: true }); } catch (e) { }
+  }
+
+  function gotoTerm(w) {
+    if (!BYW[w]) return;
+    state.cat = 'all';
+    state.q = ''; lxQ.value = ''; lxClear.classList.remove('on');
+    state.open = w; state.showAll = false; state.autoOpen = false;
+    paintChips(); paintRail(); paintBody(); syncURL();
+    requestAnimationFrame(function () { scrollToTerm(w); });
+  }
+
+  function syncURL() {
+    try {
+      if (state.q.trim()) history.replaceState(null, '', '?q=' + encodeURIComponent(state.q.trim()));
+      else if (state.open) history.replaceState(null, '', '?w=' + encodeURIComponent(state.open));
+      else history.replaceState(null, '', location.pathname);
+    } catch (e) { }
+  }
+
+  /* 事件：一次委托，省得每次重画重新绑 */
+  lxRoot.addEventListener('click', function (e) {
+    var catBtn = e.target.closest('button[data-cat]');
+    if (catBtn) { pickCat(catBtn.getAttribute('data-cat')); return; }
+    var gotoBtn = e.target.closest('[data-goto]');
+    if (gotoBtn) { gotoTerm(gotoBtn.getAttribute('data-goto')); return; }
+    var row = e.target.closest('.lx-row');
+    if (row) { toggleTerm(row.getAttribute('data-w')); return; }
+    var more = e.target.closest('.lx-more');
+    if (more) {
+      state.showAll = !state.showAll;
+      paintBody();
+      try {
+        var mb = lxBody.querySelector('.lx-more[data-more="' + more.getAttribute('data-more') + '"]');
+        if (mb) mb.focus({ preventScroll: true });
+      } catch (err) { }
+      return;
+    }
+    var chap = e.target.closest('[data-era]');
+    if (chap) {
+      if (window.Eras) window.Eras.open();
+      else window.location.href = 'index.html';
+    }
+  });
+
+  lxQ.addEventListener('input', function () {
+    state.q = lxQ.value;
+    state.open = ''; state.showAll = false; state.autoOpen = true;
+    lxClear.classList.toggle('on', !!lxQ.value);
+    paintBody();
+    syncURL();
+  });
+  lxQ.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (lxQ.value) {
+        lxQ.value = ''; state.q = ''; state.autoOpen = false; state.open = ''; lxClear.classList.remove('on');
+        paintBody(); syncURL(); e.stopPropagation();
+      }
+    }
+  });
+  lxClear.addEventListener('click', function () {
+    lxQ.value = ''; state.q = ''; state.open = ''; state.showAll = false; state.autoOpen = false;
+    lxClear.classList.remove('on'); paintBody(); syncURL(); lxQ.focus();
+  });
+  lxRand.addEventListener('click', function () {
+    var pool = TERMS.filter(function (t) { return t.w !== state.open; });
+    var pick = pool[Math.floor(Math.random() * pool.length)] || TERMS[0];
+    if (pick) gotoTerm(pick.w);
+  });
+
+  document.addEventListener('langchange', function () {
+    paintAll();
+  });
+
+  function paintAll() {
+    paintHero(); paintStatic(); paintChips(); paintRail(); paintBody(); paintChapters();
+    requestAnimationFrame(updateToolsFix);
+  }
+
+  /* ---------------- 九、启动 ---------------- */
+  var params = new URLSearchParams(location.search);
+  var initW = params.get('w');
+  var initQ = params.get('q');
+  if (initQ) {
+    state.q = initQ; state.autoOpen = true; lxQ.value = initQ; lxClear.classList.add('on');
+  } else if (initW && BYW[initW]) {
+    state.open = initW;
+  }
+  paintAll();
+  setTimeout(updateToolsFix, 400);
+  if (initW && BYW[initW] && !initQ) {
+    setTimeout(function () { scrollToTerm(initW); }, 200);
+  }
+})();
+</script>
+</body>
+</html>

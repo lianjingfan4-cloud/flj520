@@ -37,6 +37,10 @@
     '创意': 'Devices',
     '写作': 'Writings',
     '故事': 'Stories',
+    '索引': 'Index',
+    '一个人的索引': 'An Index of One',
+    '一个人的索引 →': 'An Index of One →',
+    '星图': 'Star map',
     '图寻': 'Geo',
     '联系': 'Parley',
     '玩': 'Play',
@@ -485,6 +489,8 @@
 
     const els = root.querySelectorAll('[title],[aria-label],[placeholder],[alt]');
     Array.prototype.forEach.call(els, function (el) {
+      // 由页面脚本自己按语言管理的子树（data-no-i18n）连属性也不碰
+      if (el.closest && el.closest('[data-no-i18n]')) return;
       ['title', 'aria-label', 'placeholder', 'alt'].forEach(function (a) {
         if (!el.hasAttribute(a)) return;
         const k = '__zh_' + a.replace('-', '_');

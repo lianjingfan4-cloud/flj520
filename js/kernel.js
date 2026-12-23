@@ -31,6 +31,7 @@
     'ideas':      { zh: '创意',   en: 'DEVICES',  section: 'ideas' },
     'writing':    { zh: '写作',   en: 'WRITINGS', section: 'writing' },
     'stories':    { zh: '故事',   en: 'STORIES',  section: 'stories' },
+    'lexicon':    { zh: '索引',   en: 'INDEX',    section: 'stories' },
     'guess':      { zh: '图寻',   en: 'GEO',      section: 'geo' },
     'play':       { zh: '玩',     en: 'PLAY',     section: 'play' },
     'replays':    { zh: '回放库', en: 'REPLAYS',  section: 'stories' },
