@@ -52,7 +52,7 @@
   async function refresh() {
     try {
       const res = await fetch(tripUrl('/api/quota'), {
-        headers: {'X-Trip-Client': tripClientId, 'Accept': 'application/json'},
+        headers: {'X-Trip-Client': tripClientId, 'X-Pinggy-No-Screen': 'true', 'Accept': 'application/json'},
         cache: 'no-store'
       });
       if (!res.ok) throw new Error('status ' + res.status);

@@ -38,7 +38,7 @@ function apiError(data) {
 async function apiPost(path, body, progress, profile = null) {
   let response;
   try {
-    const headers = {'X-Trip-Client':tripClientId, 'Content-Type': 'application/json', 'Accept': progress ? 'application/x-ndjson' : 'application/json'};
+    const headers = {'X-Trip-Client':tripClientId, 'X-Pinggy-No-Screen': 'true', 'Content-Type': 'application/json', 'Accept': progress ? 'application/x-ndjson' : 'application/json'};
     if (profile && (path.startsWith('/api/memory/') || path.startsWith('/api/trips/'))) {
       headers['X-Trip-Profile'] = profile;
     }

@@ -484,7 +484,7 @@ function showRevisionPreview(before, result, instruction, submitButton, profile)
 async function checkProvider() {
   const tag = document.querySelector('.nav-tag');
   try {
-  const state = await (await fetch(tripUrl('/api/health'), {cache:'no-store'})).json();
+  const state = await (await fetch(tripUrl('/api/health'), {cache:'no-store', headers:{'X-Pinggy-No-Screen':'true'}})).json();
     const dot = document.createElement('i');
     dot.className = 'status-dot' + (state.ready ? '' : ' status-off');
     tag.replaceChildren(dot, state.ready ? state.model + ' · 已配置' : '本地示例可用');

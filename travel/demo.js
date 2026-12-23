@@ -81,7 +81,7 @@ function paintHealth() {
 }
 async function loadHealth() {
   try {
-  const response = await fetch(tripUrl('/api/health'), {cache:'no-store'});
+  const response = await fetch(tripUrl('/api/health'), {cache:'no-store', headers:{'X-Pinggy-No-Screen':'true'}});
     const data = await response.json();
     state.health = !!data.ready; state.model = data.model || ''; state.provider = data.provider || '模型服务';
   } catch { state.health = false; }
