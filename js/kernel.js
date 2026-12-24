@@ -35,6 +35,7 @@
     'lexicon':    { zh: '索引',   en: 'INDEX',    section: 'stories' },
     'guess':      { zh: '图寻',   en: 'GEO',      section: 'geo' },
     'play':       { zh: '一盆花与幼稚园', en: 'GARDEN & DOODLES', section: 'works' },
+    'yiyu-garden':{ zh: '一隅花园', en: 'GARDEN',   section: 'works' },
     'travel':     { zh: '环游',   en: 'VOYAGE',   section: 'travel' },
     'replays':    { zh: '回放库', en: 'REPLAYS',  section: 'stories' },
     'label':      { zh: '标注',   en: 'LABEL',    section: 'other' },

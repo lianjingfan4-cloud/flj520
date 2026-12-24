@@ -370,7 +370,7 @@ window.LEXICON = {
   chapters: [
     { zh: '我 · 履历', en: 'Myself · Ledger', note: ['我从山东高密到上海读书，后来去了莫斯科，如今又回到上海读研究生。', 'From Gaomi to Shanghai, to Moscow, and back.'], href: 'index.html' },
     { zh: '画册', en: 'Atlas', note: ['先看九千八百零四张照片，再看一百零八幅从克利夫兰美术馆开放版权藏品里挑来的画；画下面都写了几句话。', 'Nine thousand eight hundred and four photographs, then one hundred and eight open-access paintings from the Cleveland Museum of Art, each with a note.'], href: 'atlas.html' },
-    { zh: '拾趣', en: 'Trifles', note: ['十件能当场点开玩的小东西：一盆花、幼稚园、拼图、记忆翻牌、轨道小课堂、乒乓、发射窗口、字体实验室、时间胶囊和打印版画册。', 'Ten small things to play right here, from a pot of flowers and a kindergarten to puzzles, a time capsule and a printable atlas.'], href: 'works.html' },
+    { zh: '拾趣', en: 'Trifles', note: ['十一件能当场点开玩的小东西：从以前做的一隅花园搬来的电子养花手记，一盆花、幼稚园、拼图、记忆翻牌、轨道小课堂、乒乓、发射窗口、字体实验室、时间胶囊和打印版画册。', 'Eleven small things to play right here, led by 一隅花园, an electronic flower-growing journal, alongside a kindergarten, puzzles, a time capsule and more.'], href: 'works.html' },
     { zh: '项目', en: 'Projects', note: ['十个主题仓库里放着五十七个做出来的项目，每一个都链到了它在 GitHub 上的目录。仓库现在是私有的，得登录有权限的账号才打得开。', 'Ten repositories, fifty-seven projects; each leads to its GitHub directory.'], href: 'projects.html' },
     { zh: '创意', en: 'Ideas', note: ['十四个还没做的想法，比如 Qoder 也来比花、Shared Star、句寻；先记在这里，等以后慢慢做。', 'Fourteen ideas not yet made: Qoder’s flowers, Shared Star, a game of lines…'], href: 'ideas.html' },
     { zh: '写作', en: 'Writings', note: ['寒砚清写的十二本番茄小说，还有《潘宫的秘密》的原作和续写，各十二册，都收在这里。', 'Han Yanqing: twelve novels; with twenty-four volumes of the Panggong secret, original and continued.'], href: 'writing.html' },
