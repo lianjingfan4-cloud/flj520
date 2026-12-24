@@ -54,6 +54,10 @@
 .lab-foot { margin-top: 26px; font-family: var(--font-song); font-size: 12px; line-height: 2; color: var(--fg-faint); }
 .lab-foot a { color: var(--a1-t); text-decoration: underline; text-underline-offset: 3px; }
 .lab-empty { padding: 34px 0; font-family: var(--font-song); font-size: 14px; color: var(--fg-dim); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.lab-loading { display: flex; align-items: center; gap: 10px; min-height: 180px; padding: 20px 4px; justify-content: center; font-family: var(--font-song); font-size: 13px; color: var(--fg-dim); }
+.lab-loading-dot { color: var(--a1-t); animation: lab-loading-pulse 1.3s ease-in-out infinite; }
+@keyframes lab-loading-pulse { 0%, 100% { opacity: .3; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .lab-loading-dot { animation: none; opacity: .9; } }
 
 /* ---------- entry stage ---------- */
 .lab-stage { margin-top: clamp(22px, 3vw, 34px); }

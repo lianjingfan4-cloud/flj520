@@ -6,7 +6,12 @@
    ============================================================ */
 (function () {
   'use strict';
+  /* 轻量目录（lab-meta.js）先到；真正的实验代码 lab-*.js 只在点到对应实验时按需加载。
+     这样首页只下一条小目录，不用为看目录先搬 800KB 的实验代码。 */
   const ENTRIES = [];
+  if (Array.isArray(window.LAB_META)) {
+    window.LAB_META.forEach(function (m) { ENTRIES.push(Object.assign({}, m)); });
+  }
 
   function h(tag, attrs) {
     const el = document.createElement(tag);
@@ -93,7 +98,10 @@
     entries: ENTRIES,
     h: h, add: add, clamp: clamp, esc: esc, toast: toast, canvas: canvas, cssVar: cssVar, btn: btn, slider: slider,
     register: function (entry) {
-      if (entry && entry.id) ENTRIES.push(entry);
+      if (!entry || !entry.id) return;
+      const old = ENTRIES.find(function (x) { return x.id === entry.id; });
+      if (old) Object.assign(old, entry);
+      else ENTRIES.push(entry);
     },
     // tiny seeded RNG for reproducible experiments
     rng: function (seed) {
@@ -174,6 +182,23 @@
     current = null;
   }
 
+  const loadingFiles = {};
+  function loadEntryFile(file) {
+    if (loadingFiles[file]) return loadingFiles[file];
+    loadingFiles[file] = new Promise(function (resolve, reject) {
+      const core = document.querySelector('script[src*="lab-core.js"]');
+      let q = '';
+      if (core && core.getAttribute('src').indexOf('?') >= 0) q = '?' + core.getAttribute('src').split('?')[1];
+      const s = document.createElement('script');
+      s.src = 'js/' + file + q;
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { delete loadingFiles[file]; reject(new Error('file load failed: ' + file)); };
+      document.head.appendChild(s);
+    });
+    return loadingFiles[file];
+  }
+
   function renderEntry(e) {
     destroyCurrent();
     current = e;
@@ -187,6 +212,7 @@
       head.appendChild(h('h2', { class: 'lab-entry-title', text: e.name }));
       if (e.lede) head.appendChild(h('p', { class: 'lab-entry-lede', text: e.lede }));
       const links = h('p', { class: 'lab-entry-links' });
+      links.appendChild(h('a', { href: 'lab.html', text: '← 全部 17 个实验' }));
       links.appendChild(h('a', { href: 'projects.html?q=' + encodeURIComponent(e.name), text: '在项目总表里看它 →' }));
       if (e.source) links.appendChild(h('a', { href: e.source, text: e.sourceLabel || '看说明 →' }));
       head.appendChild(links);
@@ -194,6 +220,26 @@
       const body = h('div', { class: 'lab-body' });
       stageEl.appendChild(body);
       if (e.hint) stageEl.appendChild(h('p', { class: 'lab-entry-hint', text: '玩法：' + e.hint }));
+      if (typeof e.mount !== 'function') {
+        if (!e.file) {
+          body.appendChild(h('p', { class: 'lab-empty', text: '这个小实验的入口没登记，回试玩场换一个吧。' }));
+          if (navEl) renderNav(e.id);
+          document.title = e.name + ' · 项目试玩场 · 范连璟';
+          return;
+        }
+        body.appendChild(h('div', { class: 'lab-loading' }, h('span', { class: 'lab-loading-dot', text: '✦' }), h('span', { text: '正在把这个实验搬过来…' })));
+        loadEntryFile(e.file).then(function () {
+          const fresh = sortedEntries().find(function (x) { return x.id === e.id; });
+          if (fresh && current && current.id === e.id) renderEntry(fresh);
+        }).catch(function (err) {
+          body.innerHTML = '';
+          body.appendChild(h('p', { class: 'lab-empty', text: '这段实验代码没载进来（' + (err && err.message ? err.message : err) + '）。检查一下网络，再点一次这个实验。' }));
+          if (window.console) console.error(err);
+        });
+        if (navEl) renderNav(e.id);
+        document.title = e.name + ' · 项目试玩场 · 范连璟';
+        return;
+      }
       try {
         const ret = e.mount ? e.mount(body, Lab) : null;
         if (ret && typeof ret.stop === 'function') cancel = ret.stop;
