@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<script src="js/look.js?v14cr91"></script>
-<link rel="stylesheet" href="css/style.css?v14cr91" />
-<link rel="stylesheet" href="css/main.css?v14cr91" />
-<link rel="stylesheet" href="css/pages.css?v14cr91" />
+<script src="js/look.js?v15lqc1"></script>
+<link rel="stylesheet" href="css/style.css?v15lqc1" />
+<link rel="stylesheet" href="css/main.css?v15lqc1" />
+<link rel="stylesheet" href="css/pages.css?v15lqc1" />
 <style>
   body { background: #f4f1ea; }
   .bar {
@@ -36,20 +36,22 @@
   .cap h2 { font-family: "Noto Serif SC", serif; font-size: 26px; font-weight: 600; margin: 6px 0 8px; color: #17171a; }
   .cap p { font-family: "Noto Serif SC", serif; font-size: 13.5px; line-height: 2; color: #3c3a34; }
   .cap .w { font-style: italic; color: #5c574c; }
-  .cover { display: grid; place-items: center; height: 92vh; text-align: center; }
-  .cover h1 { font-family: "Noto Serif SC", serif; font-size: 56px; letter-spacing: .1em; color: #17171a; }
-  .cover p { margin-top: 14px; font-family: "Instrument Serif", serif; font-style: italic; font-size: 18px; color: #6b6558; }
+  /* 注意：不能用 .cover —— 全站首页开场粒子用的 .cover 是 position:fixed; z-index:9000 的遮罩，
+     同名会把这页的标题变成盖住整页、不随滚动的“大刘海”。这里用独立的 .pa-cover。 */
+  .pa-cover { display: grid; place-items: center; min-height: 46vh; padding: clamp(28px, 6vw, 64px) 0; text-align: center; }
+  .pa-cover h1 { font-family: "Noto Serif SC", serif; font-size: 56px; letter-spacing: .1em; color: #17171a; }
+  .pa-cover p { margin-top: 14px; font-family: "Instrument Serif", serif; font-style: italic; font-size: 18px; color: #6b6558; }
 
   @media print {
     .bar { display: none; }
     body { background: #fff; }
     .plate { padding: 0 0 24px; max-width: none; }
-    .cover { height: 100vh; }
+    .pa-cover { min-height: 100vh; padding: 0; }
     @page { margin: 14mm; }
   }
 </style>
-<script src="js/kernel.js?v14cr91"></script>
-<link rel="stylesheet" href="css/fx.css?v14cr91" />
+<script src="js/kernel.js?v15lqc1"></script>
+<link rel="stylesheet" href="css/fx.css?v15lqc1" />
 </head>
 <body>
 <div class="bar">
@@ -57,7 +59,7 @@
   <a href="atlas.html">← 回画册</a>
 </div>
 
-<div class="cover">
+<div class="pa-cover">
   <div>
     <h1>九幅画</h1>
     <p>范连璟 · 二〇二六</p>
@@ -92,7 +94,7 @@
   }).join('');
 })();
 </script>
-<script src="js/polish.js?v14cr91"></script>
-<script src="js/fxkit.js?v14cr91"></script>
+<script src="js/polish.js?v15lqc1"></script>
+<script src="js/fxkit.js?v15lqc1"></script>
 </body>
 </html>

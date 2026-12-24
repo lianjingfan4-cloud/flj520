@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<script src="js/look.js?v14cr91"></script>
-<link rel="stylesheet" href="css/style.css?v14cr91" />
-<link rel="stylesheet" href="css/main.css?v14cr91" />
-<link rel="stylesheet" href="css/pages.css?v14cr91" />
+<script src="js/look.js?v15lqc1"></script>
+<link rel="stylesheet" href="css/style.css?v15lqc1" />
+<link rel="stylesheet" href="css/main.css?v15lqc1" />
+<link rel="stylesheet" href="css/pages.css?v15lqc1" />
 <script>document.documentElement.classList.add('js');</script>
 <style>
   .wrap { position: relative; z-index: 2; max-width: 860px; margin: 0 auto; padding: clamp(88px,9vw,120px) clamp(16px,4vw,28px) 60px; }
@@ -23,20 +23,34 @@
   .g-btn:hover { border-color: var(--a1); color: var(--a1-t); }
   .g-btn.primary { background: var(--a1); color: var(--on-accent); border-color: var(--a1); }
   .board {
-    display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr);
-    gap: 3px; aspect-ratio: 4 / 3; border: 1px solid var(--line-strong); background: #05060a;
+    --cols: 4; --rows: 3; --gap: 3px;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+    gap: var(--gap); aspect-ratio: var(--cols) / var(--rows);
+    border: 0; box-shadow: 0 0 0 1px var(--line-strong); background: #05060a;
   }
   .tile {
     position: relative; border: 0; padding: 0; cursor: pointer; overflow: hidden;
-    background-repeat: no-repeat; background-size: 400% 300%;
+    background: #0b0b0e;
     transition: transform .18s var(--ease), box-shadow .18s;
+  }
+  /* 每一块都是正方形的裁切：把整张原图按 cover 铺满整个棋盘（只裁不缩扁），
+     再用 overflow 只露出属于这一格的那一块。横图 4 列×3 行，竖图 3 列×4 行。 */
+  .tile img {
+    position: absolute; display: block; max-width: none; pointer-events: none; user-select: none;
+    width: calc(var(--cols) * 100% + (var(--cols) - 1) * var(--gap));
+    height: calc(var(--rows) * 100% + (var(--rows) - 1) * var(--gap));
+    left: calc(var(--col) * (100% + var(--gap)) * -1);
+    top: calc(var(--row) * (100% + var(--gap)) * -1);
+    object-fit: cover; object-position: 50% 50%;
   }
   .tile.sel { outline: 2px solid var(--a1); outline-offset: -2px; z-index: 2; }
   .tile.done { cursor: default; }
-  .tile span { position: absolute; right: 3px; bottom: 2px; font-family: var(--font-mono); font-size: 8px; color: #fff; opacity: .45; }
+  .tile span { position: absolute; z-index: 1; right: 3px; bottom: 2px; font-family: var(--font-mono); font-size: 8px; color: #fff; opacity: .45; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
   .msg { margin-top: 14px; font-size: 13px; color: var(--fg-dim); min-height: 22px; }
 </style>
-<link rel="stylesheet" href="css/fx.css?v14cr91" />
+<link rel="stylesheet" href="css/fx.css?v15lqc1" />
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"><div class="motif"><div class="m-grid"></div><div class="m-glow"></div></div><div class="vignette"></div></div>
@@ -64,28 +78,28 @@
   </div>
 
   <div class="board" id="board"></div>
-  <p class="msg" id="msg">每次开始，我都会从站里的照片堆里随手挑一张，切成十二块、打乱顺序铺在板上。你点两块，它们就换个位置；等十二块都回到原位，照片就拼好了。用时越短，拿到的露水越多，最少也有一滴。</p>
+  <p class="msg" id="msg">每次开始，我都会从站里的照片堆里随手挑一张，切成十二块、打乱顺序铺在板上。横着的照片排成四列三行，竖着的排成三列四行，每一块都是正方形——照片只裁去多余的边，不会被压扁。你点两块，它们就换个位置；等十二块都回到原位，照片就拼好了。用时越短，拿到的露水越多，最少也有一滴。</p>
   <p class="bar" style="margin-top:14px"><span>露水 <b id="dew">0</b></span><a class="g-btn" href="works.html">← 回拾趣</a></p>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/kernel.js?v14cr91"></script>
-<script src="js/panel.js?v14cr91"></script>
-<script src="js/nav.js?v14cr91"></script>
-<script src="js/i18n.js?v14cr91"></script>
-<script src="js/settings.js?v14cr91"></script>
-<script src="js/music.js?v14cr91"></script>
-<script src="js/fx.js?v14cr91"></script>
-<script src="js/main.js?v14cr91"></script>
-<script src="js/eggs.js?v14cr91"></script>
-<script src="js/audio.js?v14cr91"></script>
-<script src="js/photos.js?v14cr91"></script>
-<script src="js/arcade.js?v14cr91"></script>
+<script src="js/kernel.js?v15lqc1"></script>
+<script src="js/panel.js?v15lqc1"></script>
+<script src="js/nav.js?v15lqc1"></script>
+<script src="js/i18n.js?v15lqc1"></script>
+<script src="js/settings.js?v15lqc1"></script>
+<script src="js/music.js?v15lqc1"></script>
+<script src="js/fx.js?v15lqc1"></script>
+<script src="js/main.js?v15lqc1"></script>
+<script src="js/eggs.js?v15lqc1"></script>
+<script src="js/audio.js?v15lqc1"></script>
+<script src="js/photos.js?v15lqc1"></script>
+<script src="js/arcade.js?v15lqc1"></script>
 <script>
 (function () {
   'use strict';
-  const COLS = 4, ROWS = 3, N = COLS * ROWS;
+  const N = 12;
   const board = document.getElementById('board');
   const msg = document.getElementById('msg');
   const movesEl = document.getElementById('moves');
@@ -95,11 +109,25 @@
 
   const photos = (window.PHOTOS || []).map(function (p) { return p.src; });
   const fallback = ['assets/scene/fjord.jpg', 'assets/scene/snow.jpg', 'assets/scene/falls.jpg'];
-  let order = [], sel = -1, moves = 0, t0 = 0, timer = 0, src = '', solved = false;
+  const INTRO = '每次开始，我都会从站里的照片堆里随手挑一张，切成十二块、打乱顺序铺在板上。横着的照片排成四列三行，竖着的排成三列四行，每一块都是正方形——照片只裁去多余的边，不会被压扁。你点两块，它们就换个位置；等十二块都回到原位，照片就拼好了。用时越短，拿到的露水越多，最少也有一滴。';
+  let COLS = 4, ROWS = 3;
+  let order = [], sel = -1, moves = 0, t0 = 0, timer = 0, src = '', solved = false, lastSrc = '', loadToken = 0;
 
   function pickSrc() {
     const bank = photos.length ? photos : fallback;
-    return bank[Math.floor(Math.random() * bank.length)];
+    let s = bank[Math.floor(Math.random() * bank.length)];
+    for (let i = 0; i < 4 && bank.length > 1 && s === lastSrc; i++) s = bank[Math.floor(Math.random() * bank.length)];
+    lastSrc = s;
+    return s;
+  }
+
+  function loadImage(s) {
+    return new Promise(function (resolve, reject) {
+      const im = new Image();
+      im.onload = function () { resolve(im); };
+      im.onerror = function () { reject(new Error('photo failed')); };
+      im.src = s;
+    });
   }
 
   function shuffle() {
@@ -111,10 +139,18 @@
     }
   }
 
-  function posOf(idx) {
-    const x = (idx % COLS) * (100 / (COLS - 1));
-    const y = Math.floor(idx / COLS) * (100 / (ROWS - 1));
-    return x + '% ' + y + '%';
+  // 横图：4 列 × 3 行；竖图：3 列 × 4 行。棋盘宽高比跟格数一致，所以每一块都是正方形。
+  function setBoard(landscape) {
+    COLS = landscape ? 4 : 3;
+    ROWS = landscape ? 3 : 4;
+    board.style.setProperty('--cols', COLS);
+    board.style.setProperty('--rows', ROWS);
+    board.style.setProperty('--gap', '3px');
+    board.style.gridTemplateColumns = 'repeat(' + COLS + ', minmax(0, 1fr))';
+    board.style.gridTemplateRows = 'repeat(' + ROWS + ', minmax(0, 1fr))';
+    board.style.aspectRatio = COLS + ' / ' + ROWS;
+    board.dataset.cols = String(COLS);
+    board.dataset.rows = String(ROWS);
   }
 
   function render() {
@@ -123,9 +159,18 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'tile' + (slot === sel ? ' sel' : '') + (piece === slot ? ' done' : '');
-      b.style.backgroundImage = 'url("' + src + '")';
-      b.style.backgroundPosition = posOf(piece);
-      b.innerHTML = '<span>' + (piece + 1) + '</span>';
+      b.style.setProperty('--col', piece % COLS);
+      b.style.setProperty('--row', Math.floor(piece / COLS));
+      b.setAttribute('aria-label', '第 ' + (piece + 1) + ' 块' + (slot === sel ? '，已选中' : ''));
+      const im = document.createElement('img');
+      im.src = src;
+      im.alt = '';
+      im.draggable = false;
+      im.decoding = 'async';
+      b.appendChild(im);
+      const no = document.createElement('span');
+      no.textContent = piece + 1;
+      b.appendChild(no);
       b.addEventListener('click', function () { tap(slot); });
       board.appendChild(b);
     });
@@ -163,14 +208,26 @@
     }, 400);
   }
 
-  function start() {
-    src = pickSrc();
-    shuffle();
-    sel = -1; moves = 0; solved = false;
+  async function start() {
+    const token = ++loadToken;
+    clearInterval(timer); timer = 0; sel = -1; solved = false; moves = 0; t0 = 0;
     movesEl.textContent = '0';
-    msg.textContent = '每次开始，我都会从站里的照片堆里随手挑一张，切成十二块、打乱顺序铺在板上。你点两块，它们就换个位置；等十二块都回到原位，照片就拼好了。用时越短，拿到的露水越多，最少也有一滴。';
+    timeEl.textContent = '0:00';
+    progEl.textContent = '0/' + N;
+    board.innerHTML = '';
+    msg.textContent = '正在从照片堆里挑一张…';
+    let img = null, chosen = '';
+    for (let tries = 0; tries < 3 && !img; tries++) {
+      chosen = pickSrc();
+      try { img = await loadImage(chosen); } catch (e) { img = null; }
+    }
+    if (token !== loadToken) return;
+    if (!img) { msg.textContent = '这张照片没取出来，再点一次「换一张」试试。'; return; }
+    src = chosen;
+    setBoard(img.naturalWidth >= img.naturalHeight);
+    shuffle();
+    msg.textContent = INTRO;
     t0 = Date.now();
-    clearInterval(timer);
     timer = setInterval(function () {
       const s = Math.floor((Date.now() - t0) / 1000);
       timeEl.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -178,18 +235,22 @@
     render();
   }
 
-  document.getElementById('newBtn').addEventListener('click', start);
+  document.getElementById('newBtn').addEventListener('click', function () { start(); });
   document.getElementById('hintBtn').addEventListener('click', function () {
+    if (!src) return;
     const w = window.open('', '_blank');
-    if (w) w.document.write('<img src="' + src + '" style="max-width:100%">');
+    if (!w) return;
+    const ratio = (COLS / ROWS).toFixed(4);
+    w.document.write('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>原图 · 拼图 · 范连璟</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0e"><div style="width:min(92vw,calc(88vh * ' + ratio + '));aspect-ratio:' + COLS + ' / ' + ROWS + ';overflow:hidden;border-radius:4px"><img src="' + src + '" alt="" style="display:block;width:100%;height:100%;object-fit:cover"></div></body></html>');
+    w.document.close();
   });
 
   dewEl.textContent = Arcade.coins();
   start();
 })();
 </script>
-<script src="js/polish.js?v14cr91"></script>
-<script src="js/fxkit.js?v14cr91"></script>
-<script src="js/eras.js?v14cr91"></script>
+<script src="js/polish.js?v15lqc1"></script>
+<script src="js/fxkit.js?v15lqc1"></script>
+<script src="js/eras.js?v15lqc1"></script>
 </body>
 </html>

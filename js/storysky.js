@@ -654,7 +654,9 @@
       listEl.innerHTML = buckets.map(function (b, r) {
         const set = b.map(function (o) { return pillHTML(o, false); }).join('');
         const setClone = b.map(function (o) { return pillHTML(o, true); }).join('');
-        const dur = Math.max(38, Math.round(b.length * 1.35));
+        // 原来的流动速度是每颗约 1.35 秒（最短 38 秒一圈）；用户说太快，放慢到三分之一：
+        // 每颗约 4.05 秒，最短 114 秒一圈。要再调速度只改这里。
+        const dur = Math.max(114, Math.round(b.length * 4.05));
         return '<div class="st-mq-row' + (r % 2 ? ' rev' : '') + '">' +
           '<div class="st-mq-track" style="--dur:' + dur + 's">' +
             '<div class="st-mq-set">' + set + '</div>' +
