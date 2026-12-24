@@ -453,4 +453,23 @@
   } else {
     boot();
   }
+
+  /* 织色底纹 · Tessera weave underprint（2026-12 实验）
+     只是背景画上的一层次级纹理，不是主题/壁纸。默认 soft；关掉走设置里的「织色底纹」。
+     只在有 .backdrop 的普通页面挂载；房间/信件等独立页不强加。 */
+  (function initWeave() {
+    if (!document.querySelector('.backdrop') || document.querySelector('.tessera-bg')) return;
+    if (!document.querySelector('link[href*="tessera-bg.css"]')) {
+      var lk = document.createElement('link');
+      lk.rel = 'stylesheet';
+      lk.href = 'css/tessera-bg.css';
+      document.head.appendChild(lk);
+    }
+    if (!window.TesseraBg && !document.querySelector('script[src*="tessera-bg.js"]')) {
+      var sc = document.createElement('script');
+      sc.src = 'js/tessera-bg.js';
+      sc.async = true;
+      document.head.appendChild(sc);
+    }
+  })();
 })();

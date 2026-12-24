@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="zh-CN" data-palette="copper" data-family="nocturne" data-style="cinematic" data-mode="dark" data-fxbg="dotgrid">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>范连璟的声音 · 念一段字给你听</title>
+<meta name="description" content="把一句话写下来，用范连璟 44 分钟录音训练出来的声音模型，现场合成一段可以听、可以存下来的小录音。四种语气。AI 合成，非本人实时说话。" />
+<meta name="color-scheme" content="dark light" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
+<script src="js/look.js?v1pbdav"></script>
+<link rel="stylesheet" href="css/style.css?v1pbdav" />
+<link rel="stylesheet" href="css/main.css?v1pbdav" />
+<link rel="stylesheet" href="css/pages.css?v1pbdav" />
+<link rel="stylesheet" href="css/scene.css?v1pbdav" />
+<link rel="stylesheet" href="css/voice.css?v1pbdav" />
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="css/fx.css?v1pbdav" />
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<div class="backdrop" aria-hidden="true">
+  <div class="mesh"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+  <div class="motif"><div class="m-grid"></div><div class="m-halftone"></div><div class="m-glow"></div></div>
+  <div class="vignette"></div>
+</div>
+<canvas class="dust-canvas" id="dust" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="scroll-progress" id="progress" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="回到主页">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-word">范连璟</span>
+    <sup class="brand-sup">°</sup>
+  </a>
+  <nav class="nav-links" aria-label="主导航"></nav>
+  <div class="nav-right">
+    <span class="theme-label" id="themeLabel">铜</span>
+    <button class="sun" id="themeBtn" type="button" aria-label="外观设置" aria-expanded="false" aria-controls="themePanel">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <g class="sun-rays" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <line x1="24" y1="3.5" x2="24" y2="9" /><line x1="24" y1="39" x2="24" y2="44.5" />
+          <line x1="3.5" y1="24" x2="9" y2="24" /><line x1="39" y1="24" x2="44.5" y2="24" />
+          <line x1="9.5" y1="9.5" x2="13.4" y2="13.4" /><line x1="34.6" y1="34.6" x2="38.5" y2="38.5" />
+          <line x1="9.5" y1="38.5" x2="13.4" y2="34.6" /><line x1="34.6" y1="13.4" x2="38.5" y2="9.5" />
+        </g>
+        <circle class="sun-core" cx="24" cy="24" r="8" stroke="currentColor" stroke-width="1.5" />
+        <circle class="sun-dot" cx="24" cy="24" r="3" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="vo-wrap">
+    <section class="vo-hero" data-reveal>
+      <div>
+        <p class="vo-kicker">VOICE · 范连璟的声音</p>
+        <h1>把一句话写下来，<br /><em>让我的声音念给你听。</em></h1>
+        <p class="vo-lede">
+          这不是录音回放。它是我用自己 44 分钟的录音，练出来的声音模型——<b>GPT-SoVITS · pan-e15 + pan_e8</b>。你在这里写一句话（最多 80 字），挑一种语气，服务器就现场把它念成一段小录音：可以听，也可以存下来。<br>声音不是本人实时说话，是 AI 合成的；每次大约等 5–35 秒。
+        </p>
+        <div class="vo-lede-note">
+          <span class="vo-dotpill">实时合成</span>
+          <span class="vo-dotpill">4 种语气</span>
+          <span class="vo-dotpill">只留在这台设备</span>
+        </div>
+      </div>
+      <div class="vo-hero-side" aria-hidden="true">
+        <div class="vo-orb-wrap">
+          <canvas class="vo-orb" id="voOrb" width="600" height="600"></canvas>
+          <div class="vo-orb-label"><b>范连璟</b><span>VOICE · LIVE</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="vo-studio" aria-label="声音工作室">
+      <div class="vo-panel">
+        <div class="vo-panel-head">
+          <span class="vo-step">01</span>
+          <h2>写一句想听的话</h2>
+          <span class="vo-panel-note">最多 80 字 · 约 5–35 秒</span>
+        </div>
+        <div class="vo-textarea-wrap">
+          <label class="vo-sr" for="voText">想让范连璟的声音念的文字</label>
+          <textarea class="vo-textarea" id="voText" maxlength="80" rows="3" placeholder="比如：晚安，今天也辛苦了。慢一点，也没关系。" spellcheck="false">今天下了点小雨。我在窗边坐了一会儿，想起你说过的那句话：慢一点，也没关系。</textarea>
+          <span class="vo-count" id="voCount">0 / 80</span>
+        </div>
+        <div class="vo-quick" aria-label="现成的句子">
+          <span>试试</span>
+          <button type="button" class="vo-chip" data-fill="十月的雨来得没有道理，像谁把一整片云揉皱了，随手一拧，就拧出一城潮湿。">十月的雨</button>
+          <button type="button" class="vo-chip" data-fill="慢一点，也没关系。">慢一点</button>
+          <button type="button" class="vo-chip" data-fill="晚安，今天也辛苦了。">晚安</button>
+          <button type="button" class="vo-chip" data-fill="今天的风很轻，适合把没做完的事，留到明天。">把事留到明天</button>
+        </div>
+
+        <div class="vo-panel-head" style="margin-top:2px">
+          <span class="vo-step">02</span>
+          <h2>选一种语气</h2>
+          <span class="vo-panel-note">参考音频决定情绪</span>
+        </div>
+        <div class="vo-tones" id="voTones" role="group" aria-label="语气">
+          <button type="button" class="vo-tone is-on" data-tone="calm" aria-pressed="true"><span class="ico">01</span><span><b>平静叙述</b><small>读小说正文的默认声线</small></span></button>
+          <button type="button" class="vo-tone" data-tone="light" aria-pressed="false"><span class="ico">02</span><span><b>轻松自言自语</b><small>轻快、俏皮一点的句子</small></span></button>
+          <button type="button" class="vo-tone" data-tone="low" aria-pressed="false"><span class="ico">03</span><span><b>低落沮丧</b><small>放低、放慢的独白</small></span></button>
+          <button type="button" class="vo-tone" data-tone="angry" aria-pressed="false"><span class="ico">04</span><span><b>生气警告</b><small>较真、警告的语气</small></span></button>
+        </div>
+        <div class="vo-speed">
+          <label for="voSpeed">语速</label>
+          <input type="range" id="voSpeed" min="0.9" max="1.1" step="0.05" value="1" aria-label="语速" />
+          <b id="voSpeedVal">1.00×</b>
+        </div>
+        <div class="vo-actions">
+          <button type="button" class="vo-generate" id="voGo">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12v-1.5M8 15V9m4 9V6m4 9V9m4 4v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <span id="voGoLabel">用我的声音念出来</span>
+          </button>
+          <p class="vo-fine">点一下，声音大约 5–35 秒后到。同一句再点会快一些。</p>
+        </div>
+        <p class="vo-error" id="voError" role="alert"></p>
+      </div>
+
+      <div class="vo-panel vo-stage" id="voStage" aria-live="polite">
+        <div class="vo-stage-top">
+          <div class="vo-stage-title"><span class="vo-step">03</span><h2>听</h2></div>
+          <span class="vo-stage-live" id="voStatus">声音后端 · 检查中…</span>
+        </div>
+
+        <div class="vo-idle" id="voIdle">
+          <p class="vo-idle-lead">还没写好句子？先听三段用这条声线念好的样本——都是 AI 合成，不是本人录音回放。</p>
+          <div class="vo-sample">
+            <button type="button" class="vo-sample-play" aria-label="播放样本：十月的雨"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5v9l8-4.5z"/></svg></button>
+            <div class="vo-sample-body"><b>十月的雨 · 平静叙述</b><span>十月的雨来得没有道理，像谁把一整片云揉皱了，随手一拧，就拧出一城潮湿。</span></div>
+            <span class="vo-sample-meta">约 4″</span>
+            <audio preload="metadata" src="voice/samples/sample-october.mp3"></audio>
+          </div>
+          <div class="vo-sample">
+            <button type="button" class="vo-sample-play" aria-label="播放样本：风很轻"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5v9l8-4.5z"/></svg></button>
+            <div class="vo-sample-body"><b>风很轻 · 轻松自言自语</b><span>今天的风很轻，适合把没做完的事，留到明天。</span></div>
+            <span class="vo-sample-meta">约 3″</span>
+            <audio preload="metadata" src="voice/samples/sample-light.mp3"></audio>
+          </div>
+          <div class="vo-sample">
+            <button type="button" class="vo-sample-play" aria-label="播放样本：雨夜"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5v9l8-4.5z"/></svg></button>
+            <div class="vo-sample-body"><b>雨夜 · 平静叙述</b><span>今天下了点小雨。我在窗边坐了一会儿，想起你说过的那句话：慢一点，也没关系。</span></div>
+            <span class="vo-sample-meta">约 6″</span>
+            <audio preload="metadata" src="voice/samples/sample-rain.mp3"></audio>
+          </div>
+          <p class="vo-idle-foot">样本只是样本。写一句话，下面会真的现场合成一段新的。</p>
+        </div>
+
+        <div class="vo-busy" id="voBusy">
+          <div class="vo-busy-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <p class="vo-busy-title" id="voBusyTitle">她正在看这句话…</p>
+          <p class="vo-busy-step" id="voBusyStep">声带还没开始振动，先让模型把字读一遍。</p>
+          <p class="vo-busy-meta" id="voBusyMeta">已等 0 秒 · 约 8–20 秒</p>
+        </div>
+
+        <div class="vo-result" id="voResult">
+          <div class="vo-result-meta">
+            <span class="vo-badge accent" id="voResTone">平静叙述</span>
+            <span class="vo-badge" id="voResChars">0 字</span>
+            <span class="vo-badge">AI 合成 · 非本人录音</span>
+          </div>
+          <p class="vo-result-text" id="voResText"></p>
+          <div class="vo-player">
+            <button type="button" class="vo-play" id="voPlay" aria-label="播放合成的声音"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2v10l9-5z"/></svg></button>
+            <div class="vo-player-mid">
+              <div class="vo-progress" id="voProgress" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i id="voProgressBar"></i></div>
+              <div class="vo-times"><span id="voCur">0:00</span><span id="voDur">0:00</span></div>
+            </div>
+            <a class="vo-download" id="voDownload" download="范连璟的声音.wav" href="#">存下来 ↓</a>
+          </div>
+          <div class="vo-result-tools">
+            <button type="button" class="vo-mini" id="voReplay">从头再听</button>
+            <button type="button" class="vo-mini" id="voAnother">换一种语气再念</button>
+            <button type="button" class="vo-mini" id="voReset">重新写一句</button>
+          </div>
+          <p class="vo-fine">这段录音只留在这台设备（点「存下来」才会保存到本地）；同一句话服务器会留一份缓存，好让下次秒回，不记录是谁点的。</p>
+          <audio id="voAudio" preload="metadata"></audio>
+        </div>
+
+        <p class="vo-fine" style="margin-top:auto">第一次会让模型把声音载入显存，慢一点；之后再写就会快一些。如果遇到「上一条还在合成」，等几秒再点一次。</p>
+      </div>
+    </section>
+
+    <section class="vo-about" data-reveal>
+      <div class="vo-about-card">
+        <span class="k">01 · THE VOICE</span>
+        <h3>44 分钟录音，565 个小片段</h3>
+        <p>声音不是我挑了一个配音演员，是我自己对着麦读了 44 分钟，切片、转写、训练出来的。模型是两件套：GPT 管语调，SoVITS 管音色（pan-e15 + pan_e8）。</p>
+      </div>
+      <div class="vo-about-card">
+        <span class="k">02 · THE TONES</span>
+        <h3>四种语气，不是四种声线</h3>
+        <p>平静、轻松、低落、生气——语气来自四段真实参考录音的“情绪锚点”。不管选哪一种，声音都还是我的；变的是语速、停顿和语气。</p>
+      </div>
+      <div class="vo-about-card">
+        <span class="k">03 · THE WINDOW</span>
+        <h3>它本来只用来读小说</h3>
+        <p>「范连璟 AI 声音」最初做的是把我的小说读成有声书。现在开了一个小窗口：你写一句，它念一句。完整的流水线（裁章节、QC、母带）仍然在本地。</p>
+      </div>
+    </section>
+
+    <div class="vo-bound" data-reveal>
+      <span><b>边界与说明</b></span>
+      <span>AI 合成，不是本人实时说话；不要拿它伪造本人发言。</span>
+      <span>每次最多 80 字，约 5–35 秒；每位访客 10 分钟最多 3 次，来听的人多会排队。</span>
+      <span>服务跑在一台家用电脑 + 临时隧道上，可能偶尔离线；离线时上面的三段样本仍能听。</span>
+      <span>这不是医疗、法律、金融等专业建议。</span>
+      <span><a href="more.html">← 回散作</a> · <a href="works.html">去拾趣</a> · <a href="projects.html">项目总表</a></span>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>© 2026 范连璟 · 范连璟的声音</span>
+    <span class="f-c"><a class="door-link" href="room.html">房间</a><a href="index.html">← 回到主页</a></span>
+  </footer>
+</main>
+
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="wipe" id="wipe" aria-hidden="true"></div>
+
+<script src="js/scenes.js?v1pbdav"></script>
+<script src="js/scene.js?v1pbdav"></script>
+<script src="js/kernel.js?v1pbdav"></script>
+<script src="js/panel.js?v1pbdav"></script>
+<script src="js/nav.js?v1pbdav"></script>
+<script src="js/i18n.js?v1pbdav"></script>
+<script src="js/settings.js?v1pbdav"></script>
+<script src="js/music.js?v1pbdav"></script>
+<script src="js/fx.js?v1pbdav"></script>
+<script src="js/main.js?v1pbdav"></script>
+<script src="js/eggs.js?v1pbdav"></script>
+<script src="js/audio.js?v1pbdav"></script>
+<script src="js/interact.js?v1pbdav"></script>
+<script src="js/services.js?v1pbdav"></script>
+<script src="js/polish.js?v1pbdav"></script>
+<script src="js/fxkit.js?v1pbdav"></script>
+<script src="js/eras.js?v1pbdav"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var TONES = {
+    calm: { name: '平静叙述' },
+    light: { name: '轻松自言自语' },
+    low: { name: '低落沮丧' },
+    angry: { name: '生气警告' }
+  };
+  var ORDER = ['calm', 'light', 'low', 'angry'];
+  var base = String(window.VOICE_API_BASE || window.SITE_GATEWAY || '').replace(/\/+$/, '');
+  var el = {
+    text: $('voText'), count: $('voCount'), tones: $('voTones'), speed: $('voSpeed'), speedVal: $('voSpeedVal'),
+    go: $('voGo'), goLabel: $('voGoLabel'), error: $('voError'), status: $('voStatus'),
+    idle: $('voIdle'), busy: $('voBusy'), result: $('voResult'), audio: $('voAudio'),
+    busyTitle: $('voBusyTitle'), busyStep: $('voBusyStep'), busyMeta: $('voBusyMeta'),
+    resTone: $('voResTone'), resChars: $('voResChars'), resText: $('voResText'),
+    play: $('voPlay'), progress: $('voProgress'), bar: $('voProgressBar'), cur: $('voCur'), dur: $('voDur'),
+    download: $('voDownload'), replay: $('voReplay'), another: $('voAnother'), reset: $('voReset')
+  };
+  var state = { tone: 'calm', busy: false, audioUrl: null, objectUrl: null, startedAt: 0, timer: 0, last: null };
+
+  function clientId() {
+    try {
+      var k = 'nova-voice-client';
+      var v = localStorage.getItem(k);
+      if (!v) { v = 'v-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem(k, v); }
+      return v;
+    } catch (e) { return 'v-anon'; }
+  }
+
+  function measure(text) {
+    return Array.from(String(text || '').replace(/\s+/g, ' ').trim()).length;
+  }
+  function countText() {
+    var n = measure(el.text.value);
+    el.count.textContent = n + ' / 80';
+    el.count.classList.toggle('over', n > 80);
+    return n;
+  }
+  function setText(t) {
+    el.text.value = t || '';
+    countText();
+    el.text.focus();
+  }
+  function setTone(id) {
+    if (!TONES[id]) return;
+    state.tone = id;
+    Array.prototype.forEach.call(el.tones.querySelectorAll('.vo-tone'), function (b) {
+      var on = b.getAttribute('data-tone') === id;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function showError(msg) {
+    if (!msg) { el.error.textContent = ''; el.error.classList.remove('is-on'); return; }
+    el.error.textContent = msg;
+    el.error.classList.add('is-on');
+  }
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    var s = Math.floor(sec);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function setPlayIcon(playing) {
+    el.play.innerHTML = playing
+      ? '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z"/></svg>'
+      : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2v10l9-5z"/></svg>';
+    el.play.setAttribute('aria-label', playing ? '暂停合成的声音' : '播放合成的声音');
+  }
+  function showPanel(which) {
+    el.idle.style.display = which === 'idle' ? '' : 'none';
+    el.busy.classList.toggle('is-on', which === 'busy');
+    el.result.classList.toggle('is-on', which === 'result');
+  }
+
+  /* ---------- orb ---------- */
+  var orb = $('voOrb'), octx = orb.getContext('2d');
+  var orbState = { mode: 'idle', raf: 0, t: 0, analyser: null, data: null, freq: null };
+  function cssVar(name, fb) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fb;
+  }
+  function drawOrb() {
+    if (!octx) return;
+    var w = orb.width, h = orb.height, cx = w / 2, cy = h / 2;
+    octx.clearRect(0, 0, w, h);
+    var fg = cssVar('--fg', '#ffece0'), a1 = cssVar('--a1', '#c47a3e'), a2 = cssVar('--a2', '#e8a86a'), a3 = cssVar('--a3', '#ffd8b0');
+    // faint outer rings
+    octx.save();
+    octx.translate(cx, cy);
+    for (var r = 0; r < 3; r++) {
+      octx.beginPath();
+      octx.arc(0, 0, 232 - r * 24, 0, Math.PI * 2);
+      octx.strokeStyle = 'rgba(255,255,255,0.045)';
+      octx.stroke();
+      octx.strokeStyle = 'color-mix(in srgb, ' + a1 + ' 18%, transparent)';
+      octx.strokeStyle = a1;
+      octx.globalAlpha = 0.12 + r * 0.04;
+      octx.lineWidth = 1;
+      octx.stroke();
+    }
+    octx.globalAlpha = 1;
+    // 78 radial voice bars
+    var N = 78;
+    for (var i = 0; i < N; i++) {
+      var ang = (i / N) * Math.PI * 2 - Math.PI / 2;
+      var k = Math.abs(Math.sin(i * 0.71 + orbState.t * 0.6));
+      var level;
+      if (orbState.mode === 'playing' && orbState.freq && orbState.freq.length) {
+        var fi = Math.floor((i / N) * Math.min(orbState.freq.length - 1, 160));
+        level = orbState.freq[fi] / 255;
+      } else if (orbState.mode === 'loading') {
+        level = 0.25 + 0.55 * Math.abs(Math.sin(i * 0.5 + orbState.t * 3.1)) * (0.55 + 0.45 * Math.sin(orbState.t * 1.7));
+      } else {
+        level = 0.12 + 0.3 * Math.pow(k, 2.3) + 0.12 * Math.abs(Math.sin(i * 0.31 + 1.2));
+      }
+      var rr = 96;
+      var len = 14 + level * 88;
+      var x1 = Math.cos(ang) * rr, y1 = Math.sin(ang) * rr;
+      var x2 = Math.cos(ang) * (rr + len), y2 = Math.sin(ang) * (rr + len);
+      octx.beginPath();
+      octx.moveTo(x1, y1);
+      octx.lineTo(x2, y2);
+      octx.lineWidth = 2.2;
+      octx.lineCap = 'round';
+      var g = octx.createLinearGradient(x1, y1, x2, y2);
+      g.addColorStop(0, a1);
+      g.addColorStop(1, a3);
+      octx.strokeStyle = g;
+      octx.globalAlpha = 0.32 + level * 0.62;
+      octx.stroke();
+    }
+    octx.globalAlpha = 1;
+    // inner disc
+    octx.beginPath();
+    octx.arc(0, 0, 88, 0, Math.PI * 2);
+    octx.fillStyle = 'rgba(10,7,6,0.62)';
+    octx.fill();
+    octx.strokeStyle = a2;
+    octx.globalAlpha = 0.38;
+    octx.stroke();
+    octx.globalAlpha = 1;
+    octx.restore();
+  }
+  function orbLoop() {
+    orbState.raf = 0;
+    orbState.t += 0.035;
+    drawOrb();
+    if (orbState.mode === 'playing' || orbState.mode === 'loading') {
+      orbState.raf = requestAnimationFrame(orbLoop);
+    }
+  }
+  function setOrbMode(mode) {
+    orbState.mode = mode;
+    if (mode === 'idle' || mode === 'loading' || mode === 'playing') {
+      if (!orbState.raf) orbState.raf = requestAnimationFrame(orbLoop);
+    }
+  }
+  function setupAnalyser() {
+    if (orbState.analyser) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = new AC();
+      var src = ctx.createMediaElementSource(el.audio);
+      var an = ctx.createAnalyser();
+      an.fftSize = 256;
+      an.smoothingTimeConstant = 0.78;
+      src.connect(an); an.connect(ctx.destination);
+      orbState.analyser = an;
+      orbState.data = new Uint8Array(an.frequencyBinCount);
+      orbState.audioCtx = ctx;
+    } catch (e) { orbState.analyser = null; }
+  }
+  function tickOrbData() {
+    if (!orbState.analyser) return;
+    try {
+      var ac = orbState.audioCtx;
+      if (ac && ac.state === 'suspended') ac.resume();
+      orbState.analyser.getByteFrequencyData(orbState.data);
+      orbState.freq = orbState.data;
+    } catch (e) {}
+  }
+
+  /* ---------- samples ---------- */
+  var sampleAudios = [];
+  var sampleRows = [];
+  function resetSamples() {
+    sampleAudios.forEach(function (a) { try { a.pause(); } catch (e) {} });
+    sampleRows.forEach(function (r) {
+      r.classList.remove('is-playing');
+      var sb = r.querySelector('.vo-sample-play');
+      if (sb) sb.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5v9l8-4.5z"/></svg>';
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.vo-sample'), function (row) {
+    var audio = row.querySelector('audio');
+    var btn = row.querySelector('.vo-sample-play');
+    var meta = row.querySelector('.vo-sample-meta');
+    if (!audio || !btn) return;
+    sampleAudios.push(audio);
+    sampleRows.push(row);
+    audio.addEventListener('loadedmetadata', function () {
+      if (isFinite(audio.duration) && audio.duration > 0) meta.textContent = Math.round(audio.duration) + '″';
+    });
+    btn.addEventListener('click', function () {
+      if (audio.paused) {
+        resetSamples();
+        el.audio.pause();
+        var p = audio.play();
+        if (p && p.catch) p.catch(function () {});
+        row.classList.add('is-playing');
+        btn.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>';
+      } else {
+        resetSamples();
+      }
+    });
+    audio.addEventListener('ended', function () {
+      row.classList.remove('is-playing');
+      btn.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5v9l8-4.5z"/></svg>';
+    });
+  });
+
+  /* ---------- result audio player ---------- */
+  el.audio.addEventListener('loadedmetadata', function () {
+    el.dur.textContent = fmtTime(el.audio.duration);
+  });
+  el.audio.addEventListener('timeupdate', function () {
+    var pct = el.audio.duration ? (el.audio.currentTime / el.audio.duration * 100) : 0;
+    el.bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    el.progress.setAttribute('aria-valuenow', String(Math.round(pct)));
+    el.cur.textContent = fmtTime(el.audio.currentTime);
+  });
+  el.audio.addEventListener('play', function () {
+    setPlayIcon(true);
+    resetSamples();
+    setupAnalyser();
+    tickOrbData();
+    setOrbMode('playing');
+    if (orbState.data && orbState.analyser) {
+      (function tick() {
+        if (el.audio.paused) return;
+        tickOrbData();
+        requestAnimationFrame(tick);
+      })();
+    }
+  });
+  el.audio.addEventListener('pause', function () {
+    if (orbState.mode === 'playing') setOrbMode('idle');
+    setPlayIcon(false);
+  });
+  el.audio.addEventListener('ended', function () {
+    setPlayIcon(false);
+    setOrbMode('idle');
+  });
+  el.audio.addEventListener('error', function () {
+    if (state.audioUrl) showError('这段录音在浏览器里没播出来。再合成一次试试。');
+  });
+  el.play.addEventListener('click', function () {
+    if (!state.audioUrl) return;
+    if (el.audio.paused) {
+      el.audio.play().catch(function () { showError('浏览器没允许播放，再点一次播放键。'); });
+    } else {
+      el.audio.pause();
+    }
+  });
+  el.progress.addEventListener('click', function (ev) {
+    if (!el.audio.duration) return;
+    var r = el.progress.getBoundingClientRect();
+    el.audio.currentTime = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * el.audio.duration;
+  });
+  el.progress.addEventListener('keydown', function (ev) {
+    if (!el.audio.duration) return;
+    if (ev.key === 'ArrowRight') { el.audio.currentTime = Math.min(el.audio.duration, el.audio.currentTime + 2); ev.preventDefault(); }
+    if (ev.key === 'ArrowLeft') { el.audio.currentTime = Math.max(0, el.audio.currentTime - 2); ev.preventDefault(); }
+    if (ev.key === ' ' || ev.key === 'Enter') { el.audio.paused ? el.audio.play().catch(function () {}) : el.audio.pause(); ev.preventDefault(); }
+  });
+  el.replay.addEventListener('click', function () {
+    if (!state.audioUrl) return;
+    el.audio.currentTime = 0;
+    el.audio.play().catch(function () {});
+  });
+  el.reset.addEventListener('click', function () {
+    el.audio.pause();
+    showPanel('idle');
+    el.text.focus();
+  });
+  el.another.addEventListener('click', function () {
+    if (state.busy) return;
+    var i = ORDER.indexOf(state.tone);
+    setTone(ORDER[(i + 1) % ORDER.length]);
+    generate();
+  });
+
+  /* ---------- generation ---------- */
+  function startTimer(est) {
+    state.startedAt = Date.now();
+    clearInterval(state.timer);
+    state.timer = setInterval(function () {
+      var sec = Math.floor((Date.now() - state.startedAt) / 1000);
+      el.busyMeta.textContent = '已等 ' + sec + ' 秒 · ' + est;
+      var step = sec < 3 ? '先让模型把字读一遍，想一想该用什么语气。'
+        : sec < 9 ? '字句已经读进模型里了，正在把语气铺开。'
+        : sec < 20 ? '声带正在振动，一句一句把声音接起来。'
+        : '还在慢慢念。字数多的时候会久一点，别关页面。';
+      el.busyStep.textContent = step;
+    }, 250);
+  }
+  function stopTimer() { clearInterval(state.timer); state.timer = 0; }
+  function busyOn(est) {
+    state.busy = true;
+    showError('');
+    el.go.disabled = true;
+    el.go.classList.add('is-busy');
+    el.goLabel.textContent = '正在念…';
+    showPanel('busy');
+    setOrbMode('loading');
+    startTimer(est);
+  }
+  function busyOff() {
+    state.busy = false;
+    stopTimer();
+    el.go.disabled = false;
+    el.go.classList.remove('is-busy');
+    el.goLabel.textContent = '用我的声音念出来';
+    if (orbState.mode === 'loading') setOrbMode('idle');
+  }
+  function readError(res, fallback) {
+    return res.text().then(function (t) {
+      try { var j = JSON.parse(t); return j.message || j.detail || fallback; } catch (e) { return fallback; }
+    }).catch(function () { return fallback; });
+  }
+  function generate() {
+    if (state.busy) return;
+    var text = el.text.value.replace(/\s+/g, ' ').trim();
+    var n = measure(text);
+    if (!n) { showError('先写一句想让它念的话吧。'); el.text.focus(); return; }
+    if (n > 80) { showError('一次最多 80 个字，现在是 ' + n + ' 个。删一点，或者分两次念。'); el.text.focus(); return; }
+    if (!base) { showError('实时合成服务还没配置好。下面有三段预先念好的样本可以先听。'); return; }
+    el.audio.pause();
+    var tone = TONES[state.tone] ? state.tone : 'calm';
+    var estSec = Math.max(5, Math.round(n * 0.55));
+    busyOn('约 ' + Math.max(3, estSec - 2) + '–' + (estSec + 10) + ' 秒');
+    var ctrl = null, timeout = 0;
+    try { ctrl = new AbortController(); timeout = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 215000); } catch (e) {}
+    fetch(base + '/voice/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Client-Id': clientId() },
+      body: JSON.stringify({ text: text, tone: tone, speed: Number(el.speed.value) }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (!res.ok) return readError(res, '这次没合成出来（' + res.status + '）。再试一次，或换一句短一点的。').then(function (m) { throw new Error(m); });
+      return res.blob();
+    }).then(function (blob) {
+      if (!blob || blob.size < 1000) throw new Error('收到的录音是空的，再试一次。');
+      busyOff();
+      if (state.objectUrl) { try { URL.revokeObjectURL(state.objectUrl); } catch (e) {} }
+      state.objectUrl = URL.createObjectURL(blob);
+      state.audioUrl = state.objectUrl;
+      el.audio.src = state.audioUrl;
+      el.audio.load();
+      el.resTone.textContent = TONES[tone].name;
+      el.resChars.textContent = n + ' 字';
+      el.resText.textContent = text;
+      el.download.href = state.audioUrl;
+      el.download.setAttribute('download', '范连璟的声音-' + TONES[tone].name + '.wav');
+      el.cur.textContent = '0:00'; el.dur.textContent = '0:00'; el.bar.style.width = '0%';
+      setPlayIcon(false);
+      showPanel('result');
+      setOrbMode('idle');
+      // 用户在「念出来」上已经点过；合成结束后试一下自动播放，被拦也不打扰
+      var p = el.audio.play();
+      if (p && p.catch) p.catch(function () {});
+    }).catch(function (err) {
+      busyOff();
+      showPanel(el.audio.src ? 'result' : 'idle');
+      var msg = (err && err.message) ? err.message : '声音后端暂时没回应，稍后再试。';
+      if (err && err.name === 'AbortError') msg = '等太久了，后端可能卡住了。再点一次试试。';
+      if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) msg = '没连上声音后端（它可能刚好离线）。先听听下面的样本，过一会儿再试。';
+      showError(msg);
+    });
+  }
+
+  /* ---------- wiring ---------- */
+  countText();
+  el.text.addEventListener('input', function () { countText(); showError(''); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-fill]'), function (b) {
+    b.addEventListener('click', function () { setText(b.getAttribute('data-fill')); showError(''); });
+  });
+  el.tones.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.vo-tone') : null;
+    if (!b) return;
+    setTone(b.getAttribute('data-tone'));
+    showError('');
+  });
+  el.speed.addEventListener('input', function () {
+    el.speedVal.textContent = Number(el.speed.value).toFixed(2) + '×';
+  });
+  el.go.addEventListener('click', generate);
+  el.text.addEventListener('keydown', function (ev) {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); generate(); }
+  });
+
+  // 后端状态（不阻塞页面；离线也能听样本）
+  function pingStatus() {
+    if (!base) { el.status.textContent = '声音后端 · 未配置'; return; }
+    var done = false;
+    var t = setTimeout(function () { if (!done) { done = true; el.status.textContent = '声音后端 · 较慢，仍可试'; } }, 6500);
+    fetch(base + '/voice/health', { cache: 'no-store' }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (x) {
+      if (done) return; done = true; clearTimeout(t);
+      el.status.textContent = x.ok ? '声音后端 · 在线 · 一次 ≤80 字' : '声音后端 · 暂时休息';
+    }).catch(function () {
+      if (done) return; done = true; clearTimeout(t);
+      el.status.textContent = '声音后端 · 离线（样本仍可听）';
+    });
+  }
+  pingStatus();
+
+  // orb
+  var ro = 0;
+  window.addEventListener('resize', function () { clearTimeout(ro); ro = setTimeout(drawOrb, 180); });
+  document.addEventListener('themechange', drawOrb);
+  document.addEventListener('langchange', drawOrb);
+  setTimeout(drawOrb, 60);
+  setOrbMode('idle');
+
+  window.__voiceDebug = { state: state, generate: generate };
+})();
+</script>
+</body>
+</html>

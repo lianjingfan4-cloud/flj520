@@ -25,6 +25,7 @@
   function globalArrows() {
     document.addEventListener('keydown', function (e) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (document.documentElement.classList.contains('pv-open')) return;
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       var t = e.target;
       if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"], .theme-panel, .settings-panel, .music-panel, .eras, .keys-box')) return;
@@ -240,6 +241,33 @@
   var ICON_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
   var ICON_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
+  /* ---------- 试读：轻量字数表（完整节选在 js/writing-previews.js，点开才加载） ---------- */
+  var READ_META = /* __READ_META_START__ */ {"fanqie-01":{"c":3732,"m":8},"fanqie-02":{"c":3855,"m":9},"fanqie-03":{"c":3938,"m":9},"fanqie-04":{"c":3875,"m":9},"fanqie-05":{"c":3803,"m":8},"fanqie-06":{"c":3941,"m":9},"fanqie-07":{"c":3924,"m":9},"fanqie-08":{"c":3918,"m":9},"fanqie-09":{"c":3812,"m":8},"fanqie-10":{"c":3768,"m":8},"fanqie-11":{"c":3683,"m":8},"fanqie-12":{"c":3637,"m":8},"orig-01":{"c":3845,"m":9},"orig-02":{"c":3856,"m":9},"orig-03":{"c":3889,"m":9},"orig-04":{"c":3782,"m":8},"orig-05":{"c":3845,"m":9},"orig-06":{"c":3807,"m":8},"orig-07":{"c":3860,"m":9},"orig-08":{"c":3853,"m":9},"orig-09":{"c":3858,"m":9},"orig-10":{"c":3852,"m":9},"orig-11":{"c":3576,"m":8},"orig-12":{"c":3722,"m":8},"seq-13":{"c":3890,"m":9},"seq-14":{"c":3865,"m":9},"seq-15":{"c":3853,"m":9},"seq-16":{"c":3897,"m":9},"seq-17":{"c":3864,"m":9},"seq-18":{"c":3864,"m":9},"seq-19":{"c":3875,"m":9},"seq-20":{"c":3868,"m":9},"seq-21":{"c":3851,"m":9},"seq-22":{"c":3883,"m":9},"seq-23":{"c":3866,"m":9},"seq-24":{"c":3843,"m":9}} /* __READ_META_END__ */;
+  function readCount(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function readId(section, i) {
+    if (section === 'fanqie') return 'fanqie-' + pad2(i + 1);
+    if (section === 'orig') return 'orig-' + pad2(i + 1);
+    return 'seq-' + pad2(i + 13);
+  }
+  function readBtn(id, title, cls) {
+    var m = READ_META[id] || { c: 0, m: 1 };
+    return '<button type="button" class="wr-read ' + (cls || '') + '" data-preview="' + id + '"' +
+      ' data-pv-title="' + esc(title) + '" data-pv-chars="' + m.c + '" aria-haspopup="dialog"' +
+      ' aria-label="试读《' + esc(title) + '》节选 · 约 ' + readCount(m.c) + ' 字">' +
+      '<span class="wr-rd-star" aria-hidden="true">✦</span>' +
+      '<span class="wr-rd-t">试读</span>' +
+      '<span class="wr-rd-n">' + readCount(m.c) + ' 字</span></button>';
+  }
+  function readAlt(id, title, cls, label) {
+    var m = READ_META[id] || { c: 0, m: 1 };
+    return '<button type="button" class="wr-read-alt ' + (cls || '') + '" data-read-trigger="' + id + '"' +
+      ' data-pv-title="' + esc(title) + '" data-pv-chars="' + m.c + '" aria-haspopup="dialog"' +
+      ' aria-label="试读《' + esc(title) + '》节选 · 约 ' + readCount(m.c) + ' 字">' +
+      '<span class="wr-rd-star" aria-hidden="true">✦</span>' +
+      '<span class="wr-rd-t">' + (label || '试读节选') + '</span>' +
+      '<span class="wr-rd-n">' + readCount(m.c) + ' 字</span></button>';
+  }
+
   function buildCoverflow(list) {
     var data = readList(list);
     var N = data.length;
@@ -265,9 +293,13 @@
     var ticksWrap = $('.cf-ticks', host), capEl = $('.cf-cap', host);
     var counter = $('.cf-count b', host), live = $('.sr-only', host);
     var prevBtn = $('.cf-prev', host), nextBtn = $('.cf-next', host);
-    var cards = [], ticks = [], cur = 0;
+    var cards = [], slots = [], reads = [], ticks = [], cur = 0;
 
     data.forEach(function (b, i) {
+      var id = readId('fanqie', i);
+      var slot = document.createElement('div');
+      slot.className = 'cf-slot';
+      slot.setAttribute('data-i', String(i));
       var a = document.createElement('a');
       a.className = 'cf-card';
       a.href = b.href;
@@ -276,8 +308,12 @@
       a.draggable = false;
       a.setAttribute('data-i', String(i));
       a.innerHTML = coverHTML(b, COVER_SPECS[i] || COVER_SPECS[0]);
-      track.appendChild(a);
+      slot.appendChild(a);
+      slot.insertAdjacentHTML('beforeend', readBtn(id, b.title, 'cf-read'));
+      track.appendChild(slot);
       cards.push(a);
+      slots.push(slot);
+      reads.push($('.cf-read', slot));
 
       var t = document.createElement('button');
       t.type = 'button';
@@ -310,37 +346,58 @@
       var cw = cards[0].offsetWidth || 250;
       var compact = stage.clientWidth < 640;
       var set = compact ? CFG.compact : CFG.wide;
-      cards.forEach(function (el, k) {
+      slots.forEach(function (slot, k) {
         var o = k - cur;
         if (o > N / 2) o -= N;
         if (o < -N / 2) o += N;
         var a = Math.min(Math.abs(o), 4);
         var c = set[a];
         var sign = o < 0 ? -1 : 1;
-        el.style.setProperty('--x', (o === 0 ? 0 : sign * c.x * cw).toFixed(1) + 'px');
-        el.style.setProperty('--y', c.y + 'px');
-        el.style.setProperty('--z', c.z + 'px');
-        el.style.setProperty('--ry', (sign * c.ry) + 'deg');
-        el.style.setProperty('--s', String(c.s));
-        el.style.setProperty('--o', String(c.o));
-        el.style.zIndex = String(100 - Math.abs(o));
+        var el = cards[k];
+        var far = a >= 4;
+        var out = Math.abs(o) >= 3;
+        slot.style.setProperty('--x', (o === 0 ? 0 : sign * c.x * cw).toFixed(1) + 'px');
+        slot.style.setProperty('--y', c.y + 'px');
+        slot.style.setProperty('--z', c.z + 'px');
+        slot.style.setProperty('--ry', (sign * c.ry) + 'deg');
+        slot.style.setProperty('--s', String(c.s));
+        slot.style.setProperty('--o', String(c.o));
+        slot.style.zIndex = String(100 - Math.abs(o));
+        slot.classList.toggle('is-active', o === 0);
+        slot.classList.toggle('is-far', far);
+        slot.classList.toggle('is-out', out);
         el.classList.toggle('is-active', o === 0);
-        el.classList.toggle('is-far', a >= 4);
-        el.tabIndex = Math.abs(o) <= 2 ? 0 : -1;
-        if (Math.abs(o) >= 3) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden');
+        el.classList.toggle('is-far', far);
+        el.tabIndex = out ? -1 : 0;
+        reads[k].tabIndex = out ? -1 : 0;
+        if (out) {
+          el.setAttribute('aria-hidden', 'true');
+          reads[k].setAttribute('aria-hidden', 'true');
+          slot.setAttribute('inert', '');
+        } else {
+          el.removeAttribute('aria-hidden');
+          reads[k].removeAttribute('aria-hidden');
+          slot.removeAttribute('inert');
+        }
         el.setAttribute('aria-label', o === 0
           ? '去番茄小说读《' + data[k].title + '》（新标签页打开）'
           : '把《' + data[k].title + '》转到中间（第 ' + (k + 1) + ' 本，共 ' + N + ' 本）');
+        reads[k].setAttribute('aria-label', '试读《' + data[k].title + '》节选 · 约 ' +
+          readCount((READ_META[readId('fanqie', k)] || { c: 0 }).c) + ' 字');
       });
     }
 
-    function capHTML(b) {
+    function capHTML(b, i) {
+      var id = readId('fanqie', i);
       return '<div class="cf-cap-main">' +
         '<p class="cf-cap-k">Nº ' + esc(b.n) + ' · 番茄小说 · 共 ' + N + ' 本</p>' +
         '<h3 class="cf-cap-t">' + esc(b.title) + '</h3>' +
         '<p class="cf-cap-m">' + b.lines.map(esc).join('<br />') + '</p>' +
         '</div>' +
-        '<button type="button" class="wr-cta cf-cta" aria-label="去番茄小说读《' + esc(b.title) + '》（新标签页打开）"><span>去读</span><i class="arr" aria-hidden="true">→</i></button>';
+        '<div class="cf-cap-acts">' +
+          readAlt(id, b.title, 'cf-read-alt', '试读节选') +
+          '<button type="button" class="wr-cta cf-cta" aria-label="去番茄小说读《' + esc(b.title) + '》（新标签页打开）"><span>去读</span><i class="arr" aria-hidden="true">→</i></button>' +
+        '</div>';
     }
 
     function syncUI(animate) {
@@ -350,7 +407,7 @@
       ticks.forEach(function (t, i) {
         if (i === cur) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
       });
-      capEl.innerHTML = capHTML(b);
+      capEl.innerHTML = capHTML(b, cur);
       capEl.classList.remove('is-enter');
       if (animate) { reflow(capEl); capEl.classList.add('is-enter'); }
       var cta = $('.cf-cta', capEl);
@@ -469,6 +526,8 @@
         '<div class="pf-plate-bot"><span>第 ' + b.vol + ' 册</span><span>插图本 · 共十二册</span></div>';
     }
     function infoHTML(b) {
+      var id = readId('orig', b.vol - 1);
+      var fullTitle = '第 ' + b.vol + ' 册 · ' + b.name;
       var parts = b.parts.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('<i aria-hidden="true"></i>');
       return '<div class="pf-info-top"><span class="pf-vol">第 <b>' + b.vol + '</b> 册</span><span class="pf-origin">司徒平安 · 原作</span></div>' +
         '<h3 class="pf-name">' + esc(b.name) + '</h3>' +
@@ -477,10 +536,13 @@
         '<div class="pf-meta">' + parts + '</div>' +
         '<p class="pf-line">带插图，用 Word 打开就能看。</p>' +
         '<div class="pf-spacer"></div>' +
-        '<a class="pf-dl" href="' + esc(b.href) + '"' + (b.download ? ' download="' + esc(b.download) + '"' : '') + '>' +
-          '<span class="pf-dl-main">下载 <i class="arr" aria-hidden="true">↓</i></span>' +
-          '<span class="pf-dl-size">DOCX · ' + esc(b.size) + '</span>' +
-        '</a>' +
+        '<div class="pf-actions">' +
+          readBtn(id, fullTitle, 'pf-read') +
+          '<a class="pf-dl" href="' + esc(b.href) + '"' + (b.download ? ' download="' + esc(b.download) + '"' : '') + '>' +
+            '<span class="pf-dl-main">下载 <i class="arr" aria-hidden="true">↓</i></span>' +
+            '<span class="pf-dl-size">DOCX · ' + esc(b.size) + '</span>' +
+          '</a>' +
+        '</div>' +
         '<div class="pf-info-foot"><span>潘宫的秘密 · 原作</span><span>' + pad2(b.vol) + ' / ' + pad2(N) + '</span></div>';
     }
     function endHTML() {
@@ -683,7 +745,10 @@
           '<h3 class="dk-name"></h3>' +
           '<p class="dk-meta"></p>' +
           '<p class="dk-line">点最前一张卡片，直接下载这一册的 DOCX；点后面的卡片，或两侧的箭头，把它换到最前。</p>' +
-          '<button type="button" class="wr-cta dk-dl"><span class="dk-dl-main">下载 <i class="arr" aria-hidden="true">↓</i></span><span class="dk-dl-size"></span></button>' +
+          '<div class="dk-actions">' +
+            '<button type="button" class="wr-read-alt dk-read-alt" data-read-trigger="seq-13"><span class="wr-rd-star" aria-hidden="true">✦</span><span class="wr-rd-t">试读节选</span><span class="wr-rd-n"></span></button>' +
+            '<button type="button" class="wr-cta dk-dl"><span class="dk-dl-main">下载 <i class="arr" aria-hidden="true">↓</i></span><span class="dk-dl-size"></span></button>' +
+          '</div>' +
         '</div>' +
         '<div class="dk-fan-wrap"><div class="dk-stage"><div class="dk-fan"></div></div></div>' +
       '</div>' +
@@ -699,10 +764,15 @@
     var ticksWrap = $('.dk-ticks', host), live = $('.sr-only', host);
     var prevBtn = $('.dk-prev', host), nextBtn = $('.dk-next', host);
     var autoBtn = $('.dk-auto', host), cta = $('.dk-dl', host);
-    var cards = [], ticks = [], cur = 0;
+    var cards = [], slots = [], reads = [], ticks = [], cur = 0;
     var suppressClick = false;
 
     data.forEach(function (b, i) {
+      var id = readId('seq', i);
+      var fullTitle = '第 ' + b.vol + ' 册 · ' + b.name;
+      var slot = document.createElement('div');
+      slot.className = 'dk-slot';
+      slot.setAttribute('data-i', String(i));
       var a = document.createElement('a');
       a.className = 'dk-card';
       a.href = b.href;
@@ -715,9 +785,13 @@
         '<span class="dk-card-ghost" aria-hidden="true">' + b.vol + '</span>' +
         '<span class="dk-card-top"><span class="dk-tag">续写</span><span class="dk-card-no">NO. ' + b.vol + '</span></span>' +
         '<span class="dk-card-mid"><span class="dk-card-name">' + esc(b.name) + '</span><span class="dk-card-glyph" aria-hidden="true">' + glyphSVG(b.vol) + '</span></span>' +
-        '<span class="dk-card-bot"><span>第 ' + b.vol + ' 册</span><span>' + esc(b.metaLine) + '</span></span>';
-      fan.appendChild(a);
+        '<span class="dk-card-bot"><span>第 ' + b.vol + ' 册</span></span>';
+      slot.appendChild(a);
+      slot.insertAdjacentHTML('beforeend', readBtn(id, fullTitle, 'dk-read'));
+      fan.appendChild(slot);
       cards.push(a);
+      slots.push(slot);
+      reads.push($('.dk-read', slot));
 
       var t = document.createElement('button');
       t.type = 'button';
@@ -732,25 +806,31 @@
     function render() {
       var compact = stage.clientWidth < 480;
       var step = compact ? 3.9 : 5.6;
-      cards.forEach(function (card, i) {
+      slots.forEach(function (slot, i) {
+        var card = cards[i];
         var r = (i - cur + N) % N;
         var k = Math.ceil(r / 2);
         var side = r === 0 ? 0 : (r % 2 === 1 ? -1 : 1);
         var ang = side * k * step;
         var sc = r === 0 ? 1.045 : Math.max(.86, 1 - k * .021);
-        card.style.setProperty('--rot', ang.toFixed(2) + 'deg');
-        card.style.setProperty('--sc', sc.toFixed(3));
-        card.style.setProperty('--tx', '0px');
-        card.style.setProperty('--ty', r === 0 ? '-4px' : (k * 0.8).toFixed(1) + 'px');
-        card.style.setProperty('--z', String(100 - r));
-        card.style.setProperty('--o', r === 0 ? '1' : String(Math.max(.72, .97 - k * .03)));
+        slot.style.setProperty('--rot', ang.toFixed(2) + 'deg');
+        slot.style.setProperty('--sc', sc.toFixed(3));
+        slot.style.setProperty('--tx', '0px');
+        slot.style.setProperty('--ty', r === 0 ? '-4px' : (k * 0.8).toFixed(1) + 'px');
+        slot.style.setProperty('--z', String(100 - r));
+        slot.style.setProperty('--o', r === 0 ? '1' : String(Math.max(.72, .97 - k * .03)));
+        slot.classList.toggle('is-front', r === 0);
         card.classList.toggle('is-front', r === 0);
         card.tabIndex = r <= 6 ? 0 : -1;
+        reads[i].tabIndex = r <= 6 ? 0 : -1;
+        if (r > 6) slot.setAttribute('inert', ''); else slot.removeAttribute('inert');
         if (r === 0) {
           card.setAttribute('aria-label', '下载《' + data[i].name + '》DOCX（第 ' + data[i].vol + ' 册，续写）');
         } else {
           card.setAttribute('aria-label', '把《' + data[i].name + '》换到最前（第 ' + data[i].vol + ' 册，续写）');
         }
+        reads[i].setAttribute('aria-label', '试读《第 ' + data[i].vol + ' 册 · ' + data[i].name + '》节选 · 约 ' +
+          readCount((READ_META[readId('seq', i)] || { c: 0 }).c) + ' 字');
       });
     }
 
@@ -763,6 +843,15 @@
       $('.dk-meta', info).innerHTML = '<span>DOCX</span><i aria-hidden="true"></i><span>' + esc(b.size) + '</span><i aria-hidden="true"></i><span>续写 · 第 ' + b.vol + ' 册</span>';
       $('.dk-dl-size', info).textContent = 'DOCX · ' + b.size;
       cta.setAttribute('aria-label', '下载《' + b.name + '》DOCX（第 ' + b.vol + ' 册，续写）');
+      var altRead = $('.dk-read-alt', info);
+      var rid = readId('seq', cur);
+      var rmeta = READ_META[rid] || { c: 0, m: 1 };
+      var fullTitle = '第 ' + b.vol + ' 册 · ' + b.name;
+      altRead.setAttribute('data-read-trigger', rid);
+      altRead.setAttribute('data-pv-title', fullTitle);
+      altRead.setAttribute('data-pv-chars', String(rmeta.c));
+      altRead.setAttribute('aria-label', '试读《' + fullTitle + '》节选 · 约 ' + readCount(rmeta.c) + ' 字');
+      $('.wr-rd-n', altRead).textContent = readCount(rmeta.c) + ' 字';
       ticks.forEach(function (t, i) {
         if (i === cur) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
       });
@@ -777,9 +866,11 @@
     function clearAuto() { clearTimeout(timer); timer = 0; }
     function scheduleAuto() {
       clearAuto();
-      if (!auto || hoverPaused || focusPaused || !inView || document.hidden) return;
+      if (!auto || hoverPaused || focusPaused || !inView || document.hidden ||
+          document.documentElement.classList.contains('pv-open')) return;
       timer = setTimeout(function () {
-        if (!auto || hoverPaused || focusPaused || !inView || document.hidden) return;
+        if (!auto || hoverPaused || focusPaused || !inView || document.hidden ||
+            document.documentElement.classList.contains('pv-open')) return;
         go(cur + 1, true);
       }, 5200);
     }
@@ -975,6 +1066,294 @@
   }
 
   /* ============================================================
+     五·半、试读阅读器
+     ------------------------------------------------------------
+     首次点击「试读」才注入 js/writing-previews.js（约 0.5 MB）。
+     纸面阅读层：滚动进度、Esc / 点外关闭、焦点圈定与归还、body 滚动锁。
+     ============================================================ */
+  var PV_SECTION = { fanqie: '番茄小说', orig: '潘宫的秘密 · 原作', seq: '潘宫的秘密 · 续写' };
+  var pvLayer = null, pvEls = null, pvOpen = false, pvToken = 0, pvTrigger = null, pvPad = '';
+  var pvDataPromise = null, pvRaf = 0;
+
+  function pvHeadingKind(s) {
+    if (/^第[0-9０-９零一二三四五六七八九十百千]+[章卷回]/.test(s) && s.length < 44) return 'chap';
+    if (/^第[一二三四五六七八九十]+(?:小节|个故事)[：:]/.test(s) && s.length < 56) return 'sub';
+    return '';
+  }
+
+  function pvBuildLayer() {
+    if (pvLayer) return;
+    var el = document.createElement('div');
+    el.className = 'wr-pv';
+    el.id = 'wrPreview';
+    el.hidden = true;
+    el.innerHTML =
+      '<div class="pv-veil" data-pv-close aria-hidden="true"></div>' +
+      '<section class="pv-dialog" role="dialog" aria-modal="true" aria-labelledby="pvTitle" aria-describedby="pvMeta" tabindex="-1">' +
+        '<div class="pv-progress" aria-hidden="true"><i id="pvBar"></i></div>' +
+        '<header class="pv-head">' +
+          '<div class="pv-head-main">' +
+            '<p class="pv-kicker"><span class="pv-seal" aria-hidden="true">试</span><span id="pvSection">试读</span><i aria-hidden="true">EXCERPT</i></p>' +
+            '<h2 class="pv-title" id="pvTitle">试读</h2>' +
+            '<p class="pv-meta" id="pvMeta">试读节选</p>' +
+            '<p class="pv-source" id="pvSource"></p>' +
+          '</div>' +
+          '<div class="pv-tools">' +
+            '<span class="pv-pct" id="pvPct" aria-hidden="true">0%</span>' +
+            '<button type="button" class="pv-close" data-pv-close aria-label="关闭试读" title="关闭（Esc）">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+            '</button>' +
+          '</div>' +
+        '</header>' +
+        '<div class="pv-scroll" id="pvScroll" tabindex="0" role="region" aria-label="试读正文">' +
+          '<article class="pv-body" id="pvBody"></article>' +
+          '<footer class="pv-end" id="pvEnd" hidden>' +
+            '<div class="pv-end-orn" aria-hidden="true">✦</div>' +
+            '<p class="pv-end-k">试读到这里</p>' +
+            '<p class="pv-end-note" id="pvEndNote"></p>' +
+            '<a class="pv-go" id="pvGo" href="#" target="_blank" rel="noopener">去读全本 <i aria-hidden="true">→</i></a>' +
+            '<p class="pv-end-small" id="pvEndSmall"></p>' +
+          '</footer>' +
+        '</div>' +
+      '</section>';
+    document.body.appendChild(el);
+    pvLayer = el;
+    pvEls = {
+      dialog: $('.pv-dialog', el), scroll: $('#pvScroll', el), body: $('#pvBody', el),
+      end: $('#pvEnd', el), endNote: $('#pvEndNote', el), go: $('#pvGo', el),
+      endSmall: $('#pvEndSmall', el), title: $('#pvTitle', el), meta: $('#pvMeta', el),
+      source: $('#pvSource', el), section: $('#pvSection', el), pct: $('#pvPct', el)
+    };
+    el.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-pv-close]')) closePreview();
+    });
+    pvEls.scroll.addEventListener('scroll', function () {
+      if (pvRaf) return;
+      pvRaf = requestAnimationFrame(function () { pvRaf = 0; pvUpdateProgress(); });
+    }, { passive: true });
+  }
+
+  function pvUpdateProgress() {
+    if (!pvEls) return;
+    var s = pvEls.scroll;
+    var max = s.scrollHeight - s.clientHeight;
+    var r = max > 0 ? Math.min(1, Math.max(0, s.scrollTop / max)) : 1;
+    pvLayer.style.setProperty('--pv-progress', r.toFixed(4));
+    pvEls.pct.textContent = Math.round(r * 100) + '%';
+  }
+
+  function pvFocusables() {
+    if (!pvEls) return [];
+    return $$('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])', pvEls.dialog).filter(function (x) {
+      return x.offsetParent !== null && !x.closest('[hidden]');
+    });
+  }
+
+  function pvKeydown(e) {
+    if (!pvOpen) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closePreview();
+      return;
+    }
+    if (e.key === 'Tab') {
+      var f = pvFocusables();
+      if (!f.length) { e.preventDefault(); pvEls.dialog.focus(); return; }
+      var first = f[0], last = f[f.length - 1], ae = document.activeElement;
+      var inside = !!(ae && pvEls.dialog.contains(ae));
+      if (e.shiftKey) {
+        if (!inside || ae === first || ae === pvEls.dialog) { e.preventDefault(); last.focus(); }
+      } else if (!inside || ae === last) {
+        e.preventDefault();
+        first.focus();
+      }
+      e.stopPropagation();
+      return;
+    }
+    /* Keyboard reading while the dialog owns focus; page shortcuts stay out. */
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+      var k = e.key;
+      var ae2 = document.activeElement;
+      var onControl = !!(ae2 && ae2.closest && ae2.closest('button, a'));
+      if (!onControl && (k === 'PageDown' || k === 'PageUp' || k === 'ArrowDown' || k === 'ArrowUp' ||
+          k === 'Home' || k === 'End' || k === ' ')) {
+        var s = pvEls.scroll, page = s.clientHeight * 0.86;
+        e.preventDefault();
+        if (k === 'PageDown' || k === ' ') s.scrollTop += page;
+        else if (k === 'PageUp') s.scrollTop -= page;
+        else if (k === 'ArrowDown') s.scrollTop += 120;
+        else if (k === 'ArrowUp') s.scrollTop -= 120;
+        else if (k === 'Home') s.scrollTop = 0;
+        else if (k === 'End') s.scrollTop = s.scrollHeight;
+        e.stopPropagation();
+        return;
+      }
+    }
+    e.stopPropagation();
+  }
+
+  function pvLoad() {
+    if (window.WRITING_PREVIEWS) return Promise.resolve(window.WRITING_PREVIEWS);
+    if (pvDataPromise) return pvDataPromise;
+    pvDataPromise = new Promise(function (resolve, reject) {
+      var src = 'js/writing-previews.js';
+      var me = document.querySelector('script[src*="writing-ui.js"]');
+      if (me) {
+        var m = /writing-ui\.js\?([^"#]+)/.exec(me.getAttribute('src') || '');
+        if (m) src += '?' + m[1];
+      }
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = src;
+      s.onload = function () {
+        if (window.WRITING_PREVIEWS) resolve(window.WRITING_PREVIEWS);
+        else { pvDataPromise = null; reject(new Error('previews empty')); }
+      };
+      s.onerror = function () { pvDataPromise = null; reject(new Error('previews failed')); };
+      document.head.appendChild(s);
+    });
+    return pvDataPromise;
+  }
+
+  function pvRender(p) {
+    pvEls.section.textContent = (p.sectionLabel || PV_SECTION[p.section] || '试读') + ' · 试读';
+    pvEls.title.textContent = p.title;
+    pvEls.meta.textContent = '试读节选 · 约 ' + readCount(p.chars) + ' 字 · 读完约 ' + p.readTime + ' 分钟';
+    pvEls.source.textContent = p.sourceDetail || p.sourceLabel || '';
+    var frag = document.createDocumentFragment();
+    p.paragraphs.forEach(function (txt) {
+      var kind = pvHeadingKind(txt);
+      var node;
+      if (kind === 'chap') { node = document.createElement('h3'); node.className = 'pv-chap'; }
+      else if (kind === 'sub') { node = document.createElement('h4'); node.className = 'pv-sub'; }
+      else { node = document.createElement('p'); node.className = 'pv-p'; }
+      node.textContent = txt;
+      frag.appendChild(node);
+    });
+    pvEls.body.innerHTML = '';
+    pvEls.body.appendChild(frag);
+    pvEls.body.setAttribute('aria-busy', 'false');
+    pvEls.end.hidden = false;
+    pvEls.endNote.textContent = p.section === 'fanqie'
+      ? '《' + p.title + '》的后续，在番茄小说上。'
+      : '《' + p.name + '》全本是一册 DOCX，可以下载慢慢读。';
+    var go = pvEls.go;
+    if (p.section === 'fanqie') {
+      go.href = p.sourceUrl;
+      go.setAttribute('target', '_blank');
+      go.setAttribute('rel', 'noopener');
+      go.removeAttribute('download');
+      go.innerHTML = '去番茄读全本 <i aria-hidden="true">↗</i>';
+      go.setAttribute('aria-label', '去番茄小说读《' + p.title + '》全本（新标签页打开）');
+      pvEls.endSmall.textContent = '番茄小说 · ' + p.chapterLabel + ' · 试读节选';
+    } else {
+      go.href = p.downloadUrl;
+      go.removeAttribute('target');
+      go.removeAttribute('rel');
+      go.setAttribute('download', p.downloadName || '');
+      go.innerHTML = '下载全本 DOCX <i aria-hidden="true">↓</i>';
+      go.setAttribute('aria-label', '下载《' + p.title + '》DOCX 全本');
+      pvEls.endSmall.textContent = '潘宫的秘密 · ' + (p.volume || '') + ' · 试读节选 · 约 ' + readCount(p.chars) + ' 字';
+    }
+    pvEls.scroll.scrollTop = 0;
+    pvLayer.style.setProperty('--pv-progress', '0');
+    pvEls.pct.textContent = '0%';
+    requestAnimationFrame(function () { if (pvOpen) pvUpdateProgress(); });
+  }
+
+  function pvShowError(id, title) {
+    pvEls.meta.textContent = '试读节选 · 暂时没有展开';
+    pvEls.source.textContent = '';
+    pvEls.end.hidden = true;
+    pvEls.body.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'pv-error';
+    var k = document.createElement('p'); k.className = 'pv-error-k'; k.textContent = '书页暂时没有展开';
+    var n = document.createElement('p'); n.className = 'pv-error-n';
+    n.textContent = '可以照常去读全本，或者改在独立页面里试读这一节。';
+    var a = document.createElement('a'); a.className = 'pv-go'; a.href = 'assets/previews/' + id + '.html';
+    a.textContent = '在独立页面试读 →';
+    box.appendChild(k); box.appendChild(n); box.appendChild(a);
+    pvEls.body.appendChild(box);
+    pvEls.body.setAttribute('aria-busy', 'false');
+    if (title) pvEls.title.textContent = title;
+  }
+
+  function openPreview(id, trigger) {
+    pvBuildLayer();
+    var wasOpen = pvOpen;
+    pvOpen = true;
+    pvToken += 1;
+    var token = pvToken;
+    pvTrigger = trigger || null;
+    pvLayer.hidden = false;
+    document.documentElement.classList.add('pv-open');
+    if (!wasOpen) {
+      pvPad = document.body.style.paddingRight || '';
+      var gap = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+      if (gap > 0) {
+        document.body.style.paddingRight = ((parseFloat(window.getComputedStyle(document.body).paddingRight) || 0) + gap) + 'px';
+      }
+    }
+    document.addEventListener('keydown', pvKeydown, true);
+    var m = READ_META[id] || { c: 0, m: 1 };
+    var title = trigger && trigger.getAttribute('data-pv-title') || '';
+    var sec = id.indexOf('fanqie') === 0 ? 'fanqie' : (id.indexOf('orig') === 0 ? 'orig' : 'seq');
+    pvEls.section.textContent = PV_SECTION[sec] + ' · 试读';
+    pvEls.title.textContent = title || '试读';
+    pvEls.meta.textContent = '试读节选 · 约 ' + readCount(m.c) + ' 字 · 读完约 ' + m.m + ' 分钟';
+    pvEls.source.textContent = '';
+    pvEls.end.hidden = true;
+    pvEls.body.innerHTML = '';
+    var loading = document.createElement('p');
+    loading.className = 'pv-loading';
+    loading.textContent = '正在展开书页…';
+    pvEls.body.appendChild(loading);
+    pvEls.body.setAttribute('aria-busy', 'true');
+    pvEls.scroll.scrollTop = 0;
+    pvLayer.style.setProperty('--pv-progress', '0');
+    pvEls.pct.textContent = '0%';
+    try { pvEls.dialog.focus({ preventScroll: true }); } catch (err) { pvEls.dialog.focus(); }
+    pvLoad().then(function (data) {
+      if (token !== pvToken || !pvOpen) return;
+      var p = data.previews && data.previews[id];
+      if (!p) { pvShowError(id, title); return; }
+      pvRender(p);
+    }).catch(function () {
+      if (token !== pvToken || !pvOpen) return;
+      pvShowError(id, title);
+    });
+  }
+
+  function closePreview() {
+    if (!pvOpen || !pvEls) return;
+    pvOpen = false;
+    pvToken += 1;
+    document.removeEventListener('keydown', pvKeydown, true);
+    pvLayer.hidden = true;
+    document.documentElement.classList.remove('pv-open');
+    document.body.style.paddingRight = pvPad;
+    pvPad = '';
+    if (pvRaf) { cancelAnimationFrame(pvRaf); pvRaf = 0; }
+    var t = pvTrigger; pvTrigger = null;
+    if (t && t.isConnected && !t.disabled && !t.closest('[inert], [hidden]')) {
+      try { t.focus({ preventScroll: true }); } catch (err) { t.focus(); }
+    }
+  }
+
+  function initReader() {
+    document.addEventListener('click', function (e) {
+      var rd = e.target.closest && e.target.closest('[data-preview], [data-read-trigger]');
+      if (!rd) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var id = rd.getAttribute('data-preview') || rd.getAttribute('data-read-trigger');
+      if (id) openPreview(id, rd);
+    }, true);
+  }
+
+  /* ============================================================
      六、启动
      ============================================================ */
   function init() {
@@ -987,6 +1366,7 @@
     if (sequel) buildDeck(sequel);
     if (projects) buildArchive(projects);
     if (ARROWS.length) globalArrows();
+    initReader();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

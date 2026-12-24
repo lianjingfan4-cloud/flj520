@@ -21,6 +21,7 @@
     { id: 'autoPalette', name: '自动换色', desc: '每隔一分钟，自动换一套颜色和背景。', on: true },
     { id: 'nowCard', name: '现在的我', desc: '右下角那张小卡，记着天气和在听什么。', on: false },
     { id: 'contours', name: '等高线', desc: '背景上画着很淡的地形线。', on: true },
+    { id: 'weave', name: '织色底纹', desc: '在背景画上叠一层很淡的 Tessera 织色纹理（实验，先看看效果）。', on: true },
     { id: 'altRuler', name: '海拔尺', desc: '页面右边那根从 0 到 100 km 的尺子。', on: true },
     { id: 'sfx', name: '点击声', desc: '每次点击时，会有一声很轻的嗒。', on: true },
     { id: 'snowsound', name: '雪的声音', desc: '用合成声做出来的一层风雪底噪。', on: false },
@@ -29,7 +30,7 @@
 
   const CLASS = {
     scene: 'off-scene', grain: 'off-grain', fog: 'off-fog',
-    dust: 'off-dust', cursor: 'off-cursor', motion: 'off-motion', photos: 'off-photos', random: 'bg-static', autoPalette: 'off-autopalette', nowCard: 'off-nowcard', contours: 'off-contours', altRuler: 'off-altruler', sfx: 'off-sfx', snowsound: 'off-snowsound', presence: 'off-presence'
+    dust: 'off-dust', cursor: 'off-cursor', motion: 'off-motion', photos: 'off-photos', random: 'bg-static', autoPalette: 'off-autopalette', nowCard: 'off-nowcard', contours: 'off-contours', weave: 'off-weave', altRuler: 'off-altruler', sfx: 'off-sfx', snowsound: 'off-snowsound', presence: 'off-presence'
   };
 
   let state = {};

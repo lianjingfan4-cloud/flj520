@@ -1,0 +1,4 @@
+Salamander Grand Piano samples
+Source: https://tonejs.github.io/audio/salamander/ (originally freepats.zenvoid.org)
+License: CC-BY 3.0 — Salamander Grand Piano by Alexander Holm
+Self-hosted subset (26 notes) for offline playback in AI Piano Generator.

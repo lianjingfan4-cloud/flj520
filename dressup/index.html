@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>洛克王国 · 换装工作室 · 范连璟</title>
+  <meta name="description" content="洛克王国 · 换装工作室：把王国衣橱里的 2,374 件宝物叠上身。拖拽、缩放、旋转、叠图层，随机一身，换背景，导出 2400×1800 高清 PNG。" />
+  <meta name="theme-color" content="#0c0b10" />
+  <meta name="color-scheme" content="dark" />
+  <meta property="og:title" content="洛克王国 · 换装工作室" />
+  <meta property="og:description" content="把今晚的星光，穿在身上。2,374 件馆藏，在线换装，高清导出。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141218'/%3E%3Cpath d='M16 4.5c1 7 2.8 8.8 9.8 9.8-7 1-8.8 2.8-9.8 9.8-1-7-2.8-8.8-9.8-9.8 7-1 8.8-2.8 9.8-9.8Z' fill='%23ecb778'/%3E%3Ccircle cx='24' cy='24' r='2.2' fill='%23f07962'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/dressup.css?v=1" />
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip" href="#wardrobe">跳到衣橱</a>
+
+  <!-- inline icon sprite — local, no icon fonts / CDN -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.4c.72 5.42 2.16 6.86 7.58 7.58-5.42.72-6.86 2.16-7.58 7.58-.72-5.42-2.16-6.86-7.58-7.58C9.84 9.26 11.28 7.82 12 2.4Z" fill="currentColor" stroke="none"/><path d="M19.3 15.3c.35 2.05.9 2.6 2.95 2.95-2.05.35-2.6.9-2.95 2.95-.35-2.05-.9-2.6-2.95-2.95 2.05-.35 2.6-.9 2.95-2.95Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m15.8 15.8 4.6 4.6"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="3.4"/><circle cx="8.4" cy="8.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.6" cy="8.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.05" fill="currentColor" stroke="none"/><circle cx="8.4" cy="15.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.6" cy="15.6" r="1.05" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.6 5.6 4 10.2l4.6 4.6"/><path d="M4.4 10.2h9.9a5.4 5.4 0 0 1 0 10.8h-2.2"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15.4 5.6 4.6 4.6-4.6 4.6"/><path d="M19.6 10.2H9.7a5.4 5.4 0 0 0 0 10.8h2.2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.6h6V7"/><path d="M6.3 7l.9 12.2c.05.7.63 1.2 1.33 1.2h6.94c.7 0 1.28-.5 1.33-1.2L17.7 7"/><path d="M10 11v5.6M14 11v5.6"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6h1.6a2.3 2.3 0 0 0 0-4.6h-1.1a1.9 1.9 0 0 1 0-3.8h4.8a3.5 3.5 0 0 0 3.5-3.5c0-3.3-4-5.7-8.8-5.7Z"/><circle cx="7.8" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="9.8" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.3" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="17.3" cy="10.2" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.8v11.4"/><path d="m7.4 10.7 4.6 4.6 4.6-4.6"/><path d="M4.4 16.8v2.3c0 .7.5 1.2 1.2 1.2h12.8c.7 0 1.2-.5 1.2-1.2v-2.3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.2" y="8.2" width="11.4" height="11.4" rx="2.2"/><path d="M15.8 8.2V6.4a2 2 0 0 0-2-2H6.4a2 2 0 0 0-2 2v7.4a2 2 0 0 0 2 2h1.8"/></symbol>
+    <symbol id="i-hanger" viewBox="0 0 24 24"><circle cx="12" cy="5.2" r="2.3"/><path d="M12 7.5v3.1L4.2 16.2c-1.1.75-.6 2.35.8 2.35h14c1.4 0 1.9-1.6.8-2.35L12 10.6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.4"/><circle cx="8.5" cy="9.4" r="1.5"/><path d="m4.2 17 5-4.7 3.6 3.4 2.7-2.4 4.4 4"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.45c-.8.36-1.1.94-1.1 1.7v.35"/><circle cx="12" cy="16.9" r=".85" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.6 8.7 4.7L12 13 3.3 8.3 12 3.6Z"/><path d="m3.8 12 8.2 4.4 8.2-4.4"/><path d="m3.8 15.7 8.2 4.4 8.2-4.4"/></symbol>
+    <symbol id="i-chev-up" viewBox="0 0 24 24"><path d="m6 14.5 6-6 6 6"/></symbol>
+    <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+    <symbol id="i-to-top" viewBox="0 0 24 24"><path d="M5 4.5h14"/><path d="M12 20V8.5"/><path d="m6.5 14 5.5-5.5L17.5 14"/></symbol>
+    <symbol id="i-to-bottom" viewBox="0 0 24 24"><path d="M5 19.5h14"/><path d="M12 4v11.5"/><path d="m6.5 10 5.5 5.5L17.5 10"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.4 3.8c.55 4.12 1.62 5.18 5.74 5.73-4.12.56-5.19 1.63-5.74 5.74-.55-4.11-1.62-5.18-5.74-5.74 4.12-.55 5.19-1.61 5.74-5.73Z" fill="currentColor" stroke="none"/><path d="M17.6 12.4c.34 2.55 1 3.2 3.55 3.55-2.55.34-3.21 1-3.55 3.55-.34-2.55-1-3.21-3.55-3.55 2.55-.35 3.21-1 3.55-3.55Z" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+
+  <div class="atmosphere" aria-hidden="true">
+    <div class="atmo-glow"></div>
+    <div class="atmo-stars"></div>
+    <div class="atmo-grain"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="backpill" href="../more.html" aria-label="返回范连璟的更多作品">
+        <span class="back-arrow" aria-hidden="true">←</span>
+        <span>范连璟</span><span class="back-mid" aria-hidden="true">·</span><span>更多作品</span>
+      </a>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><use href="#i-hanger"></use></svg></span>
+        <span class="brand-text">
+          <span class="brand-name">洛克王国 · 换装工作室</span>
+          <span class="brand-sub">NIGHT ATELIER · EST. 2026</span>
+        </span>
+      </div>
+      <div class="topbar-right">
+        <span class="openline" aria-hidden="true"><i class="open-dot"></i>夜间试衣间 · 营业中</span>
+        <button class="ghost-btn help-btn" id="helpBtn" type="button" aria-label="玩法与快捷键">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"></use></svg>
+          <span>玩法</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <section class="intro" aria-labelledby="pageTitle">
+      <div class="intro-copy">
+        <p class="kicker"><span class="k-num">VOL. 01</span><span class="k-rule" aria-hidden="true"></span>夜间试衣间</p>
+        <h1 id="pageTitle">把今晚的星光，<em>穿在身上。</em></h1>
+        <p class="lede">从王国衣橱里挑一件，叠上去、转个身。没有标准答案，只有你的这一身。</p>
+      </div>
+      <div class="intro-side">
+        <dl class="intro-stats" aria-label="馆藏统计">
+          <div><dt>馆藏</dt><dd><b data-stat="total">2,374</b><i>件</i></dd></div>
+          <div><dt>部位</dt><dd><b>8</b><i>类</i></dd></div>
+          <div><dt>成衣</dt><dd><b>422</b><i>套</i></dd></div>
+        </dl>
+        <p class="intro-note"><span aria-hidden="true">“</span>衣橱不会替你决定，它只负责让你闪闪发光。<span aria-hidden="true">”</span></p>
+      </div>
+      <span class="hero-glyph" aria-hidden="true">衣</span>
+    </section>
+
+    <div class="studio" id="studio">
+      <!-- ================= WARDROBE ================= -->
+      <aside class="panel catalog-panel" id="wardrobe" aria-labelledby="wardrobeTitle">
+        <header class="panel-head">
+          <div>
+            <p class="kicker">THE WARDROBE</p>
+            <h2 id="wardrobeTitle">衣橱</h2>
+          </div>
+          <span class="count-pill" id="catalogTotal">2,374 件</span>
+        </header>
+
+        <div class="search-wrap">
+          <svg class="ic search-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg>
+          <label class="sr-only" for="searchInput">搜索全馆衣物</label>
+          <input id="searchInput" class="search-input" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="搜索全馆：编号 / 名称…" enterkeyhint="search" />
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <button class="search-clear" id="searchClear" type="button" aria-label="清空搜索" hidden>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+
+        <div class="kind-tabs" id="kindTabs" role="group" aria-label="衣物分类"></div>
+
+        <div class="cat-bar">
+          <span class="cat-result" id="resultLabel">衣服 · 415 件</span>
+          <button class="text-btn" id="randomKindBtn" type="button" title="从当前分类随机加入一件">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dice"></use></svg>
+            <span>随机一件</span>
+          </button>
+        </div>
+
+        <div class="cat-scroll" id="catScroll">
+          <div class="item-grid" id="itemGrid" role="list" aria-label="衣物缩略图"></div>
+          <div class="grid-end" id="gridEnd">
+            <button class="more-btn" id="loadMoreBtn" type="button" hidden>再看一些 <span id="moreCount"></span></button>
+            <span class="all-shown" id="allShown" hidden>已陈列全部</span>
+          </div>
+        </div>
+        <p class="cat-foot">点一下缩略图，就把它穿上舞台 · 可重复叠穿同一件</p>
+      </aside>
+
+      <!-- ================= STAGE ================= -->
+      <section class="panel stage-panel" id="stagePanel" aria-labelledby="stageTitle">
+        <header class="panel-head stage-head">
+          <div class="stage-titles">
+            <p class="kicker">STAGE 01</p>
+            <h2 id="stageTitle">舞台</h2>
+          </div>
+          <div class="stage-tools">
+            <span class="onstage"><i class="onstage-dot" aria-hidden="true"></i><span id="onstageCount">0</span> 件在身</span>
+            <span class="tools-rule" aria-hidden="true"></span>
+            <button class="icon-btn" id="undoBtn" type="button" aria-label="撤销" title="撤销 · Ctrl/⌘+Z" disabled>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-undo"></use></svg>
+            </button>
+            <button class="icon-btn" id="redoBtn" type="button" aria-label="重做" title="重做 · Ctrl/⌘+Shift+Z" disabled>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-redo"></use></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="stage-wrap">
+          <div class="mat-block">
+            <div class="mat" id="canvasMat">
+              <span class="mat-corner tl" aria-hidden="true"></span><span class="mat-corner tr" aria-hidden="true"></span>
+              <span class="mat-corner bl" aria-hidden="true"></span><span class="mat-corner br" aria-hidden="true"></span>
+              <canvas id="stage" width="1200" height="900" tabindex="0" role="img" aria-label="换装舞台画布，1200×900。点选衣物后可拖动移动；选中后用方向键微调，滚轮或加减号缩放，方括号旋转，Delete 删除。"></canvas>
+              <div class="empty-stage" id="emptyStage">
+                <div class="empty-card">
+                  <span class="empty-star" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><use href="#i-star"></use></svg></span>
+                  <p class="empty-kicker">THE STAGE IS YOURS</p>
+                  <p class="empty-title">舞台还空着。</p>
+                  <p class="empty-sub">从衣橱挑一件，或让命运先来一发。</p>
+                  <div class="empty-actions">
+                    <button class="btn btn-primary btn-sm" id="emptyRandomBtn" type="button">
+                      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dice"></use></svg>
+                      <span>随机一身</span>
+                    </button>
+                    <button class="btn btn-ghost btn-sm" id="emptySuitBtn" type="button">看看套装</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="stage-caption">
+              <span class="cap-dim">1200 × 900 · 4:3</span>
+              <span class="cap-hint">拖拽移动 · 滚轮缩放 · 右键旋转</span>
+              <span class="cap-save"><i aria-hidden="true"></i>本机自动存档</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- touch-friendly quick controls, visible when narrow -->
+        <div class="sel-quick" id="selQuick" hidden>
+          <span class="sel-quick-name"><i class="kind-dot" id="qDot" aria-hidden="true"></i><b id="qName">衣服1</b></span>
+          <div class="quick-btns" role="group" aria-label="选中衣物快捷操作">
+            <button type="button" data-act="scale-down" aria-label="缩小 10%" title="缩小"><span aria-hidden="true">−</span></button>
+            <button type="button" data-act="scale-up" aria-label="放大 10%" title="放大"><span aria-hidden="true">＋</span></button>
+            <button type="button" data-act="rotate-ccw" aria-label="逆时针旋转 15 度" title="逆时针旋转 15°"><span aria-hidden="true">↺</span></button>
+            <button type="button" data-act="rotate-cw" aria-label="顺时针旋转 15 度" title="顺时针旋转 15°"><span aria-hidden="true">↻</span></button>
+            <button type="button" data-act="delete" class="danger" aria-label="删除选中的衣物" title="删除"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"></use></svg></button>
+            <button type="button" data-act="open-props" class="quick-props" aria-label="查看完整属性与图层" title="查看完整属性与图层">属性</button>
+          </div>
+        </div>
+
+        <footer class="stage-foot">
+          <div class="foot-group foot-left">
+            <button class="btn btn-primary btn-main" id="randomOutfitBtn" type="button" title="8 个部位各随机一件（不包含套装）">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dice"></use></svg>
+              <span>随机一身</span>
+              <kbd class="btn-kbd" aria-hidden="true">R</kbd>
+            </button>
+            <button class="btn btn-ghost" id="clearBtn" type="button" title="清空舞台（可撤销）" disabled>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"></use></svg>
+              <span>清空</span>
+            </button>
+          </div>
+          <div class="foot-group foot-right">
+            <button class="btn btn-ghost" id="bgBtn" type="button" title="选择舞台背景颜色或图片">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-palette"></use></svg>
+              <span>背景</span>
+            </button>
+            <button class="btn btn-export" id="exportBtn" type="button" title="导出 PNG（1200×900 或 2400×1800）" disabled>
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
+              <span>导出 PNG</span>
+            </button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ================= INSPECTOR ================= -->
+      <aside class="panel inspector" id="inspector" aria-label="选中部件与图层">
+        <div class="inspector-scroll">
+          <section class="insp-sec" aria-labelledby="selectedTitle">
+            <header class="insp-head">
+              <div>
+                <p class="kicker">THE PIECE</p>
+                <h2 id="selectedTitle">选中部件</h2>
+              </div>
+              <button class="icon-btn small" id="deselectBtn" type="button" aria-label="取消选中" title="取消选中 · Esc" hidden>
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>
+              </button>
+            </header>
+
+            <div class="sel-empty" id="selectionEmpty">
+              <span class="sel-empty-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><use href="#i-hanger"></use></svg></span>
+              <p class="sel-empty-title">还没选中衣物</p>
+              <p class="sel-empty-sub">点一下舞台上的衣物，或从衣橱加入一件。<br />点选后就能在这里调位置、大小与图层。</p>
+            </div>
+
+            <div class="sel-body" id="selectionBody" hidden>
+              <div class="sel-summary">
+                <span class="sel-thumb"><img id="selThumb" alt="" width="60" height="60" /></span>
+                <div class="sel-meta">
+                  <p class="sel-name"><i class="kind-dot" id="selDot" aria-hidden="true"></i><b id="selName">衣服1</b><span class="sel-layer-tag" id="selLayerTag">LAYER 01</span></p>
+                  <p class="sel-file" id="selFile" title="">—</p>
+                </div>
+              </div>
+
+              <div class="prop-grid" aria-label="位置、缩放与角度">
+                <label class="field" for="propX"><span class="f-label">X</span><input id="propX" type="number" inputmode="decimal" step="1" min="-2000" max="3000" autocomplete="off" /><span class="f-unit">px</span></label>
+                <label class="field" for="propY"><span class="f-label">Y</span><input id="propY" type="number" inputmode="decimal" step="1" min="-2000" max="3000" autocomplete="off" /><span class="f-unit">px</span></label>
+                <label class="field" for="propScale"><span class="f-label">缩放</span><input id="propScale" type="number" inputmode="decimal" step="0.05" min="0.02" max="20" autocomplete="off" /><span class="f-unit">×</span></label>
+                <label class="field" for="propAngle"><span class="f-label">角度</span><input id="propAngle" type="number" inputmode="decimal" step="1" min="-360" max="360" autocomplete="off" /><span class="f-unit">°</span></label>
+              </div>
+
+              <div class="q-block">
+                <div class="q-row">
+                  <span class="q-label">缩放</span>
+                  <div class="seg" role="group" aria-label="缩放">
+                    <button type="button" data-act="scale-down" aria-label="缩小 10%" title="缩小 10%（÷1.1）">− 10%</button>
+                    <button type="button" data-act="scale-up" aria-label="放大 10%" title="放大 10%（×1.1）">＋ 10%</button>
+                  </div>
+                </div>
+                <div class="q-row">
+                  <span class="q-label">旋转</span>
+                  <div class="seg" role="group" aria-label="旋转">
+                    <button type="button" data-act="rotate-ccw" aria-label="逆时针旋转 15 度" title="逆时针旋转 15°">↺ 15°</button>
+                    <button type="button" data-act="rotate-cw" aria-label="顺时针旋转 15 度" title="顺时针旋转 15°">↻ 15°</button>
+                  </div>
+                </div>
+                <div class="q-row">
+                  <span class="q-label">微调</span>
+                  <div class="seg seg-nudge" role="group" aria-label="微调位置 5 像素">
+                    <button type="button" data-act="nudge-left" aria-label="向左微调 5 像素" title="← 微调 5px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev-left"></use></svg></button>
+                    <button type="button" data-act="nudge-up" aria-label="向上微调 5 像素" title="↑ 微调 5px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev-up"></use></svg></button>
+                    <button type="button" data-act="nudge-down" aria-label="向下微调 5 像素" title="↓ 微调 5px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev-down"></use></svg></button>
+                    <button type="button" data-act="nudge-right" aria-label="向右微调 5 像素" title="→ 微调 5px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev-right"></use></svg></button>
+                  </div>
+                  <button type="button" class="link-btn" data-act="reset-pos" title="回到该部位的默认位置">回默认位</button>
+                </div>
+              </div>
+
+              <div class="q-block layer-block">
+                <span class="q-label">图层顺序 <i>上 → 下</i></span>
+                <div class="layer-btns" role="group" aria-label="图层顺序">
+                  <button type="button" data-act="layer-bottom" title="移到最底层" aria-label="移到最底层"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-to-bottom"></use></svg><span>置底</span></button>
+                  <button type="button" data-act="layer-down" title="下移一层" aria-label="下移一层"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev-down"></use></svg><span>下移</span></button>
+                  <button type="button" data-act="layer-up" title="上移一层" aria-label="上移一层"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev-up"></use></svg><span>上移</span></button>
+                  <button type="button" data-act="layer-top" title="移到最顶层" aria-label="移到最顶层"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-to-top"></use></svg><span>置顶</span></button>
+                </div>
+              </div>
+
+              <div class="item-actions">
+                <button class="btn btn-ghost btn-xs" type="button" data-act="duplicate" title="复制一个副本（偏移 30px）">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"></use></svg><span>复制</span>
+                </button>
+                <button class="btn btn-ghost btn-xs" type="button" data-act="randomize" title="只随机替换这一件的同部位素材">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dice"></use></svg><span>随机换这件</span>
+                </button>
+                <button class="btn btn-danger btn-xs" type="button" data-act="delete" title="删除选中的衣物（可撤销）">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"></use></svg><span>删除</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="insp-sec layers-sec" aria-labelledby="layersTitle">
+            <header class="insp-head">
+              <div>
+                <p class="kicker">LAYERS</p>
+                <h2 id="layersTitle">图层 <span class="layer-dir">上 → 下</span></h2>
+              </div>
+              <span class="count-pill small" id="layerCount">0</span>
+            </header>
+            <div class="layers-list" id="layersList" role="list" aria-label="舞台上的图层，从上到下"></div>
+            <p class="layers-empty" id="layersEmpty">叠穿的第一件，正在等你。</p>
+            <p class="layers-tip">点击图层即可选中；用上方的「图层顺序」调整前后遮挡。</p>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="page-foot">
+      <span class="pf-brand">洛克王国 · 换装工作室</span>
+      <span class="pf-rule" aria-hidden="true"></span>
+      <span class="pf-note">所有穿搭与存档，只留在你的浏览器里。</span>
+      <span class="pf-sig">范连璟 <i>·</i> 拾趣</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" data-show="0">
+    <span class="toast-mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><use href="#i-sparkles"></use></svg></span>
+    <span class="toast-msg" id="toastMsg"></span>
+    <button class="toast-act" id="toastAct" type="button" hidden></button>
+  </div>
+  <div class="sr-only" id="liveRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ================= EXPORT DIALOG ================= -->
+  <dialog class="modal modal-export" id="exportDialog" aria-labelledby="exportTitle">
+    <div class="modal-inner">
+      <header class="modal-head">
+        <div>
+          <p class="kicker">EXPORT · 高清导出</p>
+          <h2 id="exportTitle">把这一身带走。</h2>
+        </div>
+        <button class="icon-btn dialog-close" type="button" data-close aria-label="关闭导出窗口">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+      <div class="export-body">
+        <div class="export-preview-wrap">
+          <span class="preview-tape tl" aria-hidden="true"></span><span class="preview-tape tr" aria-hidden="true"></span>
+          <div class="export-preview"><img id="exportPreview" alt="当前舞台穿搭的预览" /></div>
+          <p class="preview-cap">当前舞台 · 预览</p>
+        </div>
+        <div class="export-options">
+          <p class="modal-lede">导出的就是舞台上的画面：背景一起带走，选中框不会出现。</p>
+          <button class="export-opt" type="button" data-export-scale="1">
+            <span class="eo-top"><span class="eo-name">标准画幅</span><span class="eo-dim">1200 × 900</span></span>
+            <span class="eo-sub">PNG · 原尺寸，轻快分享</span>
+            <span class="eo-go"><span>导出 1×</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg></span>
+          </button>
+          <button class="export-opt is-hd" type="button" data-export-scale="2">
+            <span class="eo-top"><span class="eo-name">高清画幅 <em>推荐</em></span><span class="eo-dim">2400 × 1800</span></span>
+            <span class="eo-sub">PNG · 两倍像素，适合收藏与打印</span>
+            <span class="eo-go"><span>导出 2×</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg></span>
+          </button>
+          <p class="fineprint">2× 会按 2400 × 1800 重新绘制整张舞台；原始素材的清晰度有限，不会凭空多出细节。<br />文件将保存为 <code>洛克王国换装-日期-时间.png</code>。</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ================= BACKGROUND DIALOG ================= -->
+  <dialog class="modal modal-bg" id="bgDialog" aria-labelledby="bgTitle">
+    <div class="modal-inner">
+      <header class="modal-head">
+        <div>
+          <p class="kicker">STAGE LIGHT</p>
+          <h2 id="bgTitle">给舞台换一束光。</h2>
+        </div>
+        <button class="icon-btn dialog-close" type="button" data-close aria-label="关闭背景窗口">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+      <p class="modal-lede">选一种底色，或者放一张图。改动即时生效；选色会替换掉当前的图片背景。</p>
+      <div class="swatch-grid" id="bgSwatches" role="group" aria-label="背景颜色"></div>
+      <div class="bg-row">
+        <label class="color-field" for="bgColorInput">
+          <span class="cf-label">自定义颜色</span>
+          <span class="cf-control"><input type="color" id="bgColorInput" value="#f3e8d4" /><code id="bgColorHex">#F3E8D4</code></span>
+        </label>
+        <button class="btn btn-ghost btn-xs" id="bgDefaultBtn" type="button">恢复暖纸</button>
+      </div>
+      <div class="bg-upload">
+        <div class="bg-upload-text">
+          <strong>或者，放一张图片</strong>
+          <span>夜景、海报、一张想站进去的地方——自动裁成 4:3 铺满舞台。</span>
+        </div>
+        <button class="btn btn-ghost btn-xs" id="bgPickBtn" type="button">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image"></use></svg><span>选择图片</span>
+        </button>
+      </div>
+      <div class="bg-img-state" id="bgImgState" hidden>
+        <img id="bgImgThumb" alt="" />
+        <span class="bg-img-meta"><b id="bgImgName">图片背景</b><small>已铺满舞台 · 导出时一同带上</small></span>
+        <button class="link-btn danger" id="bgRemoveBtn" type="button">移除图片</button>
+      </div>
+      <div class="modal-foot">
+        <span class="fineprint">图片会压缩后保存在本机浏览器；替换舞台底色不会丢。</span>
+        <button class="btn btn-primary btn-sm" type="button" data-close>好了，继续换装</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ================= HELP DIALOG ================= -->
+  <dialog class="modal modal-help" id="helpDialog" aria-labelledby="helpTitle">
+    <div class="modal-inner">
+      <header class="modal-head">
+        <div>
+          <p class="kicker">HOW TO PLAY</p>
+          <h2 id="helpTitle">换装手册</h2>
+        </div>
+        <button class="icon-btn dialog-close" type="button" data-close aria-label="关闭玩法说明">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+      <div class="help-grid">
+        <section class="help-card">
+          <h3><span>01</span>一件一件挑</h3>
+          <p>点衣橱里的缩略图，就把它加入舞台并选中。同一件可以点很多次，同部位也可以叠很多层。顶部「随机一件」从当前分类抽；「随机一身」从 8 个部位各抽一件。</p>
+        </section>
+        <section class="help-card">
+          <h3><span>02</span>在舞台上</h3>
+          <ul>
+            <li><b>拖动</b> 衣物，摆到喜欢的位置。</li>
+            <li><b>滚轮</b> 缩放选中的衣物；<b>右键拖动</b> 旋转它。</li>
+            <li><b>方向键</b> 每次微调 5px；<b>Shift</b> 加速到 20px。</li>
+            <li>触屏：按住拖动；用「选中部件」或舞台下方的按钮缩放、旋转、删除。</li>
+          </ul>
+        </section>
+        <section class="help-card">
+          <h3><span>03</span>快捷键</h3>
+          <div class="key-list">
+            <span><kbd>R</kbd> 随机一身</span>
+            <span><kbd>/</kbd> 搜索</span>
+            <span><kbd>+</kbd> / <kbd>−</kbd> 缩放</span>
+            <span><kbd>[</kbd> / <kbd>]</kbd> 旋转 ±5°</span>
+            <span><kbd>Delete</kbd> 删除</span>
+            <span><kbd>Esc</kbd> 取消选中</span>
+            <span><kbd>Ctrl/⌘ Z</kbd> 撤销</span>
+            <span><kbd>Ctrl/⌘ S</kbd> 导出</span>
+            <span><kbd>Ctrl/⌘ Shift Z</kbd> 重做</span>
+            <span><kbd>?</kbd> 打开本页</span>
+          </div>
+        </section>
+        <section class="help-card">
+          <h3><span>04</span>关于这些小规矩</h3>
+          <ul>
+            <li><b>随机一身</b>：8 个部位各一件，按原版默认位置与 5× 大小摆放，带 ±10px 的小抖动；不会抽到套装。</li>
+            <li><b>套装</b>：422 张完整造型，按原版额外部件处理——1× 大小居中、叠在最上层；可以再叠加别的配件。</li>
+            <li><b>撤销 / 清空</b>：每一步都可以撤销；清空和删除也可以马上在提示条里点撤销。改动会自动存进这台设备的浏览器。</li>
+            <li><b>导出</b>：1200×900 或 2400×1800 PNG，不含选中框，背景一并导出。</li>
+            <li><b>本地打开</b>：双击本地文件也能玩；但浏览器会拦截图片导出。用线上地址或本地 HTTP 服务打开即可正常导出。</li>
+          </ul>
+        </section>
+      </div>
+      <p class="help-credit">移植自 <code>outfit_studio.py</code> · 2,374 件素材全部来自本地，无外链、无 CDN。</p>
+      <div class="modal-foot">
+        <button class="btn btn-primary btn-sm" type="button" data-close>好啦，去换装</button>
+      </div>
+    </div>
+  </dialog>
+
+  <input type="file" id="bgFile" accept="image/*" aria-label="选择背景图片文件" hidden />
+
+  <noscript>
+    <div class="noscript">换装工作室需要开启 JavaScript 才能试衣。请启用后刷新页面。</div>
+  </noscript>
+
+  <script src="data/catalog.js"></script>
+  <script src="js/dressup.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+/* ============================================================
+   tessera-bg.css — 织色底纹 · Tessera weave underprint
+   ------------------------------------------------------------
+   一层很轻的“第二层底纹”，不是主题，也不是壁纸：
+     .backdrop (fixed, z0)
+       ├─ .mesh   光晕
+       ├─ .motif  旧纹样
+       ├─ .vignette
+       └─ .tessera-bg   ← 由 tessera-bg.js 追加在最后
+     .fog-canvas / .dust-canvas (z1)  ·  .grain (z3)
+     正文 .hero / .section (z2)        ·  .nav (z50)
+
+   因此它只在字体与图片后面的“纸面”上出现，不接收指针、不占布局、
+   不参与滚动；主色全部由 JS 从当前 --a1/--a2/--a3/--fg/--bg 现算。
+
+   强度（<html> 类；JS 负责加，CSS 只管显隐）：
+     html.weave-soft   轻软 · 推荐默认
+     html.weave-medium 中
+     html.weave-strong 明显（demo 里的“明显”，不是建议的值）
+     html.weave-off / html.off-weave  关
+     html.weave-on = strong（别名）
+   想单独调强弱改 --weave-op 即可；这里三个档位都是乘在画布自带的
+   低 alpha 之上的，所以“soft”下细线净不透明度约 2.5%–5.5%。
+   ============================================================ */
+
+html {
+  --weave-op: 0.085;
+}
+html.weave-soft { --weave-op: 0.085; }
+html.weave-medium { --weave-op: 0.13; }
+html.weave-strong,
+html.weave-on { --weave-op: 0.19; }
+html.weave-off,
+html.off-weave { --weave-op: 0; }
+
+.tessera-bg {
+  position: absolute;
+  inset: 0;
+  /* 只在 .backdrop 的 z0 叠层里排序：压住 mesh / motif / vignette，
+     但整个 backdrop 仍在 fog(z1)、grain(z3)、正文(z2)、nav(z50) 之下 */
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: var(--weave-op, 0.085);
+  transition: opacity .7s var(--ease, cubic-bezier(.22, .61, .36, 1));
+  /* 中心略强、四周淡出；左边文字区与下缘都留白 */
+  -webkit-mask-image: radial-gradient(ellipse 76% 72% at 54% 40%, #000 0%, rgba(0, 0, 0, .94) 26%, rgba(0, 0, 0, .58) 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 76% 72% at 54% 40%, #000 0%, rgba(0, 0, 0, .94) 26%, rgba(0, 0, 0, .58) 60%, transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.tessera-bg__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+html.weave-off .tessera-bg,
+html.off-weave .tessera-bg {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .35s ease, visibility 0s .35s;
+}
+
+/* 手机：画得更少，透明度再收一点 */
+@media (max-width: 720px) {
+  .tessera-bg { opacity: calc(var(--weave-op, 0.085) * 0.86); }
+}
+
+/* 降低动态偏好：静态底纹本来就无动画，这里只去掉档位切换的淡入淡出 */
+@media (prefers-reduced-motion: reduce) {
+  .tessera-bg,
+  html.weave-off .tessera-bg,
+  html.off-weave .tessera-bg { transition: none; }
+}
+
+/* 打印 / 高对比强制配色：底纹一律不出现在纸上或系统强制色里 */
+@media print {
+  .tessera-bg { display: none !important; }
+}
+@media (forced-colors: active) {
+  .tessera-bg { display: none !important; }
+}

@@ -32,6 +32,7 @@
     'projects':   { zh: '项目',   en: 'PROJECTS', section: 'works' },
     'lab':        { zh: '项目试玩场', en: 'PROJECT LAB', section: 'works' },
     'more':       { zh: '散作',   en: 'LOOSE ENDS', section: 'works' },
+    'voice':      { zh: '范连璟的声音', en: 'VOICE', section: 'works' },
     'arcade':     { zh: '游戏厅', en: 'ARCADE',   section: 'works' },
     'writing':    { zh: '写作',   en: 'WRITINGS', section: 'writing' },
     'stories':    { zh: '故事',   en: 'STORIES',  section: 'stories' },

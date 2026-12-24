@@ -492,9 +492,9 @@ window.PROJECT_GALLERY = {
       ],
       "batch": 1,
       "related": {
-        "href": "replays.html",
-        "zh": "看 24 个文明回放",
-        "en": "24 replay worlds"
+        "href": "live/civilization.html",
+        "zh": "现场开一局",
+        "en": "Run a civilization"
       }
     },
     {
@@ -606,9 +606,9 @@ window.PROJECT_GALLERY = {
       ],
       "batch": 1,
       "related": {
-        "href": "works/dream.html",
-        "zh": "翻梦境标本册",
-        "en": "Browse dream cards"
+        "href": "live/dream.html",
+        "zh": "动手解梦",
+        "en": "Parse a dream"
       }
     },
     {
@@ -745,9 +745,9 @@ window.PROJECT_GALLERY = {
       ],
       "batch": 1,
       "related": {
-        "href": "sites/pulse-cuff/index.html",
-        "zh": "进交互示例台",
-        "en": "Try the interactive demo"
+        "href": "live/pulse.html",
+        "zh": "把一次脉试试",
+        "en": "Take a pulse"
       }
     },
     {
@@ -926,9 +926,9 @@ window.PROJECT_GALLERY = {
       ],
       "batch": 1,
       "related": {
-        "href": "works/diary.html",
-        "zh": "打开旧版日记",
-        "en": "Older local app"
+        "href": "live/diary.html",
+        "zh": "把今天写成日记",
+        "en": "Write today's diary"
       }
     },
     {

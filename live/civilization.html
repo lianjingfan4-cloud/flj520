@@ -1,0 +1,2770 @@
+<!doctype html>
+<html lang="zh-CN" data-palette="emerald" data-family="nocturne" data-style="minimal" data-mode="dark" data-night="off">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>多智能体文明模拟器 · 现场版 · 范连璟</title>
+<meta name="description" content="一百个带性格、记忆、关系与科技的智能体，在带四季、资源与灾害的网格世界里实时演化：贸易、结盟、背叛、冲突、聚落、科技树——这次不是回放，是在你的浏览器里真的跑。" />
+<meta name="color-scheme" content="dark light" />
+<script src="../js/look.js?v1m3ldg"></script>
+<link rel="stylesheet" href="../css/style.css?v1m3ldg" />
+<link rel="stylesheet" href="../css/main.css?v1m3ldg" />
+<link rel="stylesheet" href="../css/pages.css?v1m3ldg" />
+<style>
+  /* ============================================================
+     多智能体文明模拟器 · live 版
+     所有颜色一律取自站点 CSS 变量（look.js 注入）；canvas 的取色
+     也由这些变量在运行时读出、混合，不写任何固定色值。
+     ============================================================ */
+  .cv-wrap {
+    --cv-faint: color-mix(in srgb, var(--fg) 58%, transparent);
+    --cv-faint2: color-mix(in srgb, var(--fg) 42%, transparent);
+    max-width: 1280px; margin: 0 auto;
+    padding: clamp(102px, 10.5vw, 138px) clamp(16px, 3.4vw, 40px) clamp(64px, 7vw, 92px);
+  }
+  .cv-main { position: relative; z-index: 2; }
+  .cv-kicker {
+    display: flex; align-items: center; gap: 11px; flex-wrap: wrap;
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--fg-dim);
+  }
+  .cv-kicker::before { content: ""; width: 26px; height: 1px; background: var(--a1); flex: none; }
+  .cv-kicker span { color: var(--a1-t); letter-spacing: .1em; }
+
+  /* ---------------- hero ---------------- */
+  .cv-hero {
+    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(240px, .65fr);
+    gap: clamp(26px, 5vw, 70px); align-items: end;
+    padding-bottom: clamp(30px, 4.4vw, 52px); border-bottom: 1px solid var(--line);
+  }
+  .cv-hero h1 {
+    margin-top: clamp(16px, 2vw, 24px);
+    font-family: var(--font-sans); font-weight: 500;
+    font-size: clamp(29px, 4.2vw, 58px); line-height: 1.14; letter-spacing: -.03em;
+    color: var(--fg); text-wrap: balance;
+  }
+  .cv-hero h1 em {
+    display: inline-block; font-style: normal; font-family: var(--font-song); font-weight: 500;
+    letter-spacing: -.012em; color: var(--a1);
+  }
+  .cv-lede {
+    margin-top: clamp(15px, 1.9vw, 22px); max-width: 62ch;
+    font-size: clamp(13px, 1.08vw, 14.5px); line-height: 2.02; color: var(--fg-dim);
+  }
+  .cv-lede b { font-weight: 500; color: var(--fg); }
+  .cv-hero-links { display: flex; flex-wrap: wrap; gap: 9px 20px; margin-top: 19px; }
+  .cv-hero-links a {
+    font-size: 12px; color: var(--fg); padding-bottom: 3px;
+    border-bottom: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
+    transition: color .25s var(--ease), border-color .25s var(--ease);
+  }
+  .cv-hero-links a:hover { color: var(--a1); border-color: var(--a1); }
+  .cv-hero-links a span { font-family: var(--font-mono); font-size: 8.5px; color: var(--a1); margin-left: 3px; }
+
+  .cv-hero-aside { border-left: 1px solid var(--line); padding-left: clamp(18px, 2.3vw, 28px); }
+  .cv-aside-no { font-family: var(--font-mono); font-size: 8px; letter-spacing: .2em; color: var(--cv-faint2); text-transform: uppercase; }
+  .cv-quote {
+    margin-top: 13px; font-family: var(--font-song); font-weight: 400;
+    font-size: clamp(19px, 1.75vw, 24px); line-height: 1.62; color: var(--fg);
+  }
+  .cv-quote em { font-style: normal; color: var(--a1); }
+  .cv-facts {
+    display: grid; grid-template-columns: repeat(3, 1fr); margin: 20px 0 0;
+    padding: 11px 0 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .cv-facts div + div { border-left: 1px solid var(--line); padding-left: 10px; }
+  .cv-facts dt { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .12em; color: var(--cv-faint2); text-transform: uppercase; }
+  .cv-facts dd { margin: 2px 0 0; font-family: var(--font-mono); font-size: clamp(20px, 2vw, 27px); line-height: 1.15; color: var(--fg); letter-spacing: -.03em; }
+  .cv-facts dd small { font-family: var(--font-mono); font-size: 7px; letter-spacing: .02em; color: var(--cv-faint2); margin-left: 2px; }
+  .cv-aside-note { margin-top: 10px; font-family: var(--font-mono); font-size: 8px; line-height: 1.9; letter-spacing: .05em; color: var(--cv-faint2); }
+
+  /* ---------------- section heads / shared ---------------- */
+  .cv-section { margin-top: clamp(34px, 4.6vw, 58px); scroll-margin-top: 88px; }
+  .cv-sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; }
+  .cv-sec-head h2 { margin-top: 8px; font-family: var(--font-song); font-weight: 500; font-size: clamp(23px, 2.5vw, 35px); line-height: 1.36; letter-spacing: -.008em; color: var(--fg); text-wrap: balance; }
+  .cv-sec-head h2 em { font-style: normal; color: var(--a1); }
+  .cv-sec-note { font-family: var(--font-mono); font-size: 8px; line-height: 1.9; letter-spacing: .1em; color: var(--cv-faint2); text-align: right; }
+  .cv-group-label {
+    margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line);
+    font-family: var(--font-mono); font-size: 7px; letter-spacing: .18em; color: var(--cv-faint2); text-transform: uppercase;
+  }
+  .cv-label, .cv-field label {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    font-size: 10.5px; line-height: 1.5; color: var(--fg-dim); letter-spacing: .02em;
+  }
+  .cv-field output, .cv-field label output { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .02em; color: var(--a1-t); }
+  .cv-field { margin-top: 9px; }
+  .cv-field > label { margin-bottom: 5px; }
+
+  /* ---------------- deck ---------------- */
+  .cv-run-error {
+    margin-bottom: 10px; padding: 9px 12px; border-left: 2px solid var(--a1);
+    background: color-mix(in srgb, var(--a1) 8%, transparent);
+    font-size: 12px; line-height: 1.8; color: var(--fg);
+  }
+  .cv-run-error[hidden] { display: none; }
+  .cv-deck { border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--fg) 2%, transparent); overflow: hidden; }
+  .cv-deck-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px 18px; flex-wrap: wrap;
+    padding: 9px 14px; border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 36%, transparent);
+  }
+  .cv-deck-title { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+  .cv-live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cv-faint2); flex: none; transition: background-color .3s, box-shadow .3s; }
+  .cv-deck[data-run="running"] .cv-live-dot { background: var(--a1); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a1) 16%, transparent); animation: cvPulse 1.8s ease-in-out infinite; }
+  @keyframes cvPulse { 50% { opacity: .45; } }
+  .cv-live-label { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .18em; color: var(--cv-faint2); }
+  .cv-run-state { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .03em; color: var(--fg-dim); line-height: 1.6; }
+  .cv-deck[data-run="running"] .cv-run-state { color: var(--a1-t); }
+  .cv-deck[data-run="paused"] .cv-run-state { color: var(--fg); }
+  .cv-deck[data-run="error"] .cv-run-state { color: var(--a1); }
+  .cv-deck-clock { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .05em; color: var(--cv-faint); white-space: nowrap; }
+  .cv-deck-clock b { font-weight: 400; color: var(--fg); }
+  .cv-deck-clock span:nth-child(even) { color: var(--cv-faint2); }
+
+  .cv-deck-body {
+    display: grid; grid-template-columns: 246px minmax(0, 1fr) 274px;
+    grid-template-areas: "controls center side"; gap: 12px; padding: 12px;
+    align-items: start;
+  }
+  .cv-center { grid-area: center; min-width: 0; }
+  .cv-controls { grid-area: controls; min-width: 0; }
+  .cv-side { grid-area: side; min-width: 0; display: grid; gap: 10px; }
+
+  /* transport */
+  .cv-transport { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+  .cv-btn {
+    min-height: 38px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: transparent; color: var(--fg);
+    font-family: var(--font-sans); font-size: 11.5px; letter-spacing: .04em; line-height: 1.3; cursor: pointer;
+    transition: border-color .22s var(--ease), background-color .22s var(--ease), color .22s var(--ease), transform .18s var(--ease);
+  }
+  .cv-btn:hover { border-color: var(--a1); color: var(--a1-t); }
+  .cv-btn:active { transform: translateY(1px); }
+  .cv-btn-primary { background: var(--a1); border-color: var(--a1); color: var(--on-accent); font-weight: 500; min-width: 88px; letter-spacing: .06em; }
+  .cv-btn-primary:hover { background: color-mix(in srgb, var(--a1) 85%, var(--fg)); color: var(--on-accent); border-color: var(--a1); }
+  .cv-btn-primary[aria-pressed="true"] { background: transparent; color: var(--a1-t); border-color: var(--a1); }
+  .cv-btn-sub { font-family: var(--font-mono); font-size: 8px; color: var(--a1); letter-spacing: 0; }
+  .cv-speed { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+  .cv-speed-btn { min-height: 38px; padding: 0 10px; font-family: var(--font-mono); font-size: 9px; color: var(--fg-dim); cursor: pointer; background: transparent; transition: background-color .2s, color .2s; }
+  .cv-speed-btn + .cv-speed-btn { border-left: 1px solid var(--line); }
+  .cv-speed-btn:hover { color: var(--fg); }
+  .cv-speed-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--a1) 16%, transparent); color: var(--a1-t); }
+  .cv-transport-note { margin-left: auto; font-family: var(--font-mono); font-size: 7px; letter-spacing: .1em; color: var(--cv-faint2); white-space: nowrap; }
+  .cv-transport-note kbd { font-family: var(--font-mono); font-size: 7px; padding: 1px 4px; border: 1px solid var(--line); border-radius: 2px; color: var(--fg-dim); }
+
+  /* map */
+  .cv-map-wrap { position: relative; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg); }
+  #civMap { display: block; width: 100%; height: auto; touch-action: manipulation; }
+  .cv-map-hud { position: absolute; top: 7px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; }
+  .cv-map-hud span {
+    padding: 3px 6px; border: 1px solid var(--line); border-radius: 2px;
+    background: color-mix(in srgb, var(--bg) 68%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-family: var(--font-mono); font-size: 7px; letter-spacing: .1em; line-height: 1.4; color: var(--fg-dim); white-space: nowrap;
+  }
+  .cv-map-tip {
+    position: absolute; right: 8px; bottom: 7px; padding: 3px 6px; pointer-events: none;
+    border: 1px solid var(--line); border-radius: 2px;
+    background: color-mix(in srgb, var(--bg) 68%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-family: var(--font-mono); font-size: 7px; letter-spacing: .06em; color: var(--fg-dim); line-height: 1.4;
+  }
+  .cv-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; margin-top: 7px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .04em; color: var(--cv-faint); }
+  .cv-leg { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .cv-leg-gap { margin-left: 4px; }
+  .cv-leg i { display: inline-block; width: 8px; height: 8px; border-radius: 1px; flex: none; border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); }
+  .cv-leg i.cv-leg-dot { border-radius: 50%; width: 6px; height: 6px; border: 0; }
+  .cv-leg i.cv-leg-ring { border-radius: 50%; width: 8px; height: 8px; background: transparent !important; border: 1px dashed var(--fg-dim); }
+  .cv-leg i.cv-leg-risk { border-color: var(--a3); border-style: dashed; }
+  .cv-leg i.cv-leg-food { background: var(--a2); }
+  .cv-leg-dot-0 { background: var(--a1); } .cv-leg-dot-1 { background: var(--a2); } .cv-leg-dot-2 { background: var(--a3); } .cv-leg-dot-3 { background: var(--fg); }
+
+  /* stats */
+  .cv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 11px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+  .cv-stat { min-width: 0; padding: 9px 10px 8px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--fg) 1.6%, transparent); }
+  .cv-stat-label { display: flex; justify-content: space-between; gap: 6px; font-family: var(--font-mono); font-size: 6.8px; letter-spacing: .13em; color: var(--cv-faint2); text-transform: uppercase; }
+  .cv-stat-label em { font-style: normal; letter-spacing: .04em; color: var(--cv-faint2); }
+  .cv-stat strong { display: block; margin-top: 3px; font-family: var(--font-mono); font-weight: 400; font-size: clamp(16px, 1.55vw, 21px); line-height: 1.2; letter-spacing: -.03em; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .cv-stat-sub { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: 6.8px; line-height: 1.55; letter-spacing: .02em; color: var(--cv-faint); }
+
+  /* inspector */
+  .cv-panel { border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--fg) 2%, transparent); min-width: 0; }
+  .cv-controls { padding: 11px 11px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--fg) 2%, transparent); }
+  .cv-inspector { margin-top: 11px; padding: 10px 12px 11px; }
+  .cv-insp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px 12px; flex-wrap: wrap; }
+  .cv-panel-kicker { font-family: var(--font-mono); font-size: 6.8px; letter-spacing: .16em; color: var(--cv-faint2); }
+  .cv-insp-head h3 { margin-top: 2px; font-family: var(--font-mono); font-weight: 400; font-size: 10px; letter-spacing: .07em; color: var(--fg); }
+  .cv-insp-nav { display: flex; gap: 4px; align-items: center; }
+  .cv-mini {
+    min-height: 30px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 2px;
+    background: transparent; color: var(--fg-dim); font-family: var(--font-mono); font-size: 8px; letter-spacing: .03em; line-height: 1.2; cursor: pointer;
+    transition: border-color .2s, color .2s, background-color .2s;
+  }
+  .cv-mini:hover { border-color: var(--a1); color: var(--a1-t); }
+  .cv-mini-wide { letter-spacing: .04em; }
+  .cv-insp-body { margin-top: 8px; min-height: 108px; }
+  .cv-insp-empty { display: flex; align-items: flex-start; gap: 11px; padding: 4px 1px 3px; color: var(--cv-faint); }
+  .cv-insp-cross { flex: none; width: 22px; height: 22px; border: 1px dashed var(--line-strong); border-radius: 50%; position: relative; margin-top: 1px; }
+  .cv-insp-cross::before, .cv-insp-cross::after { content: ""; position: absolute; background: var(--a1); opacity: .75; }
+  .cv-insp-cross::before { left: 50%; top: -3px; bottom: -3px; width: 1px; }
+  .cv-insp-cross::after { top: 50%; left: -3px; right: -3px; height: 1px; }
+  .cv-insp-empty p { font-family: var(--font-song); font-size: 11.5px; line-height: 1.9; color: var(--cv-faint); }
+  .cv-insp-empty b { font-weight: 500; color: var(--fg-dim); }
+  .cv-insp-note { border-left: 2px solid var(--a1); padding: 5px 9px; background: color-mix(in srgb, var(--a1) 6%, transparent); font-family: var(--font-song); font-size: 11.5px; line-height: 1.85; color: var(--fg-dim); margin-bottom: 7px; }
+  .cv-insp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cv-insp-id { display: flex; align-items: baseline; gap: 7px; }
+  .cv-insp-id span { font-family: var(--font-mono); font-size: 6.5px; letter-spacing: .14em; color: var(--cv-faint2); }
+  .cv-insp-id strong { font-family: var(--font-mono); font-weight: 400; font-size: 17px; letter-spacing: -.02em; color: var(--fg); }
+  .cv-insp-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cv-chip { font-family: var(--font-mono); font-size: 6.8px; line-height: 1.4; letter-spacing: .03em; padding: 2px 6px; border: 1px solid var(--line); border-radius: 99px; color: var(--fg-dim); white-space: nowrap; }
+  .cv-chip.goal { color: var(--a1-t); border-color: color-mix(in srgb, var(--a1) 42%, transparent); }
+  .cv-insp-bars { display: grid; grid-template-columns: 1fr; gap: 5px; margin-top: 8px; }
+  .cv-meter-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 38px; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 7.5px; color: var(--cv-faint); }
+  .cv-meter-row b { font-weight: 400; text-align: right; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .cv-meter { height: 3px; background: color-mix(in srgb, var(--fg) 9%, transparent); overflow: hidden; border-radius: 2px; }
+  .cv-meter i { display: block; height: 100%; background: var(--a1); border-radius: 2px; }
+  .cv-insp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; margin: 9px 0 0; }
+  .cv-insp-grid div { min-width: 0; }
+  .cv-insp-grid dt { font-family: var(--font-mono); font-size: 6.5px; letter-spacing: .08em; color: var(--cv-faint2); }
+  .cv-insp-grid dd { margin: 1px 0 0; font-family: var(--font-mono); font-size: 8.5px; line-height: 1.5; color: var(--fg-dim); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .cv-insp-skills { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-top: 9px; }
+  .cv-insp-skills .cv-meter-row { grid-template-columns: 22px minmax(0, 1fr) 28px; }
+  .cv-insp-traits { margin-top: 8px; font-family: var(--font-mono); font-size: 7px; line-height: 1.85; letter-spacing: .02em; color: var(--cv-faint); }
+  .cv-insp-traits b { font-weight: 400; color: var(--fg-dim); }
+  .cv-insp-rel { margin-top: 7px; font-family: var(--font-mono); font-size: 7.5px; line-height: 1.8; color: var(--cv-faint); overflow-wrap: anywhere; }
+  .cv-insp-rel b { font-weight: 400; color: var(--a1-t); }
+  .cv-insp-mem { margin-top: 2px; font-family: var(--font-mono); font-size: 7.5px; line-height: 1.8; color: var(--cv-faint); overflow-wrap: anywhere; }
+
+  /* controls */
+  .cv-controls-head, .cv-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .cv-controls-head h3, .cv-panel-head h3 { font-family: var(--font-mono); font-size: 9px; font-weight: 400; letter-spacing: .1em; color: var(--fg); }
+  .cv-controls-head span, .cv-panel-head span { font-family: var(--font-mono); font-size: 7px; letter-spacing: .08em; color: var(--cv-faint2); }
+  .cv-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 8px; }
+  .cv-preset {
+    min-height: 40px; padding: 6px 7px; text-align: left; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: center; gap: 1px;
+    border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--fg-dim);
+    transition: border-color .2s var(--ease), background-color .2s var(--ease), color .2s var(--ease);
+  }
+  .cv-preset b { font-weight: 500; font-size: 11.5px; line-height: 1.3; color: inherit; }
+  .cv-preset i { font-style: normal; font-family: var(--font-mono); font-size: 6.5px; letter-spacing: .02em; line-height: 1.5; color: var(--cv-faint2); }
+  .cv-preset:hover { border-color: var(--a1); color: var(--fg); }
+  .cv-preset[aria-pressed="true"] { border-color: var(--a1); background: color-mix(in srgb, var(--a1) 10%, transparent); color: var(--a1-t); }
+  .cv-preset[aria-pressed="true"] i { color: var(--cv-faint); }
+  .cv-preset:last-child { grid-column: 1 / -1; }
+  .cv-preset-note, .cv-controls-note { margin-top: 6px; font-family: var(--font-song); font-size: 9.5px; line-height: 1.8; color: var(--cv-faint); }
+  .cv-controls-note { margin-top: 11px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .cv-seed-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; margin-top: 10px; }
+  .cv-seed-row label { font-size: 10.5px; color: var(--fg-dim); }
+  .cv-seed-input {
+    width: 100%; height: 34px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 2px;
+    background: color-mix(in srgb, var(--bg) 50%, transparent); color: var(--fg);
+    font-family: var(--font-mono); font-size: 11px; outline: none; min-width: 0;
+  }
+  .cv-seed-input:focus { border-color: var(--a1); }
+  .cv-seed-input[aria-invalid="true"] { border-color: var(--a1); }
+  .cv-field-error { margin-top: 5px; font-family: var(--font-song); font-size: 10.5px; line-height: 1.7; color: var(--a1-t); border-left: 2px solid var(--a1); padding-left: 7px; }
+  .cv-field-error[hidden] { display: none; }
+  .cv-select-wrap { position: relative; }
+  .cv-select {
+    width: 100%; height: 36px; appearance: none; -webkit-appearance: none; cursor: pointer;
+    padding: 4px 28px 4px 8px; border: 1px solid var(--line); border-radius: 2px;
+    background: color-mix(in srgb, var(--bg) 50%, transparent); color: var(--fg); font-family: var(--font-sans); font-size: 10.5px; outline: none;
+  }
+  .cv-select:focus { border-color: var(--a1); }
+  .cv-select-wrap::after { content: ""; position: absolute; right: 11px; top: 50%; width: 5px; height: 5px; border-right: 1px solid var(--fg-dim); border-bottom: 1px solid var(--fg-dim); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+  .cv-range { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; margin: 0; background: transparent; cursor: pointer; display: block; }
+  .cv-range::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 17%, transparent); }
+  .cv-range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; border-radius: 50%; background: var(--a1); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--a1); }
+  .cv-range::-moz-range-track { height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 17%, transparent); }
+  .cv-range::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--a1); border: 2px solid var(--bg); }
+  .cv-range:focus-visible { outline: 2px solid var(--a1); outline-offset: 4px; border-radius: 4px; }
+  .cv-field { margin-top: 8px; }
+  .cv-field > label { margin-bottom: 2px; }
+
+  /* side: leaderboard + events */
+  .cv-board, .cv-events { padding: 10px 11px 11px; }
+  #settlementList { margin-top: 7px; display: grid; gap: 7px; }
+  .cv-board-empty, .cv-ev-empty { font-family: var(--font-song); font-size: 10.5px; line-height: 1.9; color: var(--cv-faint); padding: 3px 0 2px; }
+  .cv-board-row { display: grid; grid-template-columns: 17px minmax(0, 1fr); gap: 5px; align-items: start; }
+  .cv-rank { font-family: var(--font-mono); font-size: 7px; color: var(--cv-faint2); padding-top: 3px; }
+  .cv-board-main { min-width: 0; }
+  .cv-board-line { display: flex; justify-content: space-between; align-items: baseline; gap: 7px; font-family: var(--font-mono); font-size: 8px; line-height: 1.4; }
+  .cv-board-name { color: var(--fg); letter-spacing: .02em; }
+  .cv-board-pop { color: var(--fg-dim); font-size: 7.5px; white-space: nowrap; }
+  .cv-board-pop b { font-weight: 400; color: var(--a1-t); }
+  .cv-board-bar { height: 2px; background: color-mix(in srgb, var(--fg) 8%, transparent); margin-top: 4px; overflow: hidden; border-radius: 2px; }
+  .cv-board-bar i { display: block; height: 100%; background: var(--a1); opacity: .8; border-radius: 2px; }
+  .cv-board-tech { font-family: var(--font-mono); font-size: 6.5px; letter-spacing: .01em; color: var(--cv-faint2); margin-top: 3px; }
+  #eventList { margin: 7px 0 0; max-height: 252px; overflow-y: auto; display: grid; gap: 0; scrollbar-width: thin; padding-right: 2px; }
+  .cv-event { display: grid; grid-template-columns: 33px 5px minmax(0, 1fr); gap: 5px; align-items: start; padding: 5px 0; border-top: 1px solid color-mix(in srgb, var(--line) 68%, transparent); font-size: 9.5px; line-height: 1.65; color: var(--fg-dim); }
+  .cv-event:first-child { border-top: 0; padding-top: 1px; }
+  .cv-ev-tick { font-family: var(--font-mono); font-size: 6.5px; letter-spacing: .02em; color: var(--cv-faint2); padding-top: 2px; white-space: nowrap; }
+  .cv-ev-dot { width: 5px; height: 5px; border-radius: 50%; margin-top: 4px; background: var(--cv-faint2); flex: none; }
+  .cv-event.tone-env .cv-ev-dot { background: var(--a2); }
+  .cv-event.tone-conflict .cv-ev-dot { background: var(--a3); }
+  .cv-event.tone-tech .cv-ev-dot { background: var(--fg); }
+  .cv-event.tone-settle .cv-ev-dot, .cv-event.tone-social .cv-ev-dot { background: var(--a1); }
+  .cv-event.tone-info .cv-ev-text { color: var(--cv-faint); }
+  .cv-ev-text { min-width: 0; overflow-wrap: anywhere; font-family: var(--font-song); }
+  .cv-event.tone-conflict .cv-ev-text { color: var(--fg); }
+  .cv-event.tone-tech .cv-ev-text { color: var(--fg); }
+
+  /* charts */
+  .cv-strip { margin-top: 26px; scroll-margin-top: 88px; }
+  .cv-strip-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 11px; }
+  .cv-strip-head h2 { margin-top: 7px; font-family: var(--font-song); font-weight: 500; font-size: clamp(21px, 2.2vw, 31px); line-height: 1.36; letter-spacing: -.008em; color: var(--fg); }
+  .cv-strip-head h2 em { font-style: normal; color: var(--a1); }
+  .cv-strip-note { font-family: var(--font-mono); font-size: 7.5px; line-height: 1.9; letter-spacing: .08em; color: var(--cv-faint2); text-align: right; }
+  .cv-chart-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .cv-chart { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 10px 8px; background: color-mix(in srgb, var(--fg) 1.8%, transparent); min-width: 0; }
+  .cv-chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .cv-chart-head h3 { font-family: var(--font-mono); font-size: 7.5px; font-weight: 400; letter-spacing: .12em; color: var(--fg-dim); text-transform: uppercase; }
+  .cv-chart-val { font-family: var(--font-mono); font-size: 17px; line-height: 1.2; letter-spacing: -.03em; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .cv-chart svg { display: block; width: 100%; height: 58px; margin-top: 5px; overflow: visible; }
+  .cv-chart-base { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .cv-chart-line { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .cv-chart-area { stroke: none; }
+  .cv-chart[data-chart="population"] .cv-chart-line { stroke: var(--a1); }
+  .cv-chart[data-chart="population"] .cv-chart-area { fill: color-mix(in srgb, var(--a1) 10%, transparent); }
+  .cv-chart[data-chart="food"] .cv-chart-line { stroke: var(--a2); }
+  .cv-chart[data-chart="food"] .cv-chart-area { fill: color-mix(in srgb, var(--a2) 8%, transparent); }
+  .cv-chart[data-chart="tech"] .cv-chart-line { stroke: var(--fg); }
+  .cv-chart[data-chart="tech"] .cv-chart-area { fill: color-mix(in srgb, var(--fg) 5%, transparent); }
+  .cv-chart[data-chart="trade"] .cv-chart-line { stroke: var(--a1-t); }
+  .cv-chart[data-chart="trade"] .cv-chart-area { fill: color-mix(in srgb, var(--a1-t) 7%, transparent); }
+  .cv-chart[data-chart="conflict"] .cv-chart-line { stroke: var(--a3); }
+  .cv-chart[data-chart="conflict"] .cv-chart-area { fill: color-mix(in srgb, var(--a3) 7%, transparent); }
+  .cv-chart-cap { margin-top: 5px; font-family: var(--font-mono); font-size: 6.6px; line-height: 1.65; letter-spacing: .01em; color: var(--cv-faint2); overflow-wrap: anywhere; }
+
+  /* method */
+  .cv-method { margin-top: clamp(42px, 5.6vw, 76px); padding-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: 88px; }
+  .cv-method h2 { margin-top: 8px; font-family: var(--font-song); font-weight: 500; font-size: clamp(23px, 2.5vw, 35px); line-height: 1.36; letter-spacing: -.008em; color: var(--fg); }
+  .cv-method h2 em { font-style: normal; color: var(--a1); }
+  .cv-method-grid { display: grid; grid-template-columns: 1.12fr 1.05fr 1fr .7fr; gap: clamp(16px, 2.5vw, 32px); margin-top: 18px; }
+  .cv-method h3 { margin-bottom: 8px; font-family: var(--font-mono); font-size: 7.5px; font-weight: 400; letter-spacing: .15em; color: var(--fg-dim); text-transform: uppercase; }
+  .cv-method p, .cv-method li { font-family: var(--font-song); font-size: 11.5px; line-height: 1.95; color: var(--fg-dim); }
+  .cv-method p + p { margin-top: 7px; }
+  .cv-method ol { display: grid; gap: 5px; counter-reset: cvm; }
+  .cv-method ol li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 5px; }
+  .cv-method ol li::before { counter-increment: cvm; content: "0" counter(cvm); font-family: var(--font-mono); font-size: 7px; color: var(--a1); padding-top: 4px; }
+  .cv-method code { font-family: var(--font-mono); font-size: 9.5px; color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, transparent); padding: 1px 3px; border-radius: 2px; }
+  .cv-method b { font-weight: 500; color: var(--fg); }
+  .cv-method-links { display: grid; gap: 0; margin-top: 4px; }
+  .cv-method-links a { display: flex; justify-content: space-between; align-items: baseline; gap: 9px; padding: 6px 0; border-bottom: 1px solid var(--line); font-family: var(--font-song); font-size: 11.5px; line-height: 1.65; color: var(--fg); transition: color .2s; }
+  .cv-method-links a::after { content: "↗"; font-family: var(--font-mono); font-size: 8px; color: var(--a1); flex: none; }
+  .cv-method-links a:hover { color: var(--a1); }
+  .cv-method-note { margin-top: 18px; padding: 10px 13px; border-left: 2px solid var(--a1); background: color-mix(in srgb, var(--a1) 4%, transparent); font-family: var(--font-song); font-size: 11.5px; line-height: 1.95; color: var(--fg-dim); }
+
+  /* ---------------- responsive ---------------- */
+  @media (max-width: 1120px) {
+    .cv-hero { grid-template-columns: 1fr; gap: 22px; align-items: start; }
+    .cv-hero-aside { border-left: 0; border-top: 1px solid var(--line); padding: 17px 0 0; }
+    .cv-facts { max-width: 360px; }
+    .cv-sec-note, .cv-strip-note { text-align: left; }
+    .cv-deck-body { grid-template-columns: 1fr; grid-template-areas: "center" "controls" "side"; }
+    .cv-side { grid-template-columns: 1fr 1fr; align-items: start; }
+    .cv-event-list, #eventList { max-height: 300px; }
+    .cv-chart-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cv-method-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 720px) {
+    .cv-hero h1 { letter-spacing: -.03em; }
+    .cv-chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cv-chart:last-child { grid-column: 1 / -1; }
+    .cv-side { grid-template-columns: 1fr; }
+    .cv-method-grid { grid-template-columns: 1fr; }
+    .cv-transport-note { display: none; }
+    .cv-map-tip { display: none; }
+  }
+  @media (max-width: 560px) {
+    .cv-wrap { padding-left: 14px; padding-right: 14px; padding-top: 90px; }
+    .cv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cv-insp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cv-deck-body { padding: 8px; gap: 9px; }
+    .cv-deck-head { padding: 8px 9px; }
+    .cv-deck-clock { width: 100%; justify-content: space-between; }
+    .cv-transport { gap: 5px; }
+    .cv-btn { padding: 7px 10px; font-size: 11px; min-height: 40px; }
+    .cv-speed-btn { min-height: 40px; padding: 0 9px; }
+    .cv-legend { gap: 5px 8px; }
+    .cv-presets { grid-template-columns: 1fr 1fr; }
+    .cv-preset { min-height: 44px; }
+    .cv-range { height: 24px; }
+    .cv-range::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -7px; }
+    .cv-mini { min-height: 36px; padding: 5px 10px; }
+    .cv-chart svg { height: 54px; }
+    .cv-hero h1 { font-size: clamp(28px, 7.7vw, 34px); }
+    .cv-insp-skills { grid-template-columns: 1fr 1fr; }
+    .cv-seed-input { height: 38px; font-size: 12px; }
+    .cv-select { height: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cv-main *, .cv-main *::before, .cv-main *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; }
+    .cv-deck[data-run="running"] .cv-live-dot { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="backdrop" aria-hidden="true">
+  <div class="mesh"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+  <div class="motif"><div class="m-grid"></div><div class="m-halftone"></div><div class="m-glow"></div></div>
+  <div class="vignette"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+<div class="scroll-progress" id="progress" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="../index.html" aria-label="回到主页">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-word">范连璟</span>
+    <sup class="brand-sup">°</sup>
+  </a>
+  <nav class="nav-links" aria-label="主导航"></nav>
+  <div class="nav-right">
+    <span class="theme-label" id="themeLabel">翡翠</span>
+    <button class="sun" id="themeBtn" type="button" aria-label="外观设置" aria-expanded="false" aria-controls="themePanel">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <g class="sun-rays" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <line x1="24" y1="3.5" x2="24" y2="9" /><line x1="24" y1="39" x2="24" y2="44.5" />
+          <line x1="3.5" y1="24" x2="9" y2="24" /><line x1="39" y1="24" x2="44.5" y2="24" />
+          <line x1="9.5" y1="9.5" x2="13.4" y2="13.4" /><line x1="34.6" y1="34.6" x2="38.5" y2="38.5" />
+          <line x1="9.5" y1="38.5" x2="13.4" y2="34.6" /><line x1="34.6" y1="13.4" x2="38.5" y2="9.5" />
+        </g>
+        <circle class="sun-core" cx="24" cy="24" r="8" stroke="currentColor" stroke-width="1.5" />
+        <circle class="sun-dot" cx="24" cy="24" r="3" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main id="main" class="cv-main">
+  <div class="cv-wrap">
+    <section class="cv-hero" aria-labelledby="cvTitle">
+      <div>
+        <p class="cv-kicker">LIVE 02 · 多智能体文明模拟器 <span>civ-sim / browser port</span></p>
+        <h1 id="cvTitle">一百个人，一块地，<br /><em>看他们自己长出一个文明。</em></h1>
+        <p class="cv-lede">
+          森林会重新长回来，粮食会烂掉，人会老、会饿、会记仇；做买卖、结盟、偷东西、打仗，也学技术。这不是按剧本回放——<b>每一个 tick 都在你的浏览器里现算</b>。种子与参数定下之后，同一局可以一步步重来；参数一换，又是另一个世界。
+        </p>
+        <div class="cv-hero-links">
+          <a href="../replays.html">旧版：24 个文明回放 <span>↗</span></a>
+          <a href="../projects.html">← 回到项目总表</a>
+          <a href="#method">先读说明 <span>↓</span></a>
+        </div>
+      </div>
+      <aside class="cv-hero-aside" aria-label="关于这场模拟">
+        <p class="cv-aside-no">Live specimen · 02</p>
+        <p class="cv-quote">没有谁在写剧本。<br />秩序只是<em>碰巧长出来</em>的。</p>
+        <dl class="cv-facts">
+          <div><dt>科技</dt><dd>12<small>项</small></dd></div>
+          <div><dt>人口上限</dt><dd>160<small>人</small></dd></div>
+          <div><dt>回放</dt><dd>0<small>预录</small></dd></div>
+        </dl>
+        <p class="cv-aside-note">JS 重写 · 固定种子可复现 · 不上传、不预测</p>
+      </aside>
+    </section>
+
+    <section class="cv-section" id="lab" aria-labelledby="labTitle">
+      <div class="cv-sec-head">
+        <div>
+          <p class="cv-kicker">01 / 观测台</p>
+          <h2 id="labTitle">先跑起来，<em>再慢慢看它怎么变。</em></h2>
+        </div>
+        <p class="cv-sec-note">每一步都真的推进<br />同种子 + 同参数 = 同一条轨迹</p>
+      </div>
+
+      <p class="cv-run-error" id="runError" role="alert" hidden></p>
+
+      <div class="cv-deck" id="deck" data-run="ready">
+        <div class="cv-deck-head">
+          <div class="cv-deck-title">
+            <span class="cv-live-dot" aria-hidden="true"></span>
+            <span class="cv-live-label">LIVE RUN</span>
+            <span class="cv-run-state" id="runStateLabel" role="status" aria-live="polite">准备就绪</span>
+          </div>
+          <div class="cv-deck-clock" aria-hidden="true">
+            <span>SEED <b id="seedEcho">1000</b></span>
+            <span>·</span>
+            <span id="clockSeason">第 1 年 · 春</span>
+            <span>·</span>
+            <span id="clockTick">T+0000</span>
+          </div>
+        </div>
+
+        <div class="cv-deck-body">
+          <div class="cv-center">
+            <div class="cv-transport" role="group" aria-label="运行控制">
+              <button id="playBtn" class="cv-btn cv-btn-primary" type="button" aria-pressed="false"><span id="playIcon" aria-hidden="true">▶</span><span id="playLabel">开始</span></button>
+              <button id="stepBtn" class="cv-btn" type="button">单步 <span class="cv-btn-sub">+1</span></button>
+              <div class="cv-speed" role="group" aria-label="播放速度">
+                <button type="button" class="cv-speed-btn" data-speed="1" aria-pressed="true">1×</button>
+                <button type="button" class="cv-speed-btn" data-speed="2" aria-pressed="false">2×</button>
+                <button type="button" class="cv-speed-btn" data-speed="4" aria-pressed="false">4×</button>
+              </div>
+              <button id="resetBtn" class="cv-btn" type="button">重置</button>
+              <span class="cv-transport-note"><kbd>SPACE</kbd> 开始 / 暂停</span>
+            </div>
+
+            <div class="cv-map-wrap" id="mapWrap">
+              <canvas id="civMap" width="1040" height="680" role="img" aria-label="文明世界地图"></canvas>
+              <div class="cv-map-hud" aria-hidden="true"><span id="mapSize">52 × 34</span><span>地貌 · 资源 · 聚落</span></div>
+              <div class="cv-map-tip" aria-hidden="true">点一个光点 · 暂停看个体</div>
+            </div>
+
+            <div class="cv-legend" aria-label="地图图例">
+              <span class="cv-leg"><i data-terrain="0"></i>水</span>
+              <span class="cv-leg"><i data-terrain="1"></i>平原</span>
+              <span class="cv-leg"><i data-terrain="2"></i>森林</span>
+              <span class="cv-leg"><i data-terrain="3"></i>丘陵</span>
+              <span class="cv-leg"><i data-terrain="4"></i>荒漠</span>
+              <span class="cv-leg"><i data-terrain="5"></i>山地</span>
+              <span class="cv-leg cv-leg-gap"><i class="cv-leg-dot cv-leg-dot-0"></i><i class="cv-leg-dot cv-leg-dot-1"></i><i class="cv-leg-dot cv-leg-dot-2"></i><i class="cv-leg-dot cv-leg-dot-3"></i>个体按信仰着色</span>
+              <span class="cv-leg"><i class="cv-leg-ring"></i>聚落</span>
+              <span class="cv-leg"><i class="cv-leg-dot cv-leg-food"></i>食物</span>
+              <span class="cv-leg"><i class="cv-leg-ring cv-leg-risk"></i>灾害</span>
+            </div>
+
+            <div class="cv-stats" id="statsRow" aria-label="实时摘要"></div>
+
+            <section class="cv-panel cv-inspector" aria-labelledby="inspectorTitle">
+              <div class="cv-insp-head">
+                <div>
+                  <p class="cv-panel-kicker">PAUSE &amp; INSPECT</p>
+                  <h3 id="inspectorTitle">个体档案</h3>
+                </div>
+                <div class="cv-insp-nav" role="group" aria-label="选择个体">
+                  <button id="inspPrev" class="cv-mini" type="button" aria-label="上一个个体">←</button>
+                  <button id="inspRandom" class="cv-mini cv-mini-wide" type="button">随机看一个</button>
+                  <button id="inspNext" class="cv-mini" type="button" aria-label="下一个个体">→</button>
+                </div>
+              </div>
+              <div id="inspectorBody" class="cv-insp-body" aria-live="polite"></div>
+            </section>
+          </div>
+
+          <aside class="cv-controls" aria-label="实验参数">
+            <div class="cv-controls-head"><h3>实验参数</h3><span>KNOBS</span></div>
+            <div class="cv-presets" role="group" aria-label="参数预设">
+              <button type="button" class="cv-preset" data-preset="balance" aria-pressed="true"><b>平衡</b><i>仓库基线</i></button>
+              <button type="button" class="cv-preset" data-preset="abundant" aria-pressed="false"><b>丰饶</b><i>资源 ×1.8</i></button>
+              <button type="button" class="cv-preset" data-preset="disaster" aria-pressed="false"><b>灾变</b><i>灾害 ×3.2</i></button>
+              <button type="button" class="cv-preset" data-preset="coop" aria-pressed="false"><b>高协作</b><i>合作 +0.15</i></button>
+              <button type="button" class="cv-preset" data-preset="warlike" aria-pressed="false"><b>尚武</b><i>攻击 +0.25</i></button>
+            </div>
+            <p class="cv-preset-note">预设的六个旋钮取自仓库 <code>configs/</code>；种子、人口与世界尺寸不随预设改变。点预设即重置并暂停。</p>
+
+            <div class="cv-seed-row">
+              <label for="seedInput">种子</label>
+              <input id="seedInput" class="cv-seed-input" type="number" inputmode="numeric" min="1" max="999999" step="1" value="1000" autocomplete="off" />
+              <button id="randSeedBtn" class="cv-mini" type="button">随机</button>
+            </div>
+            <p class="cv-field-error" id="seedError" role="alert" hidden></p>
+
+            <div class="cv-field">
+              <label for="agentsRange">初始人口 <output id="agentsOut" for="agentsRange">100</output></label>
+              <input class="cv-range" id="agentsRange" type="range" min="24" max="100" step="4" value="100" />
+            </div>
+            <div class="cv-field">
+              <label for="worldSelect">世界尺寸 <output id="worldOut" for="worldSelect">52 × 34</output></label>
+              <div class="cv-select-wrap">
+                <select id="worldSelect" class="cv-select">
+                  <option value="s">紧凑 · 40 × 26</option>
+                  <option value="m" selected>标准 · 52 × 34</option>
+                  <option value="l">开阔 · 64 × 40</option>
+                </select>
+              </div>
+            </div>
+
+            <p class="cv-group-label">环境</p>
+            <div class="cv-field">
+              <label for="resourceRange">资源丰度 <output id="resourceOut" for="resourceRange">1.0×</output></label>
+              <input class="cv-range" id="resourceRange" type="range" min="0.6" max="1.8" step="0.1" value="1.0" />
+            </div>
+            <div class="cv-field">
+              <label for="disasterRateRange">灾害频率 <output id="disasterRateOut" for="disasterRateRange">0.25 / 百步</output></label>
+              <input class="cv-range" id="disasterRateRange" type="range" min="0" max="3" step="0.05" value="0.25" />
+            </div>
+            <div class="cv-field">
+              <label for="disasterSeverityRange">灾害强度 <output id="disasterSeverityOut" for="disasterSeverityRange">0.50</output></label>
+              <input class="cv-range" id="disasterSeverityRange" type="range" min="0.05" max="1" step="0.05" value="0.5" />
+            </div>
+
+            <p class="cv-group-label">社会</p>
+            <div class="cv-field">
+              <label for="coopRange">合作倾向 <output id="coopOut" for="coopRange">+0.00</output></label>
+              <input class="cv-range" id="coopRange" type="range" min="-0.25" max="0.30" step="0.05" value="0" />
+            </div>
+            <div class="cv-field">
+              <label for="aggrRange">攻击倾向 <output id="aggrOut" for="aggrRange">+0.00</output></label>
+              <input class="cv-range" id="aggrRange" type="range" min="-0.20" max="0.25" step="0.05" value="0" />
+            </div>
+            <div class="cv-field">
+              <label for="tradeRange">贸易倾向 <output id="tradeOut" for="tradeRange">0.55</output></label>
+              <input class="cv-range" id="tradeRange" type="range" min="0.20" max="0.95" step="0.05" value="0.55" />
+            </div>
+            <div class="cv-field">
+              <label for="techRange">科技速度 <output id="techOut" for="techRange">1.0×</output></label>
+              <input class="cv-range" id="techRange" type="range" min="0.4" max="2.5" step="0.1" value="1.0" />
+            </div>
+            <p class="cv-controls-note">改动任一参数或种子，都会重置并暂停。人口硬上限 160；浏览器版一年 160 步；本页不向任何服务器发送数据。</p>
+          </aside>
+
+          <aside class="cv-side">
+            <section class="cv-panel cv-board" aria-labelledby="boardTitle">
+              <div class="cv-panel-head"><h3 id="boardTitle">聚落观测榜</h3><span id="settlementCount">0 个</span></div>
+              <div id="settlementList"></div>
+            </section>
+            <section class="cv-panel cv-events" aria-labelledby="eventsTitle">
+              <div class="cv-panel-head"><h3 id="eventsTitle">事件流</h3><span id="eventCount">0 条</span></div>
+              <ol class="cv-event-list" id="eventList"></ol>
+            </section>
+          </aside>
+        </div>
+      </div>
+
+      <div class="cv-strip" id="charts" aria-labelledby="chartsTitle">
+        <div class="cv-strip-head">
+          <div>
+            <p class="cv-kicker">02 / 观测曲线</p>
+            <h2 id="chartsTitle">五条线，<em>看一个文明怎么呼吸。</em></h2>
+          </div>
+          <p class="cv-strip-note">每 5 步采样 · 最近 180 个采样点<br />贸易与冲突画的是窗口增量</p>
+        </div>
+        <div class="cv-chart-grid" id="chartGrid">
+          <article class="cv-chart" data-chart="population">
+            <div class="cv-chart-head"><h3>人口 / POP</h3><span class="cv-chart-val" data-val>—</span></div>
+            <svg viewBox="0 0 200 56" preserveAspectRatio="none" role="img" aria-label="人口趋势"><path class="cv-chart-base" d="M0 50 H200" /><path class="cv-chart-area" d="" /><path class="cv-chart-line" d="" /></svg>
+            <p class="cv-chart-cap" data-cap>峰值 —</p>
+          </article>
+          <article class="cv-chart" data-chart="food">
+            <div class="cv-chart-head"><h3>人均存粮 / FOOD</h3><span class="cv-chart-val" data-val>—</span></div>
+            <svg viewBox="0 0 200 56" preserveAspectRatio="none" role="img" aria-label="人均存粮趋势"><path class="cv-chart-base" d="M0 50 H200" /><path class="cv-chart-area" d="" /><path class="cv-chart-line" d="" /></svg>
+            <p class="cv-chart-cap" data-cap>全人口平均</p>
+          </article>
+          <article class="cv-chart" data-chart="tech">
+            <div class="cv-chart-head"><h3>平均科技 / TECH</h3><span class="cv-chart-val" data-val>—</span></div>
+            <svg viewBox="0 0 200 56" preserveAspectRatio="none" role="img" aria-label="平均科技趋势"><path class="cv-chart-base" d="M0 50 H200" /><path class="cv-chart-area" d="" /><path class="cv-chart-line" d="" /></svg>
+            <p class="cv-chart-cap" data-cap>最高 —</p>
+          </article>
+          <article class="cv-chart" data-chart="trade">
+            <div class="cv-chart-head"><h3>贸易 / TRADE</h3><span class="cv-chart-val" data-val>—</span></div>
+            <svg viewBox="0 0 200 56" preserveAspectRatio="none" role="img" aria-label="贸易趋势"><path class="cv-chart-base" d="M0 50 H200" /><path class="cv-chart-area" d="" /><path class="cv-chart-line" d="" /></svg>
+            <p class="cv-chart-cap" data-cap>每 5 步 · 累计 —</p>
+          </article>
+          <article class="cv-chart" data-chart="conflict">
+            <div class="cv-chart-head"><h3>冲突 / CONFLICT</h3><span class="cv-chart-val" data-val>—</span></div>
+            <svg viewBox="0 0 200 56" preserveAspectRatio="none" role="img" aria-label="冲突趋势"><path class="cv-chart-base" d="M0 50 H200" /><path class="cv-chart-area" d="" /><path class="cv-chart-line" d="" /></svg>
+            <p class="cv-chart-cap" data-cap>每 5 步 · 累计 —</p>
+          </article>
+        </div>
+      </div>
+
+      <section class="cv-method" id="method" aria-labelledby="methodTitle">
+        <p class="cv-kicker">03 / 模型、边界与来处</p>
+        <h2 id="methodTitle">一个真的会跑的世界，<em>和它的边界。</em></h2>
+        <div class="cv-method-grid">
+          <div>
+            <h3>这个浏览器里跑的是什么</h3>
+            <ol>
+              <li>每 tick：季节与资源再生 → 灾害 → 个体（择目标、移动、采集、消耗、研究、繁衍）→ 局部社交（交易、赠予、偷窃、背叛、袭击、结盟、文化扩散）→ 每 25 步聚类成聚落并合并／剪枝 → 每 5 步记录指标。</li>
+              <li>每个个体有：位置、健康、年龄、存粮与物资、合作／攻击／好奇／冒险四项性格、四类技能、科技等级与研究点、已掌握科技、关系字典、记忆计数、信仰与聚落。</li>
+              <li>世界有六种地形、四季、五类灾害、食物与物资两层可再生资源、12 项科技；种子决定全部随机性。</li>
+            </ol>
+          </div>
+          <div>
+            <h3>为了在 300 步内看得见，改了什么刻度</h3>
+            <p><b>这些不是仓库原值，是浏览器向的调参：</b>季节 40 步（一年 160 步）；默认世界 52×34；初始 24–100 人、硬上限 160；初育 24 步、生育阈值 32、冷却 30 步、每步概率 0.02×(0.4+冒险)；研究积累 ×6；寿命上限 480；聚落合并距离 5，同格邻居也参与社交与聚类，聚落最多 12 个。</p>
+            <p>仓库原版是 64×64、100+ 个体、5000 步、24 组扫描与报告。这里把时间尺度和繁衍节奏压短，保留机制，方便你在几分钟内看到涨落。</p>
+          </div>
+          <div>
+            <h3>边界与差异，说在前面</h3>
+            <p>这是对 <code>civ-sim</code> 核心环的 <b>JS 重写</b>，不是 Python 引擎的逐位复刻：随机流用 <code>mulberry32</code>，地形与行为序列不会与 numpy 版对齐，个别规则（同格社交、聚落上限）也做了调整。同一个种子 + 同一组参数在本页内逐 tick 可复现。</p>
+            <p>没搬到浏览器里的：完整 CLI、批量扫描、PNG／网络图、Markdown 报告、自包含回放与 5000 步参数研究。这个页面是演示与观察窗，不是预测工具。</p>
+          </div>
+          <div>
+            <h3>去看原来的</h3>
+            <div class="cv-method-links">
+              <a href="../replays.html">旧版：24 个文明回放</a>
+              <a href="https://github.com/lianjingfan4-cloud/simulation-lab/tree/main/civ-sim" target="_blank" rel="noopener">civ-sim 源码与报告</a>
+              <a href="../projects.html">项目总表 · 57 个项目</a>
+            </div>
+          </div>
+        </div>
+        <p class="cv-method-note">“模型不预测任何真实文明。它只是一面很小的镜子：资源、信任与暴力如何彼此塑造。”<br />预设「平衡 / 丰饶 / 灾变 / 高协作 / 尚武」取仓库 configs 的六个社会／环境旋钮；种子与规模独立设置，方便用同一世界比较不同制度。</p>
+      </section>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <span>© 2026 范连璟 · 多智能体文明模拟器（浏览器本地版）</span>
+    <span class="f-c">
+      <a class="door-link" href="../projects.html">项目总表</a>
+      <a href="../replays.html">旧版回放</a>
+      <a href="../index.html">← 回到主页</a>
+    </span>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../js/panel.js?v1m3ldg"></script>
+<script src="../js/nav.js?v1m3ldg"></script>
+<script src="../js/i18n.js?v1m3ldg"></script>
+<script>
+(function () {
+'use strict';
+
+// Browser-bound JS port of simulation-lab/civ-sim (core loop), used for tuning first.
+// This file is dev-only (kept under _audit). The final page inlines the tuned engine.
+
+const TERRAIN = { WATER: 0, PLAIN: 1, FOREST: 2, HILLS: 3, DESERT: 4, MOUNTAIN: 5 };
+const TERRAIN_NAMES = ['water', 'plain', 'forest', 'hills', 'desert', 'mountain'];
+const FOOD_CAPACITY = [0, 12, 16, 6, 2, 0];
+const MATERIAL_CAPACITY = [0, 4, 8, 12, 3, 6];
+const REGROWTH_MULT = [0, 1, 1.3, 0.7, 0.35, 0.15];
+const ROUGH = [false, false, false, true, true, true];
+const SEASON_FOOD = [1.25, 1.05, 0.75, 0.3];
+const SEASON_MAT = [0.9, 1.15, 1.0, 0.55];
+const SEASON_CONS = [0.9, 1.0, 1.05, 1.3];
+const SEASONS = ['春', '夏', '秋', '冬'];
+
+const TECH_TREE = [
+  { key: 'fire', name: '火', cost: 30, prereqs: [], effects: { health: 8 }, blurb: '取暖与熟食，降低死亡率' },
+  { key: 'agriculture', name: '农业', cost: 70, prereqs: ['fire'], effects: { farming: 0.28 }, blurb: '定居与余粮' },
+  { key: 'pottery', name: '陶器', cost: 90, prereqs: ['fire'], effects: { crafting: 0.22 }, blurb: '储存与容器' },
+  { key: 'masonry', name: '砖石', cost: 130, prereqs: ['pottery'], effects: { crafting: 0.1 }, blurb: '可越山岭' },
+  { key: 'writing', name: '文字', cost: 170, prereqs: ['pottery'], effects: { trading: 0.16 }, blurb: '记录与契约' },
+  { key: 'metallurgy', name: '冶金', cost: 220, prereqs: ['masonry'], effects: { combat: 0.3 }, blurb: '更强的武器' },
+  { key: 'trade_routes', name: '商路', cost: 260, prereqs: ['writing'], effects: { trading: 0.3 }, blurb: '远程贸易网络' },
+  { key: 'irrigation', name: '灌溉', cost: 300, prereqs: ['agriculture'], effects: { farming: 0.3 }, blurb: '大幅提高产出' },
+  { key: 'medicine', name: '医学', cost: 340, prereqs: ['agriculture', 'writing'], effects: { health: 22 }, blurb: '瘟疫抵抗力' },
+  { key: 'seafaring', name: '航海', cost: 400, prereqs: ['masonry', 'trade_routes'], effects: { trading: 0.1 }, blurb: '可渡水域' },
+  { key: 'philosophy', name: '哲学', cost: 460, prereqs: ['writing'], effects: { cooperation: 0.14 }, blurb: '合作规范' },
+  { key: 'engineering', name: '工程', cost: 540, prereqs: ['metallurgy', 'masonry'], effects: { crafting: 0.32 }, blurb: '大型营造' },
+];
+
+const BASE = {
+  seed: 1000,
+  nAgents: 100,
+  width: 52,
+  height: 34,
+  maxAgents: 160,
+  seasonLength: 40,
+  resourceAbundance: 1.0,
+  regrowthRate: 0.035,
+  disasterRate: 0.0025,
+  disasterSeverity: 0.5,
+  foodSpoilage: 0.03,
+  cooperationBias: 0.0,
+  aggressionBias: 0.0,
+  tradePropensity: 0.55,
+  allianceThreshold: 0.55,
+  betrayalPropensity: 0.15,
+  techRate: 1.0,
+  socialLearning: 0.06,
+  mutationRate: 0.03,
+  foodConsumption: 1.0,
+  reproductionThreshold: 32.0,
+  birthCooldown: 30,
+  interactionRadius: 2,
+  minPopulation: 8,
+  immigrationSize: 6,
+  recordEvery: 5,
+  // browser-tuning knobs (documented in the page):
+  researchScale: 6.0,
+  birthAge: 24,
+  birthChance: 0.02,
+  maxAge: 480,
+  // optional fixed caps so runs are stable over long horizons
+  maxHistory: 400,
+};
+
+function hashSeed(seed) {
+  let h = 2166136261 >>> 0;
+  const s = String(seed);
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  h ^= h >>> 15;
+  h = Math.imul(h, 2246822519);
+  h ^= h >>> 13;
+  h = Math.imul(h, 3266489917);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+function mulberry32(seed) {
+  let a = hashSeed(seed) >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const clip01 = (v) => Math.max(0.02, Math.min(0.98, v));
+const r1 = (v) => Math.round(v * 10) / 10;
+const r2 = (v) => Math.round(v * 100) / 100;
+const r3 = (v) => Math.round(v * 1000) / 1000;
+
+function makeRngFns(seed) {
+  const random = mulberry32(seed);
+  const normal = () => {
+    let u = 0, v = 0;
+    while (u === 0) u = random();
+    while (v === 0) v = random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  };
+  return {
+    random,
+    uniform: (a, b) => a + (b - a) * random(),
+    int: (a, b) => Math.floor(a + (b - a + 1) * random()),
+    normal,
+    pick: (arr) => arr[Math.floor(random() * arr.length)],
+  };
+}
+
+class Field {
+  constructor(w, h, rng, abundance) {
+    this.w = w; this.h = h; this.rng = rng; this.abundance = abundance;
+    this.terrain = this._terrain();
+    const n = w * h;
+    this.foodCap = new Float64Array(n);
+    this.matCap = new Float64Array(n);
+    this.food = new Float64Array(n);
+    this.materials = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const t = this.terrain[i];
+      this.foodCap[i] = FOOD_CAPACITY[t] * abundance;
+      this.matCap[i] = MATERIAL_CAPACITY[t] * abundance;
+      this.food[i] = this.foodCap[i] * 0.7;
+      this.materials[i] = this.matCap[i] * 0.7;
+    }
+  }
+  _noise(scale) {
+    const { w, h, rng } = this;
+    const sw = Math.max(2, Math.floor(w / scale));
+    const sh = Math.max(2, Math.floor(h / scale));
+    let small = new Float64Array(sw * sh);
+    for (let i = 0; i < small.length; i++) small[i] = rng.random();
+    let next = new Float64Array(sw * sh);
+    for (let it = 0; it < 3; it++) {
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          const i = y * sw + x;
+          const up = ((y - 1 + sh) % sh) * sw + x;
+          const dn = ((y + 1) % sh) * sw + x;
+          const lf = y * sw + ((x - 1 + sw) % sw);
+          const rt = y * sw + ((x + 1) % sw);
+          next[i] = (small[i] + small[up] + small[dn] + small[lf] + small[rt]) / 5;
+        }
+      }
+      const tmp = small; small = next; next = tmp;
+    }
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < small.length; i++) { lo = Math.min(lo, small[i]); hi = Math.max(hi, small[i]); }
+    const grid = new Float64Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const sy = Math.min(sh - 1, Math.floor((y * sh) / h));
+      for (let x = 0; x < w; x++) {
+        const sx = Math.min(sw - 1, Math.floor((x * sw) / w));
+        grid[y * w + x] = (small[sy * sw + sx] - lo) / (hi - lo + 1e-9);
+      }
+    }
+    return grid;
+  }
+  _terrain() {
+    const { w, h } = this;
+    const elevation = this._noise(8);
+    const moisture = this._noise(11);
+    const terrain = new Uint8Array(w * h);
+    let land = 0;
+    for (let i = 0; i < terrain.length; i++) {
+      let t = TERRAIN.PLAIN;
+      if (elevation[i] > 0.72) t = TERRAIN.MOUNTAIN;
+      else if (elevation[i] > 0.58) t = TERRAIN.HILLS;
+      else if (elevation[i] <= 0.34 && moisture[i] > 0.55) t = TERRAIN.FOREST;
+      else if (moisture[i] < 0.3 && elevation[i] <= 0.58) t = TERRAIN.DESERT;
+      if (elevation[i] < 0.12) t = TERRAIN.WATER;
+      terrain[i] = t;
+      if (t !== TERRAIN.WATER) land++;
+    }
+    if (land < (w * h) / 3) {
+      for (let i = 0; i < terrain.length; i++) if (terrain[i] === TERRAIN.WATER) terrain[i] = TERRAIN.PLAIN;
+    }
+    return terrain;
+  }
+  idx(x, y) { return y * this.w + x; }
+  regrow(season, rate) {
+    const gf = SEASON_FOOD[season], gm = SEASON_MAT[season];
+    for (let i = 0; i < this.food.length; i++) {
+      const mult = REGROWTH_MULT[this.terrain[i]];
+      if (!mult) continue;
+      let f = this.food[i] + rate * gf * mult * (this.foodCap[i] - this.food[i]);
+      if (f > this.foodCap[i]) f = this.foodCap[i];
+      this.food[i] = f;
+      let m = this.materials[i] + rate * gm * mult * (this.matCap[i] - this.materials[i]);
+      if (m > this.matCap[i]) m = this.matCap[i];
+      this.materials[i] = m;
+    }
+  }
+  harvest(x, y, wantFood, wantMat) {
+    const i = y * this.w + x;
+    const gf = Math.min(wantFood, this.food[i]);
+    const gm = Math.min(wantMat, this.materials[i]);
+    this.food[i] -= gf;
+    this.materials[i] -= gm;
+    return [gf, gm];
+  }
+  applyDisaster(tick, kind, cx, cy, radius, severity) {
+    if (kind === 'plague') return { tick, kind, cx, cy, radius, severity, foodLost: 0, matLost: 0 };
+    let foodLost = 0, matLost = 0;
+    const r2 = radius * radius;
+    for (let y = 0; y < this.h; y++) {
+      for (let x = 0; x < this.w; x++) {
+        const d2 = (x - cx) ** 2 + (y - cy) ** 2;
+        if (d2 > r2) continue;
+        const falloff = clamp(1 - Math.sqrt(d2) / Math.max(radius, 1e-6), 0, 1) * severity;
+        const i = y * this.w + x;
+        const fl = this.food[i] * falloff;
+        const ml = this.materials[i] * falloff;
+        foodLost += fl; matLost += ml;
+        this.food[i] *= 1 - falloff;
+        this.materials[i] *= 1 - falloff;
+      }
+    }
+    return { tick, kind, cx, cy, radius, severity, foodLost, matLost };
+  }
+}
+
+const GOALS = ['survive', 'accumulate', 'explore', 'trade', 'raid', 'expand'];
+const GOAL_NAMES = { survive: '求生', accumulate: '积累', explore: '探索', trade: '贸易', raid: '劫掠', expand: '扩张' };
+
+function makeAgent(id, x, y, rng, cfg, tick) {
+  const t = {
+    cooperation: clip01(0.5 + rng.normal() * 0.18 + cfg.cooperationBias),
+    aggression: clip01(0.35 + rng.normal() * 0.18 + cfg.aggressionBias),
+    curiosity: clip01(0.5 + rng.normal() * 0.2),
+    risk: clip01(0.5 + rng.normal() * 0.2),
+    farming: clip01(0.2 + Math.abs(rng.normal() * 0.15)),
+    crafting: clip01(0.2 + Math.abs(rng.normal() * 0.15)),
+    combat: clip01(0.2 + Math.abs(rng.normal() * 0.15)),
+    trading: clip01(0.2 + Math.abs(rng.normal() * 0.15)),
+  };
+  return {
+    id, x, y, bornTick: tick, alive: true, health: 100, age: 0,
+    food: rng.uniform(15, 30), materials: rng.uniform(2, 8),
+    ...t,
+    techLevel: 0, research: 0, knownTechs: new Set(),
+    goal: 'survive', settlementId: -1,
+    culture: [clamp(rng.normal() * 0.18 + 0.5, 0, 1), clamp(rng.normal() * 0.18 + 0.5, 0, 1), clamp(rng.normal() * 0.18 + 0.5, 0, 1)],
+    religion: rng.int(0, 3),
+    relations: new Map(),
+    memory: [], counts: {},
+    parentId: -1, lastBirthTick: -10000,
+  };
+}
+
+function remember(a, kind, otherId, value) {
+  a.memory.push({ tick: 0, kind, otherId, value });
+  if (a.memory.length > 20) a.memory.shift();
+  a.counts[kind] = (a.counts[kind] || 0) + 1;
+}
+function getRel(a, id) { return a.relations.get(id) || 0; }
+function adjustRel(a, id, delta) {
+  const v = clamp(getRel(a, id) + delta, -1, 1);
+  a.relations.set(id, v);
+  return v;
+}
+function decayRelations(a, rate = 0.004) {
+  if (!a.relations.size) return;
+  const drop = [];
+  for (const [k, v] of a.relations) {
+    const nv = v * (1 - rate);
+    if (Math.abs(nv) < 0.01) drop.push(k); else a.relations.set(k, nv);
+  }
+  for (const k of drop) a.relations.delete(k);
+}
+function chooseGoal(a) {
+  if (a.health < 45 || a.food < 8) a.goal = 'survive';
+  else if (a.aggression > 0.62 && a.combat > 0.45 && a.food > 20) a.goal = 'raid';
+  else if (a.cooperation > 0.55 && a.trading > 0.4) a.goal = 'trade';
+  else if (a.curiosity > 0.6) a.goal = 'explore';
+  else if (a.materials > 25 && a.crafting > 0.4) a.goal = 'expand';
+  else a.goal = 'accumulate';
+  return a.goal;
+}
+
+class Settlement {
+  constructor(id, cx, cy, tick, members, culture, religion) {
+    this.id = id; this.name = 'S' + String(id).padStart(3, '0');
+    this.cx = cx; this.cy = cy; this.foundedTick = tick;
+    this.members = new Set(members); this.culture = culture; this.religion = religion;
+    this.alive = true;
+  }
+  get population() { return this.members.size; }
+}
+
+class Simulation {
+  constructor(rawCfg = {}) {
+    this.cfg = { ...BASE, ...rawCfg };
+    const cfg = this.cfg;
+    // cap agents relative to initial size (or explicit)
+    if (rawCfg.maxAgents == null) cfg.maxAgents = Math.max(80, Math.round(cfg.nAgents * 1.6));
+    this.rng = makeRngFns(cfg.seed);
+    this.width = cfg.width; this.height = cfg.height;
+    this.field = new Field(cfg.width, cfg.height, this.rng, cfg.resourceAbundance);
+    this.tick = 0;
+    this.agents = [];
+    this.byId = [null];
+    this.settlements = [];
+    this.nextSettlementId = 0;
+    this.hash = new Map();
+    this.events = [];
+    this.log = [];
+    this.cum = {
+      births: 0, deaths: 0, starvation: 0, oldAge: 0, trades: 0, tradeVolume: 0,
+      alliances: 0, betrayals: 0, attacks: 0, kills: 0, gifts: 0, disasters: 0, plagueDeaths: 0, steals: 0,
+    };
+    this.win = { trades: 0, attacks: 0, births: 0, deaths: 0, disasters: 0 };
+    this.history = [];
+    this._lastRecord = null;
+    this._settlementTimer = 0;
+    this._firstSettlementTick = null;
+    this._lastWars = 0;
+    this._warPairs = new Set();
+    this._milestones = {};
+    this._loopGuard = 0;
+    this._spawnInitial(cfg.nAgents);
+    this._record();
+    this.log.push({ tick: 0, kind: 'info', text: '世界初始化完成 · ' + cfg.nAgents + ' 个个体，地形种子 ' + cfg.seed });
+  }
+
+  // ---------- environment helpers ----------
+  idx(x, y) { return y * this.width + x; }
+  inBounds(x, y) { return x >= 0 && y >= 0 && x < this.width && y < this.height; }
+  terrainAt(x, y) { return this.inBounds(x, y) ? this.field.terrain[this.idx(x, y)] : -1; }
+  passable(x, y, tech) {
+    if (!this.inBounds(x, y)) return false;
+    const t = this.field.terrain[this.idx(x, y)];
+    if (t === TERRAIN.WATER) return tech >= 4;
+    if (t === TERRAIN.MOUNTAIN) return tech >= 2;
+    return true;
+  }
+  moveCost(x, y) { return this.inBounds(x, y) && ROUGH[this.field.terrain[this.idx(x, y)]] ? 1.6 : 1.0; }
+  resourceScore(x, y) {
+    if (!this.inBounds(x, y)) return -1;
+    const i = this.idx(x, y);
+    return this.field.food[i] + 0.35 * this.field.materials[i];
+  }
+  seasonIndex() { return Math.floor(this.tick / Math.max(1, this.cfg.seasonLength)) % 4; }
+  year() { return Math.floor(this.tick / Math.max(1, this.cfg.seasonLength * 4)); }
+  season() { return SEASONS[this.seasonIndex()]; }
+
+  // ---------- spatial index ----------
+  rebuildHash(agents) {
+    const h = new Map();
+    for (const a of agents) {
+      if (!a.alive) continue;
+      const k = a.y * this.width + a.x;
+      let b = h.get(k);
+      if (!b) { b = []; h.set(k, b); }
+      b.push(a.id);
+    }
+    this.hash = h;
+    return h;
+  }
+  neighbors(x, y, radius, includeCenter = false) {
+    const out = [];
+    for (let dy = -radius; dy <= radius; dy++) {
+      const ny = y + dy;
+      if (ny < 0 || ny >= this.height) continue;
+      for (let dx = -radius; dx <= radius; dx++) {
+        if (!includeCenter && dx === 0 && dy === 0) continue;
+        const nx = x + dx;
+        if (nx < 0 || nx >= this.width) continue;
+        const b = this.hash.get(ny * this.width + nx);
+        if (b) for (let i = 0; i < b.length; i++) out.push(b[i]);
+      }
+    }
+    return out;
+  }
+  cellAgents(x, y) { return this.hash.get(y * this.width + x) || []; }
+
+  // ---------- agents ----------
+  addAgent(a) {
+    this.agents.push(a);
+    this.byId[a.id] = a;
+    return a;
+  }
+  newId() { return this.agents.length + 1; }
+  living() { return this.agents.filter((a) => a.alive); }
+  livingCount() { let n = 0; for (const a of this.agents) if (a.alive) n++; return n; }
+
+  _spawnInitial(count) {
+    let placed = 0, guard = 0;
+    while (placed < count && guard < count * 200) {
+      guard++;
+      const x = this.rng.int(0, this.width - 1);
+      const y = this.rng.int(0, this.height - 1);
+      if (!this.passable(x, y, 0)) continue;
+      const a = makeAgent(this.newId(), x, y, this.rng, this.cfg, 0);
+      this.addAgent(a);
+      placed++;
+    }
+    if (placed < count) {
+      // paranoid fallback: fill on plain cells deterministically
+      for (let y = 0; y < this.height && placed < count; y++) {
+        for (let x = 0; x < this.width && placed < count; x++) {
+          if (!this.passable(x, y, 0)) continue;
+          this.addAgent(makeAgent(this.newId(), x, y, this.rng, this.cfg, 0));
+          placed++;
+        }
+      }
+    }
+  }
+
+  _reproduce(parent) {
+    if (this.livingCount() >= this.cfg.maxAgents) return null;
+    const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, -1]];
+    for (const [dx, dy] of dirs) {
+      const nx = parent.x + dx, ny = parent.y + dy;
+      if (!this.passable(nx, ny, parent.techLevel) || this.cellAgents(nx, ny).length) continue;
+      const c = this.cfg;
+      const mut = (v) => clip01(v + this.rng.normal() * c.mutationRate);
+      const child = {
+        id: this.newId(), x: nx, y: ny, bornTick: this.tick, alive: true, health: 80, age: 0,
+        food: parent.food * 0.35, materials: parent.materials * 0.2,
+        cooperation: mut(parent.cooperation), aggression: mut(parent.aggression),
+        curiosity: mut(parent.curiosity), risk: mut(parent.risk),
+        farming: mut(parent.farming), crafting: mut(parent.crafting),
+        combat: mut(parent.combat), trading: mut(parent.trading),
+        techLevel: parent.techLevel * 0.88, research: 0,
+        knownTechs: new Set(), goal: 'survive', settlementId: parent.settlementId,
+        culture: parent.culture.map((v) => clamp(v + this.rng.normal() * c.mutationRate, 0, 1)),
+        religion: parent.religion, relations: new Map(), memory: [], counts: {},
+        parentId: parent.id, lastBirthTick: -10000,
+      };
+      // Repo child inherits no known techs but gets tech_level*0.88 (movement/power).
+      // Give it the known tech keys below its level so unlocks stay coherent.
+      for (const t of TECH_TREE) if (parent.knownTechs.has(t.key)) child.knownTechs.add(t.key);
+      this.addAgent(child);
+      parent.food *= 0.6; parent.materials *= 0.85;
+      parent.lastBirthTick = this.tick;
+      return child;
+    }
+    return null;
+  }
+
+  _die(a, cause) {
+    if (!a.alive) return;
+    a.alive = false;
+    a.relations.clear();
+    this.cum.deaths++;
+    this.win.deaths++;
+    if (cause === 'starve') this.cum.starvation++;
+    else if (cause === 'old_age') this.cum.oldAge++;
+    else if (cause === 'plague') this.cum.plagueDeaths++;
+    if (a.settlementId >= 0) {
+      const s = this.settlements.find((x) => x.id === a.settlementId);
+      if (s) s.members.delete(a.id);
+    }
+  }
+
+  // ---------- production / consumption / trade ----------
+  _produce(a) {
+    const i = this.idx(a.x, a.y);
+    const yieldMult = 1 + 0.9 * a.farming + 0.06 * a.techLevel;
+    const wantF = 1.8 * yieldMult;
+    const wantM = 0.9 * (1 + 0.8 * a.crafting);
+    const field = this.field;
+    const gf = Math.min(wantF, field.food[i]);
+    const gm = Math.min(wantM, field.materials[i]);
+    field.food[i] -= gf; field.materials[i] -= gm;
+    a.food += gf; a.materials += gm;
+    a.farming = Math.min(0.99, a.farming + 0.0006 * (1 - a.farming));
+    a.crafting = Math.min(0.99, a.crafting + 0.0004 * (1 - a.crafting));
+  }
+  _spoil(a) {
+    const c = this.cfg;
+    if (c.foodSpoilage <= 0) return 0;
+    const surplus = Math.max(0, a.food - 5);
+    const lost = surplus * c.foodSpoilage;
+    a.food -= lost;
+    return lost;
+  }
+  _consume(a, season) {
+    let need = this.cfg.foodConsumption * SEASON_CONS[season];
+    need *= 1.15 + 0.1 * a.age / 100;
+    if (this.moveCost(a.x, a.y) > 1) need *= 1.15;
+    if (a.food >= need) {
+      a.food -= need;
+      a.health = Math.min(100, a.health + 0.35);
+      return 0;
+    }
+    const shortfall = need - a.food;
+    a.food = 0;
+    a.health -= 1.1 + 1.5 * Math.min(1, shortfall / Math.max(need, 1e-6));
+    return shortfall;
+  }
+  _trade(a, b) {
+    const c = this.cfg;
+    if (this.rng.random() > c.tradePropensity) return null;
+    let seller, buyer;
+    if (a.food > b.food && b.materials > a.materials) { seller = a; buyer = b; }
+    else if (b.food > a.food && a.materials > b.materials) { seller = b; buyer = a; }
+    else return null;
+    const foodSurplus = seller.food - 18;
+    const matSurplus = buyer.materials - 3;
+    if (foodSurplus <= 0.5 || matSurplus <= 0.5) return null;
+    let bestPrice = 1.35 * (1 + 0.25 * seller.trading - 0.25 * buyer.trading);
+    bestPrice = clamp(bestPrice, 0.6, 2.5);
+    const foodMoved = Math.min(foodSurplus * 0.35, matSurplus / bestPrice);
+    if (foodMoved <= 0.05) return null;
+    const matMoved = foodMoved * bestPrice;
+    seller.food -= foodMoved;
+    buyer.food += foodMoved * 0.92;
+    buyer.materials -= matMoved;
+    seller.materials += matMoved * 0.92;
+    seller.trading = Math.min(0.99, seller.trading + 0.0016 * (1 - seller.trading));
+    buyer.trading = Math.min(0.99, buyer.trading + 0.0012 * (1 - buyer.trading));
+    remember(seller, 'trade', buyer.id, foodMoved);
+    remember(buyer, 'trade', seller.id, foodMoved);
+    return { foodMoved, matMoved, volume: foodMoved + matMoved };
+  }
+  _steal(thief, victim) {
+    const takeFood = victim.food * this.rng.uniform(0.15, 0.4);
+    const takeMat = victim.materials * this.rng.uniform(0.1, 0.3);
+    victim.food -= takeFood; victim.materials -= takeMat;
+    thief.food += takeFood * 0.95; thief.materials += takeMat * 0.95;
+    remember(thief, 'steal', victim.id, takeFood + takeMat);
+    remember(victim, 'stolen_from', thief.id, takeFood + takeMat);
+    return takeFood + takeMat;
+  }
+  _attack(a, b) {
+    const pa = 1 + 2.4 * a.combat + 0.2 * a.techLevel + 0.012 * Math.max(0, a.health) + 0.6 * a.risk;
+    const pd = 1 + 2.4 * b.combat + 0.2 * b.techLevel + 0.012 * Math.max(0, b.health) + 0.6 * b.risk;
+    const rollA = this.rng.uniform(0.65, 1.35);
+    const rollD = this.rng.uniform(0.65, 1.35);
+    const dmgDef = Math.max(1, (pa * rollA - pd * 0.55) * 13);
+    const dmgAtk = Math.max(0.5, (pd * rollD - pa * 0.55) * 5);
+    b.health -= dmgDef; a.health -= dmgAtk;
+    const defDied = b.health <= 0, atkDied = a.health <= 0;
+    if (defDied) {
+      a.food += b.food * 0.7; a.materials += b.materials * 0.7;
+      b.food = 0; b.materials = 0;
+    }
+    remember(a, 'attack', b.id, dmgDef);
+    remember(b, 'attacked_by', a.id, dmgDef);
+    a.combat = Math.min(0.99, a.combat + 0.004 * (1 - a.combat));
+    b.combat = Math.min(0.99, b.combat + 0.006 * (1 - b.combat));
+    return { defDied, atkDied };
+  }
+  _plagueDamage(a, severity) {
+    const resist = 0.35 * a.health / 100 + 0.12 * a.techLevel;
+    const dmg = 55 * severity * this.rng.uniform(0.4, 1.2) * Math.max(0.15, 1 - resist);
+    a.health -= dmg;
+    return a.health <= 0;
+  }
+
+  // ---------- research / tech ----------
+  _research(a) {
+    const c = this.cfg;
+    const seasonFactor = [0.85, 1, 1.1, 1.25][this.seasonIndex()];
+    const gain = 0.055 * c.techRate * c.researchScale * seasonFactor * (0.4 + a.curiosity) * (1 + 0.9 * a.crafting + 0.4 * a.techLevel);
+    a.research += gain;
+  }
+  _tryUnlock(a) {
+    const unlocked = [];
+    const avail = TECH_TREE.filter((t) => !a.knownTechs.has(t.key) && t.prereqs.every((p) => a.knownTechs.has(p)));
+    avail.sort((x, y) => x.cost - y.cost);
+    const next = avail[0];
+    if (next && a.research >= next.cost) {
+      a.research -= next.cost;
+      a.knownTechs.add(next.key);
+      a.techLevel = a.knownTechs.size;
+      const e = next.effects;
+      if (e.farming) a.farming = Math.min(0.99, a.farming + e.farming);
+      if (e.crafting) a.crafting = Math.min(0.99, a.crafting + e.crafting);
+      if (e.combat) a.combat = Math.min(0.99, a.combat + e.combat);
+      if (e.trading) a.trading = Math.min(0.99, a.trading + e.trading);
+      if (e.cooperation) a.cooperation = Math.min(0.98, a.cooperation + e.cooperation);
+      if (e.health) a.health = Math.min(100, a.health + e.health);
+      remember(a, 'tech', -1, next.cost);
+      unlocked.push(next);
+    }
+    return unlocked;
+  }
+
+  // ---------- movement ----------
+  _move(a) {
+    const goal = a.goal;
+    const cur = this.resourceScore(a.x, a.y);
+    let target = null;
+    if (goal === 'trade' || goal === 'raid') {
+      let bestD = 1e9;
+      for (const oid of this.neighbors(a.x, a.y, this.cfg.interactionRadius + 2, true)) {
+        if (oid === a.id) continue;
+        const o = this.byId[oid];
+        if (!o || !o.alive) continue;
+        const rel = getRel(a, oid);
+        const want = goal === 'trade' ? rel > 0.1 : rel < 0.15;
+        if (!want) continue;
+        const d = Math.abs(o.x - a.x) + Math.abs(o.y - a.y);
+        if (d < bestD) { bestD = d; target = [o.x, o.y]; }
+      }
+    }
+    let bestPos = null, bestScore = -1e9;
+    const dirs = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+    for (const [dx, dy] of dirs) {
+      const nx = a.x + dx, ny = a.y + dy;
+      if (!this.passable(nx, ny, a.techLevel)) continue;
+      let score = this.resourceScore(nx, ny);
+      if (goal === 'explore') score += this.rng.uniform(0, 4) * (0.5 + a.curiosity);
+      else if (goal === 'survive' || goal === 'accumulate' || goal === 'expand') score *= 1.35;
+      if (target) {
+        const dNow = Math.abs(target[0] - a.x) + Math.abs(target[1] - a.y);
+        const dNew = Math.abs(target[0] - nx) + Math.abs(target[1] - ny);
+        score += dNew < dNow ? 2.5 : -1.0;
+      }
+      score += this.rng.uniform(0, 0.35);
+      if (score > bestScore) { bestScore = score; bestPos = [nx, ny]; }
+    }
+    if (!bestPos) return;
+    if (goal === 'accumulate' && cur > 6 && this.rng.random() < 0.55) return;
+    if (bestScore >= cur || goal === 'explore') { a.x = bestPos[0]; a.y = bestPos[1]; }
+  }
+
+  _cultureDiffuse(a, b) {
+    const lr = this.cfg.socialLearning;
+    if (lr <= 0) return;
+    const wa = lr * a.curiosity * (0.5 + a.cooperation);
+    const wb = lr * b.curiosity * (0.5 + b.cooperation);
+    a.cooperation = clamp(a.cooperation + wa * (b.cooperation - a.cooperation), 0.02, 0.98);
+    b.cooperation = clamp(b.cooperation + wb * (a.cooperation - b.cooperation), 0.02, 0.98);
+    a.aggression = clamp(a.aggression + wa * 0.5 * (b.aggression - a.aggression), 0.02, 0.98);
+    b.aggression = clamp(b.aggression + wb * 0.5 * (a.aggression - b.aggression), 0.02, 0.98);
+    a.culture = a.culture.map((v, i) => (1 - wa) * v + wa * b.culture[i]);
+    b.culture = b.culture.map((v, i) => (1 - wb) * v + wb * a.culture[i]);
+    if (wa > 0.12 && a.religion !== b.religion) {
+      if (a.curiosity * a.cooperation > b.curiosity * b.cooperation) b.religion = a.religion;
+      else a.religion = b.religion;
+    }
+  }
+  _tryAlliance(a, b) {
+    const th = this.cfg.allianceThreshold;
+    if (getRel(a, b.id) < th || getRel(b, a.id) < th) return false;
+    if (a.cooperation < 0.35 || b.cooperation < 0.35) return false;
+    adjustRel(a, b.id, 0.05); adjustRel(b, a.id, 0.05);
+    remember(a, 'alliance', b.id, 1); remember(b, 'alliance', a.id, 1);
+    this._cultureDiffuse(a, b);
+    return true;
+  }
+  _tryBetrayal(a, b) {
+    if (a.aggression < 0.55) return false;
+    if (getRel(a, b.id) > 0.25) return false;
+    if ((b.food + b.materials) <= (a.food + a.materials) * 1.3) return false;
+    const chance = this.cfg.betrayalPropensity * (0.6 + a.aggression) * (0.5 + a.risk);
+    if (this.rng.random() > chance) return false;
+    remember(a, 'betrayal', b.id, 1); remember(b, 'betrayed_by', a.id, 1);
+    adjustRel(b, a.id, -0.45); adjustRel(a, b.id, -0.1);
+    return true;
+  }
+  _event(kind, text, tone = 'info') {
+    const e = { tick: this.tick, kind, text, tone };
+    this.log.push(e);
+    if (this.log.length > 120) this.log.shift();
+    return e;
+  }
+  _milestone(key, text, tone) {
+    if (this._milestones[key]) return false;
+    this._milestones[key] = true;
+    this._event(key, text, tone);
+    return true;
+  }
+
+  // ---------- settlements ----------
+  _clusters(living, radius) {
+    const parent = new Map();
+    for (const a of living) parent.set(a.id, a.id);
+    const find = (i) => {
+      let root = i;
+      while (parent.get(root) !== root) root = parent.get(root);
+      while (parent.get(i) !== root) { const p = parent.get(i); parent.set(i, root); i = p; }
+      return root;
+    };
+    this.rebuildHash(living);
+    for (const a of living) {
+      for (const oid of this.neighbors(a.x, a.y, radius, true)) {
+        if (oid === a.id || !parent.has(oid)) continue;
+        const ra = find(a.id), rb = find(oid);
+        if (ra !== rb) parent.set(rb, ra);
+      }
+    }
+    const groups = new Map();
+    for (const a of living) {
+      const root = find(a.id);
+      let g = groups.get(root);
+      if (!g) { g = []; groups.set(root, g); }
+      g.push(a);
+    }
+    return Array.from(groups.values());
+  }
+  _updateSettlements() {
+    const living = this.living();
+    const stats = { formed: 0, merged: 0, pruned: 0 };
+    this.rebuildHash(living);
+    const clusters = this._clusters(living, 3);
+    const mergeDist = 5;
+    for (const group of clusters) {
+      if (group.length < 4) continue;
+      let cx = 0, cy = 0;
+      for (const a of group) { cx += a.x; cy += a.y; }
+      cx = Math.floor(cx / group.length); cy = Math.floor(cy / group.length);
+      let target = null;
+      for (const s of this.settlements) {
+        if (!s.alive) continue;
+        if (Math.abs(s.cx - cx) + Math.abs(s.cy - cy) <= mergeDist) { target = s; break; }
+      }
+      if (!target) {
+        const existingAlive = this.settlements.filter((s) => s.alive);
+        if (existingAlive.length >= 12) {
+          // keep the map readable: attach to nearest instead of spawning endless micro-settlements
+          let near = null, nd = 1e9;
+          for (const s of existingAlive) {
+            const d = Math.abs(s.cx - cx) + Math.abs(s.cy - cy);
+            if (d < nd) { nd = d; near = s; }
+          }
+          target = near;
+        }
+      }
+      if (!target) {
+        this.nextSettlementId++;
+        const culture = [0, 0, 0];
+        for (const a of group) for (let i = 0; i < 3; i++) culture[i] += a.culture[i] / group.length;
+        const s = new Settlement(this.nextSettlementId, cx, cy, this.tick, group.map((a) => a.id), culture, group[0].religion);
+        this.settlements.push(s);
+        for (const a of group) a.settlementId = s.id;
+        stats.formed++;
+        if (this._firstSettlementTick == null) {
+          this._firstSettlementTick = this.tick;
+          this._milestone('first_settlement', '聚落 ' + s.name + ' 在 (' + cx + ',' + cy + ') 成形 · ' + group.length + ' 人', 'settle');
+        } else {
+          this._event('settlement', '聚落 ' + s.name + ' 成形 · ' + group.length + ' 人', 'settle');
+        }
+      } else {
+        for (const a of group) {
+          if (a.settlementId !== target.id) { target.members.add(a.id); a.settlementId = target.id; }
+          else target.members.add(a.id);
+        }
+        target.cx = Math.floor(0.9 * target.cx + 0.1 * cx);
+        target.cy = Math.floor(0.9 * target.cy + 0.1 * cy);
+      }
+    }
+    // merge overlapping settlements: larger absorbs smaller
+    const alive = this.settlements.filter((s) => s.alive);
+    for (let i = 0; i < alive.length; i++) {
+      const s1 = alive[i];
+      if (!s1.alive) continue;
+      for (let j = i + 1; j < alive.length; j++) {
+        const s2 = alive[j];
+        if (!s2.alive) continue;
+        if (Math.abs(s1.cx - s2.cx) + Math.abs(s1.cy - s2.cy) <= mergeDist * 0.5) {
+          const big = s1.members.size >= s2.members.size ? s1 : s2;
+          const small = big === s1 ? s2 : s1;
+          for (const m of small.members) big.members.add(m);
+          for (const m of small.members) { const ag = this.byId[m]; if (ag) ag.settlementId = big.id; }
+          small.members = new Set(); small.alive = false; stats.merged++;
+        }
+      }
+    }
+    // prune dead members, recompute aggregates
+    for (const s of this.settlements) {
+      if (!s.alive) continue;
+      // Rebuild membership from the agents' own pointer. Agents may have been
+      // absorbed into another settlement since the last pass; trusting the old
+      // set would double-count them in both settlements' populations.
+      const live = [];
+      for (const a of this.agents) if (a.alive && a.settlementId === s.id) live.push(a);
+      if (!live.length) { s.members = new Set(); s.alive = false; stats.pruned++; continue; }
+      s.members = new Set(live.map((a) => a.id));
+      s.culture = [0, 0, 0];
+      let tech = 0;
+      const relCounts = {};
+      for (const a of live) {
+        for (let i = 0; i < 3; i++) s.culture[i] += a.culture[i] / live.length;
+        tech += a.techLevel;
+        relCounts[a.religion] = (relCounts[a.religion] || 0) + 1;
+      }
+      s.techLevel = tech / live.length;
+      s.religion = Number(Object.entries(relCounts).sort((x, y) => y[1] - x[1])[0][0]);
+    }
+    return stats;
+  }
+
+  _immigrate() {
+    let spawned = 0, guard = 0;
+    while (spawned < this.cfg.immigrationSize && guard < this.cfg.immigrationSize * 300) {
+      guard++;
+      const x = this.rng.int(0, this.width - 1);
+      const y = this.rng.int(0, this.height - 1);
+      if (!this.passable(x, y, 0)) continue;
+      this.addAgent(makeAgent(this.newId(), x, y, this.rng, this.cfg, this.tick));
+      spawned++;
+    }
+    this.cum.births += spawned; this.win.births += spawned;
+    this._event('migration', '人口跌破 ' + this.cfg.minPopulation + ' 人，' + spawned + ' 名外来者抵达', 'social');
+  }
+
+  _detectWars() {
+    const pairs = new Map();
+    for (const a of this.agents) {
+      if (!a.alive || a.settlementId < 0) continue;
+      for (const [oid, rel] of a.relations) {
+        if (rel >= -0.35) continue;
+        const b = this.byId[oid];
+        if (!b || !b.alive || b.settlementId < 0 || b.settlementId === a.settlementId) continue;
+        const p = Math.min(a.settlementId, b.settlementId) + '-' + Math.max(a.settlementId, b.settlementId);
+        pairs.set(p, (pairs.get(p) || 0) + 1);
+      }
+    }
+    const wars = [];
+    for (const [p, n] of pairs) if (n >= 3) wars.push(p);
+    return wars;
+  }
+
+  // ---------- one tick ----------
+  tickStep() {
+    const cfg = this.cfg;
+    this.tick++;
+    // 1. environment
+    this.field.regrow(this.seasonIndex(), cfg.regrowthRate);
+    let disasters = [];
+    if (this.rng.random() < cfg.disasterRate) {
+      const kinds = ['drought', 'wildfire', 'flood', 'earthquake', 'plague'];
+      const kind = this.rng.pick(kinds);
+      const cx = this.rng.int(0, this.width - 1);
+      const cy = this.rng.int(0, this.height - 1);
+      const radius = this.rng.uniform(3, 9);
+      let sev = clamp(cfg.disasterSeverity * this.rng.uniform(0.6, 1.4), 0.05, 1);
+      if (kind === 'earthquake') sev = Math.min(1, sev + 0.15);
+      const ev = this.field.applyDisaster(this.tick, kind, cx, cy, radius, sev);
+      ev.radius = radius; ev.severity = sev;
+      disasters = [ev];
+      this.cum.disasters++; this.win.disasters++;
+      const nm = { drought: '旱灾', wildfire: '野火', flood: '洪水', earthquake: '地震', plague: '瘟疫' }[kind];
+      this._event('disaster', nm + ' · 中心 (' + cx + ',' + cy + ') · 半径 ' + radius.toFixed(1), 'env');
+    }
+    this.rebuildHash(this.living());
+    for (const ev of disasters) {
+      if (ev.kind === 'plague') {
+        for (const a of this.agents) {
+          if (!a.alive) continue;
+          const d2 = (a.x - ev.cx) ** 2 + (a.y - ev.cy) ** 2;
+          if (d2 <= ev.radius * ev.radius) {
+            if (this._plagueDamage(a, ev.severity)) this._die(a, 'plague');
+          }
+        }
+      }
+    }
+    // 2. individual actions
+    let living = this.living();
+    for (const a of living) {
+      if (!a.alive) continue;
+      a.age++;
+      chooseGoal(a);
+      this._move(a);
+      const onRough = this.moveCost(a.x, a.y) > 1;
+      this._produce(a);
+      this._spoil(a);
+      this._consume(a, this.seasonIndex());
+      if (onRough) { /* consumption already handles rough via moveCost */ }
+      if (a.health <= 0) { this._die(a, 'starve'); continue; }
+      this._research(a);
+      if ((this.tick + a.id) % 5 === 0) {
+        for (const t of this._tryUnlock(a)) {
+          if (!this._milestones['tech_' + t.key]) {
+            this._milestones['tech_' + t.key] = true;
+            this._event('tech', '首个「' + t.name + '」出现 · ' + t.blurb, 'tech');
+          } else if (this.tick % 20 === 0) {
+            this._event('tech', '又有人掌握「' + t.name + '」', 'tech');
+          }
+        }
+      }
+      if (this.tick % 10 === 0) decayRelations(a);
+      // senescence
+      if (a.age > cfg.maxAge * 0.75) {
+        const p = ((a.age - cfg.maxAge * 0.75) / (cfg.maxAge * 0.25)) * 0.02;
+        if (this.rng.random() < p) { this._die(a, 'old_age'); continue; }
+      }
+      // reproduction
+      if (a.alive && a.health > 65 && a.food > cfg.reproductionThreshold && a.age > cfg.birthAge && (this.tick - a.lastBirthTick) >= cfg.birthCooldown) {
+        if (this.rng.random() < cfg.birthChance * (0.4 + a.risk)) {
+          const child = this._reproduce(a);
+          if (child) {
+            this.cum.births++; this.win.births++;
+            this._milestone('first_birth', '第一个孩子在 T+' + this.tick + ' 出生', 'social');
+          }
+        }
+      }
+    }
+    if (this.livingCount() < cfg.minPopulation) this._immigrate();
+    // 3. social interaction
+    this.rebuildHash(this.living());
+    this._interactionPass();
+    // 4. settlement bookkeeping
+    this._settlementTimer++;
+    if (this._settlementTimer >= 25) {
+      this._settlementTimer = 0;
+      this._updateSettlements();
+    }
+    // 5. record
+    if (this.tick % cfg.recordEvery === 0) this._record();
+  }
+
+  _interactionPass() {
+    const cfg = this.cfg;
+    const r = cfg.interactionRadius;
+    const living = this.living();
+    for (const a of living) {
+      if (!a.alive) continue;
+      const nbs = this.neighbors(a.x, a.y, r, true);
+      for (const oid of nbs) {
+        if (!a.alive) break;
+        if (oid === a.id) continue;
+        const b = this.byId[oid];
+        if (!b || !b.alive || b.id <= a.id) continue;
+        const rel = getRel(a, b.id);
+        const differentFaith = a.religion !== b.religion;
+        const rivalSettlement = a.settlementId >= 0 && b.settlementId >= 0 && a.settlementId !== b.settlementId;
+        const hostileCtx = 1 + 0.7 * (differentFaith ? 1 : 0) + 0.8 * (rivalSettlement ? 1 : 0);
+        const identityRival = differentFaith || rivalSettlement;
+        const engaged = rel < 0.15 || (identityRival && rel < 0.55);
+        const pAttack = 0.075 * a.aggression * hostileCtx;
+        if (a.aggression > 0.55 && engaged && a.health > 35 && this.rng.random() < pAttack) {
+          const res = this._attack(a, b);
+          adjustRel(b, a.id, -0.6); adjustRel(a, b.id, -0.2);
+          this.cum.attacks++; this.win.attacks++;
+          this._milestone('first_attack', '第一次袭击发生 · 第 ' + this.tick + ' 步', 'conflict');
+          if (res.defDied) {
+            this._die(b, 'conflict');
+            this.cum.kills++;
+            this._milestone('first_kill', '第一次冲突死亡 · ' + b.id + ' 号倒在 ' + a.id + ' 号面前', 'conflict');
+            if (this.tick % 5 === 0 || this.cum.kills <= 3) this._event('kill', a.id + ' 号杀死了 ' + b.id + ' 号', 'conflict');
+          }
+          if (res.atkDied) this._die(a, 'conflict');
+          if (rel < -0.35 || this.cum.attacks > 200) { /* no-op */ }
+          continue;
+        }
+        if (this._tryBetrayal(a, b)) {
+          const vol = this._steal(a, b);
+          adjustRel(b, a.id, -0.3); adjustRel(a, b.id, -0.05);
+          this.cum.betrayals++; this.cum.steals++;
+          this._milestone('first_betrayal', '第一次背叛 · ' + a.id + ' 号拿走了 ' + b.id + ' 号的 ' + vol.toFixed(1) + ' 单位物资', 'conflict');
+          continue;
+        }
+        if (a.cooperation > 0.62 && b.food < 8 && a.food > 30 && this.rng.random() < 0.25) {
+          const give = Math.min(a.food * 0.12, 8);
+          a.food -= give; b.food += give;
+          adjustRel(a, b.id, 0.05); adjustRel(b, a.id, 0.06);
+          remember(b, 'gift_from', a.id, give);
+          this.cum.gifts++;
+          continue;
+        }
+        const tr = this._trade(a, b);
+        if (tr) {
+          adjustRel(a, b.id, 0.012); adjustRel(b, a.id, 0.012);
+          this.cum.trades++; this.win.trades++; this.cum.tradeVolume += tr.volume;
+          this._milestone('first_trade', '第一笔交易完成 · ' + tr.volume.toFixed(1) + ' 单位货物易手', 'social');
+          if (this.cum.trades === 100) this._event('trade', '第 100 笔交易完成', 'social');
+          if (this.cum.trades === 500) this._event('trade', '第 500 笔交易完成', 'social');
+          if (this._tryAlliance(a, b)) {
+            this.cum.alliances++;
+            this._milestone('first_alliance', '第一份盟约在 ' + a.id + ' 号与 ' + b.id + ' 号之间缔结', 'social');
+          }
+        }
+        if (this.rng.random() < 0.35) this._cultureDiffuse(a, b);
+      }
+      if (a.alive && this.rng.random() < 0.05) {
+        for (const oid of this.neighbors(a.x, a.y, r, true)) {
+          if (oid === a.id) continue;
+          const b = this.byId[oid];
+          if (!b || !b.alive || b.id <= a.id) continue;
+          if (this._tryAlliance(a, b)) this.cum.alliances++;
+        }
+      }
+    }
+  }
+
+  _gini(values) {
+    if (!values.length) return 0;
+    const arr = values.map((v) => Math.max(0, v)).sort((a, b) => a - b);
+    const total = arr.reduce((s, v) => s + v, 0);
+    if (total <= 0) return 0;
+    let acc = 0;
+    for (let i = 0; i < arr.length; i++) acc += (i + 1) * arr[i];
+    const n = arr.length;
+    return (2 * acc) / (n * total) - (n + 1) / n;
+  }
+
+  _record() {
+    const living = this.living();
+    const n = living.length;
+    const wealths = living.map((a) => a.food + 1.35 * a.materials);
+    const mean = (f) => n ? living.reduce((s, a) => s + f(a), 0) / n : 0;
+    const settlements = this.settlements.filter((s) => s.alive);
+    const sizes = settlements.map((s) => s.members.size);
+    const relSet = new Set(living.map((a) => a.religion));
+    // wars throttled (every 5 records or when currently zero to re-check)
+    const recIdx = Math.floor(this.tick / Math.max(1, this.cfg.recordEvery));
+    if (recIdx % 5 === 0 || this._lastWars === 0) {
+      const wars = this._detectWars();
+      this._lastWars = wars.length;
+      for (const w of wars) {
+        if (!this._warPairs.has(w)) {
+          this._warPairs.add(w);
+          const ids = w.split('-');
+          const s1 = this.settlements.find((s) => s.id === Number(ids[0]));
+          const s2 = this.settlements.find((s) => s.id === Number(ids[1]));
+          this._event('war', '战争爆发 · ' + (s1 ? s1.name : 'S' + ids[0]) + ' 与 ' + (s2 ? s2.name : 'S' + ids[1]) + ' 陷入敌对', 'conflict');
+          this._milestone('first_war', '第一场聚落战争 · ' + (s1 ? s1.name : ids[0]) + ' × ' + (s2 ? s2.name : ids[1]), 'conflict');
+        }
+      }
+      for (const p of Array.from(this._warPairs)) if (!wars.includes(p)) this._warPairs.delete(p);
+    }
+    const row = {
+      tick: this.tick, year: this.year(), season: this.seasonIndex(),
+      population: n,
+      meanFood: r2(mean((a) => a.food)), meanHealth: r1(mean((a) => a.health)),
+      meanTech: r2(mean((a) => a.techLevel)), maxTech: Math.max(0, ...living.map((a) => a.techLevel)),
+      meanCooperation: r3(mean((a) => a.cooperation)), meanAggression: r3(mean((a) => a.aggression)),
+      meanWealth: r1(mean((a) => a.food + 1.35 * a.materials)),
+      gini: r3(this._gini(wealths)),
+      settlements: settlements.length,
+      largestSettlement: Math.max(0, ...sizes),
+      meanSettlementSize: sizes.length ? r1(sizes.reduce((s, v) => s + v, 0) / sizes.length) : 0,
+      religions: relSet.size,
+      totalTrades: this.cum.trades, totalTradeVolume: r1(this.cum.tradeVolume),
+      totalAttacks: this.cum.attacks, totalKills: this.cum.kills,
+      totalBirths: this.cum.births, totalDeaths: this.cum.deaths,
+      totalStarvation: this.cum.starvation, totalOldAge: this.cum.oldAge,
+      totalPlague: this.cum.plagueDeaths, totalAlliances: this.cum.alliances,
+      totalBetrayals: this.cum.betrayals, totalGifts: this.cum.gifts,
+      totalDisasters: this.cum.disasters, wars: this._lastWars,
+      worldFood: Math.round(this.field.food.reduce((s, v) => s + v, 0)),
+      worldMaterials: Math.round(this.field.materials.reduce((s, v) => s + v, 0)),
+      // window deltas for the strip charts
+      dTrades: this.win.trades, dAttacks: this.win.attacks, dBirths: this.win.births, dDeaths: this.win.deaths,
+      dDisasters: this.win.disasters,
+    };
+    this.history.push(row);
+    if (this.history.length > this.cfg.maxHistory) this.history.shift();
+    this.win = { trades: 0, attacks: 0, births: 0, deaths: 0, disasters: 0 };
+    return row;
+  }
+
+  // public convenience
+  step() { this.tickStep(); return this.snapshot(); }
+
+  snapshot() {
+    const living = this.living();
+    const latest = this.history[this.history.length - 1];
+    const peakPop = this.history.reduce((m, r) => Math.max(m, r.population), 0);
+    return {
+      tick: this.tick, year: this.year() + 1, seasonIndex: this.seasonIndex(), season: this.season(),
+      population: living.length, peakPopulation: Math.max(peakPop, living.length),
+      settlements: this.settlements.filter((s) => s.alive).map((s) => ({
+        id: s.id, name: s.name, x: s.cx, y: s.cy, pop: s.members.size,
+        tech: s.techLevel || 0, religion: s.religion, founded: s.foundedTick,
+      })),
+      latest, historyLength: this.history.length,
+      cum: { ...this.cum },
+      wars: this._lastWars,
+    };
+  }
+}
+
+{ BASE, GOALS, GOAL_NAMES };
+
+
+/* ============================================================
+   civ-sim 浏览器版 · 交互层
+   - 核心模型在上方同一作用域（civ_core.mjs 的调参后移植）
+   - 本层负责：画布地图、控制条、参数/种子、图表、事件流、
+     聚落榜、个体档案、a11y 状态与本地可复现。
+   ============================================================ */
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function padN(n, len) { var s = String(n); while (s.length < len) s = '0' + s; return s; }
+  function fmtInt(n) { return Number(n || 0).toLocaleString('en-US'); }
+  function signed2(v) { var n = Number(v) || 0; return (n > 0 ? '+' : '') + n.toFixed(2); }
+  function uiClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function frac(x) { return x - Math.floor(x); }
+
+  var WORLD_OPTIONS = {
+    s: { w: 40, h: 26, label: '紧凑 40 × 26' },
+    m: { w: 52, h: 34, label: '标准 52 × 34' },
+    l: { w: 64, h: 40, label: '开阔 64 × 40' }
+  };
+  var PRESETS = {
+    balance: { name: '平衡', resourceAbundance: 1.0, disasterRate: 0.0025, cooperationBias: 0.0, aggressionBias: 0.0, tradePropensity: 0.55, techRate: 1.0 },
+    abundant: { name: '丰饶', resourceAbundance: 1.8, disasterRate: 0.0025, cooperationBias: 0.0, aggressionBias: 0.0, tradePropensity: 0.55, techRate: 1.0 },
+    disaster: { name: '灾变', resourceAbundance: 1.0, disasterRate: 0.008, cooperationBias: 0.0, aggressionBias: 0.0, tradePropensity: 0.55, techRate: 1.0 },
+    coop: { name: '高协作', resourceAbundance: 1.0, disasterRate: 0.0025, cooperationBias: 0.15, aggressionBias: 0.0, tradePropensity: 0.55, techRate: 1.0 },
+    warlike: { name: '尚武', resourceAbundance: 1.0, disasterRate: 0.0025, cooperationBias: 0.0, aggressionBias: 0.25, tradePropensity: 0.55, techRate: 1.0 }
+  };
+  var TERRAIN_CINESE = ['水', '平原', '森林', '丘陵', '荒漠', '山地'];
+  var AGENT_COUNT = 4;
+
+  var cvEls = {};
+  var cvState = {
+    sim: null, running: false, speed: 1, selectedId: null, inspectorNotice: '',
+    rafId: 0, lastTs: 0, acc: 0, lastRecordTick: 0, runErrText: '',
+    seenEvents: null, recentDisasters: [], logLast: null, hiddenAutoPaused: false,
+    view: null, baseCanvas: null, colors: null, probe: null, lastColorKey: '',
+    layoutPending: 0
+  };
+
+  /* ---------------- colors: ALL derived at runtime from CSS vars ---------------- */
+  function parseCssColor(str) {
+    str = String(str || '').trim();
+    if (str.charAt(0) === '#') {
+      var h = str.slice(1);
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      var n = parseInt(h.slice(0, 6), 16);
+      if (!isFinite(n)) return null;
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    var m = str.match(/rgba?\(([^)]+)\)/);
+    if (m) {
+      var p = m[1].split(/[,\s\/]+/).filter(Boolean).map(Number);
+      if (p.length >= 3) return [p[0] || 0, p[1] || 0, p[2] || 0];
+    }
+    return null;
+  }
+  function cssVarColor(name) {
+    if (!cvState.probe) {
+      cvState.probe = document.createElement('span');
+      cvState.probe.setAttribute('aria-hidden', 'true');
+      cvState.probe.style.cssText = 'position:absolute;left:-9999px;top:0;width:0;height:0;visibility:hidden;pointer-events:none';
+      document.body.appendChild(cvState.probe);
+    }
+    cvState.probe.style.color = '';
+    cvState.probe.style.color = 'var(' + name + ')';
+    var col = getComputedStyle(cvState.probe).color;
+    var rgb = parseCssColor(col);
+    if (rgb) return rgb;
+    var raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return parseCssColor(raw) || [0, 0, 0];
+  }
+  function mixRgb(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function rgba(a, alpha) { return 'rgba(' + Math.round(a[0]) + ',' + Math.round(a[1]) + ',' + Math.round(a[2]) + ',' + alpha + ')'; }
+
+  function readPalette() {
+    var c = {
+      bg: cssVarColor('--bg'), fg: cssVarColor('--fg'),
+      a1: cssVarColor('--a1'), a2: cssVarColor('--a2'), a3: cssVarColor('--a3')
+    };
+    c.terrain = [
+      mixRgb(c.bg, c.a2, 0.20),
+      mixRgb(c.bg, c.fg, 0.045),
+      mixRgb(c.bg, c.a1, 0.24),
+      mixRgb(c.bg, c.fg, 0.13),
+      mixRgb(c.bg, c.a3, 0.13),
+      mixRgb(c.bg, c.fg, 0.26)
+    ];
+    c.agent = [c.a1, c.a2, c.a3, c.fg];
+    cvState.colors = c;
+    /* paint legend terrain swatches from the same runtime colors */
+    $$('[data-terrain]').forEach(function (el) {
+      var t = Number(el.getAttribute('data-terrain'));
+      if (c.terrain[t]) el.style.background = rgba(c.terrain[t], 1);
+    });
+    $$('[data-agent]').forEach(function (el) {
+      var i = Number(el.getAttribute('data-agent'));
+      if (c.agent[i]) el.style.background = rgba(c.agent[i], 0.95);
+    });
+  }
+
+  /* ---------------- config & controls ---------------- */
+  function readSeed() {
+    var raw = (cvEls.seed.value || '').trim();
+    var n = Number(raw);
+    if (!/^\d+$/.test(raw) || n < 1 || n > 999999) return null;
+    return n;
+  }
+  function showSeedError(msg) {
+    if (msg) {
+      cvEls.seedError.textContent = msg;
+      cvEls.seedError.hidden = false;
+      cvEls.seed.setAttribute('aria-invalid', 'true');
+    } else {
+      cvEls.seedError.hidden = true;
+      cvEls.seedError.textContent = '';
+      cvEls.seed.removeAttribute('aria-invalid');
+    }
+  }
+  function configFromUI() {
+    var seed = readSeed();
+    if (seed == null) {
+      showSeedError('种子需要是 1–999999 之间的整数。');
+      return null;
+    }
+    showSeedError('');
+    var w = WORLD_OPTIONS[cvEls.world.value] || WORLD_OPTIONS.m;
+    return Object.assign({}, BASE, {
+      seed: seed,
+      nAgents: Number(cvEls.agents.value),
+      width: w.w, height: w.h,
+      maxAgents: 160,
+      resourceAbundance: Number(cvEls.resource.value),
+      disasterRate: Number(cvEls.disasterRate.value) / 100,
+      disasterSeverity: Number(cvEls.disasterSeverity.value),
+      cooperationBias: Number(cvEls.coop.value),
+      aggressionBias: Number(cvEls.aggr.value),
+      tradePropensity: Number(cvEls.trade.value),
+      techRate: Number(cvEls.tech.value)
+    });
+  }
+  function syncOutputs() {
+    cvEls.agentsOut.textContent = cvEls.agents.value;
+    cvEls.worldOut.textContent = (WORLD_OPTIONS[cvEls.world.value] || WORLD_OPTIONS.m).w + ' × ' + (WORLD_OPTIONS[cvEls.world.value] || WORLD_OPTIONS.m).h;
+    cvEls.resourceOut.textContent = Number(cvEls.resource.value).toFixed(1) + '×';
+    cvEls.disasterRateOut.textContent = Number(cvEls.disasterRate.value).toFixed(2) + ' / 百步';
+    cvEls.disasterSeverityOut.textContent = Number(cvEls.disasterSeverity.value).toFixed(2);
+    cvEls.coopOut.textContent = signed2(cvEls.coop.value);
+    cvEls.aggrOut.textContent = signed2(cvEls.aggr.value);
+    cvEls.tradeOut.textContent = Number(cvEls.trade.value).toFixed(2);
+    cvEls.techOut.textContent = Number(cvEls.tech.value).toFixed(1) + '×';
+    if (cvState.sim) {
+      cvEls.seedEcho.textContent = cvState.sim.cfg.seed;
+      cvEls.mapSize.textContent = cvState.sim.width + ' × ' + cvState.sim.height;
+    }
+  }
+  function currentKnobs() {
+    return {
+      resourceAbundance: Number(cvEls.resource.value),
+      disasterRate: Number(cvEls.disasterRate.value) / 100,
+      cooperationBias: Number(cvEls.coop.value),
+      aggressionBias: Number(cvEls.aggr.value),
+      tradePropensity: Number(cvEls.trade.value),
+      techRate: Number(cvEls.tech.value)
+    };
+  }
+  function updatePresetPressed() {
+    var cur = currentKnobs();
+    $$('.cv-preset').forEach(function (b) {
+      var p = PRESETS[b.getAttribute('data-preset')];
+      var on = !!p;
+      if (on) {
+        for (var k in cur) if (Math.abs(cur[k] - p[k]) > 1e-6) { on = false; break; }
+      }
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function applyPreset(name) {
+    var p = PRESETS[name];
+    if (!p) return;
+    cvEls.resource.value = p.resourceAbundance;
+    cvEls.disasterRate.value = p.disasterRate * 100;
+    cvEls.coop.value = p.cooperationBias;
+    cvEls.aggr.value = p.aggressionBias;
+    cvEls.trade.value = p.tradePropensity;
+    cvEls.tech.value = p.techRate;
+    syncOutputs();
+    updatePresetPressed();
+    resetSim('已套用「' + p.name + '」预设 · 已重置并暂停');
+  }
+
+  /* ---------------- status / transport ---------------- */
+  function setStatus(text, mode) {
+    if (!cvEls.runState) return;
+    cvEls.runState.textContent = text;
+    cvEls.deck.setAttribute('data-run', mode || 'ready');
+  }
+  function setPlayUI(running) {
+    cvEls.playBtn.setAttribute('aria-pressed', running ? 'true' : 'false');
+    cvEls.playLabel.textContent = running ? '暂停' : '开始';
+    cvEls.playIcon.textContent = running ? '❚❚' : '▶';
+  }
+  function setSpeedUI() {
+    $$('.cv-speed-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', Number(b.getAttribute('data-speed')) === cvState.speed ? 'true' : 'false');
+    });
+  }
+  function stopLoop() {
+    if (cvState.rafId) cancelAnimationFrame(cvState.rafId);
+    cvState.rafId = 0;
+    cvState.lastTs = 0;
+    cvState.acc = 0;
+  }
+  function startSim() {
+    if (!cvState.sim || cvState.running) return;
+    if (cvState.runErrText) { setStatus('上次运行出错了 · 请先按「重置」再开始', 'error'); return; }
+    cvState.running = true;
+    cvState.hiddenAutoPaused = false;
+    cvState.acc = 0; cvState.lastTs = 0;
+    setPlayUI(true);
+    setStatus('运行中 · ' + cvState.speed + '× · 按空格或「暂停」可以停下来看', 'running');
+    cvState.rafId = requestAnimationFrame(loop);
+  }
+  function pauseSim(message, opts) {
+    if (!cvState.running) return;
+    cvState.running = false;
+    stopLoop();
+    setPlayUI(false);
+    if (!(opts && opts.silent)) setStatus(message || '已暂停 · 现在可以点地图上的人', 'paused');
+  }
+  function togglePlay() {
+    if (cvState.running) pauseSim();
+    else startSim();
+  }
+  function loop(ts) {
+    if (!cvState.running) return;
+    if (!cvState.lastTs) cvState.lastTs = ts;
+    var dt = ts - cvState.lastTs;
+    cvState.lastTs = ts;
+    if (dt > 400) dt = 400;
+    cvState.acc += dt * cvState.speed;
+    var steps = 0;
+    while (cvState.acc >= 200 && steps < 8 && cvState.running) {
+      cvState.acc -= 200;
+      if (!stepSim()) break;
+      steps++;
+    }
+    if (cvState.acc > 600) cvState.acc = 0;
+    if (cvState.running) cvState.rafId = requestAnimationFrame(loop);
+  }
+  function handleRunError(err) {
+    cvState.running = false;
+    stopLoop();
+    setPlayUI(false);
+    var msg = (err && err.message) ? err.message : String(err || '未知错误');
+    cvState.runErrText = msg;
+    if (cvEls.runError) {
+      cvEls.runError.hidden = false;
+      cvEls.runError.textContent = '模拟循环遇到错误，已暂停：' + msg + '。可以点「重置」从第 0 步再来。';
+    }
+    setStatus('运行出错 · 已暂停', 'error');
+    try { console.error('civ live loop error:', err); } catch (e) {}
+  }
+  function clearRunError() {
+    cvState.runErrText = '';
+    if (cvEls.runError) { cvEls.runError.hidden = true; cvEls.runError.textContent = ''; }
+  }
+
+  /* ---------------- map rendering ---------------- */
+  function layoutMap(force) {
+    if (!cvState.sim) return;
+    var c = cvEls.map;
+    var sim = cvState.sim;
+    c.style.aspectRatio = sim.width + ' / ' + sim.height;
+    var rect = c.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var pxW = Math.max(200, Math.round(rect.width * dpr));
+    var pxH = Math.max(120, Math.round(rect.height * dpr));
+    if (!force && c.width === pxW && c.height === pxH && cvState.view && cvState.view.dpr === dpr) return;
+    c.width = pxW; c.height = pxH;
+    cvState.view = { w: rect.width, h: rect.height, dpr: dpr };
+    buildTerrainBase();
+  }
+  function buildTerrainBase() {
+    var sim = cvState.sim, v = cvState.view, c = cvState.colors;
+    if (!sim || !v || !c) return;
+    var base = document.createElement('canvas');
+    base.width = cvEls.map.width; base.height = cvEls.map.height;
+    var b = base.getContext('2d');
+    b.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
+    var cw = v.w / sim.width, ch = v.h / sim.height;
+    for (var y = 0; y < sim.height; y++) {
+      for (var x = 0; x < sim.width; x++) {
+        var t = sim.field.terrain[y * sim.width + x];
+        b.fillStyle = rgba(c.terrain[t], 1);
+        b.fillRect(Math.floor(x * cw), Math.floor(y * ch), Math.ceil(cw) + 1, Math.ceil(ch) + 1);
+      }
+    }
+    /* faint survey grid every 4 cells */
+    b.strokeStyle = rgba(c.fg, 0.045);
+    b.lineWidth = 1;
+    for (var gx = 0; gx <= sim.width; gx += 4) {
+      var px = Math.round(gx * cw) + 0.5;
+      b.beginPath(); b.moveTo(px, 0); b.lineTo(px, v.h); b.stroke();
+    }
+    for (var gy = 0; gy <= sim.height; gy += 4) {
+      var py = Math.round(gy * ch) + 0.5;
+      b.beginPath(); b.moveTo(0, py); b.lineTo(v.w, py); b.stroke();
+    }
+    /* inner vignette from palette bg */
+    var grad = b.createRadialGradient(v.w * 0.5, v.h * 0.48, v.h * 0.25, v.w * 0.5, v.h * 0.48, Math.max(v.w, v.h) * 0.72);
+    grad.addColorStop(0, rgba(c.bg, 0));
+    grad.addColorStop(1, rgba(c.bg, 0.42));
+    b.fillStyle = grad;
+    b.fillRect(0, 0, v.w, v.h);
+    cvState.baseCanvas = base;
+  }
+  function drawMap() {
+    var sim = cvState.sim;
+    if (!sim) return;
+    if (!cvState.view) layoutMap(true);
+    var v = cvState.view;
+    if (!v) return;
+    var c = cvState.colors, ctx = cvEls.map.getContext('2d');
+    if (!cvState.baseCanvas) buildTerrainBase();
+    ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
+    ctx.clearRect(0, 0, v.w, v.h);
+    if (cvState.baseCanvas) ctx.drawImage(cvState.baseCanvas, 0, 0, v.w, v.h);
+    var cw = v.w / sim.width, ch = v.h / sim.height;
+
+    /* resource glow: food dots */
+    var field = sim.field;
+    for (var i = 0; i < field.food.length; i++) {
+      if (field.foodCap[i] <= 0) continue;
+      var f = field.food[i] / field.foodCap[i];
+      if (f < 0.03) continue;
+      var x = i % sim.width, y = Math.floor(i / sim.width);
+      var jx = frac(Math.sin((x + 1) * 12.9898 + (y + 1) * 78.233) * 43758.5453);
+      var jy = frac(Math.sin((x + 1) * 39.346 + (y + 1) * 11.135) * 24634.6345);
+      var px = (x + 0.22 + jx * 0.56) * cw;
+      var py = (y + 0.22 + jy * 0.56) * ch;
+      ctx.fillStyle = rgba(c.a2, 0.14 + 0.46 * f);
+      ctx.beginPath();
+      ctx.arc(px, py, Math.max(0.55, Math.min(cw, ch) * 0.075 * (0.55 + f * 0.75)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* settlement rings + top labels */
+    var setts = sim.settlements.filter(function (s) { return s.alive && s.members.size; });
+    setts.sort(function (a, b) { return b.members.size - a.members.size || a.id - b.id; });
+    var topIds = {};
+    setts.slice(0, 5).forEach(function (s) { topIds[s.id] = true; });
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    setts.forEach(function (s) {
+      var px = (s.cx + 0.5) * cw, py = (s.cy + 0.5) * ch;
+      var rad = Math.max(5, Math.min(26, Math.sqrt(s.members.size) * Math.min(cw, ch) * 0.24));
+      ctx.strokeStyle = rgba(c.fg, 0.52);
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2.5, 3]);
+      ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = rgba(c.a1, 0.055);
+      ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+      if (topIds[s.id] && cw > 7.5) {
+        ctx.font = '600 ' + Math.max(7, Math.min(10, cw * 0.62)) + 'px ui-monospace, Consolas, monospace';
+        ctx.fillStyle = rgba(c.fg, 0.74);
+        ctx.fillText(s.name + ' · ' + s.members.size, px, Math.max(10, py - rad - 3));
+      }
+    });
+
+    /* disasters still alive */
+    var now = sim.tick;
+    cvState.recentDisasters.forEach(function (d) {
+      var age = now - d.tick;
+      if (age < 0 || age > 26) return;
+      var k = 1 - age / 27;
+      var px = (d.x + 0.5) * cw, py = (d.y + 0.5) * ch;
+      ctx.strokeStyle = rgba(c.a3, 0.25 + 0.55 * k);
+      ctx.fillStyle = rgba(c.a3, 0.07 * k);
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.arc(px, py, Math.max(4, d.radius * cw), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    /* agents: religion colours, jittered inside cell */
+    var agentR = Math.max(1.15, Math.min(3.3, Math.min(cw, ch) * 0.25));
+    for (var j = 0; j < sim.agents.length; j++) {
+      var a = sim.agents[j];
+      if (!a.alive) continue;
+      var ax = frac(Math.sin(a.id * 12.9898) * 43758.5453) - 0.5;
+      var ay = frac(Math.sin(a.id * 78.233) * 12543.123) - 0.5;
+      var ppx = (a.x + 0.5 + ax * 0.54) * cw;
+      var ppy = (a.y + 0.5 + ay * 0.54) * ch;
+      var col = c.agent[a.religion % AGENT_COUNT] || c.fg;
+      ctx.fillStyle = rgba(col, 0.55 + 0.42 * uiClamp(a.health / 100, 0, 1));
+      ctx.beginPath(); ctx.arc(ppx, ppy, agentR, 0, Math.PI * 2); ctx.fill();
+      if (a.health < 40) {
+        ctx.strokeStyle = rgba(c.a3, 0.8); ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(ppx, ppy, agentR + 1.1, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (a.id === cvState.selectedId) {
+        ctx.strokeStyle = rgba(c.fg, 0.95); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(ppx, ppy, agentR + 3.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = rgba(c.a1, 0.9); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(ppx, ppy, agentR + 5.2, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    /* aria summary (not live; safe to update each tick) */
+    var sum = sim.snapshot();
+    cvEls.map.setAttribute('aria-label', '文明世界地图：第 ' + sim.tick + ' 步，人口 ' + sum.population + '，' + sum.settlements.length + ' 个聚落，' + sum.wars + ' 场战争。光点是个体，按信仰着色；点光点可在暂停时查看个体。');
+  }
+
+  /* ---------------- panels ---------------- */
+  function renderClock() {
+    var sim = cvState.sim;
+    if (!sim) return;
+    cvEls.clockTick.textContent = 'T+' + padN(sim.tick, 4);
+    cvEls.clockSeason.textContent = '第 ' + (sim.year() + 1) + ' 年 · ' + SEASONS[sim.seasonIndex()];
+  }
+  function renderStats() {
+    var sim = cvState.sim;
+    if (!sim) return;
+    var s = sim.snapshot();
+    var last = s.latest || {};
+    var cum = s.cum;
+    var cards = [
+      ['人口', 'POP', fmtInt(s.population), '峰值 ' + fmtInt(s.peakPopulation) + ' · 上限 ' + sim.cfg.maxAgents],
+      ['聚落', 'SETTLE', String(s.settlements.length), '最大 ' + fmtInt(last.largestSettlement || 0) + ' 人 · 均值 ' + (last.meanSettlementSize || 0).toFixed(1)],
+      ['科技', 'TECH', (last.meanTech || 0).toFixed(2), '最高 ' + (last.maxTech || 0) + ' 级 / 12 项'],
+      ['贸易', 'TRADE', fmtInt(cum.trades), fmtInt(Math.round(cum.tradeVolume)) + ' 单位货物易手'],
+      ['冲突', 'CONFLICT', fmtInt(cum.attacks), '战死 ' + fmtInt(cum.kills) + ' · 战争 ' + s.wars + ' 对'],
+      ['天灾', 'DISASTER', fmtInt(cum.disasters), '瘟疫亡 ' + fmtInt(cum.plagueDeaths) + ' · 出生+移民 ' + fmtInt(cum.births)]
+    ];
+    cvEls.stats.innerHTML = cards.map(function (c) {
+      return '<div class="cv-stat"><span class="cv-stat-label">' + c[0] + ' <em>' + c[1] + '</em></span><strong>' + c[2] + '</strong><span class="cv-stat-sub">' + c[3] + '</span></div>';
+    }).join('');
+  }
+  function renderLeaderboard() {
+    var sim = cvState.sim;
+    if (!sim) return;
+    var list = sim.settlements.filter(function (s) { return s.alive && s.members.size; });
+    list.sort(function (a, b) { return b.members.size - a.members.size || a.id - b.id; });
+    var maxPop = list.length ? list[0].members.size : 1;
+    cvEls.settlementCount.textContent = list.length ? ('前 ' + Math.min(5, list.length) + ' · 共 ' + list.length + ' 个') : '尚未成形';
+    if (!list.length) {
+      cvEls.settlementList.innerHTML = '<p class="cv-board-empty">还没有聚落。再走 25 步左右，住得近的人会先抱成团；之后会有合并、扩张，也会因为死亡而消失。</p>';
+      return;
+    }
+    cvEls.settlementList.innerHTML = list.slice(0, 5).map(function (s, i) {
+      var pct = Math.max(6, Math.round(s.members.size / maxPop * 100));
+      return '<div class="cv-board-row"><span class="cv-rank">' + padN(i + 1, 2) + '</span><div class="cv-board-main">' +
+        '<div class="cv-board-line"><span class="cv-board-name">' + esc(s.name) + '</span><span class="cv-board-pop"><b>' + s.members.size + '</b> 人</span></div>' +
+        '<div class="cv-board-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="cv-board-tech">平均科技 ' + (s.techLevel || 0).toFixed(2) + ' · 信仰 ' + (s.religion + 1) + '</div>' +
+        '</div></div>';
+    }).join('');
+  }
+  function renderEvents() {
+    var sim = cvState.sim;
+    if (!sim) return;
+    var list = sim.log.slice(-14).reverse();
+    cvEls.eventCount.textContent = sim.log.length ? ('最近 ' + Math.min(14, sim.log.length) + ' 条 · 共 ' + sim.log.length) : '0 条';
+    cvState.logLast = sim.log[sim.log.length - 1] || null;
+    if (!list.length) {
+      cvEls.eventList.innerHTML = '<li class="cv-ev-empty">还没有事件。开始之后，天灾、聚落、交易、技术、战争会写在这里。</li>';
+      return;
+    }
+    cvEls.eventList.innerHTML = list.map(function (e) {
+      var tone = e.tone || (e.kind === 'disaster' ? 'env' : e.kind === 'tech' ? 'tech' : (e.kind === 'war' || e.kind === 'kill') ? 'conflict' : (e.kind === 'settlement' ? 'settle' : e.kind === 'info' ? 'info' : 'social'));
+      return '<li class="cv-event tone-' + tone + '"><span class="cv-ev-tick">T+' + padN(e.tick, 4) + '</span><i class="cv-ev-dot" aria-hidden="true"></i><span class="cv-ev-text">' + esc(e.text) + '</span></li>';
+    }).join('');
+  }
+  function sparkD(values) {
+    var n = values.length;
+    if (!n) return { line: '', area: '' };
+    var max = 0;
+    for (var i = 0; i < n; i++) if (values[i] > max) max = values[i];
+    if (!(max > 0)) max = 1;
+    function X(i) { return n === 1 ? 100 : (i / (n - 1)) * 200; }
+    function Y(v) { return 50 - (v / max) * 38; }
+    var line, area;
+    if (n === 1) {
+      var y0 = Y(values[0]);
+      line = 'M0 ' + y0.toFixed(1) + ' L200 ' + y0.toFixed(1);
+      area = 'M0 50 L0 ' + y0.toFixed(1) + ' L200 ' + y0.toFixed(1) + ' L200 50 Z';
+    } else {
+      var pts = values.map(function (v, i) { return [X(i), Y(v)]; });
+      line = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
+      area = 'M0 50 L' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L') + ' L200 50 Z';
+    }
+    return { line: line, area: area };
+  }
+  function renderCharts() {
+    var sim = cvState.sim;
+    if (!sim) return;
+    var hist = sim.history.slice(-180);
+    var last = sim.history[sim.history.length - 1] || {};
+    var cum = sim.cum;
+    var peak = 0;
+    for (var i = 0; i < sim.history.length; i++) if (sim.history[i].population > peak) peak = sim.history[i].population;
+    var specs = {
+      population: {
+        values: hist.map(function (r) { return r.population; }),
+        val: fmtInt(last.population || 0),
+        cap: '峰值 ' + fmtInt(peak) + ' · 上限 ' + sim.cfg.maxAgents,
+        aria: '人口趋势：当前 ' + (last.population || 0) + '，峰值 ' + peak
+      },
+      food: {
+        values: hist.map(function (r) { return r.meanFood; }),
+        val: (last.meanFood || 0).toFixed(1),
+        cap: '全人口平均 · 0 为断粮边缘',
+        aria: '人均存粮趋势：当前 ' + (last.meanFood || 0).toFixed(1)
+      },
+      tech: {
+        values: hist.map(function (r) { return r.meanTech; }),
+        val: (last.meanTech || 0).toFixed(2),
+        cap: '最高 ' + (last.maxTech || 0) + ' 级 · 共 12 项',
+        aria: '平均科技趋势：当前 ' + (last.meanTech || 0).toFixed(2) + '，最高 ' + (last.maxTech || 0)
+      },
+      trade: {
+        values: hist.map(function (r) { return r.dTrades; }),
+        val: String(last.dTrades || 0),
+        cap: '每 5 步成交 · 累计 ' + fmtInt(cum.trades),
+        aria: '贸易趋势：最近一个窗口 ' + (last.dTrades || 0) + ' 笔，累计 ' + cum.trades
+      },
+      conflict: {
+        values: hist.map(function (r) { return r.dAttacks; }),
+        val: String(last.dAttacks || 0),
+        cap: '每 5 步袭击 · 累计 ' + fmtInt(cum.attacks) + ' · 战死 ' + fmtInt(cum.kills),
+        aria: '冲突趋势：最近一个窗口 ' + (last.dAttacks || 0) + ' 次袭击，累计 ' + cum.attacks + ' 次，战死 ' + cum.kills
+      }
+    };
+    Object.keys(specs).forEach(function (key) {
+      var card = cvEls.chartGrid.querySelector('[data-chart="' + key + '"]');
+      if (!card) return;
+      var sp = sparkD(specs[key].values);
+      card.querySelector('[data-val]').textContent = specs[key].val;
+      card.querySelector('[data-cap]').textContent = specs[key].cap;
+      var lineEl = card.querySelector('.cv-chart-line');
+      var areaEl = card.querySelector('.cv-chart-area');
+      if (lineEl) lineEl.setAttribute('d', sp.line);
+      if (areaEl) areaEl.setAttribute('d', sp.area);
+      var svg = card.querySelector('svg');
+      if (svg) svg.setAttribute('aria-label', specs[key].aria);
+    });
+  }
+  function renderInspector() {
+    var sim = cvState.sim;
+    if (!sim) return;
+    if (cvState.selectedId == null) {
+      var note = cvState.inspectorNotice ? '<p class="cv-insp-note">' + esc(cvState.inspectorNotice) + '</p>' : '';
+      cvEls.inspectorBody.innerHTML = note +
+        '<div class="cv-insp-empty"><span class="cv-insp-cross" aria-hidden="true"></span><p>' +
+        (note ? '再用上面的箭头挑一个，或者点地图上的光点。' : '<b>还没选中谁。</b>暂停后点一下地图上的光点，或用上面的箭头挑一个个体。这里会显示他的存粮、健康、科技、关系与记忆。') +
+        '</p></div>';
+      return;
+    }
+    var a = sim.byId[cvState.selectedId];
+    if (!a || !a.alive) {
+      var deadId = cvState.selectedId;
+      cvState.selectedId = null;
+      cvState.inspectorNotice = '你刚才看着的 #' + padN(deadId, 3) + ' 已经不在这个世上了（第 ' + sim.tick + ' 步）。';
+      renderInspector();
+      return;
+    }
+    var s = a.settlementId >= 0 ? sim.settlements.find(function (x) { return x.id === a.settlementId; }) : null;
+    var goal = (typeof GOAL_NAMES !== 'undefined' && GOAL_NAMES[a.goal]) || a.goal;
+    var rels = Array.from(a.relations.entries()).filter(function (pair) {
+      var o = sim.byId[pair[0]];
+      return o && o.alive;
+    }).sort(function (x, y) { return y[1] - x[1] || x[0] - y[0]; });
+    var best = rels.length ? rels[0] : null;
+    var worst = rels.length ? rels[rels.length - 1] : null;
+    var counts = a.counts || {};
+    var memKeys = [['trade', '交易'], ['gift_from', '受赠'], ['alliance', '结盟'], ['attack', '袭击'], ['attacked_by', '被袭'], ['steal', '偷取'], ['stolen_from', '被偷'], ['tech', '研究']];
+    var memText = memKeys.filter(function (k) { return counts[k[0]]; }).map(function (k) { return k[1] + ' ×' + counts[k[0]]; }).join(' · ');
+    var health = uiClamp(a.health / 100, 0, 1) * 100;
+    function bar(label, v, max, text) {
+      var pct = uiClamp(v / max, 0, 1) * 100;
+      return '<div class="cv-meter-row"><span>' + label + '</span><div class="cv-meter"><i style="width:' + pct.toFixed(0) + '%"></i></div><b>' + text + '</b></div>';
+    }
+    cvEls.inspectorBody.innerHTML =
+      '<div class="cv-insp-top"><div class="cv-insp-id"><span>INDIVIDUAL</span><strong>#' + padN(a.id, 3) + '</strong></div>' +
+      '<div class="cv-insp-chips"><span class="cv-chip goal">' + esc(goal) + '</span><span class="cv-chip">信仰 ' + (a.religion + 1) + '</span><span class="cv-chip">' + esc(s ? s.name : '无聚落') + '</span></div></div>' +
+      '<div class="cv-insp-bars">' +
+        bar('健康', a.health, 100, Math.round(a.health)) +
+        '<div class="cv-insp-skills">' +
+          bar('农耕', a.farming, 1, a.farming.toFixed(2)) + bar('工艺', a.crafting, 1, a.crafting.toFixed(2)) +
+          bar('战斗', a.combat, 1, a.combat.toFixed(2)) + bar('贸易', a.trading, 1, a.trading.toFixed(2)) +
+        '</div>' +
+      '</div>' +
+      '<dl class="cv-insp-grid">' +
+        '<div><dt>年龄</dt><dd>' + a.age + ' 步</dd></div>' +
+        '<div><dt>存粮</dt><dd>' + a.food.toFixed(1) + '</dd></div>' +
+        '<div><dt>物资</dt><dd>' + a.materials.toFixed(1) + '</dd></div>' +
+        '<div><dt>科技</dt><dd>Lv.' + (a.techLevel || 0) + ' · ' + a.knownTechs.size + ' 项</dd></div>' +
+        '<div><dt>研究点</dt><dd>' + (a.research || 0).toFixed(1) + '</dd></div>' +
+        '<div><dt>关系</dt><dd>' + rels.length + ' 条</dd></div>' +
+      '</dl>' +
+      '<p class="cv-insp-traits">合作 <b>' + a.cooperation.toFixed(2) + '</b> · 攻击 <b>' + a.aggression.toFixed(2) + '</b> · 好奇 <b>' + a.curiosity.toFixed(2) + '</b> · 冒险 <b>' + a.risk.toFixed(2) + '</b></p>' +
+      '<p class="cv-insp-rel">' + (best ? '最信任 #' + padN(best[0], 3) + ' <b>' + (best[1] >= 0 ? '+' : '') + best[1].toFixed(2) + '</b>' : '还没有熟人') +
+        (worst && worst !== best && worst[1] < -0.05 ? ' · 最敌对 #' + padN(worst[0], 3) + ' ' + worst[1].toFixed(2) : '') + '</p>' +
+      '<p class="cv-insp-mem">记忆 · ' + (memText ? esc(memText) : '还没有留下记忆') + '</p>';
+  }
+
+  /* ---------------- simulation step / reset ---------------- */
+  function processNewEvents() {
+    var sim = cvState.sim;
+    if (!cvState.seenEvents) cvState.seenEvents = new WeakSet();
+    for (var i = 0; i < sim.log.length; i++) {
+      var e = sim.log[i];
+      if (cvState.seenEvents.has(e)) continue;
+      cvState.seenEvents.add(e);
+      if (e.kind === 'disaster') {
+        var m = /中心 \((-?\d+),(-?\d+)\) · 半径 ([\d.]+)/.exec(e.text || '');
+        if (m) cvState.recentDisasters.push({ x: Number(m[1]), y: Number(m[2]), radius: Number(m[3]), tick: e.tick });
+      }
+    }
+    if (cvState.recentDisasters.length > 14) cvState.recentDisasters = cvState.recentDisasters.slice(-14);
+    var cut = sim.tick - 27;
+    if (cvState.recentDisasters.length && cvState.recentDisasters[0].tick < cut) {
+      cvState.recentDisasters = cvState.recentDisasters.filter(function (d) { return d.tick >= cut; });
+    }
+  }
+  function afterSimStep() {
+    var sim = cvState.sim;
+    processNewEvents();
+    var lastRec = sim.history[sim.history.length - 1];
+    if (lastRec && lastRec.tick !== cvState.lastRecordTick) {
+      cvState.lastRecordTick = lastRec.tick;
+      renderStats(); renderLeaderboard(); renderCharts();
+    }
+    if (cvState.logLast !== sim.log[sim.log.length - 1]) renderEvents();
+    if (cvState.selectedId != null) {
+      var a = sim.byId[cvState.selectedId];
+      if (!a || !a.alive) {
+        cvState.selectedId = null;
+        cvState.inspectorNotice = '你刚才看着的 #' + padN(a ? a.id : 0, 3) + ' 已经不在这个世上了（第 ' + sim.tick + ' 步）。';
+      }
+      renderInspector();
+      drawMap();
+    }
+    renderClock();
+    drawMap();
+  }
+  function stepSim() {
+    if (!cvState.sim) return false;
+    try {
+      cvState.sim.tickStep();
+    } catch (err) {
+      handleRunError(err);
+      return false;
+    }
+    afterSimStep();
+    return true;
+  }
+  function resetSim(message) {
+    var cfg = configFromUI();
+    if (!cfg) { setStatus('种子输入有误 · 请先修正上面的种子', 'ready'); return false; }
+    cvState.running = false;
+    stopLoop();
+    var sim;
+    try { sim = new Simulation(cfg); }
+    catch (err) { handleRunError(err); return false; }
+    clearRunError();
+    cvState.sim = sim;
+    cvState.selectedId = null;
+    cvState.inspectorNotice = '';
+    cvState.seenEvents = new WeakSet();
+    cvState.recentDisasters = [];
+    cvState.logLast = null;
+    cvState.lastRecordTick = 0;
+    cvState.hiddenAutoPaused = false;
+    cvState.acc = 0; cvState.lastTs = 0;
+    syncOutputs();
+    updatePresetPressed();
+    setPlayUI(false);
+    setSpeedUI();
+    /* settle layout (aspect ratio changed with world size) */
+    cvEls.map.style.aspectRatio = sim.width + ' / ' + sim.height;
+    layoutMap(true);
+    renderAll();
+    setStatus(message || '准备就绪 · 按「开始」让世界转起来', 'ready');
+    return true;
+  }
+  function renderAll() {
+    if (!cvState.sim) return;
+    renderClock();
+    renderStats();
+    renderLeaderboard();
+    renderEvents();
+    renderCharts();
+    renderInspector();
+    drawMap();
+  }
+
+  /* ---------------- inspector controls ---------------- */
+  function inspectAgent(id) {
+    var sim = cvState.sim;
+    if (!sim) return;
+    var a = sim.byId[id];
+    if (!a || !a.alive) return;
+    if (cvState.running) pauseSim(null, { silent: true });
+    cvState.selectedId = a.id;
+    cvState.inspectorNotice = '';
+    renderInspector();
+    drawMap();
+    setStatus('已暂停 · 正在看 #' + padN(a.id, 3) + ' · 点别的光点可以换人', 'paused');
+  }
+  function cycleAgent(dir) {
+    var sim = cvState.sim;
+    if (!sim) return;
+    var living = sim.living();
+    if (!living.length) {
+      cvState.selectedId = null;
+      cvState.inspectorNotice = '这个世界暂时空了，等下一批移民抵达。';
+      renderInspector(); return;
+    }
+    var idx = -1;
+    if (cvState.selectedId != null) idx = living.findIndex(function (a) { return a.id === cvState.selectedId; });
+    var next;
+    if (idx === -1) next = dir > 0 ? 0 : living.length - 1;
+    else next = (idx + dir + living.length) % living.length;
+    inspectAgent(living[next].id);
+  }
+  function randomAgent() {
+    var sim = cvState.sim;
+    if (!sim) return;
+    var living = sim.living();
+    if (!living.length) { cycleAgent(1); return; }
+    inspectAgent(living[Math.floor(Math.random() * living.length)].id);
+  }
+  function handleMapClick(ev) {
+    var sim = cvState.sim;
+    if (!sim) return;
+    var rect = cvEls.map.getBoundingClientRect();
+    var wx = (ev.clientX - rect.left) / rect.width * sim.width;
+    var wy = (ev.clientY - rect.top) / rect.height * sim.height;
+    var best = null, bestD = 1e9;
+    for (var i = 0; i < sim.agents.length; i++) {
+      var a = sim.agents[i];
+      if (!a.alive) continue;
+      /* hit-test against the jittered on-screen position, so a click on a visible dot picks that dot */
+      var jx = frac(Math.sin(a.id * 12.9898) * 43758.5453) - 0.5;
+      var jy = frac(Math.sin(a.id * 78.233) * 12543.123) - 0.5;
+      var dx = (a.x + 0.5 + jx * 0.54) - wx, dy = (a.y + 0.5 + jy * 0.54) - wy;
+      var d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; best = a; }
+    }
+    if (best && bestD <= 5.8) inspectAgent(best.id);
+  }
+
+  /* ---------------- event binding & init ---------------- */
+  function bindEvents() {
+    cvEls.playBtn.addEventListener('click', togglePlay);
+    cvEls.stepBtn.addEventListener('click', function () {
+      if (!cvState.sim) return;
+      if (cvState.running) pauseSim(null, { silent: true });
+      if (stepSim()) {
+        if (!cvState.runErrText) setStatus(cvState.selectedId != null ? ('已暂停 · 单步到 T+' + padN(cvState.sim.tick, 4) + ' · 正在看 #' + padN(cvState.selectedId, 3)) : ('已暂停 · 单步到 T+' + padN(cvState.sim.tick, 4)), 'paused');
+      }
+    });
+    cvEls.resetBtn.addEventListener('click', function () {
+      resetSim('已重置 · 同一组参数，从第 0 步再来');
+    });
+    $$('.cv-speed-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        cvState.speed = Number(b.getAttribute('data-speed')) || 1;
+        setSpeedUI();
+        cvState.acc = 0; cvState.lastTs = 0;
+        if (cvState.running) setStatus('运行中 · ' + cvState.speed + '× · 按空格或「暂停」可以停下来看', 'running');
+      });
+    });
+    $$('.cv-preset').forEach(function (b) {
+      b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+    });
+    var rangeIds = ['agents', 'resource', 'disasterRate', 'disasterSeverity', 'coop', 'aggr', 'trade', 'tech'];
+    rangeIds.forEach(function (k) {
+      cvEls[k].addEventListener('input', function () { syncOutputs(); updatePresetPressed(); });
+      cvEls[k].addEventListener('change', function () {
+        if (rangeIds.indexOf(k) !== -1) resetSim('参数已更新 · 已重置并暂停');
+      });
+    });
+    cvEls.world.addEventListener('change', function () { resetSim('世界尺寸已更新 · 已重置并暂停'); });
+    cvEls.seed.addEventListener('input', function () { if (readSeed() != null) showSeedError(''); });
+    cvEls.seed.addEventListener('change', function () {
+      if (readSeed() == null) {
+        showSeedError('种子需要是 1–999999 之间的整数。');
+        setStatus('种子输入有误 · 当前世界没有改变', 'paused');
+        cvEls.seed.focus();
+        return;
+      }
+      showSeedError('');
+      resetSim('种子已更新 · 已重置并暂停');
+    });
+    cvEls.seed.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); cvEls.seed.blur(); }
+    });
+    cvEls.randSeed.addEventListener('click', function () {
+      var n = Math.floor(Math.random() * 899999) + 100000;
+      cvEls.seed.value = n;
+      showSeedError('');
+      resetSim('随机种子 ' + n + ' · 已重置并暂停');
+    });
+    cvEls.inspPrev.addEventListener('click', function () { cycleAgent(-1); });
+    cvEls.inspNext.addEventListener('click', function () { cycleAgent(1); });
+    cvEls.inspRandom.addEventListener('click', randomAgent);
+    cvEls.map.addEventListener('click', handleMapClick);
+    cvEls.map.addEventListener('mousemove', function (ev) {
+      if (!cvState.sim) return;
+      var rect = cvEls.map.getBoundingClientRect();
+      var wx = (ev.clientX - rect.left) / rect.width * cvState.sim.width;
+      var wy = (ev.clientY - rect.top) / rect.height * cvState.sim.height;
+      var near = false;
+      for (var i = 0; i < cvState.sim.agents.length; i++) {
+        var a = cvState.sim.agents[i];
+        if (!a.alive) continue;
+        var jx = frac(Math.sin(a.id * 12.9898) * 43758.5453) - 0.5;
+        var jy = frac(Math.sin(a.id * 78.233) * 12543.123) - 0.5;
+        if (((a.x + 0.5 + jx * 0.54) - wx) ** 2 + ((a.y + 0.5 + jy * 0.54) - wy) ** 2 <= 5.8) { near = true; break; }
+      }
+      cvEls.map.style.cursor = near ? 'pointer' : 'default';
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if (ev.code !== 'Space' && ev.key !== ' ') return;
+      var t = ev.target;
+      var tag = (t && t.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button' || tag === 'a' || (t && t.isContentEditable)) return;
+      ev.preventDefault();
+      togglePlay();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        if (cvState.running) {
+          cvState.hiddenAutoPaused = true;
+          pauseSim(null, { silent: true });
+          setStatus('页面切到后台 · 模拟已自动暂停 · 回来按「开始」继续', 'paused');
+        }
+      } else if (cvState.hiddenAutoPaused) {
+        cvState.hiddenAutoPaused = false;
+        setStatus('页面切到后台 · 模拟已自动暂停 · 按「开始」继续', 'paused');
+      }
+    });
+
+    /* palette / style changes from the shared look.js theme panel */
+    var colorRaf = 0;
+    var mo = new MutationObserver(function () {
+      cancelAnimationFrame(colorRaf);
+      colorRaf = requestAnimationFrame(function () {
+        readPalette();
+        if (cvState.sim) {
+          buildTerrainBase();
+          drawMap();
+        }
+      });
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-palette', 'data-style', 'data-mode'] });
+
+    /* map resize */
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () {
+        if (cvState.layoutPending) return;
+        cvState.layoutPending = requestAnimationFrame(function () {
+          cvState.layoutPending = 0;
+          if (!cvState.sim) return;
+          layoutMap(false);
+          drawMap();
+        });
+      });
+      ro.observe(cvEls.mapWrap);
+    } else {
+      window.addEventListener('resize', function () { layoutMap(false); drawMap(); });
+    }
+  }
+
+  function initCiv() {
+    cvEls = {
+      deck: $('#deck'), runState: $('#runStateLabel'), runError: $('#runError'),
+      seedEcho: $('#seedEcho'), clockTick: $('#clockTick'), clockSeason: $('#clockSeason'),
+      map: $('#civMap'), mapWrap: $('#mapWrap'), mapSize: $('#mapSize'),
+      playBtn: $('#playBtn'), playLabel: $('#playLabel'), playIcon: $('#playIcon'),
+      stepBtn: $('#stepBtn'), resetBtn: $('#resetBtn'),
+      seed: $('#seedInput'), randSeed: $('#randSeedBtn'), seedError: $('#seedError'),
+      agents: $('#agentsRange'), agentsOut: $('#agentsOut'),
+      world: $('#worldSelect'), worldOut: $('#worldOut'),
+      resource: $('#resourceRange'), resourceOut: $('#resourceOut'),
+      disasterRate: $('#disasterRateRange'), disasterRateOut: $('#disasterRateOut'),
+      disasterSeverity: $('#disasterSeverityRange'), disasterSeverityOut: $('#disasterSeverityOut'),
+      coop: $('#coopRange'), coopOut: $('#coopOut'),
+      aggr: $('#aggrRange'), aggrOut: $('#aggrOut'),
+      trade: $('#tradeRange'), tradeOut: $('#tradeOut'),
+      tech: $('#techRange'), techOut: $('#techOut'),
+      stats: $('#statsRow'), settlementList: $('#settlementList'), settlementCount: $('#settlementCount'),
+      eventList: $('#eventList'), eventCount: $('#eventCount'),
+      inspectorBody: $('#inspectorBody'), inspPrev: $('#inspPrev'), inspNext: $('#inspNext'), inspRandom: $('#inspRandom'),
+      chartGrid: $('#chartGrid'), progress: $('#progress'), nav: $('#nav'), toast: $('#toast')
+    };
+
+    readPalette();
+    bindEvents();
+    resetSim('准备就绪 · 按「开始」让世界转起来');
+
+    /* fix shared chrome links for this subdirectory page (same as dream.html) */
+    function fixChromeLinks() {
+      $$('.nav-links a, .idx-link').forEach(function (a) {
+        var h = a.getAttribute('href');
+        if (h && !/^(?:[a-z]+:|\/|#|\.\.)/i.test(h)) a.setAttribute('href', '../' + h);
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixChromeLinks);
+    else fixChromeLinks();
+    setTimeout(fixChromeLinks, 50);
+
+    /* nav condense + progress hairline */
+    var tickRaf = 0;
+    function onScroll() {
+      if (tickRaf) return;
+      tickRaf = requestAnimationFrame(function () {
+        var y = window.scrollY || 0;
+        if (cvEls.nav) cvEls.nav.classList.toggle('scrolled', y > 24);
+        var doc = document.documentElement;
+        var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+        if (cvEls.progress) cvEls.progress.style.transform = 'scaleX(' + uiClamp(y / max, 0, 1) + ')';
+        tickRaf = 0;
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    /* keep the seed echo in sync with the field on reset + last record */
+    /* debug / QA hook (read + deterministic run helpers; no UI dependency) */
+    window.__civLive = {
+      version: 'browser-port-tuned-1',
+      BASE: Object.assign({}, BASE),
+      PRESETS: PRESETS,
+      worldOptions: WORLD_OPTIONS,
+      getSim: function () { return cvState.sim; },
+      getState: function () {
+        return {
+          running: cvState.running, speed: cvState.speed, selectedId: cvState.selectedId,
+          tick: cvState.sim ? cvState.sim.tick : 0,
+          preset: (function () { var on = $$('.cv-preset[aria-pressed="true"]')[0]; return on ? on.getAttribute('data-preset') : null; })()
+        };
+      },
+      stepOnce: function () {
+        if (cvState.running) pauseSim(null, { silent: true });
+        var ok = stepSim();
+        if (ok && !cvState.runErrText) setStatus('已暂停 · 单步到 T+' + padN(cvState.sim.tick, 4) + (cvState.selectedId != null ? ' · 正在看 #' + padN(cvState.selectedId, 3) : ''), 'paused');
+        return ok;
+      },
+      reset: function (msg) { return resetSim(msg || '已重置'); },
+      setSpeed: function (n) { cvState.speed = Number(n) || 1; setSpeedUI(); cvState.acc = 0; cvState.lastTs = 0; },
+      createSim: function (cfg) { return new Simulation(Object.assign({}, BASE, cfg || {})); },
+      run: function (cfg, ticks) {
+        var sim = new Simulation(Object.assign({}, BASE, cfg || {}));
+        for (var i = 0; i < ticks; i++) sim.tickStep();
+        return sim;
+      }
+    };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCiv);
+  else initCiv();
+
+})();
+
+</script>
+</body>
+</html>

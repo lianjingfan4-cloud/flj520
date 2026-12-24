@@ -1,0 +1,1821 @@
+<!doctype html>
+<html lang="zh-CN" data-palette="copper" data-family="studio" data-style="ocean" data-mode="dark" data-night="off">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>中医电子把脉 · 交互试验台 · 范连璟</title>
+<meta name="description" content="pulse_cuff 交互试验台：10 个来自仓库的真实导出场景 + 可调脉搏波参数。看寸关尺、浮中沉怎样经过滤波、逐拍特征与八维要素，落成形态标签与趋势对照；非医疗声明全程在场。" />
+<meta name="color-scheme" content="dark light" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c47a3e'/%3E%3Cpath d='M3 18h6l2-7 4 13 3-9 2 4h9' fill='none' stroke='%230d0705' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<script src="../js/look.js?v=20261224"></script>
+<link rel="stylesheet" href="../css/style.css?v=20261224" />
+<link rel="stylesheet" href="../css/main.css?v=20261224" />
+<link rel="stylesheet" href="../css/pages.css?v=20261224" />
+<style>
+/* ==========================================================================
+   pulse_cuff live · 中医电子把脉交互试验台
+   Warm instrument plate on ink. All colour via the site palette variables.
+   ========================================================================== */
+.pls-page {
+  --pls-max: 1260px;
+  --pls-line: var(--line);
+  --pls-line2: var(--line-strong);
+  --pls-ink: var(--fg);
+  --pls-muted: var(--fg-dim);
+  --pls-faint: var(--fg-faint);
+  --pls-a1: var(--a1);
+  --pls-a2: var(--a2);
+  --pls-a3: var(--a3);
+  --pls-wash: color-mix(in srgb, var(--fg) 4%, transparent);
+  --pls-wash2: color-mix(in srgb, var(--fg) 7%, transparent);
+  --pls-copper-wash: color-mix(in srgb, var(--a1) 12%, transparent);
+  --pls-panel: color-mix(in srgb, var(--bg) 86%, var(--fg) 4%);
+  --pls-shadow: 0 30px 60px -42px color-mix(in srgb, var(--fg) 44%, transparent);
+  background: var(--bg);
+}
+.pls-page [hidden] { display: none !important; }
+.pls-page ::selection { background: var(--a1); color: var(--on-accent); }
+.pls-page :focus-visible { outline: 2px solid var(--a1); outline-offset: 3px; }
+.pls-wrap { position: relative; width: min(var(--pls-max), calc(100% - 48px)); margin: 0 auto; }
+.pls-main { padding-bottom: 20px; }
+.pls-kicker { font-family: var(--font-mono); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--fg-dim); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pls-kicker i { font-style: normal; color: var(--a1); }
+.pls-kicker .kl { width: 34px; height: 1px; background: var(--a1); display: inline-block; }
+
+/* hero */
+.pls-hero { position: relative; padding: clamp(120px, 12vw, 172px) 0 clamp(30px, 4vw, 54px); display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(290px, .78fr); gap: clamp(26px, 5vw, 78px); align-items: end; }
+.pls-hero::before { content: none; display: none; }
+.pls-hero > * { position: relative; z-index: 1; }
+.pls-hero h1 { font-family: var(--font-song); font-weight: 600; font-size: clamp(46px, 6.8vw, 96px); line-height: 1.14; letter-spacing: .02em; margin: 22px 0 0; color: var(--fg); text-wrap: balance; }
+.pls-hero h1 em { font-style: normal; color: var(--a1); white-space: nowrap; position: relative; }
+.pls-hero h1 em::after { content: ""; position: absolute; left: 0; right: 0; bottom: .06em; height: 2px; background: var(--a1); opacity: .38; }
+.pls-lede { margin: 23px 0 0; max-width: 60ch; color: var(--fg-dim); font-size: clamp(13.5px, 1.08vw, 15.5px); line-height: 2; }
+.pls-lede b { color: var(--fg); font-weight: 600; }
+.pls-lede code { font-family: var(--font-mono); font-size: .86em; color: var(--a1); }
+.pls-hero-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 25px; }
+.pls-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-decoration: none; cursor: pointer; transition: border-color .25s var(--ease), background-color .25s var(--ease), color .25s var(--ease), transform .25s var(--ease); }
+.pls-btn:hover { border-color: var(--a1); background: var(--pls-copper-wash); }
+.pls-btn:active { transform: translateY(1px); }
+.pls-btn[disabled] { opacity: .45; cursor: not-allowed; pointer-events: none; }
+.pls-btn-primary { background: var(--a1); border-color: var(--a1); color: var(--on-accent); font-family: var(--font-song); font-size: 13px; letter-spacing: .06em; font-weight: 600; min-height: 46px; padding: 10px 20px; }
+.pls-btn-primary:hover { background: color-mix(in srgb, var(--a1) 84%, var(--fg)); border-color: var(--a1); color: var(--on-accent); }
+.pls-btn-sm { min-height: 31px; padding: 5px 10px; font-size: 9px; }
+.pls-btn-ghost { background: transparent; }
+
+/* acquisition plate */
+.pls-plate { position: relative; border: 1px solid var(--line-strong); background: var(--pls-panel); padding: 20px 20px 16px; border-radius: 3px; box-shadow: var(--pls-shadow); overflow: hidden; }
+.pls-plate::before { content: ""; position: absolute; left: 0; top: 0; width: 84px; height: 2px; background: var(--a1); }
+.pls-plate::after { content: ""; position: absolute; right: 16px; top: 16px; width: 7px; height: 7px; border-radius: 50%; background: var(--a1); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a1) 16%, transparent); }
+.pls-plate-head { display: flex; justify-content: space-between; gap: 10px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .18em; color: var(--fg-faint); text-transform: uppercase; }
+.pls-plate-head b { color: var(--fg-dim); font-weight: 400; }
+.pls-plate-title { margin: 13px 0 0; font-family: var(--font-song); font-size: 22px; font-weight: 600; letter-spacing: .03em; color: var(--fg); }
+.pls-plate-sub { margin: 3px 0 0; font-size: 11px; line-height: 1.7; color: var(--fg-dim); }
+.pls-phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pls-phases div { padding: 10px 8px 9px; border-right: 1px solid var(--line); }
+.pls-phases div:first-child { padding-left: 0; }
+.pls-phases div:last-child { border-right: 0; }
+.pls-phases span { display: block; font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; color: var(--fg-faint); }
+.pls-phases b { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: 17px; font-weight: 400; color: var(--fg); }
+.pls-phases b small { font-size: 8px; color: var(--fg-dim); margin-left: 2px; letter-spacing: .04em; }
+.pls-plate-meta { margin-top: 11px; font-family: var(--font-mono); font-size: 8px; line-height: 1.9; letter-spacing: .05em; color: var(--fg-faint); }
+.pls-plate-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 13px; }
+.pls-plate-stats div { border-top: 1px dashed var(--line); padding-top: 7px; }
+.pls-plate-stats b { display: block; font-family: var(--font-mono); font-size: 14px; font-weight: 400; color: var(--a1); line-height: 1.2; }
+.pls-plate-stats span { display: block; margin-top: 2px; font-size: 9px; line-height: 1.5; color: var(--fg-dim); }
+
+/* disclaimer ribbon */
+.pls-warn { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin: 6px 0 0; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--a1) 48%, var(--line)); border-left: 3px solid var(--a1); background: color-mix(in srgb, var(--a1) 9%, transparent); border-radius: 2px; font-size: 11.5px; line-height: 1.8; color: var(--fg); }
+.pls-warn b { flex: 0 0 auto; font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; color: var(--a1); border: 1px solid color-mix(in srgb, var(--a1) 55%, transparent); padding: 2px 7px; border-radius: 999px; margin-top: 1px; }
+.pls-warn span { flex: 1 1 300px; min-width: 0; }
+.pls-warn em { font-style: normal; color: var(--fg-dim); }
+
+/* section head */
+.pls-work { padding-top: clamp(28px, 4vw, 52px); scroll-margin-top: 84px; }
+.pls-sec-head { border-top: 1px solid var(--line); padding-top: 20px; margin-bottom: 18px; }
+.pls-sec-head .pls-kicker { margin-bottom: 11px; }
+.pls-sec-head h2 { font-family: var(--font-song); font-weight: 600; font-size: clamp(28px, 3.4vw, 44px); letter-spacing: .02em; line-height: 1.25; margin: 0; color: var(--fg); }
+.pls-sec-head h2 em { font-style: normal; color: var(--a1); }
+.pls-sec-head p { margin: 9px 0 0; max-width: 70ch; font-size: 12.5px; line-height: 1.9; color: var(--fg-dim); }
+
+/* presets */
+.pls-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.pls-preset { appearance: none; display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--fg-dim); font-family: var(--font-song); font-size: 12px; letter-spacing: .02em; cursor: pointer; transition: border-color .22s var(--ease), background-color .22s var(--ease), color .22s var(--ease), transform .22s var(--ease); }
+.pls-preset:hover { border-color: var(--a1); color: var(--fg); }
+.pls-preset.is-on { border-color: var(--a1); background: var(--pls-copper-wash); color: var(--fg); font-weight: 600; }
+.pls-preset .pn { font-family: var(--font-mono); font-size: 7.5px; color: var(--fg-faint); letter-spacing: .03em; }
+.pls-preset.is-on .pn { color: var(--a1); }
+.pls-preset-desc { margin: 10px 0 16px; min-height: 2.9em; font-size: 11.5px; line-height: 1.8; color: var(--fg-dim); }
+.pls-preset-desc b { color: var(--a1); font-weight: 500; }
+.pls-preset-desc code { font-family: var(--font-mono); font-size: 9.5px; color: var(--fg-dim); }
+
+/* layout */
+.pls-grid { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr); gap: 16px; align-items: start; }
+.pls-left { min-width: 0; display: grid; gap: 12px; }
+.pls-right { min-width: 0; }
+.pls-card { border: 1px solid var(--line); background: var(--pls-panel); border-radius: 3px; padding: 16px 17px 15px; min-width: 0; position: relative; }
+.pls-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pls-card-kicker { margin: 0 0 4px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .17em; text-transform: uppercase; color: var(--a1); }
+.pls-card h3 { margin: 0; font-family: var(--font-song); font-size: 18px; font-weight: 600; letter-spacing: .02em; line-height: 1.4; color: var(--fg); }
+.pls-card h3 span { font-family: var(--font-mono); font-weight: 400; font-size: 8px; letter-spacing: .06em; color: var(--fg-faint); margin-left: 6px; }
+.pls-wave-status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .06em; color: var(--fg-dim); padding-top: 3px; }
+.pls-rec { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a1) 18%, transparent); animation: plsRec 2.4s ease-in-out infinite; }
+@keyframes plsRec { 50% { opacity: .35; } }
+.pls-legend { display: flex; flex-wrap: wrap; gap: 5px 16px; margin: 9px 0 0; font-family: var(--font-mono); font-size: 8px; letter-spacing: .04em; color: var(--fg-dim); }
+.pls-legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--a1); vertical-align: middle; margin-right: 5px; }
+.pls-legend i.raw { border-top: 1px solid var(--fg-dim); opacity: .75; }
+.pls-legend i.band { border-top: 5px solid color-mix(in srgb, var(--a1) 20%, transparent); height: 0; width: 12px; }
+.pls-cv-wrap { position: relative; margin-top: 8px; }
+.pls-cv-wrap canvas { display: block; width: 100%; }
+#plsWave { height: clamp(240px, 26vw, 322px); }
+#plsBeats { height: clamp(126px, 13vw, 162px); }
+.pls-wave-cap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 10px; line-height: 1.7; color: var(--fg-dim); }
+.pls-wave-cap code { font-family: var(--font-mono); font-size: 8.5px; color: var(--fg-faint); }
+.pls-phasebar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); margin-top: 10px; border: 1px solid var(--line); }
+.pls-phasebar div { background: var(--bg); padding: 6px 9px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pls-phasebar span { font-family: var(--font-mono); font-size: 8px; letter-spacing: .06em; color: var(--fg-dim); }
+.pls-phasebar b { font-family: var(--font-mono); font-size: 8px; font-weight: 400; color: var(--fg-faint); }
+
+/* beat card */
+.pls-beatcard .pls-card-head { margin-bottom: 2px; }
+.pls-beatcard .pls-wave-cap { margin-top: 6px; }
+
+/* controls */
+.pls-controls { padding-bottom: 14px; }
+.pls-controls .pls-card-head { align-items: center; margin-bottom: 11px; }
+.pls-ctrl-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+.pls-param-state { margin: 0 0 11px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .04em; color: var(--fg-faint); line-height: 1.7; }
+.pls-param-state b { color: var(--a1); font-weight: 400; }
+.pls-ctrls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 22px; }
+.pls-ctl { min-width: 0; }
+.pls-ctl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pls-ctl-head label, .pls-ctl-head .ctl-name { font-family: var(--font-song); font-size: 12px; letter-spacing: .03em; color: var(--fg); }
+.pls-ctl-head output { font-family: var(--font-mono); font-size: 10px; color: var(--a1); white-space: nowrap; }
+.pls-ctl-head output small { font-size: 8px; color: var(--fg-dim); margin-left: 2px; }
+.pls-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 24px; margin: 3px 0 0; background: transparent; cursor: pointer; }
+.pls-range::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: linear-gradient(to right, var(--a1) 0 var(--fill, 50%), var(--line-strong) var(--fill, 50%) 100%); }
+.pls-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 12px; height: 12px; margin-top: -5px; border-radius: 50%; background: var(--a1); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--a1); transition: transform .18s var(--ease); }
+.pls-range:hover::-webkit-slider-thumb { transform: scale(1.18); }
+.pls-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--a1); outline-offset: 2px; }
+.pls-range::-moz-range-track { height: 2px; border-radius: 2px; background: var(--line-strong); }
+.pls-range::-moz-range-progress { height: 2px; background: var(--a1); }
+.pls-range::-moz-range-thumb { width: 10px; height: 10px; border: 2px solid var(--bg); border-radius: 50%; background: var(--a1); }
+.pls-ctl-ends { display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .05em; color: var(--fg-faint); line-height: 1.5; }
+.pls-ctl-hint { margin: 1px 0 0; font-size: 9.5px; line-height: 1.6; color: var(--fg-faint); }
+.pls-rhythm select { width: 100%; min-height: 34px; margin-top: 6px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--fg); font-family: var(--font-song); font-size: 11.5px; color-scheme: inherit; }
+.pls-rhythm select:focus { border-color: var(--a1); outline: none; box-shadow: 0 0 0 1px var(--a1); }
+.pls-rhythm .pls-ctl-hint { margin-top: 3px; }
+.pls-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line); }
+.pls-actions .pls-btn-primary { min-width: 148px; }
+.pls-action-note { flex: 1 1 200px; font-size: 10px; line-height: 1.75; color: var(--fg-dim); min-width: 0; }
+.pls-action-note b { color: var(--fg); font-weight: 500; }
+
+/* result card */
+.pls-result { padding: 17px 18px 16px; }
+.pls-result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pls-result-head h2 { margin: 0; font-family: var(--font-song); font-size: clamp(26px, 2.6vw, 36px); font-weight: 600; line-height: 1.3; letter-spacing: .02em; color: var(--fg); }
+.pls-badge-wrap { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+.pls-badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .05em; padding: 4px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--a1) 55%, transparent); color: var(--a1); white-space: nowrap; }
+.pls-badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.pls-badge.is-custom { border-color: var(--line-strong); color: var(--fg-dim); border-style: dashed; }
+.pls-result-sub { margin: 2px 0 0; font-family: var(--font-mono); font-size: 8px; line-height: 1.7; letter-spacing: .04em; color: var(--fg-faint); }
+.pls-runpill { font-family: var(--font-mono); font-size: 8px; letter-spacing: .08em; color: var(--a1); display: inline-flex; align-items: center; gap: 6px; }
+.pls-runpill::before { content: ""; width: 7px; height: 7px; border: 1px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: plsSpin .8s linear infinite; }
+@keyframes plsSpin { to { transform: rotate(360deg); } }
+.pls-stale { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border: 1px dashed var(--a1); background: var(--pls-copper-wash); padding: 9px 11px; font-size: 10.5px; line-height: 1.7; border-radius: 2px; }
+.pls-stale button { appearance: none; border: 1px solid var(--a1); background: var(--a1); color: var(--on-accent); font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .04em; padding: 5px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.pls-stale button:hover { background: color-mix(in srgb, var(--a1) 82%, var(--fg)); }
+.pls-steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 0; padding: 0; list-style: none; }
+.pls-steps li { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .02em; color: var(--fg-faint); padding: 4px 7px; border: 1px solid var(--line); border-radius: 999px; background: transparent; transition: color .2s, border-color .2s, background-color .2s; }
+.pls-steps li b { font-weight: 400; font-size: 7px; opacity: .65; }
+.pls-steps li.is-active { color: var(--on-accent); background: var(--a1); border-color: var(--a1); }
+.pls-steps li.is-done { color: var(--a1); border-color: color-mix(in srgb, var(--a1) 42%, transparent); }
+.pls-steps li.is-done b { opacity: .8; }
+.pls-result-foot { margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 8px; line-height: 1.8; letter-spacing: .03em; color: var(--fg-faint); }
+.pls-result-foot b { color: var(--fg-dim); font-weight: 400; }
+.pls-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.pls-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .02em; color: var(--fg-dim); }
+.pls-chip b { color: var(--fg); font-weight: 500; font-size: 10px; }
+.pls-chip.is-quality b { color: var(--a1); }
+
+/* result sections */
+.pls-res-sec { margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line); }
+.pls-res-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
+.pls-res-head h4 { margin: 0; font-family: var(--font-song); font-weight: 600; font-size: 15px; letter-spacing: .03em; color: var(--fg); }
+.pls-res-head h4 span { font-family: var(--font-mono); font-weight: 400; font-size: 8px; letter-spacing: .04em; color: var(--fg-faint); margin-left: 5px; }
+.pls-res-head em { font-style: normal; font-family: var(--font-mono); font-size: 8px; letter-spacing: .04em; color: var(--fg-faint); }
+.pls-readline { margin: 0 0 10px; font-size: 11px; line-height: 1.8; color: var(--fg-dim); }
+.pls-readline b { color: var(--fg); font-weight: 500; }
+.pls-readline .cand { color: var(--a1); }
+.pls-dim { padding: 7px 0 6px; }
+.pls-dim + .pls-dim { border-top: 1px dashed var(--line); }
+.pls-dim-top { display: flex; align-items: baseline; gap: 7px; }
+.pls-dim-name { flex: 0 0 auto; font-family: var(--font-song); font-size: 12.5px; letter-spacing: .02em; color: var(--fg); min-width: 52px; }
+.pls-dim-range { flex: 1 1 auto; display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .03em; color: var(--fg-faint); }
+.pls-dim-range i { font-style: normal; }
+.pls-dim-range span { opacity: .55; }
+.pls-dim-score { flex: 0 0 auto; font-family: var(--font-mono); font-size: 14px; letter-spacing: -.01em; color: var(--a1); min-width: 44px; text-align: right; }
+.pls-dim.is-null .pls-dim-score { color: var(--fg-faint); }
+.pls-bar { position: relative; height: 7px; margin-top: 5px; background: color-mix(in srgb, var(--fg) 8%, transparent); border-radius: 2px; overflow: hidden; }
+.pls-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--a1) 55%, var(--bg)), var(--a1)); border-radius: 2px; transition: width .35s var(--ease-out); }
+.pls-dim.is-null .pls-bar-fill { display: none; }
+.pls-bar-fill.is-low { background: linear-gradient(90deg, color-mix(in srgb, var(--a2) 60%, var(--bg)), var(--a2)); }
+.pls-bar-mid { position: absolute; left: 50%; top: -1px; bottom: -1px; width: 1px; background: var(--fg-dim); opacity: .6; }
+.pls-dim-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 3px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .02em; color: var(--fg-faint); }
+.pls-dim.is-null .pls-dim-foot span:last-child { color: var(--a1); }
+
+/* labels */
+.pls-labels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pls-label { border: 1px solid var(--line); border-radius: 2px; padding: 8px 9px 7px; min-width: 0; background: color-mix(in srgb, var(--fg) 2.4%, transparent); }
+.pls-label-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pls-label-name { font-family: var(--font-song); font-size: 15px; font-weight: 600; letter-spacing: .04em; color: var(--fg); line-height: 1.3; overflow-wrap: anywhere; }
+.pls-label-name.is-ping { font-size: 12px; font-weight: 400; }
+.pls-label-p { font-family: var(--font-mono); font-size: 10px; color: var(--a1); white-space: nowrap; }
+.pls-label-bar { height: 3px; margin-top: 5px; background: color-mix(in srgb, var(--fg) 8%, transparent); border-radius: 2px; overflow: hidden; }
+.pls-label-bar i { display: block; height: 100%; background: var(--a1); border-radius: 2px; }
+.pls-label-foot { margin-top: 3px; font-family: var(--font-mono); font-size: 7.5px; color: var(--fg-faint); line-height: 1.5; display: flex; justify-content: space-between; gap: 6px; }
+.pls-det { margin-top: 9px; border-top: 1px dashed var(--line); padding-top: 7px; }
+.pls-det summary { list-style: none; cursor: pointer; font-family: var(--font-mono); font-size: 8px; letter-spacing: .04em; color: var(--fg-dim); display: flex; align-items: center; gap: 6px; }
+.pls-det summary::-webkit-details-marker { display: none; }
+.pls-det summary::before { content: "＋"; color: var(--a1); font-size: 10px; }
+.pls-det[open] summary::before { content: "－"; }
+.pls-det summary:hover { color: var(--fg); }
+.pls-det-list { margin: 7px 0 0; padding: 0; list-style: none; }
+.pls-det-list li { padding: 5px 0; border-top: 1px dashed var(--line); font-size: 10px; line-height: 1.75; color: var(--fg-dim); }
+.pls-det-list li b { color: var(--fg); font-weight: 500; }
+.pls-det-list li code { font-family: var(--font-mono); font-size: 8.5px; color: var(--fg-faint); }
+.pls-mini-note { margin: 7px 0 0; font-size: 9.5px; line-height: 1.75; color: var(--fg-faint); }
+.pls-mini-note b { color: var(--fg-dim); font-weight: 500; }
+
+/* depth */
+.pls-depth { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pls-depth-cell { border: 1px solid var(--line); border-radius: 2px; padding: 8px 9px 7px; min-width: 0; }
+.pls-depth-cell .dc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.pls-depth-cell .dc-name { font-family: var(--font-song); font-size: 12px; color: var(--fg); letter-spacing: .03em; }
+.pls-depth-cell .dc-press { font-family: var(--font-mono); font-size: 7.5px; color: var(--fg-faint); }
+.pls-depth-cell .dc-val { margin-top: 3px; font-family: var(--font-mono); font-size: 17px; line-height: 1.2; color: var(--a1); }
+.pls-depth-cell .dc-val small { font-size: 8px; color: var(--fg-faint); margin-left: 2px; }
+.pls-depth-cell .dc-bar { height: 4px; margin-top: 6px; background: color-mix(in srgb, var(--fg) 8%, transparent); border-radius: 2px; overflow: hidden; }
+.pls-depth-cell .dc-bar i { display: block; height: 100%; background: var(--a1); border-radius: 2px; }
+.pls-depth-cell.is-null .dc-val { color: var(--fg-faint); }
+.pls-depth-meta { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 7px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .02em; color: var(--fg-faint); line-height: 1.7; }
+.pls-depth-meta b { color: var(--fg-dim); font-weight: 500; }
+.pls-nullnote { border: 1px dashed var(--line-strong); padding: 8px 10px; font-size: 10px; line-height: 1.75; color: var(--fg-dim); margin-bottom: 8px; }
+.pls-nullnote b { color: var(--a1); font-weight: 500; }
+
+/* cardio */
+.pls-cardio { display: grid; grid-template-columns: 1fr; gap: 0; }
+.pls-crow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.pls-crow:last-child { border-bottom: 0; }
+.pls-crow .cname { font-size: 10.5px; color: var(--fg-dim); line-height: 1.6; }
+.pls-crow .cval { font-family: var(--font-mono); font-size: 10px; color: var(--fg); white-space: nowrap; text-align: right; }
+.pls-crow .cval small { font-size: 7.5px; color: var(--fg-faint); margin-left: 2px; }
+.pls-crow .cband { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .02em; border: 1px solid var(--line); border-radius: 999px; padding: 2px 6px; white-space: nowrap; color: var(--fg-dim); }
+.pls-crow .cband.cb-high { color: var(--a1); border-color: color-mix(in srgb, var(--a1) 50%, transparent); }
+.pls-crow .cband.cb-low { color: var(--a3); border-color: color-mix(in srgb, var(--a3) 42%, transparent); }
+.pls-crow-full { display: block; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.pls-crow-full:last-child { border-bottom: 0; }
+.pls-crow-full .cf-top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: baseline; }
+.pls-crow-full .cf-validity { margin: 3px 0 0; font-size: 9px; line-height: 1.7; color: var(--fg-faint); }
+.pls-ctable { margin-top: 8px; }
+
+/* warnings */
+.pls-warnbox { margin-top: 12px; border: 1px solid color-mix(in srgb, var(--a1) 45%, var(--line)); border-left: 3px solid var(--a1); background: var(--pls-copper-wash); padding: 9px 11px; border-radius: 2px; }
+.pls-warnbox b { display: block; font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; color: var(--a1); font-weight: 500; margin-bottom: 3px; }
+.pls-warnbox ul { margin: 0; padding: 0; list-style: none; }
+.pls-warnbox li { position: relative; padding-left: 10px; font-size: 10px; line-height: 1.75; color: var(--fg-dim); }
+.pls-warnbox li::before { content: "·"; position: absolute; left: 0; color: var(--a1); }
+
+/* info */
+.pls-info { padding-top: clamp(34px, 5vw, 64px); scroll-margin-top: 84px; }
+.pls-statgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 14px; }
+.pls-stat { background: var(--bg); padding: 15px 16px 13px; }
+.pls-stat b { display: block; font-family: var(--font-mono); font-size: clamp(22px, 2.4vw, 30px); font-weight: 400; line-height: 1.15; color: var(--a1); letter-spacing: -.01em; }
+.pls-stat span { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-dim); }
+.pls-stat em { display: block; margin-top: 4px; font-style: normal; font-size: 10px; line-height: 1.65; color: var(--fg-faint); }
+.pls-infogrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-left: 1px solid var(--line); border-top: 1px solid var(--line); margin-top: 14px; }
+.pls-info-card { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: clamp(17px, 2.2vw, 24px); min-width: 0; }
+.pls-info-card.wide { grid-column: 1 / -1; }
+.pls-info-card .n-kicker { font-family: var(--font-mono); font-size: 8px; letter-spacing: .16em; color: var(--a1); text-transform: uppercase; margin: 0 0 8px; }
+.pls-info-card h3 { margin: 0 0 8px; font-family: var(--font-song); font-weight: 600; font-size: 20px; line-height: 1.45; letter-spacing: .02em; color: var(--fg); }
+.pls-info-card p { margin: 0 0 8px; font-size: 11.5px; line-height: 1.95; color: var(--fg-dim); max-width: 68ch; }
+.pls-info-card p:last-child { margin-bottom: 0; }
+.pls-info-card b { color: var(--fg); font-weight: 600; }
+.pls-info-card code { font-family: var(--font-mono); font-size: 9.5px; color: var(--a1); }
+.pls-info-card ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.pls-info-card li { position: relative; padding-left: 12px; font-size: 11px; line-height: 1.9; color: var(--fg-dim); margin-bottom: 3px; }
+.pls-info-card li::before { content: "—"; position: absolute; left: 0; top: 0; color: var(--a1); }
+.pls-info-card .pls-btn { margin-top: 9px; margin-right: 5px; }
+.pls-info-note { margin-top: 10px; padding: 9px 11px; border: 1px dashed var(--line-strong); font-size: 10px; line-height: 1.8; color: var(--fg-dim); }
+.pls-info-note b { color: var(--a1); font-weight: 500; }
+.pls-info-details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 13px; }
+.pls-info-details > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-family: var(--font-song); font-size: 14px; color: var(--fg); font-weight: 600; letter-spacing: .02em; }
+.pls-info-details > summary::-webkit-details-marker { display: none; }
+.pls-info-details > summary::before { content: "＋"; color: var(--a1); font-family: var(--font-mono); font-size: 12px; margin-right: 5px; }
+.pls-info-details[open] > summary::before { content: "－"; }
+.pls-info-details > summary em { font-style: normal; font-family: var(--font-mono); font-size: 8px; font-weight: 400; letter-spacing: .03em; color: var(--fg-faint); }
+.pls-tablewrap { margin-top: 11px; overflow-x: auto; border: 1px solid var(--line); scrollbar-width: thin; }
+.pls-matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-family: var(--font-mono); font-size: 9px; }
+.pls-matrix th, .pls-matrix td { padding: 6px 7px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.pls-matrix th { font-weight: 400; color: var(--fg-dim); background: var(--pls-wash); font-size: 8px; letter-spacing: .02em; }
+.pls-matrix th:first-child, .pls-matrix td:first-child { text-align: left; position: sticky; left: 0; background: var(--bg); z-index: 1; }
+.pls-matrix td:first-child { font-family: var(--font-song); font-size: 11px; color: var(--fg); }
+.pls-matrix td { color: var(--fg-dim); }
+.pls-matrix tr.is-normal td { color: var(--fg); }
+.pls-matrix td.is-null { color: var(--fg-faint); }
+.pls-matrix td.is-hi { color: var(--a1); }
+.pls-matrix td.is-lo { color: var(--a2); }
+.pls-matrix tr:last-child td { border-bottom: 0; }
+.pls-table-note { margin-top: 7px; font-size: 9.5px; line-height: 1.75; color: var(--fg-faint); }
+.pls-wgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 11px; }
+.pls-wcard { border: 1px solid var(--line); padding: 10px 11px 9px; min-width: 0; background: color-mix(in srgb, var(--fg) 2.2%, transparent); }
+.pls-wcard h5 { margin: 0; font-family: var(--font-song); font-size: 13px; font-weight: 600; color: var(--fg); display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pls-wcard h5 em { font-style: normal; font-family: var(--font-mono); font-size: 7.5px; font-weight: 400; color: var(--a1); letter-spacing: .02em; }
+.pls-wcard .w-range { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .03em; color: var(--fg-faint); margin-top: 2px; }
+.pls-wcard .w-list { margin: 6px 0 0; padding: 0; list-style: none; }
+.pls-wcard .w-list li { display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-mono); font-size: 8px; line-height: 1.8; color: var(--fg-dim); border-top: 1px dashed var(--line); padding: 2px 0; }
+.pls-wcard .w-list li b { color: var(--fg); font-weight: 400; overflow-wrap: anywhere; text-align: right; }
+.pls-wcard .w-note { margin: 6px 0 0; font-size: 9px; line-height: 1.7; color: var(--fg-faint); }
+.pls-endnote { margin: 18px 0 0; font-family: var(--font-mono); font-size: 8px; line-height: 1.9; color: var(--fg-faint); letter-spacing: .03em; }
+.pls-page .footer { margin-top: 26px; }
+.pls-toast { position: fixed; left: 50%; bottom: 30px; z-index: 9000; transform: translate(-50%, 18px); opacity: 0; pointer-events: none; max-width: calc(100vw - 30px); padding: 10px 16px; background: var(--fg); color: var(--bg); border-radius: 999px; font-size: 11px; line-height: 1.5; text-align: center; transition: opacity .25s var(--ease), transform .25s var(--ease); }
+.pls-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 1080px) {
+  .pls-hero { grid-template-columns: 1fr; gap: 26px; }
+  .pls-plate { max-width: 520px; }
+  .pls-grid { grid-template-columns: 1fr; }
+  .pls-right { margin-top: 2px; }
+}
+@media (max-width: 760px) {
+  .pls-wrap { width: calc(100% - 28px); }
+  .pls-hero { padding-top: 110px; }
+  .pls-hero h1 { font-size: clamp(42px, 12.4vw, 60px); }
+  .pls-lede { font-size: 13px; line-height: 1.95; }
+  .pls-preset { font-size: 11.5px; padding: 5px 9px; }
+  .pls-sec-head h2 em { display: block; }
+  .pls-ctrls { grid-template-columns: 1fr; gap: 11px; }
+  .pls-statgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pls-infogrid { grid-template-columns: 1fr; }
+  .pls-wgrid { grid-template-columns: 1fr; }
+  .pls-card { padding: 14px 13px 13px; }
+  .pls-result { padding: 15px 13px 13px; }
+  .pls-labels { grid-template-columns: 1fr 1fr; }
+  .pls-actions .pls-btn-primary { width: 100%; }
+  .pls-result-acts { align-items: flex-start; }
+  .pls-badge-wrap { align-items: flex-start; }
+  #plsWave { height: 236px; }
+  #plsBeats { height: 132px; }
+}
+@media (max-width: 430px) {
+  .pls-hero h1 { font-size: 41px; }
+  .pls-phasebar div { padding: 6px 7px; flex-direction: column; gap: 1px; }
+  .pls-depth-cell { padding: 7px 7px 6px; }
+  .pls-depth-cell .dc-val { font-size: 15px; }
+  .pls-crow { grid-template-columns: minmax(0, 1fr) auto; }
+  .pls-crow .cband { grid-column: 2; justify-self: end; }
+  .pls-labels { grid-template-columns: 1fr; }
+  .pls-warn { padding: 10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pls-page *, .pls-page *::before, .pls-page *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+@media print {
+  .nav, .pls-hero, .pls-presets, .pls-left, .pls-stale, .pls-info, .footer, .pls-toast { display: none !important; }
+  .pls-grid { display: block; }
+}
+</style>
+</head>
+<body class="pls-page">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="../index.html" aria-label="回到主页">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-word">范连璟</span>
+    <sup class="brand-sup">°</sup>
+  </a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+  <nav class="nav-links" id="navLinks" aria-label="主导航">
+    <a href="../index.html#about">我</a>
+    <a href="../index.html#record">履历</a>
+    <a href="../atlas.html">画册</a>
+    <a href="../works.html">拾趣</a>
+    <a href="../projects.html">项目</a>
+    <a href="../ideas.html">创意</a>
+    <a href="../writing.html">写作</a>
+    <a href="../stories.html">故事</a>
+    <a href="../guess.html">图寻</a>
+    <a href="../travel/index.html">环游</a>
+    <a href="../index.html#contact">联系</a>
+  </nav>
+  <div class="nav-right">
+    <span class="theme-label" id="themeLabel">铜</span>
+    <button class="sun" id="themeBtn" type="button" aria-label="外观设置" aria-expanded="false" aria-controls="themePanel">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <g class="sun-rays" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <line x1="24" y1="3.5" x2="24" y2="9" /><line x1="24" y1="39" x2="24" y2="44.5" />
+          <line x1="3.5" y1="24" x2="9" y2="24" /><line x1="39" y1="24" x2="44.5" y2="24" />
+          <line x1="9.5" y1="9.5" x2="13.4" y2="13.4" /><line x1="34.6" y1="34.6" x2="38.5" y2="38.5" />
+          <line x1="9.5" y1="38.5" x2="13.4" y2="34.6" /><line x1="34.6" y1="13.4" x2="38.5" y2="9.5" />
+        </g>
+        <circle class="sun-core" cx="24" cy="24" r="8" stroke="currentColor" stroke-width="1.5" />
+        <circle class="sun-dot" cx="24" cy="24" r="3" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main id="main" class="pls-main">
+  <div class="pls-wrap">
+    <section class="pls-hero" aria-labelledby="plsH1">
+      <div>
+        <p class="pls-kicker"><i>LIVE 02</i><span class="kl"></span>PULSE_CUFF · 中医电子把脉 · 交互试验台</p>
+        <h1 id="plsH1">把脉，<br /><em>先看清这段波。</em></h1>
+        <p class="pls-lede">
+          寸、关、尺三点，浮、中、沉三档；一段 33 秒的合成脉搏波，要经过<b>滤波 → 逐拍切分 → 八维要素 → 标签候选 → 趋势对照</b>，才落到几行形态描述上。十个场景的结果是仓库里真实导出的；滑块这一半，是留给你的试验台。
+        </p>
+        <div class="pls-hero-links">
+          <a class="pls-btn" href="../projects.html">← 项目总表</a>
+          <a class="pls-btn" href="../sites/pulse-cuff/index.html">完整使用说明与真实场景示例 ↗</a>
+          <a class="pls-btn" href="https://github.com/lianjingfan4-cloud/science-lab/tree/main/pulse_cuff" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+        </div>
+        <p class="pls-mini-note" style="margin-top:13px">真实场景结果来自 <code>pulse_cuff v0.4.0</code> 的 GUIDE 导出（2026-12-16 22:57）· 波形由同参数 <code>run_session()</code> 重放 · 仓库为私有，匿名打开 GitHub 会 404。</p>
+      </div>
+      <aside class="pls-plate" aria-label="采样板与关键参数">
+        <div class="pls-plate-head"><span>ACQUISITION PLATE</span><b>PC-3C-MOCK</b></div>
+        <div class="pls-plate-title">一次 33 秒的采样</div>
+        <p class="pls-plate-sub">同一只模拟袖带，三段定压各 11 秒。</p>
+        <div class="pls-phases">
+          <div><span>浮取 · FU</span><b>2.6<small>kPa</small></b></div>
+          <div><span>中取 · ZHONG</span><b>5.4<small>kPa</small></b></div>
+          <div><span>沉取 · CHEN</span><b>8.8<small>kPa</small></b></div>
+        </div>
+        <div class="pls-plate-meta">寸 / 关 / 尺 · 3 CH<br />250 Hz 采样 · 12-bit ADC · 0.5–15 Hz 带通 + 24 ms SG 平滑</div>
+        <div class="pls-plate-stats">
+          <div><b>39/39</b><span>无硬件自检 PASS</span></div>
+          <div><b>40</b><span>参考会话 · 正常平脉</span></div>
+          <div><b>10</b><span>内置场景</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="pls-warn" role="note" aria-label="非医疗声明">
+      <b>非医疗声明</b>
+      <span>本系统输出的是「脉象特征描述与趋势提示」，<b>不是中医辨证诊断，不构成医疗建议</b>。所有 0–100 分都是相对模拟「正常平脉」参考人群的百分位，不是生理绝对值；所有标签（弦 / 滑 / 涩…）是形态描述词，不代表任何证候或疾病判断。<em>下面所有读数，请只当作一次波形特征练习。</em></span>
+    </div>
+
+    <section class="pls-work" id="work" aria-labelledby="workTitle">
+      <div class="pls-sec-head">
+        <p class="pls-kicker"><i>01</i><span class="kl"></span>SCENARIOS &amp; SIGNAL · 场景与波形</p>
+        <h2 id="workTitle">先挑一个真实场景，<em>或者自己拨。</em></h2>
+        <p>点场景：滑块切到该场景的近似参数，波形换成本场景的真实管线重放，右侧显示仓库导出的结果。拖滑块：波形立刻变，右侧标记「待采集」；按下「采集并分析」，才用浏览器规则算出一组交互近似。</p>
+      </div>
+
+      <div class="pls-presets" id="plsPresets" role="group" aria-label="十个内置场景（结果均为真实导出）"></div>
+      <p class="pls-preset-desc" id="plsPresetDesc"></p>
+
+      <div class="pls-grid">
+        <div class="pls-left">
+          <section class="pls-card pls-wavecard" aria-labelledby="waveTitle">
+            <div class="pls-card-head">
+              <div>
+                <p class="pls-card-kicker">WAVEFORM / 寸部 · 主通道</p>
+                <h3 id="waveTitle">原始 vs 滤波 <span id="plsWaveMeta">真实管线重放</span></h3>
+              </div>
+              <div class="pls-wave-status"><span class="pls-rec" aria-hidden="true"></span><span id="plsRecText">33.0 s · 250 Hz 采集</span></div>
+            </div>
+            <div class="pls-legend" aria-hidden="true"><span><i class="raw"></i>原始信号</span><span><i></i>滤波后波形</span><span><i class="band"></i>浮 / 中 / 沉 三段定压</span></div>
+            <div class="pls-cv-wrap"><canvas id="plsWave" role="img" aria-label="寸部脉搏波：原始含噪信号与滤波后曲线的叠加图"></canvas></div>
+            <div class="pls-phasebar" aria-hidden="true">
+              <div><span>浮取 · 2.6 kPa</span><b>00–11 s</b></div>
+              <div><span>中取 · 5.4 kPa</span><b>11–22 s</b></div>
+              <div><span>沉取 · 8.8 kPa</span><b>22–33 s</b></div>
+            </div>
+            <div class="pls-wave-cap"><span id="plsWaveCaption">真实管线重放：<code>run_session() → _preview</code></span><span><code>显示 25 Hz · 33 s</code></span></div>
+          </section>
+
+          <section class="pls-card pls-beatcard" aria-labelledby="beatTitle">
+            <div class="pls-card-head">
+              <div>
+                <p class="pls-card-kicker">BEAT ALIGNMENT / 逐拍对齐</p>
+                <h3 id="beatTitle">一个心动周期，归一来看 <span id="plsBeatMeta">中取 · 真实导出</span></h3>
+              </div>
+            </div>
+            <div class="pls-cv-wrap"><canvas id="plsBeats" role="img" aria-label="中取逐拍对齐后的归一搏形曲线"></canvas></div>
+            <div class="pls-wave-cap"><span id="plsBeatCaption">中取 · 参考通道寸 · 200 点归一相位</span><span><code>repo beat_zhong</code></span></div>
+          </section>
+
+          <section class="pls-card pls-controls" aria-labelledby="ctrlTitle">
+            <div class="pls-card-head">
+              <div>
+                <p class="pls-card-kicker">PARAMETER DIAL / 参数盘</p>
+                <h3 id="ctrlTitle">九格控制</h3>
+              </div>
+              <div class="pls-ctrl-actions">
+                <button class="pls-btn pls-btn-sm" type="button" id="plsRandom">随机一组</button>
+                <button class="pls-btn pls-btn-sm" type="button" id="plsReset">重置为正常</button>
+              </div>
+            </div>
+            <p class="pls-param-state" id="plsParamState"></p>
+            <div class="pls-ctrls" id="plsControls"></div>
+            <div class="pls-actions">
+              <button class="pls-btn pls-btn-primary" type="button" id="plsAnalyze">采集并分析 ↗</button>
+              <p class="pls-action-note" id="plsActionNote">拖动滑块只更新波形；按<b>采集并分析</b>才会更新右侧八维、标签与趋势。</p>
+            </div>
+            <p class="pls-mini-note">滑块是给每个真实场景反推的近似参数；滑块结果由本页校准规则计算，标签概率与组合规则沿用仓库 <code>pulse_labels.py</code>，<b>不是把 Python 管线在浏览器里重跑</b>。真正的结果以带「真实导出」徽标的那一份为准。</p>
+          </section>
+        </div>
+
+        <div class="pls-right">
+          <section class="pls-card pls-result" id="plsResultCard" aria-labelledby="plsResultTitle">
+            <div class="pls-result-head">
+              <div>
+                <p class="pls-card-kicker">READOUT / 采集结果</p>
+                <h2 id="plsResultTitle">正常平脉</h2>
+                <p class="pls-result-sub" id="plsResultSub">pulse_cuff v0.4.0 · GUIDE 真实导出</p>
+                <span class="pls-runpill" id="plsRunPill" hidden>采集中…</span>
+              </div>
+              <div class="pls-badge-wrap"><span class="pls-badge" id="plsSourceBadge">真实导出</span></div>
+            </div>
+            <div class="pls-stale" id="plsStale" hidden>
+              <span>参数改过了，下面仍是上一次的分析。波形已经跟着变了。</span>
+              <button type="button" id="plsStaleBtn">按当前参数采集</button>
+            </div>
+            <ol class="pls-steps" id="plsSteps" aria-label="分析步骤">
+              <li><b>01</b>采集 33 s</li>
+              <li><b>02</b>带通 / 滤波</li>
+              <li><b>03</b>逐拍特征</li>
+              <li><b>04</b>八维要素</li>
+              <li><b>05</b>标签候选</li>
+              <li><b>06</b>趋势对照</li>
+            </ol>
+            <div id="plsResultBody" aria-live="polite">
+              <div class="pls-res-sec"><p class="pls-readline">正在读取真实导出场景…</p></div>
+            </div>
+            <div class="pls-result-foot" id="plsResultFoot"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="pls-info" id="about" aria-labelledby="aboutTitle">
+      <div class="pls-sec-head">
+        <p class="pls-kicker"><i>02</i><span class="kl"></span>GROUND TRUTH &amp; LIMITS · 口径与局限</p>
+        <h2 id="aboutTitle">可以拨着玩，<em>但别把它当诊断。</em></h2>
+        <p>这一页有两层东西：一层是仓库真实跑出来的场景、标签与趋势；另一层是浏览器里为了让你上手而做的交互近似。下面把两层分开说清楚。</p>
+      </div>
+
+      <div class="pls-statgrid" role="group" aria-label="真实自检与覆盖数据">
+        <div class="pls-stat"><b>39 / 39</b><span>无硬件自检 PASS</span><em>G0–G16 共 17 组 · 5.2 s · 失败 0</em></div>
+        <div class="pls-stat"><b>40</b><span>参考人群模拟会话</span><em>正常平脉 · 32 个入评特征 · 2.5× spread gain</em></div>
+        <div class="pls-stat"><b>10</b><span>内置场景 / 真实导出</span><em>正常、浮、沉、弦、数、滑、涩、虚、不齐、低质量</em></div>
+        <div class="pls-stat"><b>250 Hz</b><span>33 s × 3 通道</span><em>12-bit · 三段定压 11 s · 浮 2.6 / 中 5.4 / 沉 8.8 kPa</em></div>
+      </div>
+
+      <div class="pls-infogrid">
+        <article class="pls-info-card">
+          <p class="n-kicker">WHAT IS REAL / 真实导出的部分</p>
+          <h3>十个场景的八维、标签、深度、趋势与逐拍波形，都是仓库跑出来的。</h3>
+          <p>页面内嵌的 <code>pulse-data.js</code> 由仓库的 <code>docs/GUIDE.html</code>（由 <code>build_guide.py</code> 在 2026-12-16 生成）抽取：八维分数、置信度、标签候选、13 项心血管对照、浮中沉深度值、逐拍模板 <code>beat_zhong</code>。波形则由同参数 <code>run_session()</code> 在 2026-12-24 重放，取 <code>_preview</code> 的寸部原始 / 滤波数组，每 2 点抽 1 点显示。</p>
+          <p>真实结果与仓库自检一致：浮倾向的脉位 94.5、正常 59.9、沉倾向 15.1；关闭深度特征后脉位直接<b>无分数</b>；三场景的脉力跨度小于 1 分（构造上把平均幅度钉死，避免脉位与脉力串味）。</p>
+          <div class="pls-info-note"><b>怎么分辨：</b>右侧带「真实导出 · GUIDE」徽标 = 仓库结果；带「交互近似 · 浏览器规则」= 本页根据当前滑块现算。</div>
+        </article>
+
+        <article class="pls-info-card">
+          <p class="n-kicker">WHAT IS APPROXIMATED / 交互近似的部分</p>
+          <h3>滑块结果不是 Python 重跑，而是按仓库区间校准的浏览器小模型。</h3>
+          <p>八个参数到八维分数是一组单调校准（例如脉率从 72→100 bpm 时，脉数从 47→约 86；弦倾向在紧张度 92 时约 86；滑 / 涩对照在流利度 90 / 14 时约 66 / 32）。它有意复现真实场景的方向与大致量级，再交给与 <code>pulse_labels.py</code> 同构的标签层：</p>
+          <ul>
+            <li><b>prob = Φ((score − 50) / 18)</b>，阈值 <b>0.60</b>；标签置信度 = 偏移强度 × 要素置信度。</li>
+            <li>8 个组合标签（弦数 / 弦滑 / 浮数 / 沉迟 / 细涩 / 虚细 / 实大 / 滑数）：概率取两者较小值 × 0.85。</li>
+            <li>没有任何单项过阈时，输出「平脉倾向（各维度未见明显偏移）」。</li>
+            <li>波形：自定义模式下用同一组参数合成，三段深度增益分别求和恒为 3.0，再叠噪声与 5 点 SG 近似；这不是 <code>MockPulseCuffAdapter</code> 本身。</li>
+          </ul>
+          <p class="pls-mini-note"><b>已知的失真：</b>脉长 / 脉宽等维度在真实管线里由三通道与更细的形态特征共同决定；滑块版把多因一果压成单因，别拿这些小数当测量值。</p>
+        </article>
+
+        <article class="pls-info-card">
+          <p class="n-kicker">LIMITS / 仓库自己也写明的局限</p>
+          <h3>宁可说「数据不足」，也不给一个看起来精确的假分数。</h3>
+          <ul>
+            <li>0–100 分是相对<b>模拟正常平脉人群</b>的百分位，不是生理绝对值；换真实设备必须重新标定。</li>
+            <li>脉长只由寸 / 关 / 尺幅度与形态关系粗估，置信度天然偏低；真实把脉还需要沿脉循行触诊。</li>
+            <li>流利度与紧张度共享 <code>upslope_rel</code>（滑与弦常并见），权重已降低，但并非正交。</li>
+            <li>中取被质量门控时，浮 / 中 / 沉三段不完整：<b>脉位不评分</b>、脉力按极低置信度输出（低质量场景里为 0.037）。</li>
+            <li>SDNN / RMSSD 是 5 分钟 HRV 标准下的短时近似；波形僵硬指数是教学组合，不是动脉硬化检测。所有趋势对照都不能换算成血压、PWV 或诊断。</li>
+            <li>「促 / 结 / 代」只是本页的演示性节律模式；仓库内置的不齐场景是随机 RR 抖动，标签层只输出「齐 / 不齐」。</li>
+          </ul>
+          <p class="pls-mini-note"><b>再次：</b>这不是中医辨证诊断，也不构成医疗建议。身体不舒服请找医生。</p>
+        </article>
+
+        <article class="pls-info-card">
+          <p class="n-kicker">PIPELINE / 一条真实会话怎么走</p>
+          <h3>采集 → 滤波 → 逐拍 → 特征 → 八维 → 报告。</h3>
+          <ul>
+            <li><b>采集</b>：<code>MockPulseCuffAdapter</code> 三段 11 s，每段定压，同一拍时钟；<code>run_session</code> 跑完 33 s。</li>
+            <li><b>滤波</b>：0.5–15 Hz 带通 → 50 / 60 Hz 陷波 → 中值基线 → 24 ms Savitzky–Golay（平滑放最后，避免压低主波和重搏波）。</li>
+            <li><b>质量门控</b>：2 s 窗 / 1 s hop；SNR、漂移比、饱和占比、自相关规则度做几何平均，门限 0.5。</li>
+            <li><b>逐拍</b>：峰值检测、切迹定位、归一相位 200 点；每段保留足够搏数才进特征。</li>
+            <li><b>特征与八维</b>：时域 / 频域 / 深度 / 跨通道特征 → 相对参考分布的 z 分 → 仓库权重 → probit 百分位。</li>
+            <li><b>标签与对照</b>：阈值 0.60 的单标签 + 组合标签；13 项非诊断趋势对照；末尾追加非医疗声明。</li>
+          </ul>
+          <a class="pls-btn pls-btn-sm" href="../sites/pulse-cuff/index.html">去完整说明与 10 个场景示例 ↗</a>
+          <a class="pls-btn pls-btn-sm" href="https://github.com/lianjingfan4-cloud/science-lab/tree/main/pulse_cuff" target="_blank" rel="noopener noreferrer">仓库源码 ↗</a>
+        </article>
+      </div>
+
+      <details class="pls-info-details" id="plsMatrixDetails">
+        <summary>十个场景的真实导出八维分数 <em>点开核对 · 空值为仓库「无分数」</em></summary>
+        <div class="pls-tablewrap"><table class="pls-matrix" id="plsMatrix"></table></div>
+        <p class="pls-table-note">表中数值直接取自 GUIDE 的 <code>sessions[*].elements[*].score</code>；空值（如低质量场景的脉位）不是 0，而是仓库判定该维度无可用分数。正常的脉宽 29.3 看似偏低，是因为参考人群的脉宽分布较宽；百分位不是绝对好坏。</p>
+      </details>
+
+      <details class="pls-info-details" id="plsWeightsDetails">
+        <summary>八维要素的仓库权重与原始定义 <em>来自 pulse_elements.py / GUIDE.weights</em></summary>
+        <div class="pls-wgrid" id="plsWeights"></div>
+        <p class="pls-table-note">权重符号代表方向；同一特征可影响多个维度（例如 upslope 同时影响流利度与紧张度）。完整定义、参考分布与自检说明见仓库 <code>docs/README.md</code> 与 <code>docs/GUIDE.html</code>。</p>
+      </details>
+
+      <p class="pls-endnote">PULSE_CUFF LIVE · browser sandbox built beside the real repo · 非医疗声明贯穿全页 · 2026 · 范连璟 · <a href="../projects.html" style="border-bottom:1px solid var(--line-strong)">回项目总表</a></p>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <span>© 2026 范连璟 · 中医电子把脉交互试验台</span>
+    <span class="f-c"><a href="../projects.html">项目总表</a><a href="../sites/pulse-cuff/index.html">完整说明</a><a href="../index.html">← 回到主页</a></span>
+  </footer>
+</main>
+
+<div class="pls-toast" id="plsToast" role="status" aria-live="polite"></div>
+
+<script src="../js/panel.js?v=20261224"></script>
+<script src="pulse-data.js?v=20261224"></script>
+<script>
+(function () {
+  'use strict';
+  var DATA = window.PULSE_DATA;
+  if (!DATA) return;
+
+  /* ---------- helpers ---------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function h(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function round1(v) { return Math.round(v * 10) / 10; }
+  function round3(v) { return Math.round(v * 1000) / 1000; }
+  function fmtNum(v, d) { if (v === null || v === undefined || !isFinite(v)) return '—'; return Number(v).toFixed(d === undefined ? 2 : d); }
+  function fmtWide(v) {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    var a = Math.abs(v);
+    if (a >= 100) return Number(v).toFixed(1);
+    if (a >= 10) return Number(v).toFixed(2);
+    if (a >= 1) return Number(v).toFixed(3);
+    return Number(v).toFixed(4);
+  }
+  function normCdf(x) { return 0.5 * (1 + erf(x / Math.SQRT2)); }
+  function erf(x) {
+    var sign = x < 0 ? -1 : 1; x = Math.abs(x);
+    var t = 1 / (1 + 0.3275911 * x);
+    var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return sign * y;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function randn(rnd) {
+    var u = 0, v = 0;
+    while (u === 0) u = rnd();
+    while (v === 0) v = rnd();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function toast(msg) {
+    var t = $('#plsToast'); if (!t) return;
+    t.textContent = msg; t.classList.add('is-on');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('is-on'); }, 2400);
+  }
+  var REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var WEIGHT_ORDER = ['pulse_position', 'pulse_rate', 'pulse_length', 'pulse_width', 'pulse_force', 'pulse_rhythm', 'pulse_fluidity', 'pulse_tension'];
+  var LABEL_RULES = [
+    ['pulse_position', '浮', '沉'], ['pulse_rate', '数', '迟'], ['pulse_length', '长', '短'], ['pulse_width', '大', '细'],
+    ['pulse_force', '实', '虚'], ['pulse_rhythm', '不齐', '齐'], ['pulse_fluidity', '滑', '涩'], ['pulse_tension', '弦', '缓']
+  ];
+  var COMBO_RULES = [
+    [['弦', '数'], '弦数'], [['弦', '滑'], '弦滑'], [['浮', '数'], '浮数'], [['沉', '迟'], '沉迟'],
+    [['涩', '细'], '细涩'], [['虚', '细'], '虚细'], [['实', '大'], '实大'], [['滑', '数'], '滑数']
+  ];
+  var LABEL_KEY = { '浮': 'fu', '沉': 'chen', '数': 'shuo', '迟': 'chi', '长': 'chang', '短': 'duan', '大': 'da', '细': 'xi', '实': 'shi', '虚': 'xu', '不齐': 'buqi', '齐': 'qi', '滑': 'hua', '涩': 'se', '弦': 'xian', '缓': 'huan' };
+
+  var SLIDERS = [
+    { key: 'hr', label: '脉率', unit: 'bpm', min: 48, max: 120, step: 1, low: '迟 48', high: '数 120' },
+    { key: 'depth', label: '脉位', min: -100, max: 100, step: 1, low: '沉取', high: '浮取' },
+    { key: 'length', label: '脉长', min: 0, max: 100, step: 1, low: '短', high: '长' },
+    { key: 'width', label: '脉宽', min: 0, max: 100, step: 1, low: '细', high: '大' },
+    { key: 'force', label: '脉力 / 幅度', min: 0, max: 100, step: 1, low: '虚', high: '实' },
+    { key: 'fluidity', label: '流利度', min: 0, max: 100, step: 1, low: '涩', high: '滑' },
+    { key: 'tension', label: '紧张度', min: 0, max: 100, step: 1, low: '缓', high: '弦 / 紧' },
+    { key: 'noise', label: '信号噪声', min: 0, max: 100, step: 1, low: '干净', high: '强噪声' }
+  ];
+  var RHYTHMS = [
+    { value: 'regular', label: '齐', hint: '节律齐' },
+    { value: 'irregular', label: '不齐', hint: 'RR 间期随机不齐' },
+    { value: 'cu', label: '促', hint: '数而时止' },
+    { value: 'jie', label: '结', hint: '缓而时止' },
+    { value: 'dai', label: '代', hint: '止有定数' }
+  ];
+  var SLIDER_BY_KEY = {};
+  SLIDERS.forEach(function (s) { SLIDER_BY_KEY[s.key] = s; });
+
+  function normaliseParams(p) {
+    var out = {};
+    SLIDERS.forEach(function (s) {
+      var v = Number(p && p[s.key]);
+      if (!isFinite(v)) v = (DATA.sessions.normal.slider[s.key]);
+      out[s.key] = clamp(v, s.min, s.max);
+    });
+    out.rhythm = (p && p.rhythm && RHYTHMS.some(function (r) { return r.value === p.rhythm; })) ? p.rhythm : 'regular';
+    return out;
+  }
+
+  /* ---------- state ---------- */
+  var state = {
+    params: normaliseParams(DATA.sessions.normal.slider),
+    mode: 'preset',             // 'preset' | 'custom'
+    scenario: 'normal',         // current preset key (or null)
+    stale: false,
+    running: false,
+    resultKind: 'real',         // what the right panel is currently showing
+    runSeq: 0
+  };
+  var synth = null;
+
+  /* ======================================================================
+     score model for custom sliders (calibrated against the 10 real exports)
+     ====================================================================== */
+  function depthGains(depth) {
+    var d = clamp(depth / 100, -1, 1);
+    if (d >= 0) return { fu: 0.72 + 0.56 * d, zhong: 1.0, chen: 1.28 - 0.56 * d };
+    var t = -d;
+    return { fu: 0.72 - 0.24 * t, zhong: 1.0 - 0.08 * t, chen: 1.28 + 0.32 * t };
+  }
+
+  function buildLabels(elements) {
+    var singles = {};
+    LABEL_RULES.forEach(function (rule) {
+      var key = rule[0], hi = rule[1], lo = rule[2];
+      var el = elements[key];
+      if (!el || el.score === null || el.score === undefined) return;
+      var ph = normCdf((el.score - 50) / 18);
+      var sides = [['high', hi, ph], ['low', lo, 1 - ph]];
+      sides.forEach(function (sd) {
+        var p = sd[2];
+        if (p < 0.60) return;
+        var strength = Math.abs(p - 0.5) * 2;
+        var conf = clamp(strength * Math.max(el.confidence || 0.05, 0.05) * 2, 0, 1);
+        singles[sd[1]] = {
+          name_cn: sd[1], key: LABEL_KEY[sd[1]] || sd[1], probability: round3(p), confidence: round3(conf),
+          basis: DATA.weights[key].name + ' ' + el.score.toFixed(1) + '（置信度 ' + (el.confidence || 0).toFixed(2) + '）',
+          elements: [key]
+        };
+      });
+    });
+    var out = [];
+    Object.keys(singles).forEach(function (n) { out.push(singles[n]); });
+    COMBO_RULES.forEach(function (rule) {
+      var a = rule[0][0], b = rule[0][1], combo = rule[1];
+      if (!singles[a] || !singles[b]) return;
+      out.push({
+        name_cn: combo, key: (singles[a].key || a) + '_' + (singles[b].key || b),
+        probability: round3(Math.min(singles[a].probability, singles[b].probability) * 0.85),
+        confidence: round3(Math.min(singles[a].confidence, singles[b].confidence) * 0.8),
+        basis: '并见：' + singles[a].basis + '；' + singles[b].basis,
+        elements: Array.from(new Set((singles[a].elements || []).concat(singles[b].elements || [])))
+      });
+    });
+    out.sort(function (a, b) { return (b.probability - a.probability) || (b.confidence - a.confidence); });
+    out = out.slice(0, 8);
+    if (!out.length) {
+      var meanConf = 0, n = 0;
+      WEIGHT_ORDER.forEach(function (k) { var e = elements[k]; if (e && e.confidence != null) { meanConf += e.confidence; n++; } });
+      out.push({
+        name_cn: '平脉倾向（各维度未见明显偏移）', key: 'ping', probability: 0.5,
+        confidence: round3(n ? meanConf / n : 0), basis: '八维评分均落在中性区间', elements: WEIGHT_ORDER.slice()
+      });
+    }
+    return out;
+  }
+
+  function customDepth(p) {
+    var g = depthGains(p.depth);
+    var ampScale = (0.38 + 0.94 * p.force / 100) * 1.06;
+    var fu = ampScale * g.fu, zh = ampScale * g.zhong, ch = ampScale * g.chen;
+    var mean = (fu + zh + ch) / 3;
+    return {
+      amp_fu: round3(fu), amp_zhong: round3(zh), amp_chen: round3(ch), amp_mean: round3(mean),
+      amp_grad_fc: round3(ch - fu),
+      log_amp_fu_over_chen: round3(Math.log(fu / ch)),
+      depth_consistency: round3(clamp(1 - (Math.abs(fu - zh) + Math.abs(zh - ch)) / (fu + zh + ch), 0, 1)),
+      depth_peak_position: p.depth > 10 ? 1 : (p.depth < -10 ? -1 : 0)
+    };
+  }
+
+  function customCardio(p) {
+    var rhythm = p.rhythm;
+    var sdnn = rhythm === 'regular' ? 40 : rhythm === 'irregular' ? 150 : rhythm === 'cu' ? 95 : rhythm === 'jie' ? 100 : 115;
+    var sdnnVal = round1(28 + sdnn * 0.82);
+    var rmssdVal = round1(22 + sdnn * 0.95);
+    var pnn = round3(clamp(0.12 + sdnn * 0.0017, 0.02, 0.92));
+    var aix = round3(0.25 + 0.65 * p.tension / 100);
+    var stiff = round3((p.tension - 50) / 50 * 1.3 - (p.fluidity - 50) / 50 * 0.45 + 0.15);
+    var amp = round3(0.40 + 0.92 * p.force / 100);
+    var ratio = round3(0.82 + 0.36 * p.width / 100);
+    var delay = round1(16 + 16 * p.length / 100);
+    function band(v, lo, hi) { return v < lo ? '偏低侧' : v > hi ? '偏高侧' : '中间区'; }
+    var rows = [
+      { key: 'heart_rate', name_cn: '心率', value: round1(p.hr), unit: 'bpm', band: band(p.hr, 60, 100), validity: '由滑块脉率映射；交互近似，非临床心电。' },
+      { key: 'sdnn', name_cn: 'SDNN（HRV）', value: sdnnVal, unit: 'ms', band: band(sdnnVal, 30, 100), validity: '由节律模式粗估的短时 HRV 近似，不是诊断指标。' },
+      { key: 'rmssd', name_cn: 'RMSSD（HRV）', value: rmssdVal, unit: 'ms', band: band(rmssdVal, 22, 95), validity: '由节律模式粗估；相邻搏间差异的短时近似。' },
+      { key: 'pnn50', name_cn: 'pNN50', value: pnn, unit: '比例', band: band(pnn, 0.15, 0.55), validity: '交互近似。' },
+      { key: 'aix_proxy', name_cn: '反射波增强代理（潮波/主波幅度比）', value: aix, unit: '无量纲', band: band(aix, 0.45, 0.75), validity: '由紧张度滑块近似；不是临床 AIx。' },
+      { key: 'reflection_time', name_cn: '反射波返回时间', value: round1(240 + p.tension * 0.6), unit: 'ms', band: '—', validity: '交互近似，仅用于演示字段结构。' },
+      { key: 'cun_chi_delay', name_cn: '寸–尺相对传导延迟', value: delay, unit: 'ms', band: band(delay, 16, 32), validity: '由脉长滑块近似；不是临床 PTT/PWV。' },
+      { key: 'sys_dia_ratio', name_cn: '收缩/舒张时长比', value: ratio, unit: '无量纲', band: band(ratio, 0.84, 1.14), validity: '由脉宽滑块近似；切迹检测失败时不可信。' },
+      { key: 'stiffness_index', name_cn: '波形僵硬指数（粗估）', value: stiff, unit: 'z 合成', band: band(stiff, -0.7, 0.7), validity: '教学用组合近似；与动脉硬化无对应关系，不可换算为血压或 PWV。' },
+      { key: 'dominant_freq', name_cn: '脉搏波主频', value: round3(p.hr / 60), unit: 'Hz', band: '—', validity: '由脉率滑块换算。' },
+      { key: 'harmonic_concentration', name_cn: '低次谐波能量占比', value: round3(0.78 + 0.13 * p.fluidity / 100), unit: '比例', band: '—', validity: '由流利度滑块近似。' },
+      { key: 'pulse_amplitude', name_cn: '脉搏波幅度', value: amp, unit: 'kPa', band: band(amp, 0.60, 1.25), validity: '由脉力 / 幅度滑块估算，依赖设备标定。' }
+    ];
+    return rows;
+  }
+
+  function evaluateParams(p) {
+    var lowQ = p.noise >= 75;
+    var q = clamp(1 - 0.146 * (p.noise / 100), 0, 1);
+    var baseConf = lowQ ? 0.814 : 0.9;
+    var el = {};
+    function put(key, score, conf) {
+      el[key] = { score: score === null ? null : round1(clamp(score, 0, 100)), confidence: round3(conf) };
+    }
+    var rate = 100 * normCdf((p.hr - 73.8) / 24.2);
+    var d = p.depth / 100;
+    var position = d < 0 ? 59.9 + 44.8 * d : 59.9 + 34.6 * d;
+    var width = 10 + 0.2589 * p.width + 0.002544 * p.width * p.width;
+    var rhythmVal;
+    if (p.rhythm === 'regular') rhythmVal = 42 - 0.28 * (p.hr - 72);
+    else if (p.rhythm === 'irregular') rhythmVal = 84 - 0.10 * (p.hr - 72);
+    else if (p.rhythm === 'cu') rhythmVal = 78 - 0.20 * (p.hr - 72);
+    else if (p.rhythm === 'jie') rhythmVal = 76 - 0.20 * (p.hr - 72);
+    else rhythmVal = 84 - 0.10 * (p.hr - 72);
+
+    put('pulse_position', lowQ ? null : position, lowQ ? 0 : 0.72);
+    put('pulse_rate', rate, baseConf);
+    put('pulse_length', 22 + 0.44 * p.length, baseConf);
+    put('pulse_width', width, baseConf);
+    put('pulse_force', 11.8 + 0.63 * p.force, lowQ ? 0.037 : baseConf);
+    put('pulse_rhythm', rhythmVal, baseConf);
+    put('pulse_fluidity', 25.2 + 0.48 * p.fluidity, baseConf);
+    put('pulse_tension', 13.5 + 0.79 * p.tension, baseConf);
+
+    var labels = buildLabels(el);
+    var depth = customDepth(p);
+    var rhythm = {
+      hr_mean: round1(p.hr), sdnn_ms: round1(28 + (p.rhythm === 'regular' ? 40 : p.rhythm === 'irregular' ? 150 : 100) * 0.82),
+      rmssd_ms: round1(22 + (p.rhythm === 'regular' ? 40 : p.rhythm === 'irregular' ? 150 : 100) * 0.95),
+      pnn50: round3(clamp(0.12 + (p.rhythm === 'regular' ? 40 : p.rhythm === 'irregular' ? 150 : 100) * 0.0017, 0.02, 0.92)),
+      rr_cv: p.rhythm === 'regular' ? 0.05 : p.rhythm === 'irregular' ? 0.2 : 0.13,
+      n_beats: null
+    };
+    var warnings = [];
+    if (lowQ) {
+      warnings.push('中取信号质量不足（噪声滑块 ≥ 75 的近似模拟）：浮/中/沉三段不完整。');
+      warnings.push('脉位不评分；脉力按低置信度输出（置信度约 0.04）。深度特征不参与。');
+    }
+    if (p.rhythm === 'cu' || p.rhythm === 'jie' || p.rhythm === 'dai') {
+      warnings.push('节律型「' + (p.rhythm === 'cu' ? '促' : p.rhythm === 'jie' ? '结' : '代') + '」是演示性模式：波形会带停搏，但标签层沿用仓库规则，只区分「齐 / 不齐」。');
+    }
+    return {
+      kind: 'custom', name: '自定义参数', mode: 'custom',
+      elements: el, labels: labels, depth: depth, depthAvailable: !lowQ,
+      rhythm: rhythm, quality: round3(q), warnings: warnings,
+      cardio: customCardio(p), beatCounts: null
+    };
+  }
+
+  /* ======================================================================
+     real exports
+     ====================================================================== */
+  function resultFromReal(key) {
+    var s = DATA.sessions[key], sc = DATA.scenarios[key];
+    if (!s) return null;
+    return {
+      kind: 'real', key: key, name: sc.name_cn, mode: 'real',
+      elements: clone(s.elements), labels: clone(s.labels),
+      depth: clone(s.depth), depthAvailable: s.depthAvailable,
+      rhythm: clone(s.rhythm), quality: s.quality,
+      warnings: clone(s.warnings), cardio: clone(s.cardio),
+      beatCounts: clone(s.beatCounts), beat: s.beat
+    };
+  }
+
+  /* ======================================================================
+     waveform synthesis for custom params
+     ====================================================================== */
+  function gauss(x, mu, sig) { var z = (x - mu) / sig; return Math.exp(-0.5 * z * z); }
+
+  function synthPulse(p) {
+    var FS = 50, N = 1650, DUR = 33, dt = 1 / FS;
+    var rnd = mulberry32(20261224 + Math.round(p.hr * 7 + p.depth * 3 + p.tension * 11 + p.fluidity * 13 + p.force * 17 + p.width * 19 + p.noise * 29 + p.rhythm.length * 31));
+    var gains = depthGains(p.depth);
+    var hr = clamp(p.hr, 40, 150);
+    var Tbase = 60 / hr;
+    var starts = [], periods = [];
+    var tcur = 0.26, idx = 0;
+    while (tcur < DUR + 0.8 && idx < 90) {
+      var T = Tbase;
+      if (p.rhythm === 'irregular') T *= 1 + (rnd() - 0.5) * 0.56;
+      else if (p.rhythm === 'cu') T *= (idx % 4 === 3 ? 1.9 : 0.83);
+      else if (p.rhythm === 'jie') T *= (idx % 4 === 3 ? 2.05 : 1.03);
+      else if (p.rhythm === 'dai') T *= (idx % 5 === 4 ? 1.85 : 1.0);
+      else T *= 1 + (rnd() - 0.5) * 0.035;
+      T = Math.max(0.3, Math.min(2.8, T));
+      starts.push(tcur); periods.push(T);
+      tcur += T; idx++;
+    }
+    var forceN = p.force / 100, fluidN = p.fluidity / 100, tenseN = p.tension / 100, widthN = p.width / 100;
+    var acAmp = 0.38 + 0.94 * forceN;
+    var k2 = 0.38 + 0.46 * tenseN;
+    var k3 = 0.05 + 0.32 * fluidN;
+    var kNotch = 0.14 + 0.14 * (1 - fluidN);
+    var extraAmp = 0.18 * (1 - fluidN);
+    var w1 = 0.036 + 0.038 * widthN;
+    var dt12 = 0.17 - 0.06 * tenseN;
+
+    function beatAt(tau, Tc) {
+      if (tau < -0.06 * Tc || tau > 1.36 * Tc) return 0;
+      var mu1 = 0.30 * Tc, s1 = w1 * Tc;
+      var mu2 = mu1 + dt12 * Tc, s2 = 0.05 * Tc;
+      var mu3 = mu2 + 0.19 * Tc, s3 = 0.105 * Tc;
+      var mun = mu3 - 0.05 * Tc, sn = 0.55 * s3;
+      var ac = gauss(tau, mu1, s1) + k2 * gauss(tau, mu2, s2) - kNotch * gauss(tau, mun, sn) + k3 * gauss(tau, mu3, s3) + extraAmp * gauss(tau, mu2 + 0.05 * Tc, 0.6 * s2);
+      var runoff = tau > mu1 ? Math.exp(-(tau - mu1) / (0.35 * Tc)) * 0.30 : 0;
+      return ac + runoff;
+    }
+    var clean = new Float64Array(N);
+    starts.forEach(function (s, j) {
+      var T = periods[j];
+      var k0 = Math.max(0, Math.floor((s - 0.06 * T) / dt));
+      var k1 = Math.min(N - 1, Math.ceil((s + 1.36 * T) / dt));
+      for (var k = k0; k <= k1; k++) {
+        var t = k * dt;
+        var tau = t - s;
+        if (tau < -0.06 * T || tau > 1.36 * T) continue;
+        var g = t < 11 ? gains.fu : (t < 22 ? gains.zhong : gains.chen);
+        clean[k] += beatAt(tau, T) * g;
+      }
+    });
+    var sum = 0; for (var i = 0; i < N; i++) sum += clean[i];
+    var cmean = sum / N;
+    for (i = 0; i < N; i++) clean[i] -= cmean;
+
+    var q = p.noise / 100;
+    var raw = new Float64Array(N);
+    var driftPhase = rnd() * Math.PI * 2;
+    var driftAmp = 0.012 + 0.24 * q;
+    var sigma = 0.003 + 0.034 * q;
+    var walk = 0;
+    for (i = 0; i < N; i++) {
+      var tt = i * dt;
+      walk += (rnd() - 0.5) * 0.008 * (0.3 + q);
+      var drift = driftAmp * Math.sin(2 * Math.PI * 0.18 * tt + driftPhase) + walk;
+      raw[i] = clean[i] + drift + randn(rnd) * sigma;
+    }
+    if (q > 0.45) {
+      var nSp = Math.round((q - 0.35) * 26);
+      for (var sp = 0; sp < nSp; sp++) {
+        var at = Math.floor(rnd() * (N - 30));
+        var amp = (0.12 + 0.28 * q) * (rnd() > 0.5 ? 1 : -1);
+        for (var kk = 0; kk < 22 && at + kk < N; kk++) raw[at + kk] += amp * Math.exp(-kk / 5);
+      }
+    }
+    /* light 7-point SG-like smoothing as the "filtered" trace (approx only) */
+    var W = [-2, 3, 6, 7, 6, 3, -2], WS = 21;
+    var filtered = new Float64Array(N);
+    for (i = 0; i < N; i++) {
+      var acc = 0, wsum = 0;
+      for (var w = -3; w <= 3; w++) {
+        var jj = i + w;
+        if (jj < 0 || jj >= N) continue;
+        acc += W[w + 3] * raw[jj]; wsum += W[w + 3];
+      }
+      filtered[i] = acc / wsum;
+    }
+    var cleanArr = Array.prototype.slice.call(filtered);
+    var rawArr = Array.prototype.slice.call(raw);
+
+    /* beat template (200 pts, normalized 0..1) for the overlay */
+    var templ = [];
+    var Tc = Tbase;
+    var tMin = Infinity, tMax = -Infinity;
+    for (i = 0; i < 200; i++) {
+      var tau = (i / 199) * Tc * 1.04 - 0.04 * Tc;
+      var v = beatAt(tau, Tc) + (tau > 0.3 * Tc ? Math.exp(-(tau - 0.3 * Tc) / (0.35 * Tc)) * 0.30 : 0);
+      if (v < tMin) tMin = v; if (v > tMax) tMax = v;
+      templ.push(v);
+    }
+    var beat = templ.map(function (v) { return clamp((v - tMin) / Math.max(1e-9, tMax - tMin), 0, 1); });
+
+    /* beat counts per phase (approx; used in chips only for custom) */
+    var counts = { fu: 0, zhong: 0, chen: 0 };
+    starts.forEach(function (s) { if (s < 11) counts.fu++; else if (s < 22) counts.zhong++; else if (s < 33) counts.chen++; });
+
+    return {
+      wave: { dt: dt, clean: cleanArr, raw: rawArr, phases: [{ key: 'fu', start: 0, end: 11 }, { key: 'zhong', start: 11, end: 22 }, { key: 'chen', start: 22, end: 33 }] },
+      beat: beat, beatCounts: counts, starts: starts, gains: gains
+    };
+  }
+
+  /* ======================================================================
+     canvases
+     ====================================================================== */
+  var paletteCache = null;
+  function palette() {
+    var cs = getComputedStyle(document.documentElement);
+    function v(name, fb) { var x = cs.getPropertyValue(name).trim(); return x || fb; }
+    var body = getComputedStyle(document.body);
+    return {
+      bg: v('--bg', '#0d0705'), fg: v('--fg', body.color), dim: v('--fg-dim', body.color), faint: v('--fg-faint', body.color),
+      line: v('--line', 'rgba(128,128,128,.3)'), line2: v('--line-strong', 'rgba(128,128,128,.5)'),
+      a1: v('--a1', body.color), a2: v('--a2', body.color), a3: v('--a3', body.color)
+    };
+  }
+  function fitCanvas(cv) {
+    var rect = cv.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(220, Math.round(rect.width));
+    var h = Math.max(120, Math.round(rect.height));
+    var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+  function niceRange(arr) {
+    var mn = Infinity, mx = -Infinity;
+    for (var i = 0; i < arr.length; i++) { var v = arr[i]; if (v === null || v === undefined || !isFinite(v)) continue; if (v < mn) mn = v; if (v > mx) mx = v; }
+    if (!isFinite(mn) || !isFinite(mx)) { mn = -1; mx = 1; }
+    if (mx - mn < 1e-6) { mx = mn + 1; }
+    var pad = (mx - mn) * 0.16;
+    return { min: mn - pad, max: mx + pad };
+  }
+  function currentWave() {
+    if (state.mode === 'preset' && state.scenario && DATA.sessions[state.scenario]) {
+      return { clean: DATA.sessions[state.scenario].wave.clean, raw: DATA.sessions[state.scenario].wave.raw, phases: DATA.sessions[state.scenario].wave.phases, real: true };
+    }
+    if (!synth) synth = synthPulse(state.params);
+    return { clean: synth.wave.clean, raw: synth.wave.raw, phases: synth.wave.phases, real: false };
+  }
+  function drawWave() {
+    var cv = $('#plsWave'); if (!cv) return;
+    var fit = fitCanvas(cv), ctx = fit.ctx, W = fit.w, H = fit.h;
+    var pal = palette();
+    var wv = currentWave();
+    ctx.clearRect(0, 0, W, H);
+    var pl = W < 420 ? 34 : 44, pr = 12, pt = 26, pb = 22;
+    var pw = W - pl - pr, ph = H - pt - pb;
+    if (pw <= 10 || ph <= 10) return;
+    var dur = 33;
+    var x = function (t) { return pl + (t / dur) * pw; };
+    var yr = niceRange(wv.clean);
+    var y = function (v) { return pt + (1 - (v - yr.min) / (yr.max - yr.min)) * ph; };
+
+    /* phase bands + separators */
+    var phaseColors = [pal.a1, pal.a2, pal.a3];
+    wv.phases.forEach(function (p, i) {
+      ctx.save();
+      ctx.globalAlpha = 0.045;
+      ctx.fillStyle = phaseColors[i] || pal.a1;
+      ctx.fillRect(x(p.start), pt, x(p.end) - x(p.start), ph);
+      ctx.restore();
+      if (i > 0) {
+        ctx.save(); ctx.strokeStyle = pal.line2; ctx.globalAlpha = 0.7; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x(p.start), pt); ctx.lineTo(x(p.start), pt + ph); ctx.stroke(); ctx.restore();
+      }
+    });
+    /* horizontal grid */
+    ctx.save();
+    ctx.lineWidth = 1;
+    for (var g = 0; g <= 4; g++) {
+      var gy = pt + ph * g / 4;
+      ctx.strokeStyle = pal.line; ctx.globalAlpha = 0.65;
+      ctx.beginPath(); ctx.moveTo(pl, gy); ctx.lineTo(pl + pw, gy); ctx.stroke();
+      var val = yr.max - (yr.max - yr.min) * g / 4;
+      ctx.fillStyle = pal.faint; ctx.globalAlpha = 1;
+      ctx.font = '9px ui-monospace, "Cascadia Code", Consolas, monospace';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText((val >= 0 ? '+' : '') + val.toFixed(1), pl - 6, gy);
+    }
+    ctx.restore();
+    /* x labels */
+    ctx.save();
+    ctx.fillStyle = pal.faint; ctx.font = '9px ui-monospace, "Cascadia Code", Consolas, monospace';
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left'; ctx.fillText('0 s', pl, pt + ph + 6);
+    ctx.textAlign = 'center'; ctx.fillText('11 s', x(11), pt + ph + 6);
+    ctx.fillText('22 s', x(22), pt + ph + 6);
+    ctx.textAlign = 'right'; ctx.fillText('33 s', pl + pw, pt + ph + 6);
+    ctx.restore();
+    /* phase labels */
+    ctx.save();
+    ctx.font = '9px ui-monospace, "Cascadia Code", Consolas, monospace';
+    ctx.textBaseline = 'middle';
+    var pNames = { fu: '浮取', zhong: '中取', chen: '沉取' };
+    wv.phases.forEach(function (p, i) {
+      var cx = (x(p.start) + x(p.end)) / 2;
+      ctx.fillStyle = i === 0 ? pal.a1 : i === 1 ? pal.a2 : pal.a3;
+      ctx.globalAlpha = 0.85; ctx.textAlign = 'center';
+      ctx.fillText(pNames[p.key] + ' · ' + DATA.config.pressures[p.key].toFixed(1) + ' kPa', cx, 11);
+    });
+    ctx.restore();
+
+    /* traces clipped to plot */
+    ctx.save();
+    ctx.beginPath(); ctx.rect(pl, pt, pw, ph); ctx.clip();
+    var n = wv.clean.length;
+    /* raw */
+    ctx.save();
+    ctx.strokeStyle = pal.dim; ctx.globalAlpha = 0.5; ctx.lineWidth = 1; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (var i = 0; i < n; i++) {
+      var xx = pl + (i / (n - 1)) * pw;
+      var rv = wv.raw[i];
+      if (rv === null || rv === undefined || !isFinite(rv)) continue;
+      var yy = y(rv);
+      if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+    }
+    ctx.stroke(); ctx.restore();
+    /* filtered */
+    ctx.save();
+    ctx.strokeStyle = pal.a1; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.shadowColor = pal.a1; ctx.shadowBlur = 8;
+    ctx.beginPath();
+    for (i = 0; i < n; i++) {
+      var v = wv.clean[i];
+      if (v === null || v === undefined || !isFinite(v)) continue;
+      xx = pl + (i / (n - 1)) * pw; yy = y(v);
+      if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+    }
+    ctx.stroke(); ctx.restore();
+    ctx.restore();
+    /* zero line if in range */
+    if (yr.min < 0 && yr.max > 0) {
+      ctx.save(); ctx.strokeStyle = pal.line2; ctx.globalAlpha = 0.6; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pl, y(0)); ctx.lineTo(pl + pw, y(0)); ctx.stroke(); ctx.restore();
+    }
+    cv.setAttribute('aria-label', '寸部脉搏波叠加图：原始含噪信号（细灰线）与滤波后波形（铜色粗线）；浮取、中取、沉取各 11 秒。' + (state.mode === 'preset' ? '当前为真实管线重放。' : '当前为浏览器按滑块参数合成。'));
+  }
+
+  function drawBeats() {
+    var cv = $('#plsBeats'); if (!cv) return;
+    var fit = fitCanvas(cv), ctx = fit.ctx, W = fit.w, H = fit.h;
+    var pal = palette();
+    ctx.clearRect(0, 0, W, H);
+    var beat = null;
+    if (state.mode === 'preset' && state.scenario && DATA.sessions[state.scenario]) beat = DATA.sessions[state.scenario].beat;
+    else { if (!synth) synth = synthPulse(state.params); beat = synth.beat; }
+    var pl = W < 420 ? 26 : 34, pr = 12, pt = 12, pb = 23;
+    var pw = W - pl - pr, ph = H - pt - pb;
+    if (pw <= 10 || ph <= 10) return;
+    var ok = beat && beat.length && beat.some(function (v) { return v !== null && v !== undefined && isFinite(v); });
+    if (!ok) {
+      ctx.fillStyle = pal.dim; ctx.font = '12px "Songti SC", "SimSun", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('中取整段质量不足 · 无合格搏形', W / 2, H / 2);
+      return;
+    }
+    var n = beat.length;
+    var x = function (i) { return pl + (i / (n - 1)) * pw; };
+    var y = function (v) { return pt + (1 - clamp(v, 0, 1)) * ph; };
+    /* grid */
+    ctx.save(); ctx.lineWidth = 1;
+    for (var g = 0; g <= 4; g++) {
+      var gx = pl + pw * g / 4;
+      ctx.strokeStyle = pal.line; ctx.globalAlpha = 0.7;
+      ctx.beginPath(); ctx.moveTo(gx, pt); ctx.lineTo(gx, pt + ph); ctx.stroke();
+      ctx.fillStyle = pal.faint; ctx.globalAlpha = 1; ctx.font = '8px ui-monospace, Consolas, monospace';
+      ctx.textAlign = g === 0 ? 'left' : g === 4 ? 'right' : 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(g === 0 ? '0' : g === 4 ? '1 周期' : (g / 4).toFixed(2), gx, pt + ph + 5);
+    }
+    ctx.strokeStyle = pal.line; ctx.globalAlpha = 0.6;
+    for (g = 0; g <= 2; g++) { var gy = pt + ph * g / 2; ctx.beginPath(); ctx.moveTo(pl, gy); ctx.lineTo(pl + pw, gy); ctx.stroke(); }
+    ctx.restore();
+    /* area */
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x(0), pt + ph);
+    for (var i = 0; i < n; i++) ctx.lineTo(x(i), y(beat[i]));
+    ctx.lineTo(x(n - 1), pt + ph); ctx.closePath();
+    ctx.fillStyle = pal.a1; ctx.globalAlpha = 0.10; ctx.fill();
+    ctx.restore();
+    /* line */
+    ctx.save();
+    ctx.strokeStyle = pal.a1; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.shadowColor = pal.a1; ctx.shadowBlur = 6;
+    ctx.beginPath();
+    for (i = 0; i < n; i++) { if (i === 0) ctx.moveTo(x(i), y(beat[i])); else ctx.lineTo(x(i), y(beat[i])); }
+    ctx.stroke(); ctx.restore();
+    cv.setAttribute('aria-label', '中取逐拍对齐后的归一搏形曲线；' + (state.mode === 'preset' ? '来自仓库真实导出的 beat_zhong。' : '由当前参数在浏览器合成。'));
+  }
+  var rafPending = 0;
+  function scheduleDraw() {
+    if (rafPending) cancelAnimationFrame(rafPending);
+    rafPending = requestAnimationFrame(function () { rafPending = 0; drawWave(); drawBeats(); });
+  }
+
+  /* ======================================================================
+     UI construction
+     ====================================================================== */
+  function buildPresets() {
+    var wrap = $('#plsPresets');
+    var frag = document.createDocumentFragment();
+    DATA.order.forEach(function (key, i) {
+      var sc = DATA.scenarios[key];
+      var b = h('button', 'pls-preset');
+      b.type = 'button'; b.dataset.scenario = key;
+      b.setAttribute('aria-pressed', 'false');
+      b.title = sc.description;
+      b.appendChild(h('span', 'pn', String(i + 1).padStart(2, '0')));
+      b.appendChild(document.createTextNode(sc.name_cn));
+      b.addEventListener('click', function () { loadPreset(key, { scroll: false }); });
+      frag.appendChild(b);
+    });
+    wrap.replaceChildren(frag);
+  }
+
+  function sliderText(key, val) {
+    if (key === 'hr') return Math.round(val) + '<small>bpm</small>';
+    if (key === 'depth') return val === 0 ? '中取' : (val > 0 ? '偏浮 +' + Math.round(val) : '偏沉 ' + Math.round(val));
+    if (key === 'noise') return Math.round(val) + '<small>%</small>';
+    return Math.round(val) + '<small>/100</small>';
+  }
+  function updateSliderUI() {
+    SLIDERS.forEach(function (s) {
+      var inp = $('#pls-' + s.key); var out = $('#pls-out-' + s.key);
+      if (!inp) return;
+      var v = state.params[s.key];
+      if (document.activeElement !== inp || Number(inp.value) !== v) inp.value = v;
+      var pct = ((v - s.min) / (s.max - s.min)) * 100;
+      inp.style.setProperty('--fill', pct.toFixed(1) + '%');
+      inp.setAttribute('aria-valuetext', sliderAria(s, v));
+      if (out) out.innerHTML = sliderText(s.key, v);
+    });
+    var rs = $('#pls-rhythm'); if (rs) rs.value = state.params.rhythm;
+  }
+  function sliderAria(s, v) {
+    if (s.key === 'depth') return v === 0 ? '中取' : (v > 0 ? '偏浮 ' + Math.round(v) : '偏沉 ' + Math.round(v));
+    return Math.round(v) + (s.key === 'hr' ? ' bpm' : s.key === 'noise' ? '%' : ' / 100');
+  }
+  function buildControls() {
+    var wrap = $('#plsControls');
+    var frag = document.createDocumentFragment();
+    SLIDERS.forEach(function (s) {
+      var cell = h('div', 'pls-ctl');
+      var head = h('div', 'pls-ctl-head');
+      var lab = h('label', '', s.label); lab.setAttribute('for', 'pls-' + s.key); head.appendChild(lab);
+      var out = h('output', ''); out.id = 'pls-out-' + s.key; out.setAttribute('for', 'pls-' + s.key); head.appendChild(out);
+      cell.appendChild(head);
+      var inp = document.createElement('input');
+      inp.type = 'range'; inp.id = 'pls-' + s.key; inp.className = 'pls-range';
+      inp.dataset.param = s.key; inp.min = s.min; inp.max = s.max; inp.step = s.step;
+      inp.setAttribute('aria-label', s.label);
+      cell.appendChild(inp);
+      var ends = h('div', 'pls-ctl-ends');
+      ends.appendChild(h('span', '', s.low)); ends.appendChild(h('span', '', s.high));
+      cell.appendChild(ends);
+      frag.appendChild(cell);
+    });
+    var cell = h('div', 'pls-ctl pls-rhythm');
+    var head = h('div', 'pls-ctl-head');
+    var lab = h('label', '', '节律型'); lab.setAttribute('for', 'pls-rhythm'); head.appendChild(lab);
+    var tag = h('span', 'ctl-name', ''); head.appendChild(tag); // placeholder for alignment
+    cell.appendChild(head);
+    var sel = document.createElement('select'); sel.id = 'pls-rhythm'; sel.dataset.param = 'rhythm'; sel.setAttribute('aria-label', '节律型（齐 / 不齐 / 促 / 结 / 代）');
+    RHYTHMS.forEach(function (r) { var o = document.createElement('option'); o.value = r.value; o.textContent = r.label + ' · ' + r.hint; sel.appendChild(o); });
+    cell.appendChild(sel);
+    cell.appendChild(h('p', 'pls-ctl-hint', '促＝数而时止；结＝缓而时止；代＝止有定数（演示模式）'));
+    frag.appendChild(cell);
+    wrap.replaceChildren(frag);
+    wrap.addEventListener('input', onParamInput);
+    wrap.addEventListener('change', onParamInput);
+  }
+  function readControls() {
+    SLIDERS.forEach(function (s) {
+      var el = $('#pls-' + s.key);
+      if (el) state.params[s.key] = clamp(Number(el.value), s.min, s.max);
+    });
+    var rs = $('#pls-rhythm');
+    if (rs) state.params.rhythm = rs.value;
+  }
+  function onParamInput(e) {
+    if (!e.target || !e.target.dataset || !e.target.dataset.param) return;
+    readControls();
+    enterCustomMode();
+  }
+  function enterCustomMode() {
+    state.mode = 'custom'; state.scenario = null;
+    state.stale = true;
+    cancelRun();
+    cancelRun_UI();
+    updatePresetUI();
+    updateParamState();
+    updateSliderUI();
+    updateWaveAfterParam();
+    updateStaleUI();
+    scheduleDraw();
+  }
+  function updateWaveAfterParam() {
+    if (state.mode === 'custom') synth = synthPulse(state.params);
+    updateWaveLabels();
+  }
+  function updateWaveLabels() {
+    var isReal = state.mode === 'preset' && state.scenario;
+    $('#plsWaveMeta').textContent = isReal ? '真实管线重放' : '按当前参数合成';
+    $('#plsBeatMeta').textContent = isReal ? '中取 · 真实导出' : '中取 · 合成模板';
+    if (isReal) {
+      var sc = DATA.scenarios[state.scenario];
+      $('#plsWaveCaption').innerHTML = '真实管线重放：<code>run_session() → _preview</code> · ' + sc.name_cn;
+      $('#plsBeatCaption').textContent = state.scenario === 'low_quality' ? '中取整段质量不足 ⇒ 无合格搏形（真实导出）' : '中取 · 参考通道寸 · 200 点归一相位 · 真实导出';
+    } else {
+      $('#plsWaveCaption').innerHTML = '按当前滑块合成：三段深度增益 + 噪声 → 5 点 SG 近似 · <b>交互近似</b>';
+      $('#plsBeatCaption').textContent = '中取合成模板 · 200 点归一相位 · 交互近似';
+    }
+  }
+  function updatePresetUI() {
+    $$('#plsPresets .pls-preset').forEach(function (b) {
+      var on = state.mode === 'preset' && b.dataset.scenario === state.scenario;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var desc = $('#plsPresetDesc');
+    if (state.mode === 'preset' && state.scenario) {
+      var sc = DATA.scenarios[state.scenario];
+      desc.innerHTML = '<b>真实导出 · ' + sc.name_cn + '</b> — ' + sc.description + '。滑块是该场景的近似参数；右侧读数直接来自仓库 GUIDE，波形来自同参数 <code>run_session()</code> 重放。';
+    } else {
+      desc.innerHTML = '<b>自定义参数 · 交互近似</b> — 波形已经按你的滑块实时合成；按「采集并分析」后，右侧才会用浏览器规则算出八维、标签与趋势（不是仓库重跑）。';
+    }
+  }
+  function updateParamState() {
+    var txt;
+    if (state.mode === 'preset' && state.scenario) txt = '当前：<b>' + DATA.scenarios[state.scenario].name_cn + '</b> · 近似参数，未拖动';
+    else txt = '当前：<b>自定义参数</b> · 滑块已改动，待采集';
+    $('#plsParamState').innerHTML = txt;
+    $('#plsActionNote').innerHTML = state.mode === 'preset' && state.scenario
+      ? '当前是真实场景：按<b>采集并分析</b>会重新走一遍步骤并显示真实导出。拖动任意滑块即进入自定义模式。'
+      : '当前是自定义参数：拖动滑块只更新波形；按<b>采集并分析</b>才会更新右侧八维、标签与趋势对照。';
+  }
+  function updateStaleUI() {
+    $('#plsStale').hidden = !(state.stale && !state.running);
+  }
+
+  /* ======================================================================
+     run / collect
+     ====================================================================== */
+  function cancelRun() { state.runSeq++; }
+  function cancelRun_UI() {
+    state.running = false;
+    $('#plsRunPill').hidden = true;
+    $('#plsResultCard').classList.remove('is-running');
+    var btn = $('#plsAnalyze'); btn.disabled = false; btn.textContent = '采集并分析 ↗';
+    $('#plsResultCard').setAttribute('aria-busy', 'false');
+    $$('#plsSteps li').forEach(function (li) { li.classList.remove('is-active'); });
+  }
+  function setStepStates(mode) {
+    var lis = $$('#plsSteps li');
+    lis.forEach(function (li, i) {
+      li.classList.toggle('is-done', mode === 'all');
+      li.classList.remove('is-active');
+      if (mode === 'start') {
+        setTimeout(function () { if (state.running) li.classList.add('is-active'); }, i * (REDUCE ? 0 : 85));
+        setTimeout(function () { if (state.running) { li.classList.remove('is-active'); li.classList.add('is-done'); } }, (i + 1) * (REDUCE ? 0 : 85));
+      }
+    });
+  }
+  function runAnalysis(which, opts) {
+    opts = opts || {};
+    var seq = ++state.runSeq;
+    state.running = true;
+    state.stale = false;
+    $('#plsRunPill').hidden = false;
+    $('#plsResultCard').classList.add('is-running');
+    $('#plsResultCard').setAttribute('aria-busy', 'true');
+    var btn = $('#plsAnalyze'); btn.disabled = true; btn.textContent = '采集中…';
+    $('#plsStale').hidden = true;
+    var lis = $$('#plsSteps li');
+    if (opts.instant || REDUCE) {
+      lis.forEach(function (li) { li.classList.remove('is-active'); li.classList.add('is-done'); });
+      finishRun(seq, which, opts);
+      return;
+    }
+    lis.forEach(function (li, i) {
+      li.classList.remove('is-done', 'is-active');
+      setTimeout(function () { if (seq !== state.runSeq) return; li.classList.add('is-active'); }, i * 90);
+      setTimeout(function () { if (seq !== state.runSeq) return; li.classList.remove('is-active'); li.classList.add('is-done'); }, (i + 1) * 90);
+    });
+    setTimeout(function () { if (seq !== state.runSeq) return; finishRun(seq, which, opts); }, lis.length * 90 + 140);
+  }
+  function finishRun(seq, which, opts) {
+    if (seq !== state.runSeq) return;
+    var res;
+    if (which === 'real') res = resultFromReal(state.scenario);
+    else {
+      if (!synth) synth = synthPulse(state.params);
+      res = evaluateParams(state.params);
+      res.beatCounts = synth.beatCounts;
+    }
+    state.running = false;
+    state.stale = false;
+    state.resultKind = which;
+    $('#plsRunPill').hidden = true;
+    $('#plsResultCard').classList.remove('is-running');
+    $('#plsResultCard').setAttribute('aria-busy', 'false');
+    var btn = $('#plsAnalyze'); btn.disabled = false; btn.textContent = '采集并分析 ↗';
+    if (res) renderResult(res);
+    setTimeout(function () { if (seq === state.runSeq) $$('#plsSteps li').forEach(function (li) { li.classList.remove('is-active'); li.classList.add('is-done'); }); }, 0);
+    if (opts && opts.scroll && window.matchMedia('(max-width: 1080px)').matches) {
+      var target = $('#plsResultCard');
+      if (target) target.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+  function analyzeClick(opts) {
+    opts = opts || {};
+    if (state.running) return;
+    readControls();
+    if (state.mode === 'preset' && state.scenario) runAnalysis('real', { scroll: true });
+    else { updateWaveAfterParam(); runAnalysis('custom', { scroll: true }); }
+  }
+  function loadPreset(key, opts) {
+    opts = opts || {};
+    if (!DATA.sessions[key]) return;
+    cancelRun();
+    if (state.running) cancelRun_UI();
+    state.scenario = key;
+    state.mode = 'preset';
+    state.params = normaliseParams(DATA.sessions[key].slider);
+    state.stale = false;
+    updatePresetUI();
+    updateParamState();
+    updateSliderUI();
+    updateWaveLabels();
+    updateStaleUI();
+    updateWaveAfterParam();
+    scheduleDraw();
+    runAnalysis('real', { instant: !!opts.instant, scroll: !!opts.scroll });
+  }
+  function randomParams() {
+    function ri(a, b) { return Math.round(a + Math.random() * (b - a)); }
+    var rhythms = ['regular', 'regular', 'irregular', 'cu', 'jie', 'dai'];
+    return {
+      hr: ri(52, 116), depth: ri(-85, 85), length: ri(20, 80), width: ri(18, 88),
+      force: ri(18, 88), fluidity: ri(12, 92), tension: ri(18, 94), noise: Math.random() < 0.72 ? ri(0, 22) : ri(60, 100),
+      rhythm: rhythms[ri(0, rhythms.length - 1)]
+    };
+  }
+
+  /* ======================================================================
+     rendering the readout
+     ====================================================================== */
+  function weightNote(key) {
+    var w = DATA.weights[key];
+    return w ? w.name + '：' + w.note : '';
+  }
+  function bandClass(band) {
+    if (/偏低|低侧/.test(band)) return 'cb-low';
+    if (/偏高|高侧/.test(band)) return 'cb-high';
+    return '';
+  }
+  function keyCardioCards(rows) {
+    var keys = ['heart_rate', 'sdnn', 'rmssd', 'aix_proxy', 'stiffness_index', 'pulse_amplitude'];
+    var out = [];
+    keys.forEach(function (k) { var r = rows.filter(function (x) { return x.key === k; })[0]; if (r) out.push(r); });
+    return out;
+  }
+  function resSection(title, sub, right) {
+    var sec = h('section', 'pls-res-sec');
+    var head = h('div', 'pls-res-head');
+    var h4 = h('h4', '', title);
+    if (sub) h4.appendChild(h('span', '', sub));
+    head.appendChild(h4);
+    if (right) head.appendChild(h('em', '', right));
+    sec.appendChild(head);
+    return sec;
+  }
+  function renderResult(res) {
+    var real = res.kind === 'real';
+    $('#plsResultTitle').textContent = res.name;
+    var badge = $('#plsSourceBadge');
+    badge.textContent = real ? '真实导出 · GUIDE' : '交互近似 · 浏览器规则';
+    badge.classList.toggle('is-custom', !real);
+    $('#plsResultSub').textContent = real
+      ? 'pulse_cuff v' + DATA.meta.version + ' · GUIDE ' + DATA.meta.generatedAt + ' · 来自仓库真实会话'
+      : '由当前滑块计算 · 标签规则沿用仓库 · 不是 Python 管线重跑';
+    var body = $('#plsResultBody');
+    body.replaceChildren();
+
+    /* chips */
+    var chips = h('div', 'pls-chips');
+    var qchip = h('span', 'pls-chip is-quality'); qchip.appendChild(document.createTextNode('质量 ')); qchip.appendChild(h('b', '', fmtNum(res.quality, 3))); chips.appendChild(qchip);
+    chips.appendChild(h('span', 'pls-chip', '心率 ' + fmtNum(res.rhythm.hr_mean, 1) + ' bpm'));
+    if (res.beatCounts) {
+      var tot = 0; ['fu', 'zhong', 'chen'].forEach(function (k) {
+        var bc = res.beatCounts[k];
+        tot += (bc && typeof bc === 'object') ? (bc.kept || 0) : (Number(bc) || 0);
+      });
+      chips.appendChild(h('span', 'pls-chip', '保留 ' + tot + ' 拍（三段）'));
+    } else {
+      chips.appendChild(h('span', 'pls-chip', '噪声 ' + Math.round(state.params.noise) + '%'));
+    }
+    chips.appendChild(h('span', 'pls-chip', real ? '结果：仓库导出' : '结果：交互近似'));
+    body.appendChild(chips);
+
+    /* reading line: top candidates */
+    var rl = h('p', 'pls-readline');
+    var top = (res.labels || []).filter(function (l) { return l.name_cn.indexOf('平脉倾向') < 0; }).slice(0, 3);
+    if (top.length) {
+      rl.appendChild(document.createTextNode('本轮最明显的形态候选：'));
+      top.forEach(function (l, i) {
+        if (i) rl.appendChild(document.createTextNode(' · '));
+        rl.appendChild(h('span', 'cand', l.name_cn + ' ' + Math.round(l.probability * 1000) / 10 + '%'));
+      });
+      rl.appendChild(document.createTextNode('。这些都只是形态描述词。'));
+    } else {
+      rl.textContent = '本轮八维都落在中性区间，标签层给出「平脉倾向」——不是「健康证明」，只是没有明显偏移。';
+    }
+    body.appendChild(rl);
+
+    /* 1. eight dimensions */
+    var s1 = resSection('八维脉象要素', '0–100 相对百分位', real ? '真实导出' : '交互近似');
+    WEIGHT_ORDER.forEach(function (key) {
+      var el = res.elements[key]; var w = DATA.weights[key]; if (!el || !w) return;
+      var row = h('div', 'pls-dim' + (el.score === null || el.score === undefined ? ' is-null' : ''));
+      var topRow = h('div', 'pls-dim-top');
+      topRow.appendChild(h('span', 'pls-dim-name', w.name));
+      var range = h('span', 'pls-dim-range');
+      range.appendChild(h('i', '', w.low)); range.appendChild(h('span', '', '↔')); range.appendChild(h('i', '', w.high));
+      topRow.appendChild(range);
+      topRow.appendChild(h('span', 'pls-dim-score', el.score === null || el.score === undefined ? '—' : el.score.toFixed(1)));
+      row.appendChild(topRow);
+      var bar = h('div', 'pls-bar');
+      var fill = h('span', 'pls-bar-fill');
+      if (el.score !== null && el.score !== undefined) { fill.style.width = clamp(el.score, 0, 100) + '%'; if (el.score < 50) fill.classList.add('is-low'); }
+      bar.appendChild(fill); bar.appendChild(h('span', 'pls-bar-mid')); row.appendChild(bar);
+      var foot = h('div', 'pls-dim-foot');
+      foot.appendChild(h('span', '', '置信 ' + fmtNum(el.confidence, 2) + ' · 权重 ' + Object.keys(w.weights).length + ' 项'));
+      foot.appendChild(h('span', '', el.score === null || el.score === undefined ? '无可用分数' : (w.requires_depth ? '依赖浮中沉' : (el.score < 50 ? '低侧' : '高侧'))));
+      row.appendChild(foot);
+      row.title = weightNote(key);
+      s1.appendChild(row);
+    });
+    s1.appendChild(h('p', 'pls-mini-note', '数值是相对模拟正常平脉人群的百分位，不是生理绝对值；50 为参考中位。空值不是 0 分，而是「这段数据不足，不给分」。'));
+    body.appendChild(s1);
+
+    /* 2. labels */
+    var s2 = resSection('标签候选', '概率 × 置信度 · 阈值 0.60', (res.labels || []).length + ' 个');
+    var lwrap = h('div', 'pls-labels');
+    (res.labels || []).forEach(function (l) {
+      var c = h('div', 'pls-label');
+      var lt = h('div', 'pls-label-top');
+      var ping = l.name_cn.indexOf('平脉倾向') >= 0;
+      lt.appendChild(h('span', 'pls-label-name' + (ping ? ' is-ping' : ''), l.name_cn));
+      lt.appendChild(h('span', 'pls-label-p', Math.round(l.probability * 1000) / 10 + '%'));
+      c.appendChild(lt);
+      var lb = h('div', 'pls-label-bar'); var li = h('i'); li.style.width = clamp(l.probability * 100, 0, 100) + '%'; lb.appendChild(li); c.appendChild(lb);
+      var lf = h('div', 'pls-label-foot');
+      lf.appendChild(h('span', '', '置信 ' + fmtNum(l.confidence, 2)));
+      lf.appendChild(h('span', '', '强度 ' + Math.round(Math.abs(l.probability - 0.5) * 200) + '%'));
+      c.appendChild(lf);
+      c.title = l.basis || '';
+      lwrap.appendChild(c);
+    });
+    s2.appendChild(lwrap);
+    var det = h('details', 'pls-det');
+    var sum = h('summary', '', '为什么是这些标签？（依据与阈值）'); det.appendChild(sum);
+    var dl = h('ol', 'pls-det-list');
+    (res.labels || []).forEach(function (l) {
+      var li = h('li');
+      li.appendChild(h('b', '', l.name_cn + ' ' + Math.round(l.probability * 1000) / 10 + '% / 置信 ' + fmtNum(l.confidence, 2)));
+      li.appendChild(document.createTextNode(' — ' + (l.basis || '—')));
+      dl.appendChild(li);
+    });
+    det.appendChild(dl);
+    det.appendChild(h('p', 'pls-mini-note', '单标签：概率 = Φ((要素分 − 50) / 18)，低于 0.60 不出现；组合标签（弦数 / 弦滑 / …）取并见两项的较小概率 × 0.85。所有标签都只是形态描述，不是证候判断。' + (real ? '' : ' 本组为交互近似。')));
+    s2.appendChild(det);
+    body.appendChild(s2);
+
+    /* 3. depth */
+    var s3 = resSection('浮 / 中 / 沉 深度特征', '三段定压 11 s', real ? '真实导出' : '交互近似');
+    if (!res.depthAvailable) {
+      var nn = h('div', 'pls-nullnote');
+      nn.appendChild(h('b', '', '浮 / 中 / 沉不完整：'));
+      nn.appendChild(document.createTextNode(real ? '中取一段被质量门控排除（覆盖率 0%），深度维度未参与计算；脉位不给分、脉力按极低置信度输出。' : '噪声达到门控阈值，深度维度被降级；脉位不给分、脉力按极低置信度输出。'));
+      s3.appendChild(nn);
+    }
+    var dwrap = h('div', 'pls-depth');
+    [['fu', '浮取'], ['zhong', '中取'], ['chen', '沉取']].forEach(function (it) {
+      var k = it[0], label = it[1];
+      var v = res.depth ? res.depth['amp_' + k] : null;
+      var cell = h('div', 'pls-depth-cell' + (v === null || v === undefined ? ' is-null' : ''));
+      var top = h('div', 'dc-top'); top.appendChild(h('span', 'dc-name', label)); top.appendChild(h('span', 'dc-press', fmtNum(DATA.config.pressures[k], 1) + ' kPa')); cell.appendChild(top);
+      var val = h('div', 'dc-val', v === null || v === undefined ? '—' : fmtNum(v, 3)); if (v !== null && v !== undefined) val.appendChild(h('small', '', 'kPa')); cell.appendChild(val);
+      var bar = h('div', 'dc-bar'); var bi = h('i'); bi.style.width = (v === null || v === undefined ? 0 : clamp(v / 1.7 * 100, 4, 100)) + '%'; bar.appendChild(bi); cell.appendChild(bar);
+      dwrap.appendChild(cell);
+    });
+    s3.appendChild(dwrap);
+    var dmeta = h('div', 'pls-depth-meta');
+    if (res.depth) {
+      dmeta.appendChild(h('span', '', '浮/沉对数比 ')); dmeta.lastChild.appendChild(h('b', '', fmtNum(res.depth.log_amp_fu_over_chen, 3)));
+      dmeta.appendChild(h('span', '', '浮→沉梯度 ')); dmeta.lastChild.appendChild(h('b', '', fmtNum(res.depth.amp_grad_fc, 3)));
+      dmeta.appendChild(h('span', '', '跨段一致 ')); dmeta.lastChild.appendChild(h('b', '', fmtNum(res.depth.depth_consistency, 3)));
+      dmeta.appendChild(h('span', '', '平均幅度 ')); dmeta.lastChild.appendChild(h('b', '', fmtNum(res.depth.amp_mean, 3) + ' kPa'));
+    } else {
+      dmeta.appendChild(h('span', '', '深度特征不可用'));
+    }
+    s3.appendChild(dmeta);
+    s3.appendChild(h('p', 'pls-mini-note', '脉位由浮/中/沉梯度联合推断，单通道幅度不参与；脉力刻意只用跨段平均幅度，避免与脉位串味。三段幅度三元组按构造求和恒为 3.0。'));
+    body.appendChild(s3);
+
+    /* 4. cardio */
+    var s4 = resSection('心血管趋势对照', '非诊断指标 · 只看趋势', (res.cardio || []).length + ' 项');
+    var cwrap = h('div', 'pls-cardio');
+    keyCardioCards(res.cardio || []).forEach(function (r) {
+      var row = h('div', 'pls-crow'); row.title = r.validity || '';
+      row.appendChild(h('span', 'cname', r.name_cn));
+      var cv = h('span', 'cval', fmtNum(r.value, Math.abs(r.value) >= 100 ? 1 : Math.abs(r.value) >= 10 ? 2 : 3));
+      if (r.unit && r.unit !== '无量纲') cv.appendChild(h('small', '', r.unit));
+      row.appendChild(cv);
+      row.appendChild(h('span', 'cband ' + bandClass(r.band || ''), r.band || '—'));
+      cwrap.appendChild(row);
+    });
+    s4.appendChild(cwrap);
+    var det2 = h('details', 'pls-det');
+    det2.appendChild(h('summary', '', '展开全部 ' + (res.cardio || []).length + ' 项与有效性说明'));
+    var ctable = h('div', 'pls-ctable');
+    (res.cardio || []).forEach(function (r) {
+      var row = h('div', 'pls-crow-full');
+      var top = h('div', 'cf-top');
+      top.appendChild(h('span', 'cname', r.name_cn));
+      var cv = h('span', 'cval', fmtNum(r.value, Math.abs(r.value) >= 100 ? 1 : Math.abs(r.value) >= 10 ? 2 : 3));
+      if (r.unit && r.unit !== '无量纲') cv.appendChild(h('small', '', r.unit));
+      top.appendChild(cv); top.appendChild(h('span', 'cband ' + bandClass(r.band || ''), r.band || '—'));
+      row.appendChild(top);
+      if (r.validity) row.appendChild(h('p', 'cf-validity', r.validity));
+      ctable.appendChild(row);
+    });
+    det2.appendChild(ctable);
+    det2.appendChild(h('p', 'pls-mini-note', '这些不是血压、心电、动脉硬化或心律失常的检测结果。SDNN / RMSSD 是 5 分钟 HRV 标准下的短时近似；波形僵硬指数只是教学组合；「寸–尺延迟」不是临床 PTT / PWV。'));
+    s4.appendChild(det2);
+    body.appendChild(s4);
+
+    /* warnings */
+    if (res.warnings && res.warnings.length) {
+      var wb = h('div', 'pls-warnbox');
+      wb.appendChild(h('b', '', '质量 / 深度提示'));
+      var ul = h('ul');
+      res.warnings.forEach(function (w) { ul.appendChild(h('li', '', w)); });
+      wb.appendChild(ul); body.appendChild(wb);
+    }
+
+    /* footer */
+    var foot = $('#plsResultFoot');
+    foot.innerHTML = real
+      ? '<b>真实导出：</b>pulse_cuff v' + DATA.meta.version + ' · GUIDE ' + DATA.meta.generatedAt + ' · 参考人群 ' + DATA.reference.version + '（' + DATA.reference.sessions + ' 个模拟会话）。标签与数值都是仓库跑出来的，不是本页生成的。'
+      : '<b>交互近似：</b>由当前滑块经浏览器校准规则计算；标签阈值与组合公式沿用仓库，但不是把 pulse_cuff 的 Python 管线在浏览器里重跑。需要可复核的真实结果，请选一个「真实导出」场景。';
+    foot.appendChild(h('br'));
+    foot.appendChild(document.createTextNode('非医疗声明：本系统输出的是「脉象特征描述与趋势提示」，不是中医辨证诊断，不构成医疗建议。'));
+  }
+
+  /* ======================================================================
+     static info details: matrix + weights
+     ====================================================================== */
+  function buildInfo() {
+    var matrix = $('#plsMatrix');
+    if (matrix) {
+      var thead = document.createElement('thead'); var trh = document.createElement('tr');
+      var th0 = document.createElement('th'); th0.textContent = '场景'; trh.appendChild(th0);
+      WEIGHT_ORDER.forEach(function (k) { var th = document.createElement('th'); th.textContent = DATA.weights[k].name; th.title = DATA.weights[k].name + '（' + DATA.weights[k].low + ' ↔ ' + DATA.weights[k].high + '）'; trh.appendChild(th); });
+      var thq = document.createElement('th'); thq.textContent = '质量'; trh.appendChild(thq);
+      thead.appendChild(trh); matrix.appendChild(thead);
+      var tb = document.createElement('tbody');
+      DATA.order.forEach(function (key) {
+        var s = DATA.sessions[key]; var sc = DATA.scenarios[key];
+        var tr = document.createElement('tr'); if (key === 'normal') tr.className = 'is-normal';
+        var td0 = document.createElement('td'); td0.textContent = sc.name_cn; td0.title = key; tr.appendChild(td0);
+        WEIGHT_ORDER.forEach(function (k) {
+          var e = s.elements[k]; var td = document.createElement('td');
+          if (!e || e.score === null || e.score === undefined) { td.textContent = '—'; td.className = 'is-null'; td.title = '无可用分数'; }
+          else { td.textContent = e.score.toFixed(1); if (e.score >= 55) td.classList.add('is-hi'); else if (e.score <= 45) td.classList.add('is-lo'); td.title = DATA.weights[k].name + ' ' + e.score.toFixed(1) + ' · 置信 ' + e.confidence.toFixed(2); }
+          tr.appendChild(td);
+        });
+        var tdq = document.createElement('td'); tdq.textContent = fmtNum(s.quality, 3); tr.appendChild(tdq);
+        tb.appendChild(tr);
+      });
+      matrix.appendChild(tb);
+    }
+    var wgrid = $('#plsWeights');
+    if (wgrid) {
+      var frag = document.createDocumentFragment();
+      WEIGHT_ORDER.forEach(function (k) {
+        var w = DATA.weights[k];
+        var card = h('div', 'pls-wcard');
+        var h5 = h('h5'); h5.appendChild(document.createTextNode(w.name)); h5.appendChild(h('em', '', w.low + ' ↔ ' + w.high)); card.appendChild(h5);
+        card.appendChild(h('div', 'w-range', w.requires_depth ? 'requires_depth = true（浮 / 中 / 沉）' : 'requires_depth = false'));
+        var ul = h('ul', 'w-list');
+        Object.keys(w.weights).forEach(function (f) { var li = h('li'); li.appendChild(h('span', '', f)); li.appendChild(h('b', '', (w.weights[f] > 0 ? '+' : '') + w.weights[f])); ul.appendChild(li); });
+        card.appendChild(ul);
+        card.appendChild(h('p', 'w-note', w.note));
+        frag.appendChild(card);
+      });
+      wgrid.replaceChildren(frag);
+    }
+  }
+
+  /* ======================================================================
+     init
+     ====================================================================== */
+  function initNav() {
+    var navToggle = $('#navToggle'), navLinks = $('#navLinks');
+    if (navToggle && navLinks) {
+      navToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = navLinks.classList.toggle('open');
+        navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        navToggle.setAttribute('aria-label', open ? '关闭导航' : '打开导航');
+      });
+      document.addEventListener('click', function (e) {
+        if (!navLinks.classList.contains('open')) return;
+        if (navLinks.contains(e.target) || navToggle.contains(e.target)) return;
+        navLinks.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false'); navToggle.setAttribute('aria-label', '打开导航');
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && navLinks.classList.contains('open')) {
+          navLinks.classList.remove('open'); navToggle.setAttribute('aria-expanded', 'false'); navToggle.setAttribute('aria-label', '打开导航'); navToggle.focus();
+        }
+      });
+    }
+    window.addEventListener('scroll', function () {
+      var nav = $('#nav'); if (nav) nav.classList.toggle('scrolled', window.scrollY > 24);
+    }, { passive: true });
+  }
+
+  function init() {
+    initNav();
+    buildPresets();
+    buildControls();
+    updateSliderUI();
+    buildInfo();
+    updateWaveLabels();
+
+    $('#plsAnalyze').addEventListener('click', function () { analyzeClick(); });
+    $('#plsStaleBtn').addEventListener('click', function () { analyzeClick(); });
+    $('#plsReset').addEventListener('click', function () { loadPreset('normal', { scroll: false }); toast('已重置为「正常平脉」真实场景'); });
+    $('#plsRandom').addEventListener('click', function () {
+      state.params = normaliseParams(randomParams());
+      state.mode = 'custom'; state.scenario = null; state.stale = true;
+      cancelRun(); if (state.running) cancelRun_UI();
+      updatePresetUI(); updateParamState(); updateSliderUI(); updateWaveAfterParam(); updateStaleUI();
+      synth = synthPulse(state.params);
+      scheduleDraw();
+      runAnalysis('custom', { scroll: false });
+    });
+
+    /* resize / theme */
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () { scheduleDraw(); });
+      var wc = document.querySelector('.pls-wavecard'); var bc = document.querySelector('.pls-beatcard');
+      if (wc) ro.observe(wc); if (bc) ro.observe(bc);
+    }
+    window.addEventListener('resize', scheduleDraw);
+    window.addEventListener('lookchange', scheduleDraw);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleDraw);
+
+    /* initial: real normal scenario, instantaneous */
+    loadPreset('normal', { instant: true });
+
+    window.PulseCuffLive = {
+      data: DATA,
+      getState: function () { return { params: clone(state.params), mode: state.mode, scenario: state.scenario, stale: state.stale, resultKind: state.resultKind }; },
+      loadPreset: loadPreset,
+      synth: function (p) { return synthPulse(normaliseParams(p || state.params)); },
+      evaluate: function (p) { return evaluateParams(normaliseParams(p || state.params)); },
+      resultFromReal: resultFromReal
+    };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

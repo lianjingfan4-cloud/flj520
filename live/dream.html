@@ -1,0 +1,1633 @@
+<!doctype html>
+<html lang="zh-CN" data-palette="xuan" data-family="oriental" data-style="print" data-mode="light" data-night="off">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>梦境日记解析器 · 现场版 · 范连璟</title>
+<meta name="description" content="把一段梦写下来，用原项目的本地词典规则读出梦象、情绪弧线、主题、第二人称续写与英文插画提示词。全程在浏览器本地完成，不联网、不诊断。" />
+<meta name="color-scheme" content="light dark" />
+<script src="../js/look.js?v1m3ldg"></script>
+<link rel="stylesheet" href="../css/style.css?v1m3ldg" />
+<link rel="stylesheet" href="../css/main.css?v1m3ldg" />
+<link rel="stylesheet" href="../css/pages.css?v1m3ldg" />
+<style>
+  /* ============================================================
+     梦境日记解析器 · live 版
+     颜色一律取自站点 CSS 变量（look.js 注入）；此处不写任何固定色值。
+     ============================================================ */
+  html[data-mode="light"] { --dr-paper-shadow: 0 30px 70px -56px color-mix(in srgb, var(--fg) 55%, transparent); }
+  html[data-mode="dark"]  { --dr-paper-shadow: 0 30px 70px -46px color-mix(in srgb, var(--bg) 80%, transparent); }
+
+  .dr-main { position: relative; z-index: 2; }
+  .dr-wrap {
+    --dr-faint: color-mix(in srgb, var(--fg) 58%, transparent);
+    max-width: 1220px; margin: 0 auto;
+    padding: clamp(100px, 10.5vw, 146px) clamp(18px, 4vw, 48px) clamp(64px, 7vw, 96px);
+  }
+  .dr-kicker {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--fg-dim);
+  }
+  .dr-kicker::before { content: ""; width: 28px; height: 1px; background: var(--a1); flex: none; }
+  .dr-kicker span { color: var(--a1-t); letter-spacing: .12em; }
+
+  /* ---------------- hero ---------------- */
+  .dr-hero {
+    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(250px, .68fr);
+    gap: clamp(28px, 6vw, 88px); align-items: end;
+    padding-bottom: clamp(34px, 5vw, 62px); border-bottom: 1px solid var(--line);
+  }
+  .dr-hero h1 {
+    margin-top: clamp(18px, 2.4vw, 28px);
+    font-family: var(--font-song); font-weight: 500;
+    font-size: clamp(33px, 4.5vw, 64px); line-height: 1.22; letter-spacing: -.015em;
+    color: var(--fg); text-wrap: balance;
+  }
+  .dr-hero h1 em {
+    font-style: normal; color: var(--a1);
+    box-shadow: inset 0 -0.16em 0 color-mix(in srgb, var(--a1) 13%, transparent);
+  }
+  .dr-lede {
+    margin-top: clamp(16px, 2vw, 24px); max-width: 58ch;
+    font-family: var(--font-song); font-size: clamp(14px, 1.28vw, 16px);
+    line-height: 2.05; color: var(--fg-dim);
+  }
+  .dr-lede b { font-weight: 600; color: var(--fg); }
+  .dr-hero-links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 22px; }
+  .dr-hero-links a {
+    position: relative; font-family: var(--font-song); font-size: 13px; color: var(--fg);
+    padding-bottom: 3px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 26%, transparent);
+    transition: color .25s var(--ease), border-color .25s var(--ease);
+  }
+  .dr-hero-links a:hover { color: var(--a1); border-color: var(--a1); }
+  .dr-hero-links a span { font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; color: var(--a1); margin-left: 4px; }
+
+  .dr-hero-aside {
+    border-left: 1px solid var(--line); padding-left: clamp(18px, 2.4vw, 30px);
+    padding-bottom: 4px;
+  }
+  .dr-aside-no {
+    font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .22em;
+    color: var(--dr-faint); text-transform: uppercase;
+  }
+  .dr-quote {
+    margin-top: 14px; font-family: var(--font-song); font-weight: 400;
+    font-size: clamp(20px, 1.85vw, 25px); line-height: 1.62; color: var(--fg); letter-spacing: .01em;
+  }
+  .dr-quote em { font-style: normal; color: var(--a1); }
+  .dr-facts {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin: 24px 0 0; padding: 13px 0 12px;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .dr-facts div { min-width: 0; }
+  .dr-facts dt {
+    font-family: var(--font-mono); font-size: 8px; letter-spacing: .14em;
+    color: var(--dr-faint); text-transform: uppercase;
+  }
+  .dr-facts dd {
+    margin: 3px 0 0; font-family: var(--font-song); font-weight: 500;
+    font-size: clamp(23px, 2.4vw, 31px); line-height: 1.08; color: var(--fg);
+  }
+  .dr-facts dd small { font-family: var(--font-mono); font-size: 8px; font-weight: 400; color: var(--dr-faint); margin-left: 2px; letter-spacing: .04em; }
+  .dr-aside-note {
+    margin-top: 11px; font-family: var(--font-mono); font-size: 8.5px;
+    line-height: 1.9; letter-spacing: .06em; color: var(--dr-faint);
+  }
+
+  /* ---------------- section heads ---------------- */
+  .dr-section { margin-top: clamp(40px, 5.4vw, 72px); scroll-margin-top: 92px; }
+  .dr-sec-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 26px;
+    flex-wrap: wrap; margin-bottom: 22px;
+  }
+  .dr-sec-head h2 {
+    margin-top: 9px; font-family: var(--font-song); font-weight: 500;
+    font-size: clamp(24px, 2.75vw, 38px); line-height: 1.36; letter-spacing: -.01em;
+    color: var(--fg); text-wrap: balance;
+  }
+  .dr-sec-head h2 em { font-style: normal; color: var(--a1); }
+  .dr-sec-note {
+    font-family: var(--font-mono); font-size: 8.5px; line-height: 1.9; letter-spacing: .1em;
+    color: var(--dr-faint); max-width: 30ch; text-align: right;
+  }
+
+  /* ---------------- workspace ---------------- */
+  .dr-grid {
+    display: grid; grid-template-columns: minmax(290px, 352px) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 54px); align-items: start;
+  }
+  .dr-compose {
+    position: sticky; top: 92px;
+    padding: 20px clamp(16px, 1.8vw, 22px) 20px;
+    background: color-mix(in srgb, var(--card) 72%, var(--bg) 28%);
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    box-shadow: var(--dr-paper-shadow);
+  }
+  .dr-compose::before { content: ""; display: block; width: 32px; height: 2px; background: var(--a1); margin-bottom: 14px; }
+  .dr-form-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .dr-form-head h3 { font-family: var(--font-song); font-size: 18px; font-weight: 500; letter-spacing: .01em; color: var(--fg); }
+  .dr-form-head span { font-family: var(--font-mono); font-size: 8px; letter-spacing: .14em; color: var(--dr-faint); }
+
+  .dr-field { margin-top: 13px; }
+  .dr-field:first-of-type { margin-top: 14px; }
+  .dr-label {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .15em;
+    text-transform: uppercase; color: var(--fg-dim); margin-bottom: 6px;
+  }
+  .dr-label small { font-family: var(--font-song); font-size: 10px; letter-spacing: 0; color: var(--dr-faint); text-transform: none; }
+  .dr-input, .dr-select, .dr-textarea {
+    width: 100%; font-family: var(--font-song); font-size: 14.5px; color: var(--fg);
+    background: color-mix(in srgb, var(--bg) 48%, transparent);
+    border: 1px solid var(--line); border-radius: 2px; padding: 10px 12px;
+    outline: none; transition: border-color .22s var(--ease), background-color .22s var(--ease);
+  }
+  .dr-input::placeholder, .dr-textarea::placeholder { color: var(--dr-faint); opacity: 1; }
+  .dr-input:hover, .dr-select:hover, .dr-textarea:hover { border-color: var(--line-strong); }
+  .dr-input:focus, .dr-select:focus, .dr-textarea:focus {
+    border-color: var(--a1); background: color-mix(in srgb, var(--bg) 74%, transparent);
+  }
+  .dr-input[aria-invalid="true"], .dr-textarea[aria-invalid="true"] { border-color: var(--a1); }
+  .dr-input { height: 42px; }
+  .dr-row2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 9px; }
+  .dr-select-wrap { position: relative; }
+  .dr-select {
+    height: 42px; appearance: none; -webkit-appearance: none; padding-right: 28px; cursor: pointer;
+  }
+  .dr-select-wrap::after {
+    content: ""; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px;
+    border-right: 1px solid var(--fg-dim); border-bottom: 1px solid var(--fg-dim);
+    transform: translateY(-70%) rotate(45deg); pointer-events: none;
+  }
+  .dr-samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .dr-sample {
+    min-height: 46px; padding: 7px 3px 6px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    border: 1px solid var(--line); border-radius: 2px; background: transparent;
+    font-family: var(--font-song); font-size: 11.5px; line-height: 1.35; color: var(--fg-dim);
+    transition: border-color .22s var(--ease), color .22s var(--ease), background-color .22s var(--ease);
+  }
+  .dr-sample i { font-family: var(--font-mono); font-style: normal; font-size: 7px; letter-spacing: .14em; color: var(--dr-faint); }
+  .dr-sample:hover { border-color: var(--a1); color: var(--fg); }
+  .dr-sample[aria-pressed="true"] { border-color: var(--a1); color: var(--a1-t); background: color-mix(in srgb, var(--a1) 7%, transparent); }
+  .dr-sample[aria-pressed="true"] i { color: var(--a1); }
+  .dr-textarea { min-height: 250px; line-height: 1.95; letter-spacing: .01em; resize: vertical; display: block; }
+  .dr-count-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-top: 6px; min-height: 16px;
+    font-family: var(--font-mono); font-size: 8px; letter-spacing: .07em; color: var(--dr-faint);
+  }
+  .dr-stale { display: none; align-items: center; gap: 5px; color: var(--a1); }
+  .dr-stale.on { display: inline-flex; }
+  .dr-stale::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--a1); }
+
+  .dr-error {
+    margin-top: 10px; padding: 8px 10px; border-left: 2px solid var(--a1);
+    background: color-mix(in srgb, var(--a1) 7%, transparent);
+    font-family: var(--font-song); font-size: 12.5px; line-height: 1.75; color: var(--fg);
+  }
+  .dr-error[hidden] { display: none; }
+  .dr-form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+  .dr-btn {
+    min-height: 42px; padding: 10px 15px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border: 1px solid var(--line-strong); border-radius: 2px; background: transparent; color: var(--fg);
+    font-family: var(--font-sans); font-size: 12px; letter-spacing: .08em; line-height: 1.3;
+    cursor: pointer; text-align: center;
+    transition: border-color .22s var(--ease), color .22s var(--ease), background-color .22s var(--ease), transform .18s var(--ease);
+  }
+  .dr-btn:hover { border-color: var(--a1); color: var(--a1-t); }
+  .dr-btn:active { transform: translateY(1px); }
+  .dr-btn.primary {
+    flex: 1 1 150px; background: var(--a1); border-color: var(--a1); color: var(--on-accent);
+    font-weight: 500; letter-spacing: .13em;
+  }
+  .dr-btn.primary:hover { background: color-mix(in srgb, var(--a1) 84%, var(--fg)); color: var(--on-accent); border-color: var(--a1); }
+  .dr-btn.primary span { font-family: var(--font-mono); font-size: 11px; }
+  .dr-btn.small { min-height: 34px; padding: 6px 10px; font-size: 10.5px; letter-spacing: .06em; }
+  .dr-btn.text { border-color: transparent; padding: 8px 6px; min-height: 34px; color: var(--fg-dim); font-size: 10.5px; }
+  .dr-btn.text:hover { color: var(--a1); }
+  .dr-hint {
+    margin-top: 11px; font-family: var(--font-song); font-size: 10.5px; line-height: 1.9; color: var(--dr-faint);
+  }
+  .dr-hint kbd { font-family: var(--font-mono); font-size: 8px; padding: 1px 4px; border: 1px solid var(--line); border-radius: 2px; color: var(--fg-dim); }
+
+  /* ---------------- report ---------------- */
+  .dr-report { min-width: 0; scroll-margin-top: 92px; }
+  .dr-idle {
+    border: 1px dashed var(--line-strong); border-radius: var(--radius-sm);
+    padding: clamp(34px, 6vw, 72px) clamp(20px, 4vw, 44px); text-align: center;
+    background: color-mix(in srgb, var(--fg) 2%, transparent);
+  }
+  .dr-idle-moon {
+    width: 44px; height: 44px; margin: 0 auto 18px; border-radius: 50%;
+    border: 1px solid var(--line-strong); position: relative; overflow: hidden;
+  }
+  .dr-idle-moon::before {
+    content: ""; position: absolute; inset: -6px -8px auto auto; width: 34px; height: 34px; border-radius: 50%;
+    background: color-mix(in srgb, var(--a1) 22%, transparent); border: 1px solid color-mix(in srgb, var(--a1) 58%, transparent);
+  }
+  .dr-idle-no { font-family: var(--font-mono); font-size: 8px; letter-spacing: .22em; color: var(--dr-faint); }
+  .dr-idle h3 { margin-top: 12px; font-family: var(--font-song); font-weight: 500; font-size: clamp(20px, 2.2vw, 27px); line-height: 1.5; color: var(--fg); }
+  .dr-idle p { margin: 10px auto 0; max-width: 38ch; font-family: var(--font-song); font-size: 12.5px; line-height: 2; color: var(--fg-dim); }
+
+  .dr-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding-bottom: 15px; border-bottom: 1px solid var(--line-strong); }
+  .dr-sheet-head > div:first-child { min-width: 0; }
+  .dr-report-kicker {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .18em; color: var(--fg-dim); text-transform: uppercase;
+  }
+  .dr-report-kicker::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--a2); flex: none; }
+  .dr-report-kicker b { color: var(--dr-faint); font-weight: 400; letter-spacing: .1em; }
+  .dr-report-title {
+    margin-top: 10px; font-family: var(--font-song); font-weight: 500;
+    font-size: clamp(28px, 3.5vw, 46px); line-height: 1.24; letter-spacing: -.012em; color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+  .dr-head-side { display: flex; align-items: flex-start; gap: 10px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+  .dr-seal {
+    width: 58px; height: 58px; border: 1px solid var(--a1); border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: var(--font-song); font-size: 11px; line-height: 1.35; letter-spacing: .1em;
+    color: var(--a1); transform: rotate(-6deg); flex: none; position: relative; opacity: .92;
+  }
+  .dr-seal::after { content: ""; position: absolute; inset: 3px; border: 1px dashed color-mix(in srgb, var(--a1) 45%, transparent); border-radius: 50%; }
+  .dr-seal b { font-weight: 400; display: block; line-height: 1.22; }
+  .dr-seal i { font-family: var(--font-mono); font-style: normal; font-size: 6px; letter-spacing: .12em; margin-top: 1px; display: block; line-height: 1.2; }
+  .dr-sheet-tools { display: flex; flex-wrap: wrap; gap: 5px; max-width: 150px; }
+
+  .dr-meta-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); margin: 0; }
+  .dr-meta-row > div { min-width: 0; padding: 11px 12px 11px 0; }
+  .dr-meta-row > div + div { border-left: 1px solid var(--line); padding-left: 13px; }
+  .dr-meta-row dt { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .16em; color: var(--dr-faint); text-transform: uppercase; }
+  .dr-meta-row dd { margin: 4px 0 0; font-family: var(--font-song); font-size: 12.5px; line-height: 1.5; color: var(--fg); overflow-wrap: anywhere; }
+  .dr-summary {
+    margin-top: clamp(20px, 2.6vw, 28px); max-width: 42em;
+    font-family: var(--font-song); font-weight: 400;
+    font-size: clamp(17.5px, 1.85vw, 22.5px); line-height: 1.92; letter-spacing: .012em; color: var(--fg);
+    text-wrap: pretty;
+  }
+  .dr-themes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 15px; }
+  .dr-themes-label { font-family: var(--font-mono); font-size: 8px; letter-spacing: .16em; color: var(--dr-faint); margin-right: 4px; }
+  .dr-theme { font-family: var(--font-song); font-size: 11.5px; line-height: 1.4; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg-dim); }
+
+  .dr-block { margin-top: clamp(30px, 3.5vw, 44px); }
+  .dr-block-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 15px; }
+  .dr-block-no { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .1em; color: var(--a1); }
+  .dr-block-head h4 { font-family: var(--font-song); font-size: clamp(18px, 1.9vw, 22px); font-weight: 500; letter-spacing: .012em; color: var(--fg); }
+  .dr-block-note { margin-left: auto; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .08em; color: var(--dr-faint); text-align: right; }
+
+  .dr-emo-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: clamp(18px, 3vw, 34px); align-items: start; }
+  .dr-emo-list { display: grid; gap: 14px; min-width: 0; }
+  .dr-emo-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .dr-emo-name { font-family: var(--font-song); font-size: 15.5px; color: var(--fg); }
+  .dr-emo-val { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .05em; color: var(--fg-dim); flex: none; }
+  .dr-bar { height: 4px; margin-top: 7px; background: color-mix(in srgb, var(--fg) 9%, transparent); overflow: hidden; border-radius: 99px; }
+  .dr-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--a2), var(--a1)); border-radius: 99px; }
+  .dr-quote-ev {
+    margin-top: 7px; padding-left: 9px; border-left: 2px solid color-mix(in srgb, var(--a2) 55%, transparent);
+    font-family: var(--font-song); font-size: 11.5px; line-height: 1.85; color: var(--fg-dim);
+    overflow-wrap: anywhere;
+  }
+  .dr-empty-text { font-family: var(--font-song); font-size: 13px; line-height: 1.9; color: var(--fg-dim); border-left: 2px solid var(--line-strong); padding-left: 11px; }
+
+  .dr-arc-card { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px 11px; background: color-mix(in srgb, var(--fg) 2.4%, transparent); min-width: 0; }
+  .dr-arc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .dr-arc-title { font-family: var(--font-mono); font-size: 8px; letter-spacing: .12em; color: var(--fg-dim); }
+  .dr-arc-note { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .06em; color: var(--dr-faint); }
+  .dr-arc-svg { width: 100%; height: 104px; margin-top: 7px; display: block; overflow: visible; }
+  .dr-arc-svg .grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .dr-arc-svg .area { fill: color-mix(in srgb, var(--a1) 10%, transparent); }
+  .dr-arc-svg .line { fill: none; stroke: var(--a1); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .dr-arc-svg .dot { fill: var(--a1); }
+  .dr-arc-labels { display: flex; justify-content: space-between; gap: 4px; margin-top: 3px; font-family: var(--font-mono); font-size: 7px; letter-spacing: .02em; color: var(--dr-faint); }
+  .dr-arc-labels span { flex: 1 1 0; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dr-arc-caption { margin-top: 8px; font-family: var(--font-song); font-size: 10.5px; line-height: 1.8; color: var(--dr-faint); }
+
+  .dr-symbols { display: grid; }
+  .dr-symbol { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 10px; padding: 18px 0 19px; border-top: 1px solid var(--line); }
+  .dr-symbol:first-child { border-top: 0; padding-top: 2px; }
+  .dr-symbol-no { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .08em; color: var(--dr-faint); padding-top: 5px; }
+  .dr-symbol-head { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 9px; }
+  .dr-symbol-name { font-family: var(--font-song); font-weight: 500; font-size: clamp(20px, 2vw, 25px); line-height: 1.25; color: var(--fg); }
+  .dr-badge { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .08em; line-height: 1.4; padding: 3px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg-dim); white-space: nowrap; }
+  .dr-badge.pos { color: var(--a2); border-color: color-mix(in srgb, var(--a2) 48%, transparent); }
+  .dr-badge.neg { color: var(--a1); border-color: color-mix(in srgb, var(--a1) 52%, transparent); }
+  .dr-symbol-score { margin-left: auto; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .05em; color: var(--dr-faint); white-space: nowrap; }
+  .dr-meaning { margin-top: 7px; max-width: 44em; font-family: var(--font-song); font-size: clamp(13.5px, 1.25vw, 15px); line-height: 2; color: var(--fg); }
+  .dr-ev-label { display: block; margin-top: 10px; font-family: var(--font-mono); font-size: 7px; letter-spacing: .14em; color: var(--dr-faint); text-transform: uppercase; }
+  .dr-evidence {
+    margin-top: 5px; padding: 8px 11px; border-left: 2px solid var(--line-strong);
+    font-family: var(--font-song); font-size: 13px; line-height: 1.9; color: var(--fg-dim);
+    background: color-mix(in srgb, var(--fg) 2.2%, transparent); overflow-wrap: anywhere;
+  }
+  .dr-question { display: flex; align-items: flex-start; gap: 8px; margin-top: 9px; font-family: var(--font-song); font-size: 12.5px; line-height: 1.85; color: var(--fg-dim); }
+  .dr-question b { flex: none; font-family: var(--font-mono); font-weight: 400; font-size: 7px; letter-spacing: .1em; color: var(--a1); padding-top: 4px; text-transform: uppercase; }
+
+  mark.dr-mark {
+    background: color-mix(in srgb, var(--a1) 17%, transparent); color: var(--fg);
+    border-bottom: 1px solid color-mix(in srgb, var(--a1) 62%, transparent); border-radius: 1px; padding: 0 1px;
+  }
+  mark.dr-mark.emo { background: color-mix(in srgb, var(--a2) 19%, transparent); border-bottom-color: color-mix(in srgb, var(--a2) 62%, transparent); }
+
+  .dr-source {
+    padding: 15px 17px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--fg) 2%, transparent);
+    font-family: var(--font-song); font-size: 14px; line-height: 2.05; color: var(--fg-dim);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .dr-source-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; margin-top: 9px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .07em; color: var(--dr-faint); }
+  .dr-swatch { display: inline-block; width: 10px; height: 10px; vertical-align: -1px; margin-right: 5px; border-bottom: 2px solid var(--a1); background: color-mix(in srgb, var(--a1) 17%, transparent); }
+  .dr-swatch.emo { border-bottom-color: var(--a2); background: color-mix(in srgb, var(--a2) 19%, transparent); }
+  .dr-source-legend .grow { margin-left: auto; }
+  .dr-trunc { margin-top: 7px; font-family: var(--font-song); font-size: 10.5px; line-height: 1.8; color: var(--dr-faint); }
+
+  .dr-continuation {
+    position: relative; padding: clamp(17px, 2.4vw, 25px) clamp(17px, 2.6vw, 28px);
+    border: 1px solid color-mix(in srgb, var(--a1) 26%, transparent); border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--a1) 4.5%, transparent);
+    font-family: var(--font-song); font-size: clamp(15px, 1.4vw, 17px); line-height: 2.15; color: var(--fg);
+    letter-spacing: .01em;
+  }
+  .dr-continuation .dr-tag { display: block; margin-bottom: 8px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .13em; color: var(--a1); text-transform: uppercase; }
+  .dr-reflection { font-family: var(--font-song); font-size: 14px; line-height: 2.05; color: var(--fg); }
+  .dr-qs { display: grid; gap: 7px; margin-top: 13px; counter-reset: drq; }
+  .dr-qs li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 5px; font-family: var(--font-song); font-size: 12.5px; line-height: 1.9; color: var(--fg-dim); }
+  .dr-qs li::before { counter-increment: drq; content: "0" counter(drq); font-family: var(--font-mono); font-size: 8px; letter-spacing: .06em; color: var(--a1); padding-top: 4px; }
+  .dr-qs li:last-child { color: var(--fg); }
+
+  .dr-prompts { display: grid; gap: 9px; }
+  .dr-prompt { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 13px 14px; background: color-mix(in srgb, var(--fg) 2.2%, transparent); min-width: 0; }
+  .dr-prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .dr-prompt-title { font-family: var(--font-song); font-size: 13.5px; line-height: 1.5; color: var(--fg); }
+  .dr-prompt-en { margin-top: 8px; font-family: var(--font-mono); font-size: 10px; line-height: 1.9; color: var(--fg-dim); overflow-wrap: anywhere; word-break: break-word; }
+  .dr-prompt-meta { margin-top: 7px; font-family: var(--font-mono); font-size: 7.5px; line-height: 1.85; letter-spacing: .02em; color: var(--dr-faint); overflow-wrap: anywhere; }
+  .dr-export { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .dr-export-note { margin-left: auto; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .06em; color: var(--dr-faint); }
+
+  .dr-empty-block { border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); padding: 16px 18px; font-family: var(--font-song); font-size: 13px; line-height: 1.95; color: var(--fg-dim); }
+  .dr-empty-block b { display: block; margin-bottom: 4px; color: var(--fg); font-weight: 500; font-size: 15px; }
+
+  /* ---------------- archive ---------------- */
+  .dr-arch-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .dr-arch-count { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .12em; color: var(--dr-faint); }
+  .dr-archive-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 15px; }
+  .dr-arch-card {
+    min-width: 0; min-height: 150px; padding: 13px 13px 11px; display: flex; flex-direction: column; gap: 7px;
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--fg) 2.2%, transparent);
+    transition: border-color .25s var(--ease);
+  }
+  .dr-arch-card:hover { border-color: color-mix(in srgb, var(--a1) 52%, transparent); }
+  .dr-arch-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-family: var(--font-mono); font-size: 7px; letter-spacing: .1em; color: var(--dr-faint); }
+  .dr-arch-title { font-family: var(--font-song); font-weight: 500; font-size: 17px; line-height: 1.4; color: var(--fg); overflow-wrap: anywhere; }
+  .dr-arch-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .dr-arch-chip { font-family: var(--font-mono); font-size: 7px; letter-spacing: .04em; color: var(--fg-dim); border: 1px solid var(--line); padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
+  .dr-arch-sum { font-family: var(--font-song); font-size: 11.5px; line-height: 1.75; color: var(--fg-dim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .dr-arch-actions { display: flex; align-items: center; gap: 5px; margin-top: auto; padding-top: 6px; }
+  .dr-arch-actions .dr-btn { flex: 1 1 auto; }
+  .dr-linkbtn { border: 0; background: transparent; color: var(--dr-faint); font-family: var(--font-mono); font-size: 8px; letter-spacing: .08em; cursor: pointer; padding: 6px 5px; border-radius: 2px; }
+  .dr-linkbtn:hover { color: var(--a1); }
+  .dr-archive-empty { margin-top: 15px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); padding: 25px 20px; text-align: center; font-family: var(--font-song); font-size: 12.5px; line-height: 1.95; color: var(--fg-dim); }
+  .dr-archive-empty b { display: block; margin-bottom: 4px; font-family: var(--font-song); font-weight: 500; font-size: 17px; color: var(--fg); }
+  .dr-arch-warn { margin-top: 9px; font-family: var(--font-mono); font-size: 8px; line-height: 1.8; letter-spacing: .03em; color: var(--a1); }
+  .dr-arch-warn[hidden] { display: none; }
+
+  /* ---------------- method ---------------- */
+  .dr-method { margin-top: clamp(46px, 6vw, 82px); padding-top: 24px; border-top: 1px solid var(--line); scroll-margin-top: 92px; }
+  .dr-method-grid { display: grid; grid-template-columns: 1.05fr 1fr .82fr; gap: clamp(20px, 3.4vw, 48px); margin-top: 20px; }
+  .dr-method h3 { margin-bottom: 10px; font-family: var(--font-mono); font-size: 8.5px; font-weight: 400; letter-spacing: .16em; color: var(--fg-dim); text-transform: uppercase; }
+  .dr-method p { font-family: var(--font-song); font-size: 12.5px; line-height: 1.98; color: var(--fg-dim); }
+  .dr-method p + p { margin-top: 9px; }
+  .dr-method ol { display: grid; gap: 7px; counter-reset: drm; }
+  .dr-method ol li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 6px; font-family: var(--font-song); font-size: 12.5px; line-height: 1.95; color: var(--fg-dim); }
+  .dr-method ol li::before { counter-increment: drm; content: "0" counter(drm); font-family: var(--font-mono); font-size: 8px; color: var(--a1); padding-top: 4px; }
+  .dr-method code { font-family: var(--font-mono); font-size: 10.5px; color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, transparent); padding: 1px 4px; border-radius: 2px; }
+  .dr-method a { color: var(--a1-t); border-bottom: 1px solid color-mix(in srgb, var(--a1) 32%, transparent); transition: color .2s, border-color .2s; }
+  .dr-method a:hover { color: var(--a1); border-color: var(--a1); }
+  .dr-method-links { display: grid; gap: 8px; }
+  .dr-method-links a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-family: var(--font-song); font-size: 12.5px; line-height: 1.7; color: var(--fg); border-bottom-color: var(--line); }
+  .dr-method-links a::after { content: "↗"; font-family: var(--font-mono); font-size: 9px; color: var(--a1); flex: none; }
+  .dr-method-links a:hover { color: var(--a1); }
+  .dr-method-note {
+    margin-top: 22px; padding: 12px 15px; border-left: 2px solid var(--a1);
+    background: color-mix(in srgb, var(--a1) 4%, transparent);
+    font-family: var(--font-song); font-size: 12.5px; line-height: 1.95; color: var(--fg-dim);
+  }
+  .dr-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  /* ---------------- responsive ---------------- */
+  @media (max-width: 980px) {
+    .dr-hero { grid-template-columns: 1fr; gap: 26px; align-items: start; }
+    .dr-hero-aside { border-left: 0; border-top: 1px solid var(--line); padding: 20px 0 0; display: grid; grid-template-columns: 1fr; }
+    .dr-facts { max-width: 340px; }
+    .dr-grid { grid-template-columns: 1fr; }
+    .dr-compose { position: static; }
+    .dr-sec-note { text-align: left; max-width: none; }
+    .dr-archive-grid { grid-template-columns: 1fr 1fr; }
+    .dr-method-grid { grid-template-columns: 1fr 1fr; }
+    .dr-method-grid > div:last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 720px) {
+    .dr-emo-grid { grid-template-columns: 1fr; }
+    .dr-meta-row { grid-template-columns: 1fr 1fr; }
+    .dr-meta-row > div:nth-child(3) { border-left: 0; padding-left: 0; }
+    .dr-meta-row > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .dr-method-grid { grid-template-columns: 1fr; }
+    .dr-method-grid > div:last-child { grid-column: auto; }
+    .dr-symbol { grid-template-columns: 25px minmax(0, 1fr); }
+    .dr-symbol-score { margin-left: 0; width: 100%; }
+  }
+  @media (max-width: 560px) {
+    .dr-wrap { padding-left: 16px; padding-right: 16px; padding-top: 94px; }
+    .dr-hero h1 { font-size: clamp(28px, 8vw, 36px); }
+    .dr-archive-grid { grid-template-columns: 1fr; }
+    .dr-seal { width: 50px; height: 50px; font-size: 9.5px; }
+    .dr-seal i { font-size: 5.5px; }
+    .dr-sheet-head { gap: 10px; }
+    .dr-head-side { flex-direction: column-reverse; align-items: flex-end; gap: 6px; }
+    .dr-sheet-tools { max-width: 96px; }
+    .dr-arc-svg { height: 92px; }
+    .dr-row2 { grid-template-columns: 1fr 1fr; }
+    .dr-sample { font-size: 10.5px; }
+    .dr-source { font-size: 13px; padding: 13px 13px; }
+    .dr-export-note { margin-left: 0; width: 100%; }
+    .dr-qs li { font-size: 12px; }
+    .dr-btn.small { min-height: 36px; }
+    .dr-arch-actions .dr-btn { min-height: 38px; }
+    .dr-method-links a { font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dr-main *, .dr-main *::before, .dr-main *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="backdrop" aria-hidden="true">
+  <div class="mesh"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+  <div class="motif"><div class="m-grid"></div><div class="m-halftone"></div><div class="m-glow"></div></div>
+  <div class="vignette"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+<div class="scroll-progress" id="progress" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="../index.html" aria-label="回到主页">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-word">范连璟</span>
+    <sup class="brand-sup">°</sup>
+  </a>
+  <nav class="nav-links" aria-label="主导航"></nav>
+  <div class="nav-right">
+    <span class="theme-label" id="themeLabel">宣纸</span>
+    <button class="sun" id="themeBtn" type="button" aria-label="外观设置" aria-expanded="false" aria-controls="themePanel">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <g class="sun-rays" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <line x1="24" y1="3.5" x2="24" y2="9" /><line x1="24" y1="39" x2="24" y2="44.5" />
+          <line x1="3.5" y1="24" x2="9" y2="24" /><line x1="39" y1="24" x2="44.5" y2="24" />
+          <line x1="9.5" y1="9.5" x2="13.4" y2="13.4" /><line x1="34.6" y1="34.6" x2="38.5" y2="38.5" />
+          <line x1="9.5" y1="38.5" x2="13.4" y2="34.6" /><line x1="34.6" y1="13.4" x2="38.5" y2="9.5" />
+        </g>
+        <circle class="sun-core" cx="24" cy="24" r="8" stroke="currentColor" stroke-width="1.5" />
+        <circle class="sun-dot" cx="24" cy="24" r="3" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main id="main" class="dr-main">
+  <div class="dr-wrap">
+    <section class="dr-hero" aria-labelledby="drTitle">
+      <div>
+        <p class="dr-kicker">LIVE 01 · 梦境日记解析器 <span>dreamjar / browser port</span></p>
+        <h1 id="drTitle">把昨夜的一小段，<br /><em>读成一张可以留下的图。</em></h1>
+        <p class="dr-lede">
+          写下一个梦，或者从三篇真实的样本里挑一篇。原项目里那本 <b>35 条象征、12 种情绪</b>的本地词典，被原样搬进了这个页面：长词优先匹配、情绪计分、第二人称模板续写、英文插画提示词，全部在浏览器里当场算给你看。<b>没有大模型，没有上传，不做诊断。</b>
+        </p>
+        <div class="dr-hero-links">
+          <a href="../works/dream.html">旧版：梦境标本画廊 <span>↗</span></a>
+          <a href="../projects.html">← 回到项目总表</a>
+          <a href="#method">先读说明 <span>↓</span></a>
+        </div>
+      </div>
+      <aside class="dr-hero-aside" aria-label="关于这份解析">
+        <p class="dr-aside-no">Field note · 01</p>
+        <p class="dr-quote">梦不是谜语。<br />它是一封<em>还没拆</em>的信。</p>
+        <dl class="dr-facts">
+          <div><dt>象征</dt><dd>35<small>条</small></dd></div>
+          <div><dt>情绪</dt><dd>12<small>种</small></dd></div>
+          <div><dt>上传</dt><dd>0<small>次</small></dd></div>
+        </dl>
+        <p class="dr-aside-note">本地规则引擎 · 可复现 · 不做诊断<br />原版另支持 DeepSeek 与 Whisper</p>
+      </aside>
+    </section>
+
+    <section class="dr-section" id="work" aria-labelledby="workTitle">
+      <div class="dr-sec-head">
+        <div>
+          <p class="dr-kicker">01 / 记录与解析</p>
+          <h2 id="workTitle">写下一段梦，<em>看它在词典里落在哪里。</em></h2>
+        </div>
+        <p class="dr-sec-note">本地实时计算<br />同输入 → 同结果</p>
+      </div>
+
+      <div class="dr-grid">
+        <form class="dr-compose" id="dreamForm" novalidate autocomplete="off">
+          <div class="dr-form-head">
+            <h3>今天记得的那个梦</h3>
+            <span>INPUT / SAMPLE</span>
+          </div>
+
+          <div class="dr-field">
+            <div class="dr-label" id="sampleLabel">真实样本 <small>来自 repo samples/</small></div>
+            <div class="dr-samples" role="group" aria-labelledby="sampleLabel">
+              <button type="button" class="dr-sample" data-sample="0" aria-pressed="false"><i>SAMPLE 01</i>老房子里的水</button>
+              <button type="button" class="dr-sample" data-sample="1" aria-pressed="false"><i>SAMPLE 02</i>被追到考场</button>
+              <button type="button" class="dr-sample" data-sample="2" aria-pressed="false"><i>SAMPLE 03</i>海边的光</button>
+            </div>
+          </div>
+
+          <div class="dr-field dr-row2">
+            <div>
+              <label class="dr-label" for="dreamTitle">标题 <small>可留空</small></label>
+              <input class="dr-input" id="dreamTitle" name="title" type="text" maxlength="40" placeholder="未命名的梦" autocomplete="off" />
+            </div>
+            <div>
+              <label class="dr-label" for="dreamMood">醒来余温 <small>只存档</small></label>
+              <div class="dr-select-wrap">
+                <select class="dr-select" id="dreamMood" name="mood">
+                  <option value="">不记</option>
+                  <option value="安稳">安稳</option>
+                  <option value="发紧">发紧</option>
+                  <option value="好奇">好奇</option>
+                  <option value="说不清">说不清</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="dr-field">
+            <label class="dr-label" for="dreamText">梦的正文 <small>最多 6000 字 · 只在本地</small></label>
+            <textarea class="dr-textarea" id="dreamText" name="text" maxlength="6000" placeholder="我梦见……" aria-describedby="dreamMeta dreamError" spellcheck="false"></textarea>
+            <div class="dr-count-row">
+              <span id="dreamMeta">标题与余温只是档案标签，不参与解析。</span>
+              <span id="charCount">0 / 6000</span>
+            </div>
+            <div class="dr-count-row" style="margin-top:2px; min-height:14px">
+              <span class="dr-stale" id="staleNote">内容已改动 · 再解析一次</span>
+              <span id="sampleNote" aria-live="off"></span>
+            </div>
+          </div>
+
+          <p class="dr-error" id="dreamError" role="alert" hidden></p>
+
+          <div class="dr-form-actions">
+            <button type="submit" class="dr-btn primary" id="analyzeBtn">解析这个梦 <span>→</span></button>
+            <button type="button" class="dr-btn text" id="clearBtn">清空重写</button>
+          </div>
+          <p class="dr-hint">也可以按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 解析。结果会显示在右侧；手机上会自动滚过去。每次解析都是即时的，不上传任何文字。</p>
+        </form>
+
+        <section class="dr-report" id="report" aria-label="梦境解析报告" tabindex="-1">
+          <!-- report injected here -->
+        </section>
+      </div>
+      <p class="dr-sr" id="srStatus" role="status" aria-live="polite"></p>
+      <p class="dr-sr" id="srError" role="alert"></p>
+    </section>
+
+    <section class="dr-section" id="archive" aria-labelledby="archiveTitle">
+      <div class="dr-sec-head">
+        <div>
+          <p class="dr-kicker">02 / 本地档案</p>
+          <h2 id="archiveTitle">读过的梦，<em>会留下什么。</em></h2>
+        </div>
+        <div class="dr-arch-head">
+          <span class="dr-arch-count" id="archiveCount">0 篇 · 本机</span>
+        </div>
+      </div>
+      <p class="dr-sec-note" style="text-align:left; max-width:63ch">收进档案的只是这一页的分析快照，存在这台设备的浏览器 localStorage 里，不上传、不跨设备。清除浏览器数据或换一台设备，它们就不在了。</p>
+      <p class="dr-arch-warn" id="archiveStorageNote" hidden>这个浏览器不允许本地存储：档案只会留在当前页面会话里，刷新即失。</p>
+      <div id="archiveList" aria-live="polite"></div>
+    </section>
+
+    <section class="dr-method" id="method" aria-labelledby="methodTitle">
+      <p class="dr-kicker">03 / 读法、边界与来处</p>
+      <h2 id="methodTitle" style="margin-top:9px; font-family:var(--font-song); font-weight:500; font-size:clamp(24px,2.75vw,38px); line-height:1.36; letter-spacing:-.01em">一份诚实的说明书。</h2>
+      <div class="dr-method-grid">
+        <div>
+          <h3>浏览器里跑的是什么</h3>
+          <ol>
+            <li>把正文按句末标点和换行切句；每条词典按「长词优先」计数，命中长词后，短词不会重复计。</li>
+            <li>35 条象征、12 种情绪、9 个程度副词与清醒／睡眠标记，都来自原项目 <code>dreamjar/lexicon.py</code>；象征分值、情绪强度、主题排序、清醒度、睡眠线索与摘要，逐条照 <code>analyst.py</code> 的本地引擎移植。</li>
+            <li>第二人称续写、反思、留给你的问题与两条英文插画提示词，由原项目的模板和命中意象拼出。情绪弧线是这里新增的分段展示。</li>
+          </ol>
+        </div>
+        <div>
+          <h3>它不做什么</h3>
+          <p>这是本地的规则解析，不是大模型，也不是医学或心理诊断。它不会发送任何网络请求；标题与「醒来余温」只作档案标签，不影响分数，也不进入解析。</p>
+          <p>原版 Python 工具在配置 API Key 后可用 DeepSeek 做更深的象征分析，还支持 faster-whisper 等语音转写与自包含画廊；那些能力不在此浏览器版里。这里只移植了可离线运行、可解释、可复现的那部分。</p>
+        </div>
+        <div>
+          <h3>去看原来的</h3>
+          <div class="dr-method-links">
+            <a href="../works/dream.html">旧版：梦境标本画廊</a>
+            <a href="https://github.com/lianjingfan4-cloud/simulation-lab/tree/main/dream-journal-parser" target="_blank" rel="noopener">dream-journal-parser 源码与文档</a>
+            <a href="../projects.html">项目总表 · 57 个项目</a>
+          </div>
+        </div>
+      </div>
+      <p class="dr-method-note">“这不是预言，也不是诊断。它只是把一段梦放回语言里，看看哪些词在亮。”<br />如果梦里的困扰持续影响你，请找信任的人或专业的人聊聊。</p>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <span>© 2026 范连璟 · 梦境日记解析器（浏览器本地版）</span>
+    <span class="f-c">
+      <a class="door-link" href="../projects.html">项目总表</a>
+      <a href="../works/dream.html">旧版画廊</a>
+      <a href="../index.html">← 回到主页</a>
+    </span>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../js/panel.js?v1m3ldg"></script>
+<script src="../js/nav.js?v1m3ldg"></script>
+<script src="../js/i18n.js?v1m3ldg"></script>
+<script>
+/* ============================================================
+   梦境日记解析器 · 浏览器本地版
+   - 词典与本地引擎移植自 simulation-lab/dream-journal-parser
+   - 规则与模板逐条对照 dreamjar/analyst.py（见 _audit/live-dream-civ/parity_dream.py）
+   - 本页所有解析都在浏览器内完成；无网络调用。
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var LEX = {"source":"dream-journal-parser/dreamjar/lexicon.py","symbols":[{"key":"水","keywords":["洪水","海水","溺水","游泳","水池","暴雨","水"],"meaning":"水通常对应情绪与潜意识的水位：水位越高，未处理的感受越多。","valence":"中","theme":"情绪","image_en":"flooded ground, rippling water reflections","question":"最近有没有什么情绪，像水位一样在慢慢上涨？"},{"key":"坠落","keywords":["坠落","掉下去","摔下","失重","踩空"],"meaning":"坠落感几乎总与「失去支撑」有关——可能是一项计划、一段关系或一份安全感。","valence":"负","theme":"失控","image_en":"a figure falling through open air, vertigo perspective","question":"现在的生活里，哪一块地基让你觉得不太稳？"},{"key":"被追","keywords":["被追","追赶","追我","逃跑","逃命","追着"],"meaning":"被追逐是典型的回避信号：有件事你一直在往前跑，而不是回头看它。","valence":"负","theme":"回避","image_en":"a shadowy pursuer in a long corridor, motion blur","question":"你在躲的那件事，如果停下来面对，最坏会怎样？"},{"key":"飞翔","keywords":["飞翔","飞起来","会飞","翱翔","漂浮在空中","在飞","飞着"],"meaning":"飞翔多与自由感、掌控感有关；飞得越高，越像在暂时脱离现实约束。","valence":"正","theme":"自由","image_en":"a person soaring above clouds at golden hour","question":"最近哪件事让你觉得自己是「能飞」的？"},{"key":"考试","keywords":["考试","考场","答题","交卷","监考","迟到赶不上"],"meaning":"考试梦往往不是关于知识，而是关于「被评价」的焦虑。","valence":"负","theme":"评价焦虑","image_en":"an empty exam hall with ticking clocks","question":"你最近在谁面前，感觉自己正在被评分？"},{"key":"牙齿","keywords":["掉牙","牙齿","牙松动","拔牙"],"meaning":"掉牙常与失控感、表达受阻或对衰老的担忧相关。","valence":"负","theme":"失控","image_en":"falling teeth rendered as porcelain fragments","question":"有没有什么话，你一直含在嘴里没说出口？"},{"key":"蛇","keywords":["蛇","蟒","毒蛇"],"meaning":"蛇是双面的：既是威胁与恐惧，也是蜕皮与转化的象征。","valence":"中","theme":"转化","image_en":"a coiled serpent with iridescent scales","question":"你正在经历的这件事，可能让你「蜕」掉什么？"},{"key":"亡者","keywords":["去世","死去的","亡者","葬礼","墓碑","过世","遗像"],"meaning":"梦见过世的亲人，常是哀悼尚未完成，或是你想借用他们的力量。","valence":"中","theme":"哀悼","image_en":"a softly lit memorial candle in the dark","question":"如果 TA 能听见，你最想汇报哪件事？"},{"key":"长辈","keywords":["奶奶","爷爷","外婆","外公","姥姥","姥爷"],"meaning":"长辈意象常代表家族传承、被照顾的记忆，或你内心那个「照顾者」的部分。","valence":"正","theme":"传承","image_en":"an elder figure sitting quietly in warm lamplight","question":"如果 TA 现在问你「最近还好吗」，你会怎么回答？"},{"key":"门","keywords":["门缝","门口","开门","锁门","钥匙","门"],"meaning":"门与钥匙对应机会、边界与「允许自己进入」的心理许可。","valence":"中","theme":"边界","image_en":"a tall antique door ajar with light spilling out","question":"有哪扇门，是你其实可以推开却没推的？"},{"key":"迷宫","keywords":["迷宫","找不到路","迷路","绕不出去","走错"],"meaning":"迷路反映方向感的暂时缺失：目标还在，但路径不清。","valence":"负","theme":"困惑","image_en":"a labyrinth of hedges under moonlight","question":"如果只能保留一个目标，你会保留哪个？"},{"key":"房子","keywords":["老屋","地下室","阁楼","走廊","客厅","房间","房子"],"meaning":"房子常被视为「自我」的结构：不同的房间对应你不同的心理区域。","valence":"中","theme":"自我","image_en":"a vast house with rooms of different eras","question":"你梦里最在意的那个房间，现实里对应什么？"},{"key":"镜子","keywords":["镜子","倒影","镜中","反光"],"meaning":"镜子指向自我认知：你在看自己，还是在看「希望自己被看见的样子」。","valence":"中","theme":"自我认知","image_en":"a mirror reflecting a slightly different self","question":"镜子里的那个人，和你平时描述的自己差在哪？"},{"key":"黑暗","keywords":["黑暗","漆黑","看不清","无光","停电"],"meaning":"黑暗意味着信息不足，而不是危险本身——它在提醒你「还不知道」。","valence":"中","theme":"未知","image_en":"a dark space with a single distant light source","question":"你现在最想弄清楚、却还没弄清楚的是什么？"},{"key":"光","keywords":["阳光","发光","明亮","日出","光柱","光"],"meaning":"光象征启示与希望，常出现在情绪转折点的前后。","valence":"正","theme":"启示","image_en":"volumetric god rays breaking through fog","question":"最近有哪个瞬间，让你突然「看清」了什么？"},{"key":"火","keywords":["着火","火灾","燃烧","火焰","火"],"meaning":"火既可能是愤怒，也可能是净化与重生——看它是失控还是被掌控。","valence":"中","theme":"转化","image_en":"embers and controlled flames against a dark sky","question":"你心里那把火，是想烧掉什么，还是想点亮什么？"},{"key":"血","keywords":["流血","伤口","受伤","血"],"meaning":"血关联生命力与创伤；出现血，往往说明某处确实疼过。","valence":"负","theme":"创伤","image_en":"a single drop of deep red on pale ground","question":"有没有一处旧伤，你以为好了其实还没？"},{"key":"婴儿","keywords":["婴儿","宝宝","怀孕","新生儿","抱着孩子"],"meaning":"婴儿象征新生的、还很脆弱的某个开始。","valence":"正","theme":"新生","image_en":"soft warm light around a cradle","question":"你最近在孕育的（计划／关系／习惯）是什么？"},{"key":"动物","keywords":["猫","狗","鸟","鱼","马","狼","兔子","蝴蝶"],"meaning":"动物多代表本能与尚未被语言化的那部分自己。","valence":"中","theme":"本能","image_en":"a calm animal companion in a dreamscape","question":"你的本能最近想告诉你什么？"},{"key":"车辆","keywords":["赶飞机","公交车","地铁","火车","飞机","车站","机场","开车","坐车"],"meaning":"交通工具对应人生阶段与节奏：赶不上，通常是怕落后。","valence":"中","theme":"阶段转换","image_en":"a night train at an empty platform","question":"你现在正赶往哪里？是你要去，还是别人要你去？"},{"key":"人群","keywords":["人群","很多人","陌生人","聚会","广场","排队"],"meaning":"人群反映社会评价压力，以及被看见与被淹没的双重需要。","valence":"中","theme":"社会","image_en":"a crowded plaza rendered in shallow depth of field","question":"在人群里，你更怕被看到，还是更怕被忽略？"},{"key":"裸体","keywords":["没穿衣服","裸体","光着","赤身"],"meaning":"在公共场合裸露是典型的暴露焦虑——怕真实的自己被看穿。","valence":"负","theme":"暴露焦虑","image_en":"a figure wrapped in abstract fabric, vulnerable pose","question":"你怕别人看穿的，是哪一部分真实的你？"},{"key":"灾难","keywords":["地震","洪水泛滥","倒塌","塌","爆炸","末日","台风"],"meaning":"大规模灾难梦常出现在生活结构将要变动的时期。","valence":"负","theme":"结构动摇","image_en":"a city skyline cracking under a vast sky","question":"你的生活里，哪根柱子最近在响？"},{"key":"悬崖","keywords":["悬崖","高处","边缘","深渊"],"meaning":"悬崖是风险与选择的具象：往前一步是未知，退后一步是安全但停滞。","valence":"中","theme":"风险","image_en":"a cliff edge overlooking a sea of clouds","question":"你正站在哪个决定边上？"},{"key":"电话","keywords":["打不通","没信号","电话","拨号","没回"],"meaning":"联络失败指向沟通受阻：想被听见，但通道断了。","valence":"负","theme":"沟通受阻","image_en":"an old telephone off the hook, static light","question":"有句话，你希望谁先听见？"},{"key":"食物","keywords":["吃饭","食物","面包","蛋糕","做饭","水果","饿"],"meaning":"食物是关于「被滋养」的意象：既是口腹，也是情感供给。","valence":"正","theme":"滋养","image_en":"a warm table of simple abundant food","question":"你最近有没有好好喂饱自己（不只是吃饭）？"},{"key":"衣服","keywords":["换衣服","穿不上","衣服","裙子","鞋子"],"meaning":"衣物是社会身份的外壳；穿不上，往往是对角色的不适配。","valence":"中","theme":"身份","image_en":"a wardrobe of clothes from different lives","question":"现在的这个角色，合身吗？"},{"key":"学校","keywords":["学校","教室","老师","同学","宿舍","操场"],"meaning":"学校是规则的原始场景，容易回放「我必须表现好」的旧脚本。","valence":"中","theme":"规则","image_en":"a quiet classroom with dusty light","question":"哪条旧规则，你还在默默遵守？"},{"key":"家","keywords":["回家","老家","小时候","童年","妈妈","爸爸"],"meaning":"回到旧居常是寻找安全感，也可能是在处理未和解的亲情议题。","valence":"中","theme":"归属","image_en":"a childhood home glowing at dusk","question":"你想回去的，是那个地方，还是那个时候的自己？"},{"key":"海","keywords":["大海","海边","海浪","沙滩","海洋"],"meaning":"海是更大尺度的潜意识：辽阔、诱惑，也可能吞没。","valence":"中","theme":"潜意识","image_en":"an endless sea under a towering sky","question":"面对这么大的未知，你想先带上什么？"},{"key":"山","keywords":["爬山","山顶","登山","高山"],"meaning":"爬山对应长期目标与努力感；山顶则是阶段性完成。","valence":"正","theme":"目标","image_en":"a lone climber on a ridge at dawn","question":"你正在爬的这座山，是你选的还是被安排的？"},{"key":"雨","keywords":["下雨","细雨","淋雨","雨伞","雷雨"],"meaning":"雨是情绪的释放与洗涤；淋雨常意味着允许自己被浸湿。","valence":"中","theme":"释放","image_en":"rain streaking a window with warm interior light","question":"有什么情绪，是可以让它下下来的？"},{"key":"婚礼","keywords":["婚礼","结婚","新郎","新娘","分手","离婚"],"meaning":"婚恋场景指向关系承诺与身份变化的焦虑或期待。","valence":"中","theme":"关系","image_en":"a surreal ceremony with unfamiliar guests","question":"你对承诺这件事，现在的真实感受是什么？"},{"key":"时间","keywords":["倒计时","时钟","一直看时间","重复的数字"],"meaning":"反复出现的数字或倒计时，常是时间压力在梦里敲钟。","valence":"负","theme":"时间压力","image_en":"large distorted clock faces melting","question":"你在为谁的时间表赶路？"},{"key":"宇宙","keywords":["飞船","宇宙","星空","外星","火箭"],"meaning":"太空意象指向宏大视角：你想跳出当下的框架看问题。","valence":"正","theme":"视角","image_en":"a small craft drifting past a vast planet","question":"如果站得足够远，这件事还重要吗？"}],"emotions":[{"name":"恐惧","keywords":["恐惧","害怕","怕","惊恐","吓","恐怖","毛骨悚然"],"tone_en":"tense, ominous, high-contrast shadows","palette":"cold cyan and charcoal"},{"name":"焦虑","keywords":["焦虑","紧张","着急","慌","不安","担心","心慌"],"tone_en":"restless, unstable, tilted angles","palette":"acid green and grey"},{"name":"悲伤","keywords":["悲伤","难过","哭","流泪","失落","心痛","沮丧"],"tone_en":"melancholic, soft rain, muted tones","palette":"dusty blue and pale grey"},{"name":"愤怒","keywords":["愤怒","生气","恼火","气愤","火大","恨"],"tone_en":"sharp, burning, aggressive contrast","palette":"deep red and black"},{"name":"羞耻","keywords":["羞耻","尴尬","丢脸","难为情","无地自容"],"tone_en":"exposed, harsh lighting, shrinking scale","palette":"flesh pink and shadow"},{"name":"困惑","keywords":["困惑","迷茫","搞不懂","莫名其妙","糊涂"],"tone_en":"surreal, impossible geometry, soft focus","palette":"muted teal and violet"},{"name":"平静","keywords":["平静","安宁","温暖","安心","舒服","放松","温柔"],"tone_en":"serene, soft light, gentle curves","palette":"warm cream and sage"},{"name":"喜悦","keywords":["开心","快乐","高兴","幸福","兴奋","激动","惊喜"],"tone_en":"luminous, expansive, joyful motion","palette":"golden yellow and sky blue"},{"name":"孤独","keywords":["孤独","寂寞","一个人","没人","被抛下"],"tone_en":"vast empty space, single figure, long shadows","palette":"indigo and grey"},{"name":"无力","keywords":["无力","绝望","崩溃","放弃","撑不住","麻木"],"tone_en":"heavy, sinking, low horizon","palette":"slate grey and deep brown"},{"name":"好奇","keywords":["好奇","想看看","探索","发现","有意思"],"tone_en":"curious, portal-like framing, inviting depth","palette":"emerald and amber"},{"name":"解脱","keywords":["解脱","轻松了","终于","放下","释然"],"tone_en":"opening sky, exhale, weight lifting","palette":"pale gold and mint"}],"intensifiers":["非常","特别","极其","超级","无比","越来越","一直","反复","疯狂"],"lucid_markers":["我知道自己在做梦","意识到这是梦","这是梦","我控制","我让它","清醒梦","我想飞就飞"],"sleep_bad":["醒了好几次","睡不着","半夜","惊醒","睡不好","失眠"],"sleep_good":["睡得很好","一觉","很沉","舒服地睡","没醒过"]};
+  var SYM_BY_KEY = {};
+  var EMO_BY_NAME = {};
+  LEX.symbols.forEach(function (s) { SYM_BY_KEY[s.key] = s; });
+  LEX.emotions.forEach(function (e) { EMO_BY_NAME[e.name] = e; });
+
+  var SAMPLES = [
+    {
+      id: 'water-house', no: '01', title: '老房子里的水', mood: '发紧',
+      text: '我梦见回到老家的房子，走廊特别长，灯是一盏一盏亮起来的。我在找一把钥匙，怎么都找不到，\n水从门缝底下漫进来，越涨越高。我很着急，喊奶奶，她坐在门口没说话，只是看着我笑。\n后来我干脆不找了，推开一扇本来锁着的门，外面竟然是大海，我飞了起来，飞过海面，风很暖。'
+    },
+    {
+      id: 'exam-chase', no: '02', title: '被追到考场', mood: '发紧',
+      text: '梦里我一直在跑，后面有人追我，看不清脸。跑到一栋楼里，发现是考场，监考老师说我已经迟到很久了，\n卷子上的题一个都不会。我低头发现自己没穿衣服，特别尴尬。教室里所有人都看着我，我特别害怕。\n然后醒了，心还在跳，醒了好几次，睡得很不好。'
+    },
+    {
+      id: 'sea-light', no: '03', title: '海边的光', mood: '安稳',
+      text: '我站在海边，天很黑，只有远处有光。有一条蛇从沙子里钻出来，我居然不害怕，它慢慢爬走了。\n我低头看沙滩，有一条老旧的电话线，我拿起来打不通，一直没信号。后来海浪变得很平静，\n我知道自己在做梦，就试着让它下起小雨，真的下了。醒来觉得挺安心的，一觉睡到天亮。'
+    }
+  ];
+
+  var STORE_KEY = 'fan-live-dream-archive-v1';
+  var MAX_CHARS = 6000;
+  var RAW_PREVIEW_LIMIT = 2600;
+
+  /* ---------- tiny helpers ---------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function round(v, n) { var p = Math.pow(10, n); return Math.round(v * p) / p; }
+  function charLen(s) { return Array.from(s).length; }
+  function nowIso() { return new Date().toISOString(); }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmtDateTime(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtShort(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) return '';
+    return pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function newUid() { return 'd-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 46656).toString(36); }
+
+  /* ============================================================
+     一、本地规则引擎（逐条对照 analyst.py；见 parity_dream.py）
+     ============================================================ */
+  var SENT_RE = /[。！？!?；;\n]+/g;
+
+  function sortedKeywords(keywords) {
+    var seen = {}, list = [];
+    keywords.forEach(function (kw, i) { if (!seen[kw]) { seen[kw] = true; list.push({ kw: kw, i: i }); } });
+    list.sort(function (a, b) { return (b.kw.length - a.kw.length) || (a.i - b.i); });
+    return list.map(function (x) { return x.kw; });
+  }
+
+  function findHits(text, keywords) {
+    var spans = [], matched = [], remaining = text;
+    sortedKeywords(keywords).forEach(function (kw) {
+      var idx, n = 0;
+      while ((idx = remaining.indexOf(kw)) !== -1) {
+        spans.push({ start: idx, end: idx + kw.length, kw: kw });
+        remaining = remaining.slice(0, idx) + new Array(kw.length + 1).join('\u3000') + remaining.slice(idx + kw.length);
+        n++;
+        if (n > 200) break;
+      }
+      if (n) matched.push(kw);
+    });
+    spans.sort(function (a, b) { return a.start - b.start; });
+    return { hits: spans.length, matched: matched, spans: spans };
+  }
+
+  function splitSentences(text) {
+    return text.split(SENT_RE).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+
+  function evidenceFor(sentences, keywords) {
+    for (var i = 0; i < sentences.length; i++) {
+      var s = sentences[i];
+      for (var k = 0; k < keywords.length; k++) if (s.indexOf(keywords[k]) !== -1) return s;
+    }
+    return '';
+  }
+
+  function countMarker(text, marker) {
+    /* Python str.count: non-overlapping */
+    var n = 0, i = 0;
+    while (true) { var j = text.indexOf(marker, i); if (j === -1) break; n++; i = j + marker.length; }
+    return n;
+  }
+
+  function analyzeLocal(transcript) {
+    var raw = String(transcript == null ? '' : transcript).trim();
+    var sentences = splitSentences(raw);
+    var boosted = LEX.intensifiers.some(function (w) { return raw.indexOf(w) !== -1; });
+
+    /* ---- symbols ---- */
+    var found = [];
+    LEX.symbols.forEach(function (sym, order) {
+      var h = findHits(raw, sym.keywords);
+      if (!h.hits) return;
+      var longest = 1;
+      h.matched.forEach(function (m) { if (m.length > longest) longest = m.length; });
+      var weight = 1.0 + 0.15 * Math.max(0, longest - 1);
+      found.push({
+        symbol: sym.key, theme: sym.theme, meaning: sym.meaning, valence: sym.valence,
+        evidence: evidenceFor(sentences, sym.keywords), score: round(h.hits * weight, 3),
+        hits: h.hits, weight: round(weight, 3), matched: h.matched, spans: h.spans,
+        image_en: sym.image_en, question: sym.question, _order: order
+      });
+    });
+    found.sort(function (a, b) { return (b.score - a.score) || (a._order - b._order); });
+    var symbols = found.slice(0, 5);
+
+    /* ---- emotions ---- */
+    var emoFound = [];
+    LEX.emotions.forEach(function (emo, order) {
+      var h = findHits(raw, emo.keywords);
+      if (!h.hits) return;
+      var intensity = round(clamp(0.30 + 0.16 * h.hits + (boosted ? 0.15 : 0), 0, 1), 2);
+      emoFound.push({
+        name: emo.name, intensity: intensity, evidence: evidenceFor(sentences, emo.keywords),
+        hits: h.hits, matched: h.matched, spans: h.spans,
+        tone_en: emo.tone_en, palette: emo.palette, _emo: emo, _order: order
+      });
+    });
+    emoFound.sort(function (a, b) { return (b.intensity - a.intensity) || (a._order - b._order); });
+    var emotions = emoFound.slice(0, 3);
+
+    /* ---- lucidity / sleep quality ---- */
+    var lucidHits = 0;
+    LEX.lucid_markers.forEach(function (m) { lucidHits += countMarker(raw, m); });
+    var lucidity = round(clamp(0.15 + 0.35 * lucidHits, 0, 1), 2);
+    var bad = 0, good = 0;
+    LEX.sleep_bad.forEach(function (m) { bad += countMarker(raw, m); });
+    LEX.sleep_good.forEach(function (m) { good += countMarker(raw, m); });
+    var sleepQuality;
+    if (bad > good) sleepQuality = '浅睡易醒（梦里多次中断）';
+    else if (good > bad) sleepQuality = '睡得较沉（梦境连贯）';
+    else sleepQuality = '无明显线索（未见醒来或睡沉的描述）';
+
+    /* ---- themes ---- */
+    var themes = [];
+    symbols.forEach(function (s) { if (themes.indexOf(s.theme) === -1) themes.push(s.theme); });
+    if (emotions.length && themes.indexOf(emotions[0].name) === -1) themes.push(emotions[0].name);
+    themes = themes.slice(0, 5);
+
+    var length = charLen(raw);
+
+    return {
+      summary: summary(symbols, emotions, length),
+      symbols: symbols.map(function (s) { var o = {}; for (var k in s) if (k !== '_order') o[k] = s[k]; return o; }),
+      emotions: emotions.map(function (e) { var o = {}; for (var k in e) if (k !== '_emo' && k !== '_order') o[k] = e[k]; return o; }),
+      themes: themes,
+      lucidity: lucidity,
+      sleep_quality: sleepQuality,
+      continuation: continuation(symbols, emotions),
+      illustration_prompts: illustrationPrompts(symbols, emotions),
+      questions: questionsFor(symbols),
+      reflection: reflection(symbols, emotions, themes),
+      arc: arcFor(sentences),
+      raw: raw,
+      meta: {
+        chars: length, sentences: sentences.length, boosted: boosted,
+        lucid_hits: lucidHits, sleep_bad_hits: bad, sleep_good_hits: good,
+        valence: {
+          pos: symbols.filter(function (s) { return s.valence === '正'; }).length,
+          neg: symbols.filter(function (s) { return s.valence === '负'; }).length,
+          neutral: symbols.filter(function (s) { return s.valence === '中'; }).length
+        }
+      }
+    };
+  }
+
+  function summary(symbols, emotions, length) {
+    if (!symbols.length && !emotions.length) {
+      return '这段梦（' + length + ' 字）暂未命中词典中的常见象征，更像一段私人化的、尚未成形的感受。';
+    }
+    var parts = [];
+    if (symbols.length) parts.push('核心意象是 ' + symbols.slice(0, 3).map(function (s) { return s.symbol; }).join('、'));
+    if (emotions.length) parts.push('情绪主色是' + emotions[0].name);
+    if (symbols.length) parts.push('整体偏向「' + symbols[0].theme + '」这一主题');
+    return '这个梦的' + parts.join('，') + '。';
+  }
+
+  function continuation(symbols, emotions) {
+    var scene = symbols.length
+      ? ('四周还是' + symbols[0].symbol + '，' + symbols[0].theme + '的气息一直跟着你')
+      : '光线很淡，四周的边界说不清楚';
+    var tension = emotions.length
+      ? ('胸口那股' + emotions[0].name + '没有散，反而更清楚了')
+      : '有一种说不上来的情绪在慢慢靠近';
+    var dev = symbols.length > 1
+      ? ('你注意到' + symbols[1].symbol + '也在场，它没有敌意，只是安静地占着这个空间的另一头')
+      : '脚下的地面比你记得的更稳一些';
+    var q;
+    if (symbols.length) q = symbols[0].question;
+    else if (emotions.length) q = '这份' + emotions[0].name + '，最近一次出现在现实里是什么时候？';
+    else q = '这个梦，最想让你记住的是哪一帧画面？';
+    return '你还在梦里。' + scene + '。' + tension + '。你试着往前走了一步，' + dev + '。周围的声音慢慢低下去，只剩下你自己的呼吸。你没有醒，也不再害怕——你只是突然很想知道：' + q + ' 画面在这里停住，像一页还没翻完的书。';
+  }
+
+  function illustrationPrompts(symbols, emotions) {
+    var s1 = symbols.length ? symbols[0].image_en : 'a lone dreamer in a soft empty void';
+    var s2 = symbols.length > 1 ? symbols[1].image_en : 'distant silhouettes and drifting light';
+    var e = emotions.length ? emotions[0]._emo : null;
+    var tone = e ? e.tone_en : 'quiet, contemplative, ambiguous mood';
+    var palette = e ? e.palette : 'muted indigo and warm grey';
+    var key1 = symbols.length ? symbols[0].symbol : '梦';
+    var key2 = symbols.length > 1 ? symbols[1].symbol : '光';
+    var base = s1 + ', ' + s2 + ', ' + tone + ', surreal dreamlike atmosphere, ' + palette + ' palette, volumetric light, cinematic wide shot, 35mm, highly detailed';
+    var detail = 'extreme close-up detail of ' + s2 + ', ' + tone + ', shallow depth of field, dreamy bokeh, ' + palette + ' palette, soft grain, painterly';
+    return [
+      {
+        title: '主视觉｜' + key1, prompt: base,
+        style: 'dreamlike surrealism, cinematic, atmospheric',
+        negative: 'text, watermark, logo, extra limbs, deformed hands, lowres'
+      },
+      {
+        title: '细节特写｜' + key2, prompt: detail,
+        style: 'macro photography, dreamy, film grain',
+        negative: 'text, watermark, clutter, oversaturated, lowres'
+      }
+    ];
+  }
+
+  function questionsFor(symbols) {
+    var qs = symbols.slice(0, 3).map(function (s) { return s.question; });
+    qs.push('如果这个梦是一封信，它希望你读完后的第一件事是什么？');
+    var seen = {}, out = [];
+    qs.forEach(function (q) { if (!seen[q]) { seen[q] = true; out.push(q); } });
+    return out;
+  }
+
+  function reflection(symbols, emotions, themes) {
+    var base = !symbols.length
+      ? '梦里没有出现词典里的典型象征，这本身也是信息：它可能太私人、太新，还没被语言化的符号接管。'
+      : symbols.slice(0, 2).map(function (s) { return s.meaning; }).join(' ');
+    var emoLine = '';
+    if (emotions.length) {
+      emoLine = '情绪上，' + emotions[0].name + '是主色（强度 ' + emotions[0].intensity.toFixed(2) + '），这通常是最先值得照顾的部分。';
+    }
+    var pos = symbols.filter(function (s) { return s.valence === '正'; }).length;
+    var neg = symbols.filter(function (s) { return s.valence === '负'; }).length;
+    var close;
+    if (pos > neg) close = '意象整体偏正向，更接近「准备好了、可以往前」的信号。';
+    else if (neg > pos) close = '意象整体偏紧绷，更像是身体在提醒你：有件事该被处理了，而不是被忍耐。';
+    else close = '正负意象大致平衡，梦更像是在做一次整理，而不是发出警报。';
+    var themeLine = themes.length ? ('贯穿的主题是：' + themes.join('、') + '。') : '';
+    return base + ' ' + themeLine + emoLine + close;
+  }
+
+  function arcFor(sentences) {
+    if (!sentences.length) return [];
+    var n = sentences.length;
+    var bins = Math.min(6, n);
+    var out = [];
+    for (var b = 0; b < bins; b++) {
+      var a = Math.floor((b * n) / bins);
+      var z = Math.max(a + 1, Math.floor(((b + 1) * n) / bins));
+      var txt = sentences.slice(a, z).join('。');
+      var total = 0, dominant = '', best = 0;
+      LEX.emotions.forEach(function (emo) {
+        var h = findHits(txt, emo.keywords);
+        total += h.hits;
+        if (h.hits > best) { best = h.hits; dominant = emo.name; }
+      });
+      var boosted = LEX.intensifiers.some(function (w) { return txt.indexOf(w) !== -1; });
+      var value = total ? round(clamp(0.30 + 0.16 * total + (boosted ? 0.15 : 0), 0, 1), 2) : 0;
+      out.push({ value: value, label: dominant || '—', hits: total, order: b + 1 });
+    }
+    return out;
+  }
+
+  /* ============================================================
+     二、渲染：高亮 / 报告 / 档案
+     ============================================================ */
+  function highlightSpans(text, spans, limit) {
+    var cap = Math.min(text.length, limit || text.length);
+    var usable = spans.filter(function (s) { return s.start < cap; })
+      .map(function (s) { return { start: s.start, end: Math.min(s.end, cap), kind: s.kind }; })
+      .sort(function (a, b) { return (a.start - b.start) || ((b.end - b.start) - (a.end - a.start)); });
+    var picked = [], pos = 0;
+    usable.forEach(function (s) { if (s.start >= pos) { picked.push(s); pos = s.end; } });
+    var html = '', cursor = 0;
+    picked.forEach(function (s) {
+      html += esc(text.slice(cursor, s.start));
+      html += '<mark class="dr-mark' + (s.kind === 'emo' ? ' emo' : '') + '">' + esc(text.slice(s.start, s.end)) + '</mark>';
+      cursor = s.end;
+    });
+    html += esc(text.slice(cursor, cap));
+    return { html: html, truncated: text.length > cap };
+  }
+
+  function markKeywords(text, keywords) {
+    if (!text) return '—';
+    var h = findHits(text, keywords);
+    if (!h.hits) return esc(text);
+    return highlightSpans(text, h.spans.map(function (s) { return { start: s.start, end: s.end, kind: 'sym' }; })).html;
+  }
+
+  function renderArc(arc) {
+    var W = 260, H = 104, padL = 8, padR = 8, padT = 12, padB = 18;
+    var n = arc.length || 1;
+    var baseY = H - padB, topY = padT;
+    function y(v) { return baseY - v * (baseY - topY); }
+    function x(i) { return n === 1 ? (padL + (W - padR)) / 2 : padL + i * (W - padL - padR) / (n - 1); }
+    var pts = arc.map(function (d, i) { return [x(i), y(d.value)]; });
+    var grid = [0, 0.5, 1].map(function (v) {
+      return '<line class="grid" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/>';
+    }).join('');
+    var line = pts.length ? pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ') : '';
+    var area = '';
+    if (pts.length === 1) {
+      area = 'M' + (pts[0][0] - 8).toFixed(1) + ' ' + baseY + ' L' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1) + ' L' + (pts[0][0] + 8).toFixed(1) + ' ' + baseY + ' Z';
+    } else if (pts.length > 1) {
+      area = 'M' + pts[0][0].toFixed(1) + ' ' + baseY + ' ' + pts.map(function (p) { return 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ') + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + baseY + ' Z';
+    }
+    var dots = pts.map(function (p, i) { return '<circle class="dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (arc[i].value > 0 ? 2.3 : 1.5) + '"/>'; }).join('');
+    var labels = arc.map(function (d) { return '<span>' + esc(d.label) + '</span>'; }).join('');
+    var sr = arc.map(function (d, i) { return '第 ' + (i + 1) + ' 段 ' + d.label + (d.value ? ' ' + d.value.toFixed(2) : ''); }).join('；');
+    return '<figure class="dr-arc-card">' +
+      '<div class="dr-arc-head"><span class="dr-arc-title">情绪弧线 / EMOTION ARC</span><span class="dr-arc-note">0–1 · 分段命中' + (arc.length ? ' · 峰值 ' + Math.max.apply(null, arc.map(function (d) { return d.value; })).toFixed(2) : '') + '</span></div>' +
+      '<svg class="dr-arc-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="情绪弧线：' + esc(sr || '未命中情绪词') + '">' +
+        grid + (area ? '<path class="area" d="' + area + '"/>' : '') + (line ? '<path class="line" d="' + line + '"/>' : '') + dots +
+      '</svg>' +
+      '<div class="dr-arc-labels" aria-hidden="true">' + labels + '</div>' +
+      '<figcaption class="dr-arc-caption">按原文顺序分成 ' + (arc.length || 1) + ' 段；每段以情绪词命中计数（0.30 + 0.16 × 命中 + 程度词 0.15），无命中记 0。它画的是文字里的情绪密度，不是对你的诊断。</figcaption>' +
+    '</figure>';
+  }
+
+  function buildReportHtml(report) {
+    var a = report.analysis;
+    var title = report.title || '未命名的梦';
+    var srcLabel = report.source === 'archive' ? '本地档案重读 / FROM ARCHIVE' : '解析报告 / LOCAL RULES';
+    var dateLabel = report.source === 'archive' && report.savedAt ? ('存档 ' + fmtDateTime(report.savedAt)) : ('生成 ' + fmtDateTime(report.createdAt));
+    var mood = report.mood ? esc(report.mood) : '未记';
+
+    /* emotions */
+    var emoHtml = '';
+    if (a.emotions.length) {
+      emoHtml = a.emotions.map(function (e) {
+        var pct = Math.round(e.intensity * 100);
+        var kw = EMO_BY_NAME[e.name] ? EMO_BY_NAME[e.name].keywords : [];
+        return '<div class="dr-emo">' +
+          '<div class="dr-emo-line"><span class="dr-emo-name">' + esc(e.name) + '</span><span class="dr-emo-val">' + e.intensity.toFixed(2) + ' · ' + pct + '%</span></div>' +
+          '<div class="dr-bar" role="meter" aria-label="' + esc(e.name) + ' 强度" aria-valuemin="0" aria-valuemax="1" aria-valuenow="' + e.intensity + '"><i style="width:' + pct + '%"></i></div>' +
+          (e.evidence ? '<p class="dr-quote-ev">' + markKeywords(e.evidence, kw) + '</p>' : '') +
+        '</div>';
+      }).join('');
+    } else {
+      emoHtml = '<p class="dr-empty-text">没有命中 12 种情绪词里的任何一个。这不表示没有情绪，只表示这个梦用的是词典还没接住的词。</p>';
+    }
+
+    /* symbols */
+    var symHtml = '';
+    if (a.symbols.length) {
+      symHtml = a.symbols.map(function (s, i) {
+        var kw = SYM_BY_KEY[s.symbol] ? SYM_BY_KEY[s.symbol].keywords : [];
+        var valClass = s.valence === '正' ? ' pos' : (s.valence === '负' ? ' neg' : '');
+        return '<article class="dr-symbol">' +
+          '<span class="dr-symbol-no">' + pad2(i + 1) + '</span>' +
+          '<div>' +
+            '<div class="dr-symbol-head">' +
+              '<span class="dr-symbol-name">' + esc(s.symbol) + '</span>' +
+              '<span class="dr-badge' + valClass + '">' + esc(s.valence) + ' · ' + esc(s.theme) + '</span>' +
+              '<span class="dr-symbol-score" title="长词优先计数：命中 ' + s.hits + ' 次 × 权重 ' + (s.weight || 1).toFixed(2) + '">命中 ' + s.hits + ' 次 · 分值 ' + Number(s.score).toFixed(2) + '</span>' +
+            '</div>' +
+            '<p class="dr-meaning">' + esc(s.meaning) + '</p>' +
+            (s.evidence ? '<span class="dr-ev-label">原文依据</span><blockquote class="dr-evidence">' + markKeywords(s.evidence, kw) + '</blockquote>' : '') +
+            (s.question ? '<p class="dr-question"><b>留给醒着的你</b><span>' + esc(s.question) + '</span></p>' : '') +
+          '</div>' +
+        '</article>';
+      }).join('');
+    } else {
+      symHtml = '<div class="dr-empty-block"><b>词典这次没有认领任何一个典型象征。</b>' +
+        '这本身也是信息：它可能太私人、太新，或者只是还没被语言化的感受。上面的摘要、续写与插画提示词会退回到通用模板，仍然可以读。试着补几句细节（谁、在哪、发生了什么、醒来时心里是什么感觉）再解析一次。</div>';
+    }
+
+    /* raw source highlight (only top symbols & top emotions; long text preview capped) */
+    var spans = [];
+    a.symbols.forEach(function (s) { (s.spans || []).forEach(function (sp) { spans.push({ start: sp.start, end: sp.end, kind: 'sym' }); }); });
+    a.emotions.forEach(function (e) { (e.spans || []).forEach(function (sp) { spans.push({ start: sp.start, end: sp.end, kind: 'emo' }); }); });
+    var srcHl = highlightSpans(a.raw, spans, RAW_PREVIEW_LIMIT);
+
+    /* prompts */
+    var promptsHtml = a.illustration_prompts.map(function (p, i) {
+      return '<div class="dr-prompt">' +
+        '<div class="dr-prompt-head"><span class="dr-prompt-title">' + esc(p.title) + '</span>' +
+        '<button type="button" class="dr-btn small" data-act="copy-prompt" data-idx="' + i + '" aria-label="复制插画提示词：' + esc(p.title) + '">复制提示词</button></div>' +
+        '<p class="dr-prompt-en">' + esc(p.prompt) + '</p>' +
+        '<p class="dr-prompt-meta">STYLE · ' + esc(p.style) + '<br />NEGATIVE · ' + esc(p.negative) + '</p>' +
+      '</div>';
+    }).join('');
+
+    var qsHtml = a.questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('');
+
+    return '<article class="dr-sheet" data-source="' + esc(report.source || 'live') + '">' +
+      '<header class="dr-sheet-head">' +
+        '<div>' +
+          '<p class="dr-report-kicker">' + esc(srcLabel) + ' <b>· ' + esc(dateLabel) + '</b></p>' +
+          '<h3 class="dr-report-title" id="reportHeading">' + esc(title) + '</h3>' +
+        '</div>' +
+        '<div class="dr-head-side">' +
+          '<span class="dr-seal" aria-hidden="true"><b>本地</b><b>规则</b><i>LOCAL</i></span>' +
+          '<div class="dr-sheet-tools">' +
+            '<button type="button" class="dr-btn small" data-act="save">收进档案</button>' +
+            '<button type="button" class="dr-btn small" data-act="download">下载 .md</button>' +
+          '</div>' +
+        '</div>' +
+      '</header>' +
+      '<dl class="dr-meta-row">' +
+        '<div><dt>文本</dt><dd>' + a.meta.chars + ' 字 · ' + a.meta.sentences + ' 句</dd></div>' +
+        '<div><dt>醒来余温</dt><dd>' + mood + '</dd></div>' +
+        '<div><dt>清醒度</dt><dd>' + a.lucidity.toFixed(2) + ' <span style="font-family:var(--font-mono);font-size:8px;color:var(--dr-faint)">' + (a.lucidity >= 0.5 ? '较清醒' : '低') + '</span></dd></div>' +
+        '<div><dt>睡眠线索</dt><dd>' + esc(a.sleep_quality) + '</dd></div>' +
+      '</dl>' +
+      '<p class="dr-summary">' + esc(a.summary) + '</p>' +
+      '<div class="dr-themes" aria-label="主题标签"><span class="dr-themes-label">主题</span>' + a.themes.map(function (t) { return '<span class="dr-theme">' + esc(t) + '</span>'; }).join('') + '</div>' +
+
+      '<section class="dr-block" aria-labelledby="drB1">' +
+        '<div class="dr-block-head"><span class="dr-block-no">01</span><h4 id="drB1">情绪与它的走向</h4><span class="dr-block-note">intensity + arc</span></div>' +
+        '<div class="dr-emo-grid"><div class="dr-emo-list">' + emoHtml + '</div>' + renderArc(a.arc) + '</div>' +
+      '</section>' +
+
+      '<section class="dr-block" aria-labelledby="drB2">' +
+        '<div class="dr-block-head"><span class="dr-block-no">02</span><h4 id="drB2">梦里的东西</h4><span class="dr-block-note">symbols · ' + a.symbols.length + ' / 35</span></div>' +
+        '<div class="dr-symbols">' + symHtml + '</div>' +
+      '</section>' +
+
+      '<section class="dr-block" aria-labelledby="drB3">' +
+        '<div class="dr-block-head"><span class="dr-block-no">03</span><h4 id="drB3">原文对照</h4><span class="dr-block-note">高亮：进入报告的象征与情绪</span></div>' +
+        '<div class="dr-source">' + srcHl.html + '</div>' +
+        '<div class="dr-source-legend"><span><i class="dr-swatch"></i>象征命中</span><span><i class="dr-swatch emo"></i>情绪命中</span><span class="grow">' + a.meta.chars + ' 字</span></div>' +
+        (srcHl.truncated ? '<p class="dr-trunc">原文较长，这里只高亮预览前 ' + RAW_PREVIEW_LIMIT + ' 字；完整正文仍用于上面的解析。</p>' : '') +
+      '</section>' +
+
+      '<section class="dr-block" aria-labelledby="drB4">' +
+        '<div class="dr-block-head"><span class="dr-block-no">04</span><h4 id="drB4">第二人称续写</h4><span class="dr-block-note">模板拼装 · 不是预言</span></div>' +
+        '<div class="dr-continuation"><span class="dr-tag">CONTINUATION</span>' + esc(a.continuation) + '</div>' +
+      '</section>' +
+
+      '<section class="dr-block" aria-labelledby="drB5">' +
+        '<div class="dr-block-head"><span class="dr-block-no">05</span><h4 id="drB5">留给醒着的你</h4><span class="dr-block-note">reflection + questions</span></div>' +
+        '<p class="dr-reflection">' + esc(a.reflection) + '</p>' +
+        '<ol class="dr-qs">' + qsHtml + '</ol>' +
+      '</section>' +
+
+      '<section class="dr-block" aria-labelledby="drB6">' +
+        '<div class="dr-block-head"><span class="dr-block-no">06</span><h4 id="drB6">插画提示词</h4><span class="dr-block-note">English · 直接可复制</span></div>' +
+        '<div class="dr-prompts">' + promptsHtml + '</div>' +
+      '</section>' +
+
+      '<section class="dr-block" aria-labelledby="drB7">' +
+        '<div class="dr-block-head"><span class="dr-block-no">07</span><h4 id="drB7">把这一页带走</h4><span class="dr-block-note">local only</span></div>' +
+        '<div class="dr-export">' +
+          '<button type="button" class="dr-btn" data-act="save">收进本地档案</button>' +
+          '<button type="button" class="dr-btn" data-act="download">下载 Markdown</button>' +
+          '<span class="dr-export-note">站在本机 · 不上传</span>' +
+        '</div>' +
+      '</section>' +
+    '</article>';
+  }
+
+  /* ============================================================
+     三、界面状态与事件
+     ============================================================ */
+  var state = { report: null, archive: [], storageOk: true, activeSample: -1, archiveBuilt: false };
+  var els = {};
+
+  function toast(msg) {
+    if (!els.toast) return;
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(els.toastTimer);
+    els.toastTimer = setTimeout(function () { els.toast.classList.remove('show'); }, 2400);
+  }
+
+  function setError(msg) {
+    if (!els.error) return;
+    if (msg) {
+      els.error.textContent = msg;
+      els.error.hidden = false;
+      els.text.setAttribute('aria-invalid', 'true');
+      els.srError.textContent = msg;
+    } else {
+      els.error.hidden = true;
+      els.error.textContent = '';
+      els.text.removeAttribute('aria-invalid');
+      els.srError.textContent = '';
+    }
+  }
+
+  function updateCharCount() {
+    var n = els.text.value.length;
+    els.count.textContent = n + ' / ' + MAX_CHARS;
+  }
+
+  function updateStale() {
+    if (!state.report) { els.stale.classList.remove('on'); return; }
+    var r = state.report;
+    var changed = els.text.value.trim() !== r.text.trim()
+      || els.title.value.trim() !== (r.titleInput == null ? r.title : r.titleInput)
+      || els.mood.value !== (r.mood || '');
+    els.stale.classList.toggle('on', changed);
+  }
+
+  function updateSampleButtons() {
+    $$('.dr-sample').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-sample')) === state.activeSample));
+    });
+    var s = state.activeSample >= 0 ? SAMPLES[state.activeSample] : null;
+    els.sampleNote.textContent = s ? ('已载入样本 ' + s.no + ' · 可直接再改') : '';
+  }
+
+  function setFields(text, title, mood) {
+    els.text.value = text || '';
+    els.title.value = title || '';
+    var m = mood || '';
+    if (m && !Array.prototype.some.call(els.mood.options, function (o) { return o.value === m; })) {
+      var opt = document.createElement('option'); opt.value = m; opt.textContent = m; els.mood.appendChild(opt);
+    }
+    els.mood.value = m;
+    updateCharCount();
+    setError('');
+    updateStale();
+  }
+
+  function renderIdle() {
+    els.report.innerHTML = '<div class="dr-idle">' +
+      '<div class="dr-idle-moon" aria-hidden="true"></div>' +
+      '<p class="dr-idle-no">REPORT PENDING</p>' +
+      '<h3>这里会展开一份读过的梦。</h3>' +
+      '<p>写几句，或从上面换一篇真实的样本；按「解析这个梦」，意象、情绪弧线、续写与插画提示词就会出现在这里。</p>' +
+      '</div>';
+  }
+
+  function renderReport(report) {
+    els.report.innerHTML = buildReportHtml(report);
+    els.report.dataset.state = 'ready';
+    updateStale();
+  }
+
+  function analyze(opt) {
+    opt = opt || {};
+    var text = els.text.value.trim();
+    if (!text) {
+      setError('还没有梦可以读。先写下几句，或者点上面任意一篇真实样本。');
+      els.text.focus();
+      return false;
+    }
+    if (text.length > MAX_CHARS) text = text.slice(0, MAX_CHARS);
+    var analysis = analyzeLocal(text);
+    var titleInput = els.title.value.trim();
+    var title = titleInput || '未命名的梦';
+    var mood = els.mood.value || '';
+    var report = {
+      uid: newUid(), title: title, titleInput: titleInput, mood: mood,
+      text: text, analysis: analysis, createdAt: nowIso(), source: 'live',
+      sampleId: state.activeSample >= 0 ? SAMPLES[state.activeSample].id : null
+    };
+    state.report = report;
+    renderReport(report);
+    setError('');
+    if (!opt.silent) {
+      els.srStatus.textContent = '解析完成：命中 ' + analysis.symbols.length + ' 个象征、' + analysis.emotions.length + ' 种情绪。报告已更新。';
+      if (opt.scroll && window.innerWidth <= 980) {
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        els.report.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      }
+    }
+    return true;
+  }
+
+  function loadSample(index, opt) {
+    var s = SAMPLES[index];
+    if (!s) return;
+    state.activeSample = index;
+    setFields(s.text, s.title, s.mood);
+    updateSampleButtons();
+    analyze({ silent: !!(opt && opt.silent), scroll: !!(opt && opt.scroll) });
+  }
+
+  function clearAll() {
+    state.activeSample = -1;
+    state.report = null;
+    setFields('', '', '');
+    updateSampleButtons();
+    renderIdle();
+    els.stale.classList.remove('on');
+    els.srStatus.textContent = '已清空。可以重新写一个梦。';
+    els.text.focus();
+  }
+
+  /* ---------- archive ---------- */
+  function loadArchive() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      state.storageOk = true;
+      if (!raw) { state.archive = []; return; }
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) throw new Error('bad archive');
+      state.archive = arr.filter(function (it) {
+        return it && it.report && it.report.analysis && typeof it.report.text === 'string' && it.report.analysis.meta && Array.isArray(it.report.analysis.symbols);
+      }).slice(0, 24);
+    } catch (e) {
+      state.archive = [];
+      state.storageOk = false;
+    }
+  }
+
+  function persistArchive() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state.archive));
+      state.storageOk = true;
+      return true;
+    } catch (e) {
+      state.storageOk = false;
+      return false;
+    }
+  }
+
+  function renderArchive() {
+    var count = state.archive.length;
+    els.archiveCount.textContent = count + ' 篇 · 本机';
+    els.archiveStorageNote.hidden = state.storageOk;
+    if (!count) {
+      els.archiveList.innerHTML = '<div class="dr-archive-empty"><b>这里还空着。</b>解析完一个梦，点「收进本地档案」，它就会留在这台设备上。不会上传，也不会跨设备同步。</div>';
+      return;
+    }
+    var html = '<div class="dr-archive-grid">';
+    state.archive.forEach(function (entry, i) {
+      var r = entry.report;
+      var a = r.analysis;
+      var syms = (a.symbols || []).slice(0, 3).map(function (s) { return '<span class="dr-arch-chip">' + esc(s.symbol) + '</span>'; }).join('');
+      var emo = a.emotions && a.emotions.length ? '<span class="dr-arch-chip">' + esc(a.emotions[0].name) + '</span>' : '';
+      html += '<article class="dr-arch-card">' +
+        '<div class="dr-arch-top"><span>NO. ' + pad2(i + 1) + '</span><span>' + esc(fmtShort(entry.savedAt)) + '</span></div>' +
+        '<h3 class="dr-arch-title">' + esc(r.title || '未命名的梦') + '</h3>' +
+        '<div class="dr-arch-chips">' + syms + emo + '</div>' +
+        '<p class="dr-arch-sum">' + esc(a.summary) + '</p>' +
+        '<div class="dr-arch-actions">' +
+          '<button type="button" class="dr-btn small" data-arch-open="' + i + '" aria-label="打开档案：' + esc(r.title || '未命名的梦') + '">打开</button>' +
+          '<button type="button" class="dr-linkbtn" data-arch-del="' + i + '" aria-label="删除档案：' + esc(r.title || '未命名的梦') + '">删除</button>' +
+        '</div>' +
+      '</article>';
+    });
+    html += '</div>';
+    els.archiveList.innerHTML = html;
+  }
+
+  function serializeReport(report) {
+    return JSON.parse(JSON.stringify(report));
+  }
+
+  function saveCurrent() {
+    if (!state.report) { toast('先解析一个梦，再收进档案'); return; }
+    if (!state.report.uid) state.report.uid = newUid();
+    if (!state.report.createdAt) state.report.createdAt = nowIso();
+    var entry = { savedAt: nowIso(), report: serializeReport(state.report) };
+    var idx = -1;
+    for (var i = 0; i < state.archive.length; i++) {
+      if (state.archive[i].report && state.archive[i].report.uid === state.report.uid) { idx = i; break; }
+    }
+    if (idx >= 0) state.archive[idx] = entry; else state.archive.unshift(entry);
+    if (state.archive.length > 24) state.archive.length = 24;
+    var ok = persistArchive();
+    renderArchive();
+    toast(ok ? '已收进本地档案（' + state.archive.length + ' 篇）' : '本地存储不可用：已收进本次会话档案');
+    els.srStatus.textContent = '已收进本地档案。';
+  }
+
+  function openArchive(index) {
+    var entry = state.archive[index];
+    if (!entry) return;
+    var r = entry.report;
+    state.activeSample = -1;
+    if (r.sampleId) {
+      for (var i = 0; i < SAMPLES.length; i++) if (SAMPLES[i].id === r.sampleId) state.activeSample = i;
+    }
+    setFields(r.text, r.titleInput == null ? r.title : r.titleInput, r.mood || '');
+    updateSampleButtons();
+    var copy = serializeReport(r);
+    copy.source = 'archive';
+    copy.savedAt = entry.savedAt;
+    state.report = copy;
+    renderReport(copy);
+    setError('');
+    els.stale.classList.remove('on');
+    els.srStatus.textContent = '已打开本地档案：' + (r.title || '未命名的梦') + '。';
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    els.report.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    toast('已打开本地档案');
+  }
+
+  function deleteArchive(index) {
+    if (!state.archive[index]) return;
+    var title = state.archive[index].report.title || '未命名的梦';
+    state.archive.splice(index, 1);
+    var ok = persistArchive();
+    renderArchive();
+    toast(ok ? '已从本地档案删除' : '已从本次会话档案删除');
+    els.srStatus.textContent = '已删除档案：' + title + '。';
+  }
+
+  /* ---------- markdown ---------- */
+  function buildMarkdown(report) {
+    var a = report.analysis;
+    var L = [];
+    L.push('# 梦境日记 · ' + (report.title || '未命名的梦'));
+    L.push('');
+    L.push('- 生成时间：' + fmtDateTime(report.createdAt));
+    L.push('- 醒来余温：' + (report.mood || '未记'));
+    L.push('- 字数 / 句数：' + a.meta.chars + ' 字 / ' + a.meta.sentences + ' 句');
+    L.push('- 清醒度：' + a.lucidity.toFixed(2) + '；睡眠线索：' + a.sleep_quality);
+    L.push('- 引擎：浏览器本地词典规则（dreamjar 的 JS 移植；非 DeepSeek、非转写）');
+    L.push('');
+    L.push('## 摘要');
+    L.push('');
+    L.push(a.summary);
+    L.push('');
+    L.push('## 梦象与象征（' + a.symbols.length + '）');
+    L.push('');
+    if (a.symbols.length) {
+      a.symbols.forEach(function (s, i) {
+        L.push((i + 1) + '. **' + s.symbol + '**（' + s.theme + ' / ' + s.valence + '，分值 ' + Number(s.score).toFixed(2) + '）');
+        L.push('   ' + s.meaning);
+        if (s.evidence) L.push('   > ' + s.evidence.replace(/\n/g, ' '));
+        if (s.question) L.push('   - 留给醒着的你：' + s.question);
+        L.push('');
+      });
+    } else {
+      L.push('词典没有命中任何典型象征；这本身也是信息。');
+      L.push('');
+    }
+    L.push('## 情绪与情绪弧线');
+    L.push('');
+    if (a.emotions.length) {
+      a.emotions.forEach(function (e) {
+        L.push('- ' + e.name + '：' + e.intensity.toFixed(2) + ' / 1.00' + (e.evidence ? ' —— 「' + e.evidence + '」' : ''));
+      });
+    } else {
+      L.push('- 未命中情绪词。');
+    }
+    if (a.arc && a.arc.length) {
+      L.push('');
+      L.push('分段情绪密度（按原文顺序，0–1；无命中记 0）：');
+      a.arc.forEach(function (d, i) { L.push('- 第 ' + (i + 1) + ' 段：' + (d.label || '—') + (d.hits ? '，' + d.value.toFixed(2) : '，0')); });
+    }
+    L.push('');
+    L.push('## 主题');
+    L.push('');
+    L.push(a.themes.length ? a.themes.join(' · ') : '（无）');
+    L.push('');
+    L.push('## 第二人称续写');
+    L.push('');
+    L.push('> ' + a.continuation);
+    L.push('');
+    L.push('## 留给醒着的你');
+    L.push('');
+    L.push(a.reflection);
+    L.push('');
+    a.questions.forEach(function (q, i) { L.push((i + 1) + '. ' + q); });
+    L.push('');
+    L.push('## 插画提示词（English）');
+    L.push('');
+    a.illustration_prompts.forEach(function (p) {
+      L.push('### ' + p.title);
+      L.push('');
+      L.push('```text');
+      L.push(p.prompt);
+      L.push('```');
+      L.push('');
+      L.push('- style: ' + p.style);
+      L.push('- negative: ' + p.negative);
+      L.push('');
+    });
+    L.push('## 原文');
+    L.push('');
+    L.push(a.raw);
+    L.push('');
+    L.push('---');
+    L.push('');
+    L.push('由「梦境日记解析器 · 浏览器本地版」在本机解析；规则移植自 simulation-lab/dream-journal-parser 的本地引擎，无网络调用，不做医学或心理诊断。原项目另支持 DeepSeek / Whisper。');
+    L.push('');
+    return L.join('\n');
+  }
+
+  function safeFileName(report) {
+    var base = (report.title || '未命名的梦').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, '-').slice(0, 30) || 'dream';
+    var d = new Date(report.createdAt && !isNaN(new Date(report.createdAt).getTime()) ? report.createdAt : Date.now());
+    return 'dream-' + base + '-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.md';
+  }
+
+  function downloadReport() {
+    if (!state.report) { toast('先解析一个梦，再下载'); return; }
+    try {
+      var md = buildMarkdown(state.report);
+      var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = safeFileName(state.report);
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      toast('已开始下载 Markdown 报告');
+      els.srStatus.textContent = '已开始下载 Markdown 报告。';
+    } catch (e) {
+      toast('下载没有成功，请换一个浏览器再试');
+    }
+  }
+
+  function copyText(text, okMsg) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        ta.remove();
+        return ok;
+      } catch (e) { return false; }
+    }
+    function done(ok) {
+      if (ok) { toast(okMsg || '已复制'); els.srStatus.textContent = okMsg || '已复制'; }
+      else { toast('复制没有成功，请手动选中文字复制'); }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallback()); });
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    done(fallback());
+  }
+
+  function handleAction(act, target) {
+    if (act === 'save') saveCurrent();
+    else if (act === 'download') downloadReport();
+    else if (act === 'copy-prompt') {
+      if (!state.report) return;
+      var idx = Number(target.getAttribute('data-idx'));
+      var p = state.report.analysis.illustration_prompts[idx];
+      if (p) copyText(p.prompt, '插画提示词已复制');
+    }
+  }
+
+  /* ============================================================
+     四、初始化
+     ============================================================ */
+  function init() {
+    els = {
+      form: $('#dreamForm'), title: $('#dreamTitle'), mood: $('#dreamMood'), text: $('#dreamText'),
+      count: $('#charCount'), error: $('#dreamError'), stale: $('#staleNote'), sampleNote: $('#sampleNote'),
+      report: $('#report'), archiveList: $('#archiveList'), archiveCount: $('#archiveCount'),
+      archiveStorageNote: $('#archiveStorageNote'), srStatus: $('#srStatus'), srError: $('#srError'),
+      toast: $('#toast'), progress: $('#progress'), nav: $('#nav'), analyzeBtn: $('#analyzeBtn'), clearBtn: $('#clearBtn')
+    };
+
+    loadArchive();
+    renderArchive();
+
+    /* sample buttons */
+    $$('.dr-sample').forEach(function (b) {
+      b.addEventListener('click', function () {
+        loadSample(Number(b.getAttribute('data-sample')), { scroll: window.innerWidth <= 980 });
+      });
+    });
+
+    /* manual edits invalidate the sample stamp + mark stale */
+    function onEdit() {
+      if (state.activeSample >= 0) {
+        var s = SAMPLES[state.activeSample];
+        if (!s || els.text.value !== s.text || els.title.value !== s.title || els.mood.value !== s.mood) {
+          state.activeSample = -1; updateSampleButtons();
+        }
+      }
+      updateCharCount(); updateStale(); setError('');
+    }
+    els.text.addEventListener('input', onEdit);
+    els.title.addEventListener('input', onEdit);
+    els.mood.addEventListener('change', onEdit);
+
+    els.form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      analyze({ scroll: true });
+    });
+    els.clearBtn.addEventListener('click', clearAll);
+    els.text.addEventListener('keydown', function (ev) {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); analyze({ scroll: true }); }
+    });
+
+    /* report actions (delegated) */
+    els.report.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-act]') : null;
+      if (b) handleAction(b.getAttribute('data-act'), b);
+    });
+
+    /* archive actions (delegated) */
+    els.archiveList.addEventListener('click', function (ev) {
+      var open = ev.target.closest ? ev.target.closest('[data-arch-open]') : null;
+      if (open) { openArchive(Number(open.getAttribute('data-arch-open'))); return; }
+      var del = ev.target.closest ? ev.target.closest('[data-arch-del]') : null;
+      if (del) { deleteArchive(Number(del.getAttribute('data-arch-del'))); return; }
+    });
+
+    /* nav chrome links: the shared nav.js builds links relative to me/, but this page lives in me/live/ */
+    function fixChromeLinks() {
+      $$('.nav-links a, .idx-link').forEach(function (a) {
+        var h = a.getAttribute('href');
+        if (h && !/^(?:[a-z]+:|\/|#|\.\.)/i.test(h)) a.setAttribute('href', '../' + h);
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixChromeLinks);
+    else fixChromeLinks();
+    setTimeout(fixChromeLinks, 50);
+
+    /* scroll chrome: nav condensation + progress hairline (rAF-throttled) */
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        var y = window.scrollY || window.pageYOffset || 0;
+        if (els.nav) els.nav.classList.toggle('scrolled', y > 24);
+        var doc = document.documentElement;
+        var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+        if (els.progress) els.progress.style.transform = 'scaleX(' + Math.min(1, Math.max(0, y / max)) + ')';
+        ticking = false;
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    /* first paint: the real sample #1, analyzed by the real local engine */
+    loadSample(0, { silent: true, scroll: false });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  /* Small read-only-ish hook for QA / console inspection (no UI dependency). */
+  window.__dreamLive = {
+    version: 'local-rule-port-1',
+    analyzeLocal: analyzeLocal,
+    getReport: function () { return state.report ? JSON.parse(JSON.stringify(state.report)) : null; },
+    getArchive: function () { return JSON.parse(JSON.stringify(state.archive)); },
+    buildMarkdown: function () { return state.report ? buildMarkdown(state.report) : ''; },
+    samples: SAMPLES
+  };
+})();
+</script>
+</body>
+</html>
