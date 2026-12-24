@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080a">
+<title>鲸鱼游戏集 · 49 款打开即玩的小游戏 · 范连璟</title>
+<meta name="description" content="鲸鱼游戏集：49 款纯前端小游戏，从扫雷、数独、纸牌接龙到贪吃蛇对战、弹幕与塔防。打开即玩，无需安装。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307080a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23d6ebf6' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%239ccbe6'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #07080a;
+  --fg: #eef2f5;
+  --fg-dim: rgba(238, 242, 245, .66);
+  --fg-faint: rgba(238, 242, 245, .4);
+  --line: rgba(238, 242, 245, .13);
+  --line-strong: rgba(238, 242, 245, .26);
+  --steel: #8fb0c9;
+  --steel-bright: #cfe3ef;
+  --ice: #9ccbe6;
+  --ice-bright: #d6ebf6;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --font-en: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, ui-monospace, monospace;
+  --font-sans: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --pad: clamp(18px, 4vw, 40px);
+  --maxw: 1180px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; min-height: 100vh; position: relative; overflow-x: hidden;
+  color: var(--fg); font-family: var(--font-sans); -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(1040px 700px at 82% -12%, rgba(156, 203, 230, .21), transparent 62%),
+    radial-gradient(900px 620px at -8% 78%, rgba(143, 176, 201, .1), transparent 60%),
+    linear-gradient(180deg, #07080a 0%, #080b0e 58%, #060709 100%);
+  background-color: var(--bg);
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(238, 242, 245, .03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(238, 242, 245, .03) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .9) 0%, rgba(0, 0, 0, .38) 50%, transparent 82%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .9) 0%, rgba(0, 0, 0, .38) 50%, transparent 82%);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  opacity: .3; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+::selection { background: var(--ice); color: #07080a; }
+a { -webkit-tap-highlight-color: transparent; }
+.skip { position: absolute; left: -9999px; top: 12px; z-index: 3000; padding: 10px 14px; background: var(--fg); color: var(--bg); font-family: var(--font-mono); font-size: 11px; text-decoration: none; }
+.skip:focus { left: 16px; }
+.top {
+  position: relative; z-index: 2; max-width: var(--maxw); margin: 0 auto; padding: 22px var(--pad);
+  display: flex; align-items: center; gap: 16px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; min-width: 0; }
+.brand-mark {
+  flex: 0 0 auto; width: 27px; height: 27px; display: grid; place-items: center;
+  border: 1px solid var(--line-strong); font-family: var(--font-serif); font-size: 13px; line-height: 1;
+  color: var(--ice-bright); background: rgba(255, 255, 255, .02);
+}
+.brand-name { font-family: var(--font-serif); font-size: 14px; letter-spacing: .14em; white-space: nowrap; }
+.brand-slash { color: var(--fg-faint); font-family: var(--font-mono); font-size: 11px; }
+.brand-sub { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .22em; color: var(--fg-dim); white-space: nowrap; }
+.top-nav { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+.top-nav a {
+  display: inline-block; padding: 8px 10px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em;
+  color: var(--fg-dim); text-decoration: none; border: 1px solid transparent;
+  transition: color .25s ease, border-color .25s ease, background-color .25s ease;
+}
+.top-nav a:hover { color: var(--ice-bright); border-color: var(--line); background: rgba(255, 255, 255, .035); }
+.top-nav a:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+.wrap { position: relative; z-index: 2; max-width: var(--maxw); margin: 0 auto; padding: clamp(32px, 4.8vw, 58px) var(--pad) 0; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(24px, 4vw, 56px); align-items: end; }
+.hero-copy { min-width: 0; animation: rise .85s var(--ease-out) both; }
+.kicker {
+  display: flex; align-items: center; gap: 12px; margin: 0;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .24em; color: var(--ice-bright); text-transform: uppercase;
+}
+.kicker::before { content: ""; width: 34px; height: 1px; background: linear-gradient(90deg, var(--ice), transparent); flex: 0 0 auto; }
+h1 {
+  margin: 16px 0 0; font-family: var(--font-serif); font-weight: 600;
+  font-size: clamp(44px, 7.4vw, 86px); line-height: 1.12; letter-spacing: .03em; color: var(--fg);
+}
+.lede {
+  max-width: 36em; margin: 20px 0 0; font-family: var(--font-serif);
+  font-size: clamp(14px, 1.3vw, 15.5px); line-height: 2.05; color: var(--fg-dim);
+}
+.lede b { color: var(--fg); font-weight: 600; }
+.hero-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 22px 0 0; font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; color: var(--fg-faint); }
+.hero-note span { display: inline-flex; align-items: center; gap: 14px; white-space: nowrap; }
+.hero-note span + span::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: var(--fg-faint); opacity: .7; }
+.hero-side { text-align: right; padding-bottom: 4px; animation: rise 1s .08s var(--ease-out) both; }
+.hero-big {
+  display: block; font-family: var(--font-en); font-style: italic; font-weight: 400;
+  font-size: clamp(100px, 13vw, 184px); line-height: .76; letter-spacing: -.055em; color: var(--ice-bright); opacity: .9;
+}
+.hero-cap { display: block; margin-top: 16px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .24em; color: var(--fg-faint); }
+.hero-rule { width: 54px; height: 1px; background: var(--line-strong); margin: 15px 0 0 auto; }
+.toolbar { margin-top: clamp(32px, 4.6vw, 52px); padding-top: 16px; border-top: 1px solid var(--line); animation: rise .9s .14s var(--ease-out) both; }
+.search-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.search-box {
+  flex: 1 1 280px; max-width: 460px; min-width: 0; display: flex; align-items: center; gap: 9px;
+  height: 42px; padding: 0 11px 0 13px;
+  border: 1px solid var(--line-strong); border-radius: 2px; background: rgba(255, 255, 255, .035);
+  transition: border-color .25s ease, background-color .25s ease, box-shadow .25s ease;
+}
+.search-box:focus-within { border-color: var(--ice); background: rgba(255, 255, 255, .055); box-shadow: 0 0 0 3px rgba(156, 203, 230, .1); }
+.search-ico { flex: 0 0 auto; color: var(--fg-faint); }
+.search-box input {
+  flex: 1 1 auto; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent;
+  color: var(--fg); font-family: var(--font-sans); font-size: 13.5px; letter-spacing: .02em;
+}
+.search-box input::placeholder { color: var(--fg-faint); }
+.search-box input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.clear-q { flex: 0 0 auto; width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--fg-dim); font-family: var(--font-sans); font-size: 18px; line-height: 1; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.clear-q:hover { background: rgba(255, 255, 255, .1); color: var(--fg); }
+.result { margin-left: auto; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em; color: var(--fg-faint); white-space: nowrap; }
+.result b { color: var(--ice-bright); font-weight: 500; font-size: 12px; }
+.result-sep { margin: 0 4px; opacity: .5; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
+.chip {
+  appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent;
+  color: var(--fg-dim); font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; line-height: 1.4;
+  cursor: pointer; white-space: nowrap;
+  transition: color .2s ease, border-color .2s ease, background-color .2s ease;
+}
+.chip i { font-style: normal; font-size: 8.5px; opacity: .55; }
+.chip:hover { color: var(--fg); border-color: var(--line-strong); }
+.chip.is-active { background: var(--ice-bright); border-color: var(--ice-bright); color: #07080a; }
+.chip.is-active i { opacity: .62; }
+.chip:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 12px; margin-top: 20px; animation: rise .95s .2s var(--ease-out) both; }
+.game {
+  --cat: var(--ice);
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; min-height: 164px; padding: 15px 15px 13px;
+  border: 1px solid var(--line); border-radius: 2px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .05) 0%, rgba(255, 255, 255, .022) 55%, rgba(255, 255, 255, .035) 100%);
+  color: inherit; text-decoration: none;
+  transition: transform .4s var(--ease-out), border-color .3s ease, box-shadow .4s var(--ease-out);
+}
+.game[data-cat="经典"] { --cat: #b7c6d5; }
+.game[data-cat="益智"] { --cat: #e5c58e; }
+.game[data-cat="街机"] { --cat: #e89a8a; }
+.game[data-cat="棋类"] { --cat: #8fceb9; }
+.game[data-cat="休闲"] { --cat: #a9d194; }
+.game[data-cat="卡牌"] { --cat: #c2a9e8; }
+.game[data-cat="模拟"] { --cat: #8bc9e2; }
+.game[data-cat="策略"] { --cat: #e0b274; }
+.game::before { content: ""; position: absolute; left: 0; top: 0; width: 2px; height: 0; background: var(--cat); transition: height .35s var(--ease-out); z-index: 2; }
+.game:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--cat) 52%, transparent); box-shadow: 0 22px 40px -28px rgba(0, 0, 0, .9); }
+.game:hover::before { height: 100%; }
+.game:focus-visible { outline: 2px solid var(--cat); outline-offset: 3px; }
+.game-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.game-emoji {
+  width: 42px; height: 42px; flex: 0 0 auto; display: grid; place-items: center;
+  font-size: 22px; line-height: 1; border: 1px solid var(--line); border-radius: 2px; background: rgba(0, 0, 0, .28);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .03);
+  transition: box-shadow .3s ease, border-color .3s ease;
+}
+.game:hover .game-emoji { border-color: color-mix(in srgb, var(--cat) 48%, transparent); box-shadow: 0 0 26px -10px var(--cat), inset 0 0 0 1px rgba(255, 255, 255, .04); }
+.game-no { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .1em; color: var(--fg-faint); padding-top: 2px; }
+.game-main { margin-top: 12px; flex: 1; }
+.game-title { margin: 0; font-family: var(--font-serif); font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: .02em; color: var(--fg); word-break: break-word; }
+.game-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 7px; }
+.game-cat { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .08em; color: var(--fg-dim); }
+.game-cat::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--cat); box-shadow: 0 0 8px -2px var(--cat); }
+.game-diff { font-family: var(--font-mono); font-size: 8px; letter-spacing: .04em; padding: 1px 6px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg-faint); }
+.game-diff.diff-easy { color: #a6d6c4; border-color: rgba(143, 206, 185, .28); }
+.game-diff.diff-medium { color: #e5c58e; border-color: rgba(229, 197, 142, .28); }
+.game-diff.diff-hard { color: #e89a8a; border-color: rgba(232, 154, 138, .28); }
+.game-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(238, 242, 245, .07); }
+.game-tags { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .02em; color: var(--fg-faint); }
+.game-go { flex: 0 0 auto; color: var(--fg-faint); font-size: 14px; line-height: 1; transition: transform .35s var(--ease-out), color .3s ease; }
+.game:hover .game-go { color: var(--cat); transform: translateX(3px); }
+.empty { margin-top: 20px; padding: 46px 20px; border: 1px dashed var(--line-strong); text-align: center; font-family: var(--font-serif); font-size: 13.5px; line-height: 1.9; color: var(--fg-dim); }
+.empty b { display: block; margin-bottom: 6px; font-family: var(--font-serif); font-size: 24px; font-weight: 600; color: var(--fg); letter-spacing: .06em; }
+.reset-btn {
+  display: inline-flex; align-items: center; margin-top: 14px; padding: 7px 16px;
+  border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--fg);
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.reset-btn:hover { background: var(--ice-bright); border-color: var(--ice-bright); color: #07080a; }
+.reset-btn:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+.nojs { margin: 16px 0 0; font-family: var(--font-serif); font-size: 12px; color: var(--fg-dim); }
+.note-line { display: flex; align-items: center; gap: 8px; margin: 22px 0 0; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .1em; color: var(--fg-faint); }
+.note-line::before { content: ""; width: 22px; height: 1px; background: var(--line-strong); }
+.foot { position: relative; z-index: 2; margin-top: 48px; padding-bottom: 86px; }
+.foot-in {
+  max-width: var(--maxw); margin: 0 auto; padding: 18px var(--pad) 0; border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; color: var(--fg-faint);
+}
+.foot-links { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.foot-links a { color: var(--fg-dim); text-decoration: none; transition: color .25s ease; }
+.foot-links a:hover { color: var(--ice-bright); }
+.foot-links span { opacity: .4; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (max-width: 980px) {
+  .hero-side { display: none; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .top { padding-top: 16px; padding-bottom: 14px; gap: 8px; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 25px; height: 25px; }
+  .brand-sub { display: none; }
+  .brand-slash { display: none; }
+  .top-nav { gap: 0; }
+  .top-nav a { padding: 7px 7px; font-size: 9px; letter-spacing: .08em; }
+  .wrap { padding-top: 34px; }
+  .kicker { font-size: 9px; letter-spacing: .18em; gap: 9px; }
+  .kicker::before { width: 24px; }
+  h1 { margin-top: 13px; }
+  .lede { margin-top: 16px; font-size: 13.5px; line-height: 1.95; }
+  .hero-note { margin-top: 17px; gap: 6px 10px; font-size: 8px; letter-spacing: .08em; }
+  .hero-note span { gap: 10px; }
+  .toolbar { margin-top: 32px; }
+  .search-row { gap: 10px; }
+  .search-box { flex: 1 1 100%; max-width: none; height: 40px; }
+  .result { margin-left: 0; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin: 11px calc(var(--pad) * -1) 0; padding: 0 var(--pad) 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; }
+  .games { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
+  .game { padding: 13px 12px 11px; min-height: 156px; }
+  .game-emoji { width: 38px; height: 38px; font-size: 20px; }
+  .game-main { margin-top: 10px; }
+  .game-title { font-size: 17.5px; }
+  .game-foot { margin-top: 9px; padding-top: 8px; }
+  .game-tags { font-size: 8px; }
+  .foot { margin-top: 36px; padding-bottom: 78px; }
+  .foot-in { font-size: 8px; letter-spacing: .1em; flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .game:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#games">跳到游戏列表</a>
+
+<header class="top">
+  <a class="brand" href="../../index.html" aria-label="范连璟 · 回到首页">
+    <span class="brand-mark" aria-hidden="true">范</span>
+    <span class="brand-name">范连璟</span>
+    <span class="brand-slash" aria-hidden="true">/</span>
+    <span class="brand-sub">WHALE GAMES</span>
+  </a>
+  <nav class="top-nav" aria-label="站内导航">
+    <a href="../index.html">← 游戏馆</a>
+    <a href="../../projects.html">项目档案</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-copy">
+      <p class="kicker">COLLECTION 02 · 49 GAMES</p>
+      <h1 id="page-title">鲸鱼游戏集</h1>
+      <p class="lede">四十九款轻巧的纯前端游戏，从扫雷、数独、纸牌接龙到贪吃蛇对战、弹幕与塔防。没有安装，没有登录；<b>选一款，直接开玩</b>。</p>
+      <p class="hero-note"><span>49 款游戏</span><span>8 类玩法</span><span>0 次安装</span><span>本地存档</span></p>
+    </div>
+    <div class="hero-side" aria-hidden="true">
+      <span class="hero-big">49</span>
+      <div class="hero-rule"></div>
+      <span class="hero-cap">GAMES · READY TO PLAY</span>
+    </div>
+  </section>
+
+  <section class="toolbar" aria-label="搜索与筛选">
+    <div class="search-row">
+      <div class="search-box">
+        <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="q" type="search" placeholder="搜索游戏、分类或标签…" autocomplete="off" spellcheck="false" aria-label="搜索游戏">
+        <button class="clear-q" id="clearQ" type="button" aria-label="清空搜索" hidden>×</button>
+      </div>
+      <div class="result" aria-live="polite"><b id="count">49</b> <span>/ 49 款</span><span class="result-sep" aria-hidden="true">·</span><span id="activeLabel">全部游戏</span></div>
+    </div>
+    <div class="chips" id="cats" role="group" aria-label="按分类筛选">
+        <button class="chip is-active" type="button" data-cat="all" aria-pressed="true">全部 <i>49</i></button>
+        <button class="chip" type="button" data-cat="益智" aria-pressed="false">益智 <i>18</i></button>
+        <button class="chip" type="button" data-cat="街机" aria-pressed="false">街机 <i>14</i></button>
+        <button class="chip" type="button" data-cat="棋类" aria-pressed="false">棋类 <i>6</i></button>
+        <button class="chip" type="button" data-cat="休闲" aria-pressed="false">休闲 <i>5</i></button>
+        <button class="chip" type="button" data-cat="经典" aria-pressed="false">经典 <i>2</i></button>
+        <button class="chip" type="button" data-cat="卡牌" aria-pressed="false">卡牌 <i>2</i></button>
+        <button class="chip" type="button" data-cat="模拟" aria-pressed="false">模拟 <i>1</i></button>
+        <button class="chip" type="button" data-cat="策略" aria-pressed="false">策略 <i>1</i></button>
+    </div>
+  </section>
+
+  <noscript><p class="nojs">搜索与分类筛选需要启用 JavaScript；下方全部游戏链接仍可直接进入。</p></noscript>
+
+  <section id="games" aria-label="游戏列表">
+    <div class="games" id="gameGrid">
+      <a class="game" href="games/snake/index.html" data-id="snake" data-cat="经典" data-diff="easy" data-search="snake 贪吃蛇 经典 简单 经典 街机">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🐍</span>
+          <span class="game-no" aria-hidden="true">01</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">贪吃蛇</h3>
+          <div class="game-meta">
+            <span class="game-cat">经典</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#街机</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/tetris/index.html" data-id="tetris" data-cat="经典" data-diff="medium" data-search="tetris 俄罗斯方块 经典 中等 经典 益智">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🧱</span>
+          <span class="game-no" aria-hidden="true">02</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">俄罗斯方块</h3>
+          <div class="game-meta">
+            <span class="game-cat">经典</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#益智</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/game2048/index.html" data-id="game2048" data-cat="益智" data-diff="medium" data-search="game2048 2048 益智 中等 益智 数字">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🔢</span>
+          <span class="game-no" aria-hidden="true">03</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">2048</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#数字</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/minesweeper/index.html" data-id="minesweeper" data-cat="益智" data-diff="medium" data-search="minesweeper 扫雷 益智 中等 经典 逻辑">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">💣</span>
+          <span class="game-no" aria-hidden="true">04</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">扫雷</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#经典 #逻辑</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/breakout/index.html" data-id="breakout" data-cat="街机" data-diff="easy" data-search="breakout 打砖块 街机 简单 街机 球类">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🧱</span>
+          <span class="game-no" aria-hidden="true">05</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">打砖块</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#球类</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/pong/index.html" data-id="pong" data-cat="街机" data-diff="easy" data-search="pong 乒乓 街机 简单 街机 双人">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🏓</span>
+          <span class="game-no" aria-hidden="true">06</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">乒乓</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#双人</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/space-invaders/index.html" data-id="space-invaders" data-cat="街机" data-diff="medium" data-search="space-invaders 太空侵略者 街机 中等 街机 射击">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">👾</span>
+          <span class="game-no" aria-hidden="true">07</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">太空侵略者</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#射击</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/flappy/index.html" data-id="flappy" data-cat="街机" data-diff="hard" data-search="flappy flappy bird 街机 困难 街机 反应">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🐦</span>
+          <span class="game-no" aria-hidden="true">08</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">Flappy Bird</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-hard">困难</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#反应</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/memory/index.html" data-id="memory" data-cat="益智" data-diff="easy" data-search="memory 记忆翻牌 益智 简单 益智 记忆">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🃏</span>
+          <span class="game-no" aria-hidden="true">09</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">记忆翻牌</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#记忆</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/sudoku/index.html" data-id="sudoku" data-cat="益智" data-diff="hard" data-search="sudoku 数独 益智 困难 益智 逻辑">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🧩</span>
+          <span class="game-no" aria-hidden="true">10</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">数独</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-hard">困难</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#逻辑</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/maze/index.html" data-id="maze" data-cat="益智" data-diff="medium" data-search="maze 迷宫 益智 中等 益智 探索">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🌀</span>
+          <span class="game-no" aria-hidden="true">11</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">迷宫</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#探索</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/tictactoe/index.html" data-id="tictactoe" data-cat="棋类" data-diff="easy" data-search="tictactoe 井字棋 棋类 简单 棋类 双人">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">❌</span>
+          <span class="game-no" aria-hidden="true">12</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">井字棋</h3>
+          <div class="game-meta">
+            <span class="game-cat">棋类</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#双人</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/gomoku/index.html" data-id="gomoku" data-cat="棋类" data-diff="hard" data-search="gomoku 五子棋 棋类 困难 棋类 策略">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">⚫</span>
+          <span class="game-no" aria-hidden="true">13</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">五子棋</h3>
+          <div class="game-meta">
+            <span class="game-cat">棋类</span>
+            <span class="game-diff diff-hard">困难</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#策略</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/sokoban/index.html" data-id="sokoban" data-cat="益智" data-diff="medium" data-search="sokoban 推箱子 益智 中等 益智 逻辑">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">📦</span>
+          <span class="game-no" aria-hidden="true">14</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">推箱子</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#逻辑</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/dino-run/index.html" data-id="dino-run" data-cat="街机" data-diff="easy" data-search="dino-run 跑酷 街机 简单 街机 反应">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🦖</span>
+          <span class="game-no" aria-hidden="true">15</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">跑酷</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#反应</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/whack-a-mole/index.html" data-id="whack-a-mole" data-cat="街机" data-diff="easy" data-search="whack-a-mole 打地鼠 街机 简单 街机 反应">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🔨</span>
+          <span class="game-no" aria-hidden="true">16</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">打地鼠</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#反应</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/guess-number/index.html" data-id="guess-number" data-cat="益智" data-diff="easy" data-search="guess-number 猜数字 益智 简单 益智 运气">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">❓</span>
+          <span class="game-no" aria-hidden="true">17</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">猜数字</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#运气</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/game24/index.html" data-id="game24" data-cat="益智" data-diff="medium" data-search="game24 24点 益智 中等 益智 数学">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🧮</span>
+          <span class="game-no" aria-hidden="true">18</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">24点</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#数学</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/hanoi/index.html" data-id="hanoi" data-cat="益智" data-diff="medium" data-search="hanoi 汉诺塔 益智 中等 益智 逻辑">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🗼</span>
+          <span class="game-no" aria-hidden="true">19</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">汉诺塔</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#逻辑</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/klotski/index.html" data-id="klotski" data-cat="益智" data-diff="medium" data-search="klotski 华容道 益智 中等 益智 逻辑">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🏯</span>
+          <span class="game-no" aria-hidden="true">20</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">华容道</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#逻辑</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/solitaire/index.html" data-id="solitaire" data-cat="卡牌" data-diff="medium" data-search="solitaire 纸牌接龙 卡牌 中等 卡牌 经典">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🃏</span>
+          <span class="game-no" aria-hidden="true">21</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">纸牌接龙</h3>
+          <div class="game-meta">
+            <span class="game-cat">卡牌</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#经典</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/chess-simple/index.html" data-id="chess-simple" data-cat="棋类" data-diff="hard" data-search="chess-simple 国际象棋简化 棋类 困难 棋类 策略">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">♟</span>
+          <span class="game-no" aria-hidden="true">22</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">国际象棋简化</h3>
+          <div class="game-meta">
+            <span class="game-cat">棋类</span>
+            <span class="game-diff diff-hard">困难</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#策略</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/go-capture/index.html" data-id="go-capture" data-cat="棋类" data-diff="medium" data-search="go-capture 围棋吃子 棋类 中等 棋类 策略">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">⚪</span>
+          <span class="game-no" aria-hidden="true">23</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">围棋吃子</h3>
+          <div class="game-meta">
+            <span class="game-cat">棋类</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#策略</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/bomberman/index.html" data-id="bomberman" data-cat="街机" data-diff="medium" data-search="bomberman 炸弹人 街机 中等 街机 策略">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">💥</span>
+          <span class="game-no" aria-hidden="true">24</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">炸弹人</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#策略</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/bubble-shooter/index.html" data-id="bubble-shooter" data-cat="益智" data-diff="medium" data-search="bubble-shooter 泡泡龙 益智 中等 益智 射击">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🫧</span>
+          <span class="game-no" aria-hidden="true">25</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">泡泡龙</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#射击</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/match-three/index.html" data-id="match-three" data-cat="益智" data-diff="easy" data-search="match-three 消消乐 益智 简单 益智 经典">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">💎</span>
+          <span class="game-no" aria-hidden="true">26</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">消消乐</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#经典</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/link-match/index.html" data-id="link-match" data-cat="益智" data-diff="medium" data-search="link-match 连连看 益智 中等 益智 经典">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🀄</span>
+          <span class="game-no" aria-hidden="true">27</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">连连看</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#经典</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/rhythm-click/index.html" data-id="rhythm-click" data-cat="街机" data-diff="medium" data-search="rhythm-click 节奏点击 街机 中等 街机 音乐">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🎵</span>
+          <span class="game-no" aria-hidden="true">28</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">节奏点击</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#音乐</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/bullet-hell/index.html" data-id="bullet-hell" data-cat="街机" data-diff="hard" data-search="bullet-hell 弹幕 街机 困难 街机 射击">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">💫</span>
+          <span class="game-no" aria-hidden="true">29</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">弹幕</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-hard">困难</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#射击</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/racing/index.html" data-id="racing" data-cat="街机" data-diff="medium" data-search="racing 赛车 街机 中等 街机 竞速">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🏎️</span>
+          <span class="game-no" aria-hidden="true">30</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">赛车</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#竞速</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/game-of-life/index.html" data-id="game-of-life" data-cat="模拟" data-diff="easy" data-search="game-of-life 生命游戏 模拟 简单 模拟 经典">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🧬</span>
+          <span class="game-no" aria-hidden="true">31</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">生命游戏</h3>
+          <div class="game-meta">
+            <span class="game-cat">模拟</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#经典</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/platform-jump/index.html" data-id="platform-jump" data-cat="街机" data-diff="hard" data-search="platform-jump 平台跳跃 街机 困难 街机 动作">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🎯</span>
+          <span class="game-no" aria-hidden="true">32</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">平台跳跃</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-hard">困难</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#动作</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/tower-defense/index.html" data-id="tower-defense" data-cat="策略" data-diff="hard" data-search="tower-defense 塔防 策略 困难 策略 防守">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🏰</span>
+          <span class="game-no" aria-hidden="true">33</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">塔防</h3>
+          <div class="game-meta">
+            <span class="game-cat">策略</span>
+            <span class="game-diff diff-hard">困难</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#防守</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/tetris-variant/index.html" data-id="tetris-variant" data-cat="益智" data-diff="medium" data-search="tetris-variant 俄罗斯方块变体 益智 中等 益智 经典">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🔶</span>
+          <span class="game-no" aria-hidden="true">34</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">俄罗斯方块变体</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#经典</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/fishing/index.html" data-id="fishing" data-cat="休闲" data-diff="easy" data-search="fishing 钓鱼 休闲 简单 休闲 模拟">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🎣</span>
+          <span class="game-no" aria-hidden="true">35</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">钓鱼</h3>
+          <div class="game-meta">
+            <span class="game-cat">休闲</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#模拟</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/clicker/index.html" data-id="clicker" data-cat="休闲" data-diff="easy" data-search="clicker 放置点击 休闲 简单 休闲 放置">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">👆</span>
+          <span class="game-no" aria-hidden="true">36</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">放置点击</h3>
+          <div class="game-meta">
+            <span class="game-cat">休闲</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#放置</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/text-adventure/index.html" data-id="text-adventure" data-cat="休闲" data-diff="easy" data-search="text-adventure 文字冒险 休闲 简单 休闲 故事">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">📖</span>
+          <span class="game-no" aria-hidden="true">37</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">文字冒险</h3>
+          <div class="game-meta">
+            <span class="game-cat">休闲</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#故事</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/card-battle/index.html" data-id="card-battle" data-cat="卡牌" data-diff="medium" data-search="card-battle 卡牌战斗 卡牌 中等 卡牌 策略">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">⚔️</span>
+          <span class="game-no" aria-hidden="true">38</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">卡牌战斗</h3>
+          <div class="game-meta">
+            <span class="game-cat">卡牌</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#策略</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/piano/index.html" data-id="piano" data-cat="街机" data-diff="medium" data-search="piano 钢琴块 街机 中等 街机 音乐">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🎹</span>
+          <span class="game-no" aria-hidden="true">39</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">钢琴块</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#音乐</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/snake-ladder/index.html" data-id="snake-ladder" data-cat="休闲" data-diff="easy" data-search="snake-ladder 蛇梯棋 休闲 简单 休闲 运气">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🎲</span>
+          <span class="game-no" aria-hidden="true">40</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">蛇梯棋</h3>
+          <div class="game-meta">
+            <span class="game-cat">休闲</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#运气</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/doodle-jump/index.html" data-id="doodle-jump" data-cat="街机" data-diff="medium" data-search="doodle-jump doodle jump 街机 中等 街机 动作">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">✏️</span>
+          <span class="game-no" aria-hidden="true">41</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">Doodle Jump</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#动作</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/puzzle-slide/index.html" data-id="puzzle-slide" data-cat="益智" data-diff="medium" data-search="puzzle-slide 滑动拼图 益智 中等 益智 逻辑">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🧩</span>
+          <span class="game-no" aria-hidden="true">42</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">滑动拼图</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#逻辑</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/typing/index.html" data-id="typing" data-cat="休闲" data-diff="easy" data-search="typing 打字练习 休闲 简单 休闲 反应">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">⌨️</span>
+          <span class="game-no" aria-hidden="true">43</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">打字练习</h3>
+          <div class="game-meta">
+            <span class="game-cat">休闲</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#反应</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/color-match/index.html" data-id="color-match" data-cat="益智" data-diff="easy" data-search="color-match 颜色匹配 益智 简单 益智 反应">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🎨</span>
+          <span class="game-no" aria-hidden="true">44</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">颜色匹配</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-easy">简单</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#反应</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/fifteen/index.html" data-id="fifteen" data-cat="益智" data-diff="medium" data-search="fifteen 十五数字谜 益智 中等 益智 逻辑">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🔢</span>
+          <span class="game-no" aria-hidden="true">45</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">十五数字谜</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#逻辑</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/mancala/index.html" data-id="mancala" data-cat="棋类" data-diff="medium" data-search="mancala 播棋 棋类 中等 棋类 策略">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">💎</span>
+          <span class="game-no" aria-hidden="true">46</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">播棋</h3>
+          <div class="game-meta">
+            <span class="game-cat">棋类</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#策略</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/reversi/index.html" data-id="reversi" data-cat="棋类" data-diff="medium" data-search="reversi 黑白棋 棋类 中等 棋类 策略">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">◻</span>
+          <span class="game-no" aria-hidden="true">47</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">黑白棋</h3>
+          <div class="game-meta">
+            <span class="game-cat">棋类</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#策略</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/snake-battle/index.html" data-id="snake-battle" data-cat="街机" data-diff="medium" data-search="snake-battle 贪吃蛇对战 街机 中等 街机 双人">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🐍</span>
+          <span class="game-no" aria-hidden="true">48</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">贪吃蛇对战</h3>
+          <div class="game-meta">
+            <span class="game-cat">街机</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#双人</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+      <a class="game" href="games/puzzle-2048/index.html" data-id="puzzle-2048" data-cat="益智" data-diff="medium" data-search="puzzle-2048 2048变体 益智 中等 益智 数字">
+        <div class="game-top">
+          <span class="game-emoji" aria-hidden="true">🔀</span>
+          <span class="game-no" aria-hidden="true">49</span>
+        </div>
+        <div class="game-main">
+          <h3 class="game-title">2048变体</h3>
+          <div class="game-meta">
+            <span class="game-cat">益智</span>
+            <span class="game-diff diff-medium">中等</span>
+          </div>
+        </div>
+        <div class="game-foot">
+          <span class="game-tags">#数字</span>
+          <span class="game-go" aria-hidden="true">→</span>
+        </div>
+      </a>
+    </div>
+    <div class="empty" id="empty" hidden>
+      <b>没有找到匹配的游戏</b>
+      换个关键词，或把分类切回「全部」。<br>
+      <button class="reset-btn" id="resetFilters" type="button">重置筛选</button>
+    </div>
+  </section>
+
+  <p class="note-line">49 款游戏均为纯前端页面 · 进度与最高分保存在浏览器本地</p>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span>范连璟 · 线上游戏馆 / 鲸鱼游戏集</span>
+    <span class="foot-links">
+      <a href="../index.html">← 游戏馆</a><span>·</span>
+      <a href="../../projects.html">项目档案</a><span>·</span>
+      <a href="../../works.html">拾趣</a><span>·</span>
+      <a href="../../index.html">回到首页</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var clearQ = document.getElementById('clearQ');
+  var grid = document.getElementById('gameGrid');
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.game'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var countEl = document.getElementById('count');
+  var labelEl = document.getElementById('activeLabel');
+  var empty = document.getElementById('empty');
+  var reset = document.getElementById('resetFilters');
+  var total = cards.length;
+  var activeCat = 'all';
+
+  function setCats(cat) {
+    activeCat = cat;
+    chips.forEach(function (b) {
+      var on = b.getAttribute('data-cat') === cat;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function apply() {
+    var raw = q.value.trim();
+    var term = raw.toLowerCase();
+    var shown = 0;
+    cards.forEach(function (c) {
+      var okCat = activeCat === 'all' || c.getAttribute('data-cat') === activeCat;
+      var okQ = !term || (c.getAttribute('data-search') || '').indexOf(term) >= 0;
+      var show = okCat && okQ;
+      c.hidden = !show;
+      if (show) shown++;
+    });
+    countEl.textContent = String(shown);
+    empty.hidden = shown !== 0;
+    clearQ.hidden = !raw;
+    var label = activeCat === 'all' ? '全部游戏' : activeCat;
+    if (raw) label += ' · 搜索「' + raw + '」';
+    labelEl.textContent = label;
+  }
+
+  q.addEventListener('input', apply);
+  clearQ.addEventListener('click', function () { q.value = ''; apply(); q.focus(); });
+  chips.forEach(function (b) {
+    b.addEventListener('click', function () { setCats(b.getAttribute('data-cat')); apply(); });
+  });
+  reset.addEventListener('click', function () {
+    q.value = '';
+    setCats('all');
+    apply();
+    q.focus();
+  });
+  document.addEventListener('keydown', function (e) {
+    var t = document.activeElement && document.activeElement.tagName;
+    if (e.key === '/' && t !== 'INPUT' && t !== 'TEXTAREA' && t !== 'SELECT' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      q.focus();
+    }
+  });
+
+  apply();
+})();
+</script>
+
+<!-- deploy-static-a: return pill -->
+<style id="site-return-pill-style">
+  .site-return-pill {
+    position: fixed !important; left: 14px !important; bottom: 14px !important;
+    top: auto !important; right: auto !important;
+    z-index: 2147483647 !important;
+    box-sizing: border-box !important; display: inline-flex !important;
+    align-items: center !important; justify-content: center !important;
+    width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important;
+    max-width: calc(100vw - 28px) !important; margin: 0 !important;
+    padding: 8px 14px !important;
+    border: 1px solid rgba(255, 255, 255, .26) !important;
+    border-radius: 999px !important;
+    background: rgba(9, 12, 18, .82) !important;
+    color: #f3f6fa !important; -webkit-text-fill-color: currentColor !important;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "JetBrains Mono", ui-monospace, monospace !important;
+    font-size: 12px !important; font-weight: 500 !important; line-height: 1.3 !important;
+    letter-spacing: .06em !important; text-align: left !important;
+    text-decoration: none !important; text-transform: none !important; text-indent: 0 !important;
+    text-shadow: none !important; white-space: nowrap !important;
+    opacity: 1 !important; visibility: visible !important; overflow: visible !important;
+    transform: none !important; filter: none !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(125%) !important;
+    backdrop-filter: blur(12px) saturate(125%) !important;
+    pointer-events: auto !important; cursor: pointer !important;
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .site-return-pill:hover {
+    background: rgba(20, 27, 38, .94) !important;
+    border-color: rgba(255, 255, 255, .48) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+  }
+  .site-return-pill:focus-visible {
+    outline: 2px solid #a9c7df !important;
+    outline-offset: 3px !important;
+  }
+  @media (max-width: 640px) {
+    .site-return-pill {
+      left: 10px !important; bottom: 10px !important;
+      max-width: calc(100vw - 20px) !important;
+      padding: 6px 11px !important; font-size: 11px !important;
+    }
+  }
+  @media print { .site-return-pill { display: none !important; } }
+</style>
+<a class="site-return-pill" href="../../projects.html" aria-label="返回范连璟的项目档案">← 范连璟 · 项目</a>
+</body>
+</html>

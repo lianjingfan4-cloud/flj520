@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AI 丰裕时代 50 篇论文的知识星图：6 个星系、1 个总核、109 条概念连线、25 组工作词。先看逻辑，再点星星。">
+<title>丰裕之后 · 五十星图｜AI 丰裕时代 50 篇论文的知识星座</title>
+<style>
+:root{
+  --bg:#060810; --bg-2:#090e19; --panel:#0B1322; --panel-2:#0D182A;
+  --fg:#F2EEE4; --dim:#ABB3C6; --faint:#707B95;
+  --gold:#F2C879; --gold-2:#E6B867; --ink:#120D05;
+  --gold-soft:rgba(242,200,121,.72);
+  --cyan:#78D7EA; --coral:#F08E7A; --mint:#88D8AD; --lav:#B9A7F2; --ivory:#E9DAB8;
+  --line:rgba(242,238,228,.11); --line-2:rgba(242,238,228,.2);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  --mono:"Cascadia Mono","JetBrains Mono","Consolas","SFMono-Regular",monospace;
+  --wrap:1280px; --s:8px; --r:16px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; color-scheme:dark}
+body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--sans); font-size:16px; line-height:1.8; -webkit-font-smoothing:antialiased; overflow-x:hidden}
+body::before{content:""; position:fixed; inset:0; z-index:-2; background:
+  radial-gradient(1100px 700px at 78% -8%, rgba(52,86,144,.24), transparent 62%),
+  radial-gradient(900px 620px at 2% 14%, rgba(155,100,42,.13), transparent 64%),
+  radial-gradient(1000px 700px at 55% 112%, rgba(57,77,135,.14), transparent 65%),
+  var(--bg);}
+#pageStars{position:fixed; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; opacity:.72}
+::selection{background:var(--gold); color:var(--ink)}
+a{color:inherit; text-decoration:none}
+a:hover{color:var(--gold)}
+button{font:inherit; color:inherit}
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
+button{cursor:pointer}
+.wrap{width:min(var(--wrap), calc(100% - 48px)); margin-inline:auto}
+.skip{position:absolute; left:-9999px; top:0; background:var(--gold); color:var(--ink); padding:8px 14px; z-index:200}
+.skip:focus{left:16px; top:16px}
+.muted{color:var(--dim)}
+.serif{font-family:var(--serif)}
+.mono{font-family:var(--mono)}
+
+/* ---------- nav ---------- */
+.nav{position:sticky; top:0; z-index:60; background:rgba(6,8,16,.76); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-bottom:1px solid var(--line)}
+.nav-in{height:64px; display:flex; align-items:center; justify-content:space-between; gap:24px; width:min(1400px, calc(100% - 40px)); margin-inline:auto}
+.brand{display:flex; align-items:center; gap:10px; font-family:var(--serif); font-size:17px; letter-spacing:.07em; white-space:nowrap}
+.brand-mark{color:var(--gold); font-size:19px; line-height:1}
+.nav-links{display:flex; align-items:center; gap:24px; font-size:13px; color:var(--dim); letter-spacing:.05em}
+.nav-links a{padding:6px 0; border-bottom:1px solid transparent}
+.nav-links a:hover{color:var(--fg); border-color:var(--gold)}
+
+/* ---------- hero ---------- */
+.hero{padding:clamp(66px,8vw,112px) 0 clamp(36px,5vw,64px); position:relative}
+.hero-grid{display:grid; grid-template-columns:minmax(0,1.24fr) minmax(250px,.76fr); gap:clamp(32px,5vw,84px); align-items:end}
+.eyebrow{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:0 0 26px; font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold-soft)}
+.eyebrow .dot{width:5px; height:5px; border-radius:50%; background:var(--gold); box-shadow:0 0 12px var(--gold)}
+.eyebrow .sep{width:22px; height:1px; background:var(--line-2)}
+h1{font-family:var(--serif); font-weight:600; font-size:clamp(3.3rem,6.7vw,6.6rem); line-height:1.04; letter-spacing:-.035em; margin:0; text-wrap:balance}
+h1 .mid{display:block; color:#bcc4d5; font-weight:400; font-size:.76em; letter-spacing:-.01em; line-height:1.14; margin-top:.08em}
+h1 em{display:block; color:var(--gold); font-style:normal; font-weight:600}
+.lede{font-family:var(--serif); font-size:clamp(1.03rem,1.55vw,1.25rem); line-height:1.95; color:#C8CEE0; max-width:37em; margin:32px 0 0}
+.lede strong{color:var(--fg); font-weight:600}
+.hero-meta{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; margin-top:44px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); max-width:650px}
+.hero-meta div{padding:16px 14px 15px 0; display:flex; flex-direction:column; gap:2px}
+.hero-meta b{font-family:var(--serif); font-weight:500; font-size:2rem; line-height:1.1; color:var(--fg)}
+.hero-meta span{font-family:var(--mono); font-size:10px; color:var(--faint); letter-spacing:.11em}
+.hero-actions{display:flex; gap:12px; flex-wrap:wrap; margin-top:28px}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid transparent; border-radius:999px; padding:11px 19px; font-size:13px; letter-spacing:.04em; line-height:1.3; transition:background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease); background:transparent}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--gold); color:var(--ink); font-weight:700}
+.btn.primary:hover{background:#ffe0a0; color:var(--ink)}
+.btn.ghost{border-color:var(--line-2); color:var(--dim)}
+.btn.ghost:hover{border-color:var(--gold-soft); color:var(--fg)}
+.btn.small{padding:8px 13px; font-size:12px}
+.hero-quote{position:relative; padding:8px 0 8px 26px; border-left:1px solid var(--gold-soft); max-width:350px; justify-self:end; margin-bottom:6px}
+.hero-quote::before{content:"“"; position:absolute; left:19px; top:-30px; font-family:var(--serif); font-size:92px; line-height:1; color:rgba(242,200,121,.16)}
+.hero-quote p{position:relative; font-family:var(--serif); font-size:clamp(1.07rem,1.45vw,1.27rem); line-height:1.9; color:#d9d8d2; margin:0 0 18px}
+.hero-quote span{font-family:var(--mono); color:var(--gold-soft); font-size:11px; letter-spacing:.08em}
+
+/* ---------- sections ---------- */
+.section{padding:clamp(68px,7vw,108px) 0; position:relative}
+.section + .section{border-top:1px solid var(--line)}
+.section-head{max-width:870px; margin-bottom:38px}
+.kicker{font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:var(--gold-soft); margin:0 0 14px; text-transform:uppercase}
+h2{font-family:var(--serif); font-weight:500; font-size:clamp(2.15rem,4vw,3.55rem); line-height:1.16; letter-spacing:-.025em; margin:0; text-wrap:balance}
+h3{font-family:var(--serif); font-weight:500; line-height:1.35}
+.sub{color:var(--dim); max-width:72ch; margin:18px 0 0; font-size:15px}
+.sub em{color:var(--fg); font-style:normal; border-bottom:1px solid var(--gold-soft)}
+.sec-note{color:var(--faint); font-size:12px; line-height:1.7; margin-top:22px}
+
+/* ---------- map ---------- */
+.map-section{padding-top:30px}
+.map-shell{background:linear-gradient(180deg, #0a1220 0%, #070c16 100%); border:1px solid var(--line); border-radius:22px; overflow:hidden; box-shadow:0 24px 80px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.03)}
+.map-top{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); background:rgba(8,13,24,.55)}
+.map-controls{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
+.mobile-swipe{display:none; margin:0; padding:8px 15px; border-bottom:1px solid var(--line); color:var(--faint); font-size:11px; line-height:1.6; font-family:var(--mono); letter-spacing:.01em}
+.search-wrap{position:relative; display:flex; align-items:center; width:min(340px,72vw)}
+.search-wrap svg{position:absolute; left:13px; width:14px; height:14px; stroke:var(--faint); fill:none; stroke-width:1.6; pointer-events:none}
+#search{width:100%; background:rgba(255,255,255,.035); border:1px solid var(--line-2); border-radius:999px; padding:9px 33px 9px 34px; color:var(--fg); font-size:12.5px; line-height:1.4; font-family:var(--sans); outline:none; transition:border-color .2s, background .2s}
+#search::placeholder{color:var(--faint)}
+#search:focus{border-color:var(--gold-soft); background:rgba(255,255,255,.06)}
+#clearSearch{position:absolute; right:6px; border:0; background:transparent; color:var(--faint); font-size:17px; line-height:1; padding:6px; display:none}
+#clearSearch.show{display:block}
+#clearSearch:hover{color:var(--fg)}
+.zoom-controls{display:flex; gap:1px; border:1px solid var(--line-2); border-radius:999px; overflow:hidden}
+.zoom-controls button{border:0; background:rgba(255,255,255,.025); padding:8px 11px; font-family:var(--mono); font-size:12px; color:var(--dim); line-height:1.2}
+.zoom-controls button:hover{background:rgba(255,255,255,.08); color:var(--fg)}
+.zoom-controls #zoomReset{font-family:var(--sans); font-size:11px; letter-spacing:.04em}
+.edge-toggles{display:flex; flex-wrap:wrap; align-items:center; gap:7px}
+.edge-tog{display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:transparent; border-radius:999px; padding:6px 10px; font-size:11px; color:var(--dim); line-height:1.3; transition:opacity .2s, border-color .2s, background .2s}
+.edge-tog .sw{display:inline-block; width:16px; height:0; border-top:2px solid currentColor}
+.edge-tog[data-type="main"] .sw{border-color:var(--gold)} .edge-tog[data-type="concept"] .sw{border-color:var(--cyan)}
+.edge-tog[data-type="tension"] .sw{border-color:var(--coral); border-top-style:dashed} .edge-tog[data-type="method"] .sw{border-color:var(--mint)}
+.edge-tog[aria-pressed="false"]{opacity:.38; border-color:transparent}
+.edge-tog:hover{border-color:var(--line-2); color:var(--fg)}
+.map-viewport{position:relative; overflow:hidden; background:
+  radial-gradient(800px 500px at 54% 47%, rgba(242,200,121,.055), transparent 60%),
+  linear-gradient(180deg, transparent 0%, rgba(4,8,15,.3) 100%)}
+.map-canvas{position:relative; width:100%}
+#starMap{display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none; touch-action:none; cursor:grab}
+#starMap.is-dragging{cursor:grabbing}
+.nebula{pointer-events:none}
+.glabel{font-family:var(--serif); font-size:23px; font-weight:500; fill:var(--fg); opacity:.88; letter-spacing:.04em}
+.glabel .gid{font-family:var(--mono); font-size:11px; fill:var(--gold-soft); letter-spacing:.12em}
+.glabel .gen{font-family:var(--mono); font-size:9px; fill:var(--faint); letter-spacing:.14em}
+.gsub{font-family:var(--sans); font-size:12.5px; fill:var(--dim); opacity:.8}
+.node{cursor:pointer; transition:opacity .25s var(--ease)}
+.node .halo{transition:opacity .25s; pointer-events:none}
+.node:hover .halo{opacity:.38}
+.node .north-ring{fill:none; stroke:#FFE7AA; stroke-width:1; stroke-dasharray:2 5; opacity:.72}
+.node .core-ring{fill:none; stroke:rgba(255,231,170,.5); stroke-width:1.2}
+.node-label{font-family:var(--serif); font-size:17px; fill:#EFE9DC; paint-order:stroke fill; stroke:#060810; stroke-width:4.4px; stroke-linejoin:round; pointer-events:none}
+.node-label .num{font-family:var(--mono); font-size:.77em; fill:var(--gold); letter-spacing:.02em; stroke-width:2.4px}
+.node.north .node-label{font-size:19px; fill:#fff1cc; font-weight:600}
+.node.north .node-label .num{fill:#FFE7AA}
+.node.core .node-label{font-size:22px; fill:#fff0c8; font-weight:600; letter-spacing:.06em}
+.node.core .node-label .num{fill:#FFE7AA; font-size:.7em}
+.node.is-dim{opacity:.25}
+.node.is-active .halo{opacity:.3}
+.edge{fill:none; stroke-linecap:round; pointer-events:none; transition:opacity .24s var(--ease), stroke-width .24s var(--ease)}
+.edge.t-main{stroke:var(--gold); stroke-width:1.4; opacity:.46}
+.edge.t-concept{stroke:var(--cyan); stroke-width:1.02; opacity:.22}
+.edge.t-tension{stroke:var(--coral); stroke-width:1.25; stroke-dasharray:5 6; opacity:.62}
+.edge.t-method{stroke:var(--mint); stroke-width:1.05; opacity:.24}
+.edge.is-active{stroke-width:2.35; opacity:.88}
+.edge.t-concept.is-active{stroke-width:1.75; opacity:.75}
+.edge.t-method.is-active{stroke-width:1.85; opacity:.8}
+.edge-hit{fill:none; stroke:transparent; stroke-width:15; pointer-events:stroke; cursor:help}
+#starMap.hide-main .t-main, #starMap.hide-main .edge-hit[data-type="main"]{display:none}
+#starMap.hide-concept .t-concept, #starMap.hide-concept .edge-hit[data-type="concept"]{display:none}
+#starMap.hide-tension .t-tension, #starMap.hide-tension .edge-hit[data-type="tension"]{display:none}
+#starMap.hide-method .t-method, #starMap.hide-method .edge-hit[data-type="method"]{display:none}
+.route-badge circle{fill:var(--gold); stroke:#0a0d13; stroke-width:2}
+.route-badge text{font-family:var(--mono); font-weight:800; font-size:10px; fill:var(--ink); text-anchor:middle; dominant-baseline:central}
+.map-hint{position:absolute; left:16px; bottom:12px; z-index:2; font-family:var(--mono); font-size:10px; letter-spacing:.06em; color:rgba(214,220,235,.48); background:rgba(6,9,17,.55); border:1px solid var(--line); padding:5px 9px; border-radius:999px; backdrop-filter:blur(8px); pointer-events:none}
+#tooltip{position:absolute; z-index:20; left:0; top:0; max-width:330px; padding:9px 12px; border-radius:10px; border:1px solid var(--line-2); background:rgba(6,10,18,.96); color:var(--fg); font-size:12.5px; line-height:1.65; pointer-events:none; opacity:0; transition:opacity .12s; box-shadow:0 12px 34px rgba(0,0,0,.35)}
+#tooltip.show{opacity:1}
+#tooltip small{display:block; color:var(--gold-soft); font-family:var(--mono); font-size:10px; letter-spacing:.08em; margin-bottom:2px}
+.detail{position:absolute; z-index:8; top:14px; right:14px; width:min(390px,38%); max-height:calc(100% - 28px); overflow:auto; overscroll-behavior:contain; background:rgba(8,13,24,.93); border:1px solid var(--line-2); border-radius:16px; padding:20px 20px 18px; box-shadow:0 20px 60px rgba(0,0,0,.46); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); transition:opacity .2s var(--ease), transform .2s var(--ease); scrollbar-width:thin; scrollbar-color:rgba(242,200,121,.3) transparent}
+.detail.hidden{opacity:0; pointer-events:none; transform:translateX(10px)}
+.detail::-webkit-scrollbar{width:6px}.detail::-webkit-scrollbar-thumb{background:rgba(242,200,121,.28); border-radius:99px}
+.detail-top{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:7px}
+.d-kicker{font-family:var(--mono); font-size:10px; letter-spacing:.13em; color:var(--gold-soft); line-height:1.4}
+.d-close{border:0; background:rgba(255,255,255,.05); color:var(--dim); border-radius:50%; width:26px; height:26px; line-height:1; font-size:17px; padding:0}
+.d-close:hover{background:rgba(255,255,255,.12); color:var(--fg)}
+.d-num{font-family:var(--mono); font-size:11px; color:var(--faint); letter-spacing:.1em; margin-top:6px}
+.detail h3{font-size:24px; margin:7px 0 14px; line-height:1.48; letter-spacing:-.01em}
+.d-thesis{font-family:var(--serif); font-size:14.5px; line-height:1.85; color:#dfe2eb; margin:0 0 15px}
+.d-q{margin:0 0 13px; border-top:1px solid var(--line); padding-top:10px}
+.d-q summary{cursor:pointer; color:var(--gold-soft); font-family:var(--mono); font-size:10px; letter-spacing:.09em; list-style:none; display:flex; align-items:center; gap:7px}
+.d-q summary::-webkit-details-marker{display:none}
+.d-q summary::before{content:"＋"; font-size:11px; color:var(--dim)}
+.d-q[open] summary::before{content:"－"}
+.d-q p{color:var(--dim); font-size:12.5px; line-height:1.8; margin:8px 0 0}
+.d-meta{color:var(--faint); font-size:11px; font-family:var(--mono); line-height:1.8; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:12px}
+.d-terms{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px}
+.term-mini{border:1px solid rgba(185,167,242,.25); background:rgba(185,167,242,.07); color:#cabdf4; border-radius:999px; padding:4px 9px; font-size:10.5px; line-height:1.4}
+.term-mini:hover{border-color:#cabdf4; color:var(--fg)}
+.d-conn-title{font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--faint); margin:0 0 5px}
+.d-conns{display:flex; flex-direction:column; gap:0; margin-bottom:14px}
+.conn{display:grid; grid-template-columns:26px 1fr auto; align-items:center; gap:8px; border:0; border-bottom:1px solid var(--line); background:transparent; text-align:left; padding:7px 0; font-size:11.5px; line-height:1.55; color:var(--dim); width:100%}
+.conn:hover{color:var(--fg); background:rgba(255,255,255,.025)}
+.conn-num{font-family:var(--mono); color:var(--gold); font-size:11px}
+.conn-type{font-family:var(--mono); font-size:8.5px; color:var(--faint); border:1px solid var(--line); border-radius:99px; padding:1px 5px; white-space:nowrap}
+.conn.t-tension .conn-num{color:var(--coral)} .conn.t-tension .conn-type{color:var(--coral); border-color:rgba(240,142,122,.3)}
+.conn.t-concept .conn-num{color:var(--cyan)} .conn.t-concept .conn-type{color:var(--cyan); border-color:rgba(120,215,234,.25)}
+.conn.t-method .conn-num{color:var(--mint)} .conn.t-method .conn-type{color:var(--mint); border-color:rgba(136,216,173,.25)}
+.read-pdf{display:inline-flex; align-items:center; gap:6px; color:var(--ink); background:var(--gold); border-radius:999px; padding:7px 12px; font-size:11.5px; font-weight:700; line-height:1.35}
+.read-pdf:hover{background:#ffe0a0; color:var(--ink)}
+.d-read{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.d-foot{font-size:10.5px; color:var(--faint); line-height:1.65; margin-top:12px}
+.term-detail .kind{display:inline-block; font-family:var(--mono); font-size:10px; border:1px solid var(--line-2); border-radius:999px; padding:2px 7px; margin-bottom:10px; color:var(--gold-soft)}
+.term-detail .lineage{border-left:2px solid var(--gold-soft); padding-left:10px; color:var(--dim); font-size:12px; line-height:1.8; margin-top:14px}
+.term-detail .papers{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px}
+.pchip{border:1px solid var(--line); background:rgba(255,255,255,.025); border-radius:999px; padding:3px 8px; font-family:var(--mono); font-size:10.5px; color:var(--dim); line-height:1.5; white-space:nowrap; transition:border-color .2s,color .2s,background .2s}
+.pchip:hover{border-color:var(--gold-soft); color:var(--fg); background:rgba(242,200,121,.07)}
+.pchip[data-node]{cursor:pointer}
+button.pchip{appearance:none}
+.search-list{display:flex; flex-wrap:wrap; gap:7px; margin:10px 0 14px}
+.search-list .pchip{font-family:var(--sans); font-size:11.5px; padding:5px 9px; max-width:100%; white-space:normal; text-align:left}
+.route-strip{border-top:1px solid var(--line); padding:11px 16px 12px; background:rgba(7,11,20,.68)}
+.route-bar{display:flex; flex-wrap:wrap; gap:7px; align-items:center}
+.route-lab{font-family:var(--mono); font-size:10px; letter-spacing:.08em; color:var(--faint); margin-right:3px}
+.rb{border:1px solid var(--line); background:transparent; color:var(--dim); border-radius:999px; padding:5px 10px; font-size:11.5px; line-height:1.45}
+.rb:hover{color:var(--fg); border-color:var(--line-2)}
+.rb.active{background:rgba(242,200,121,.13); color:var(--gold); border-color:rgba(242,200,121,.45)}
+.route-now{margin-top:10px; border-top:1px dashed var(--line); padding-top:9px; display:none}
+.route-now.show{display:block}
+.rn-head{display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12.5px; color:var(--fg); margin-bottom:4px}
+.rn-head b{font-family:var(--serif); font-size:16px; font-weight:500; color:var(--gold)}
+.rn-head span{font-family:var(--mono); color:var(--faint); font-size:10px}
+.rn-desc{font-size:12px; color:var(--dim); line-height:1.72; margin:0 0 8px; max-width:92ch}
+.rn-steps{display:flex; flex-wrap:wrap; gap:5px; align-items:center}
+.rn-step{display:inline-flex; align-items:center; gap:4px; font-family:var(--mono); color:var(--dim); font-size:10px}
+.rn-step .pchip{padding:2px 7px; font-size:10px}
+.rn-step i{font-style:normal; color:var(--faint)}
+.rn-exit{margin-left:4px; border:0; background:transparent; color:var(--faint); font-size:11px; text-decoration:underline; text-underline-offset:3px}
+.rn-exit:hover{color:var(--fg)}
+.map-foot{font-size:11.5px; color:var(--faint); line-height:1.75; margin-top:13px; max-width:96ch}
+.map-foot a{color:var(--dim); border-bottom:1px solid var(--line-2)}
+
+/* ---------- logic ---------- */
+.logic-intro{display:grid; grid-template-columns:1.25fr .75fr; gap:30px; align-items:start; margin-bottom:30px}
+.logic-intro .lead{font-family:var(--serif); font-size:clamp(1.15rem,1.8vw,1.42rem); line-height:1.85; color:#dfe2ea; margin:0}
+.logic-intro .lead em{color:var(--gold); font-style:normal}
+.logic-hint{color:var(--dim); font-size:12.5px; line-height:1.8; border-left:1px solid var(--line-2); padding-left:16px; margin:0}
+.logic-hint b{color:var(--fg); font-weight:600}
+.logic-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+.logic-card{position:relative; border:1px solid var(--line); border-radius:var(--r); background:linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.01)); padding:24px 24px 22px; overflow:hidden}
+.logic-card::before{content:""; position:absolute; left:0; top:0; width:100%; height:2px; background:linear-gradient(90deg,var(--lc,var(--gold)), transparent 80%); opacity:.8}
+.step-no{display:flex; align-items:baseline; gap:10px; margin-bottom:10px}
+.step-no b{font-family:var(--serif); font-size:2.8rem; font-weight:400; line-height:1; color:var(--lc,var(--gold))}
+.step-no span{font-family:var(--mono); font-size:10px; letter-spacing:.14em; color:var(--faint); text-transform:uppercase}
+.logic-card h3{font-size:1.55rem; margin:0 0 8px; line-height:1.3; color:var(--fg)}
+.logic-card .q{font-family:var(--serif); color:var(--gold-soft); font-size:14px; margin:0 0 12px; line-height:1.7}
+.logic-card p{font-size:13.5px; color:var(--dim); line-height:1.8; margin:0 0 14px}
+.logic-card p strong{color:var(--fg); font-weight:600}
+.chain{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:14px 0 11px}
+.chain .pchip{color:var(--fg); border-color:var(--line-2)}
+.chain .arr{color:var(--faint); font-family:var(--mono); font-size:10px}
+.roots-note{margin-top:16px; border:1px solid var(--line); border-radius:var(--r); padding:18px 22px; display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; background:rgba(233,217,183,.03)}
+.roots-note .rn-t{font-family:var(--serif); font-size:17px; color:var(--ivory)}
+.roots-note .rn-x{font-size:12.5px; color:var(--dim); flex:1 1 420px; line-height:1.8; margin:0}
+.roots-note .chips{display:flex; gap:6px; flex-wrap:wrap}
+
+/* ---------- galaxies ---------- */
+.galaxy-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+.gcard{border:1px solid var(--line); border-radius:var(--r); padding:21px 21px 18px; background:linear-gradient(160deg, rgba(255,255,255,.032), rgba(255,255,255,.008)); position:relative; overflow:hidden; min-height:250px; display:flex; flex-direction:column}
+.gcard::before{content:""; position:absolute; inset:0 auto auto 0; width:100%; height:90px; background:radial-gradient(ellipse at 20% 0%, var(--gc), transparent 70%); opacity:.16; pointer-events:none}
+.gcard-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px}
+.gid{font-family:var(--mono); font-size:10px; letter-spacing:.14em; color:var(--gc)}
+.gdot{width:8px; height:8px; border-radius:50%; background:var(--gc); box-shadow:0 0 16px var(--gc)}
+.gcard h3{font-size:1.55rem; margin:3px 0 9px; color:var(--fg)}
+.gcard .gen{font-family:var(--mono); font-size:9px; letter-spacing:.1em; color:var(--faint); margin:0 0 12px}
+.gcard .gq{font-family:var(--serif); font-size:13.5px; line-height:1.8; color:#d5d9e4; margin:0 0 9px}
+.gcard .gc{font-size:12.5px; line-height:1.8; color:var(--dim); margin:0 0 14px; flex:1}
+.gcard .gfoot{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.gcard .chips{display:flex; flex-wrap:wrap; gap:5px}
+.gcard .pchip{padding:2px 6px; font-size:10px}
+.gfocus{border:0; background:transparent; color:var(--gc); font-size:11px; padding:3px 0; border-bottom:1px solid transparent}
+.gfocus:hover{border-color:currentColor}
+.core-banner{margin-top:16px; border:1px solid rgba(242,200,121,.32); border-radius:var(--r); padding:20px 24px; display:flex; flex-wrap:wrap; gap:16px 26px; align-items:center; background:linear-gradient(110deg, rgba(242,200,121,.1), rgba(242,200,121,.02))}
+.core-banner .cb-kick{font-family:var(--mono); font-size:10px; color:var(--gold); letter-spacing:.12em}
+.core-banner h3{font-size:1.55rem; margin:3px 0 0}
+.core-banner p{font-size:13px; color:var(--dim); flex:1 1 340px; margin:0; line-height:1.8}
+.core-banner .pchip{border-color:rgba(242,200,121,.3)}
+
+/* ---------- terms ---------- */
+.term-bar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 20px}
+.tfilter{border:1px solid var(--line); background:transparent; border-radius:999px; padding:6px 11px; font-size:11.5px; color:var(--dim)}
+.tfilter:hover{border-color:var(--line-2); color:var(--fg)}
+.tfilter.active{background:rgba(185,167,242,.12); border-color:rgba(185,167,242,.45); color:#d7ccff}
+.term-note{font-size:12px; color:var(--faint); line-height:1.8; margin:0 0 24px; max-width:90ch}
+.term-note b{color:var(--dim); font-weight:500}
+.terms-grid{columns:2; column-gap:16px}
+.term-card{break-inside:avoid; margin:0 0 16px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.022); padding:17px 18px 14px; position:relative}
+.term-card:hover{border-color:var(--line-2); background:rgba(255,255,255,.033)}
+.tc-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px}
+.tc-id{font-family:var(--mono); font-size:9.5px; color:var(--faint); letter-spacing:.05em}
+.tc-kind{font-family:var(--mono); font-size:9.5px; border-radius:999px; padding:1px 7px; line-height:1.65; border:1px solid var(--line-2); color:var(--dim)}
+.tc-kind.k-new{color:#d0c3ff; border-color:rgba(185,167,242,.38); background:rgba(185,167,242,.07)}
+.tc-kind.k-re{color:var(--gold); border-color:rgba(242,200,121,.3)}
+.tc-kind.k-imp{color:var(--mint); border-color:rgba(136,216,173,.28)}
+.term-card h3{font-family:var(--serif); font-size:1.21rem; line-height:1.5; margin:0 0 8px; color:var(--fg)}
+.tc-def{font-size:13px; line-height:1.82; color:#cbd1df; margin:0 0 10px}
+.tc-line{font-size:11.5px; line-height:1.75; color:var(--faint); border-left:1px solid var(--line-2); padding-left:9px; margin:0 0 11px}
+.tc-line b{color:var(--dim); font-weight:500}
+.tc-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.tc-papers{display:flex; flex-wrap:wrap; gap:4px}
+.tc-papers .pchip{padding:1px 6px; font-size:9.5px}
+.locate{border:0; background:transparent; color:var(--gold-soft); font-family:var(--mono); font-size:10px; letter-spacing:.03em; padding:2px 0; white-space:nowrap}
+.locate:hover{color:var(--gold); text-decoration:underline; text-underline-offset:3px}
+.terms-legacy{margin-top:16px; border-top:1px dashed var(--line-2); padding-top:16px; font-size:12px; color:var(--faint); line-height:1.85}
+.terms-legacy b{color:var(--dim); font-weight:500}
+
+/* ---------- tensions ---------- */
+.tension-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.tcard{border:1px solid rgba(240,142,122,.2); border-radius:14px; padding:17px 18px 15px; background:linear-gradient(160deg, rgba(240,142,122,.055), rgba(240,142,122,.012)); position:relative}
+.tcard::before{content:"↔"; position:absolute; right:16px; top:11px; font-family:var(--serif); font-size:24px; color:rgba(240,142,122,.42); line-height:1}
+.tcard .tp{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:9px}
+.tcard .pchip{border-color:rgba(240,142,122,.25); color:#f1b6a7}
+.tcard .tp span{font-family:var(--mono); color:rgba(240,142,122,.62); font-size:11px}
+.tcard p{font-size:13px; line-height:1.85; color:#d8d1d1; margin:0; padding-right:14px}
+.tcard .t-type{display:inline-block; font-family:var(--mono); font-size:9px; letter-spacing:.06em; color:var(--coral); margin-top:10px; opacity:.8}
+
+/* ---------- routes ---------- */
+.route-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+.route-card{border:1px solid var(--line); border-radius:16px; padding:22px 22px 19px; background:linear-gradient(155deg, rgba(255,255,255,.035), rgba(255,255,255,.01)); display:flex; flex-direction:column}
+.route-card .rno{font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--gold-soft); margin-bottom:8px}
+.route-card h3{font-size:1.48rem; margin:0 0 7px}
+.route-card .rdesc{color:var(--dim); font-size:13px; line-height:1.82; margin:0 0 14px; flex:1}
+.route-card .rsteps{display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin:0 0 15px}
+.route-card .rsteps .pchip{font-size:10px; padding:2px 7px}
+.route-card .rsteps i{font-style:normal; font-family:var(--mono); font-size:9px; color:var(--faint)}
+.route-card .rfoot{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.route-card .rmeta{font-family:var(--mono); font-size:10px; color:var(--faint)}
+.route-card .go-route{border:1px solid rgba(242,200,121,.32); background:rgba(242,200,121,.06); color:var(--gold); border-radius:999px; padding:6px 11px; font-size:11px}
+.route-card .go-route:hover{background:rgba(242,200,121,.15)}
+
+/* ---------- programme ---------- */
+.prog-grid{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:28px; align-items:start}
+.hcard{border-left:2px solid var(--gold); padding:4px 0 16px 17px; margin-bottom:17px}
+.hcard:last-child{margin-bottom:0}
+.hcard .hh{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+.hcard .hid{font-family:var(--mono); font-size:11px; color:var(--gold); letter-spacing:.1em}
+.hcard h3{font-size:1.22rem; margin:0; display:inline}
+.hcard .ht{font-family:var(--serif); font-size:14.5px; line-height:1.82; color:#d8dce7; margin:6px 0 6px}
+.hcard .hf{font-size:11.5px; line-height:1.75; color:var(--faint); margin:0}
+.hcard .hf b{color:var(--coral); font-weight:500}
+.hcard .hc{display:flex; gap:5px; flex-wrap:wrap; margin-top:6px}
+.hcard .pchip{font-size:9.5px; padding:1px 6px}
+.prog-side{border:1px solid var(--line); border-radius:16px; padding:23px 23px 20px; background:rgba(255,255,255,.022)}
+.prog-side h3{font-size:1.4rem; margin:0 0 16px}
+.prog-side h4{font-family:var(--mono); font-size:10px; letter-spacing:.11em; color:var(--gold-soft); margin:19px 0 7px; font-weight:500}
+.prog-side h4:first-of-type{margin-top:0}
+.prog-side p{font-size:13px; color:var(--dim); line-height:1.85; margin:0 0 10px}
+.prog-side p b{color:var(--fg); font-weight:600}
+.prog-side .warn{border-left:2px solid var(--coral); padding-left:12px; color:#dbcfcf}
+.honest{margin-top:18px; border:1px dashed var(--line-2); padding:14px 16px; border-radius:12px; font-size:12px; color:var(--faint); line-height:1.8}
+.honest b{color:var(--dim); font-weight:500}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line); padding:34px 0 48px; color:var(--faint); font-size:12px; line-height:1.8}
+.foot-in{display:flex; flex-wrap:wrap; gap:20px 40px; justify-content:space-between; align-items:flex-start}
+.foot-brand{font-family:var(--serif); font-size:1.25rem; color:var(--fg); margin:0 0 5px}
+.foot-links{display:flex; flex-direction:column; gap:5px}
+.foot-links a{color:var(--dim)}
+.foot-links a:hover{color:var(--gold)}
+.foot-note{max-width:52ch}
+.foot-note b{color:var(--dim); font-weight:500}
+
+@media (max-width:1100px){
+  .hero-grid{grid-template-columns:1fr; gap:40px}
+  .hero-quote{justify-self:start; max-width:500px; margin:0 0 0 0}
+  .galaxy-grid{grid-template-columns:1fr 1fr}
+  .logic-intro{grid-template-columns:1fr; gap:18px}
+  .logic-hint{max-width:65ch}
+  .prog-grid{grid-template-columns:1fr; gap:26px}
+}
+@media (max-width:900px){
+  .nav-links{display:none}
+  .wrap{width:min(100% - 32px, var(--wrap))}
+  h1{font-size:clamp(3rem,10vw,5rem)}
+  .hero{padding-top:54px}
+  .map-top{align-items:flex-start}
+  .mobile-swipe{display:block}
+  .map-viewport{overflow:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch}
+  .map-canvas{min-width:1080px}
+  .map-hint{position:fixed; left:16px; bottom:16px; display:none}
+  .detail{position:fixed; top:auto; left:10px; right:10px; bottom:10px; width:auto; max-height:72vh; border-radius:18px 18px 8px 8px; transform:translateY(0)}
+  .detail.hidden{transform:translateY(18px)}
+  .logic-grid{grid-template-columns:1fr}
+  .tension-grid, .route-grid{grid-template-columns:1fr}
+  .terms-grid{columns:1}
+  .galaxy-grid{grid-template-columns:1fr}
+  .hero-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-meta div:nth-child(1), .hero-meta div:nth-child(2){border-bottom:1px solid var(--line)}
+  .map-top{padding:12px}
+  .edge-toggles{flex-wrap:nowrap; overflow-x:auto; width:100%; padding-bottom:2px}
+  .edge-tog{flex:0 0 auto}
+  .route-strip{padding:10px 12px}
+}
+@media (max-width:600px){
+  body{font-size:15px}
+  .wrap{width:min(100% - 26px, var(--wrap))}
+  h2{font-size:clamp(1.65rem,7.1vw,2.2rem)}
+  .brand{font-size:15px}
+  .brand-mark{font-size:17px}
+  .eyebrow{font-size:9.5px; gap:8px; margin-bottom:20px}
+  h1{font-size:clamp(2.85rem,13.5vw,4rem); letter-spacing:-.045em}
+  h1 .mid{font-size:.7em}
+  .lede{font-size:15px; line-height:1.9; margin-top:24px}
+  .hero-meta b{font-size:1.7rem}
+  .hero-quote{padding-left:19px}
+  .hero-quote p{font-size:1.04rem}
+  .hero-actions .btn{padding:10px 15px; font-size:12px}
+  h2{font-size:clamp(1.65rem,7.1vw,2.2rem)}
+  .section{padding:60px 0}
+  .map-shell{border-radius:16px; margin-inline:-4px}
+  .map-top{padding:11px 10px}
+  .map-controls{width:100%}
+  .search-wrap{width:100%; flex:1}
+  .detail{padding:18px 16px 15px}
+  .detail h3{font-size:21px}
+  .logic-card{padding:20px 18px}
+  .logic-card h3{font-size:1.35rem}
+  .term-card{padding:16px 15px 13px}
+  .route-card{padding:19px 17px}
+  .prog-side{padding:19px 17px}
+  .core-banner{padding:18px}
+  .foot-in{flex-direction:column}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *, *::before, *::after{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+}
+html.atlas, html.atlas body{background:#060810 !important; overflow:hidden !important}
+html.atlas body::before{display:none}
+html.atlas header.nav, html.atlas #pageStars, html.atlas main > .wrap, html.atlas footer,
+html.atlas .section-head, html.atlas .map-top, html.atlas .map-foot, html.atlas .route-strip,
+html.atlas .map-hint, html.atlas .detail{display:none !important}
+html.atlas main > section#map.section{padding:0 !important; border:0 !important}
+html.atlas .atlas-caption{display:flex}
+.atlas-caption{display:none; position:absolute; z-index:5; left:34px; top:26px; flex-direction:column; gap:3px; pointer-events:none; font-family:var(--serif); font-size:25px; line-height:1.15; letter-spacing:.05em; color:var(--fg)}
+.atlas-caption span{font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; color:var(--gold-soft)}
+html.atlas .map-section > .wrap{width:1800px !important; max-width:none !important}
+html.atlas .map-shell{border:0 !important; border-radius:0 !important; box-shadow:none !important}
+html.atlas .map-viewport{overflow:hidden !important; height:1180px !important}
+html.atlas .map-canvas{width:1800px !important; min-width:0 !important}
+html.atlas #starMap{width:1800px !important; height:1180px !important}
+@media print{
+  .nav,.map-top,.route-strip,.detail,.hero-actions,#pageStars{display:none !important}
+  body{background:#fff;color:#111} .wrap{width:100%} .map-canvas{min-width:0} .map-viewport{overflow:visible}
+  .section{padding:24px 0} h1{font-size:44px} .hero{padding:20px 0} a{color:#111}
+}
+</style>
+<style id="more-fifty-dead-links">.foot-dead{color:var(--dim);opacity:.6;cursor:default}.read-pdf.is-off{opacity:.5;cursor:default;filter:grayscale(.4)}</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Cpath d='M8 23L16 8l8 15' fill='none' stroke='%23e6b566' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%23e6b566'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#logic">跳到导读</a>
+<svg id="pageStars" aria-hidden="true"></svg>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top"><span class="brand-mark">✦</span><span>丰裕之后 · 五十星图</span></a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#map">星图</a><a href="#logic">四层逻辑</a><a href="#galaxies">六星系</a><a href="#terms">概念谱系</a><a href="#tensions">争鸣</a><a href="#routes">读法</a><a href="#programme">纲领</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow"><span class="dot"></span><span>AI 丰裕时代 · 50 篇论文的知识星座</span><span class="sep"></span><span>UNOFFICIAL ATLAS · 2026</span></p>
+        <h1 id="hero-title">丰裕之后，<span class="mid">人靠什么</span><em>重新定位自己？</em></h1>
+        <p class="lede">这不是 50 个孤立选题，而是<strong>一个研究纲领的 50 个切面</strong>：<br>丰裕不自动 → 功能被替代 → 感受要分辨 → 制度要给底线与条件。<br>星图把这些切面接成一张可走、可争、可验证的地图。</p>
+        <div class="hero-meta" aria-label="星图统计">
+          <div><b>50</b><span>篇论文 / 颗星</span></div>
+          <div><b>6+1</b><span>星系与总核</span></div>
+          <div><b>109</b><span>条概念连线</span></div>
+          <div><b>25</b><span>组工作词</span></div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn primary" type="button" data-route="all">从总览线开始读 ↗</button>
+          <a class="btn ghost" href="#logic">先看一页逻辑 ↓</a>
+        </div>
+      </div>
+      <aside class="hero-quote">
+        <p>技术的成功，不是把人变成幸福的总分；而是让人仍能说“不”、仍被当作“你”、仍能无用地创造，也仍会为他人的快乐而快乐。</p>
+        <span>— 第 50 篇《你我的“共生测试”》</span>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<section id="map" class="section map-section">
+  <div class="atlas-caption" aria-hidden="true"><b>丰裕之后 · 五十星图</b><span>AI 丰裕时代 · 50 篇论文的知识星座 · 6 星系 + 1 总核 · 25 组工作词</span></div>
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">THE ATLAS · 五十星图</p>
+      <h2>点一颗星，读它的判断；<br>看一条线，懂它的来路。</h2>
+      <p class="sub">星越大，越是<b>总核</b>与<b>北极星</b>。金线是主脉归拢，青线是概念承接，珊瑚虚线是<em>争鸣与边界</em>，薄荷线是方法同路。点星看“中心判断 / 核心问题 / 概念邻居”；底部可开导览路线。</p>
+    </div>
+
+    <div class="map-shell" id="mapShell">
+      <div class="map-top">
+        <div class="map-controls">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M16 16l5 5"/></svg>
+            <input id="search" type="search" placeholder="搜编号、题目或词：23 / 随喜 / IBN" aria-label="搜论文或概念词" autocomplete="off">
+            <button id="clearSearch" type="button" aria-label="清空搜索">×</button>
+          </div>
+          <div class="zoom-controls" aria-label="星图缩放">
+            <button type="button" id="zoomOut" aria-label="缩小">−</button>
+            <button type="button" id="zoomReset">复位</button>
+            <button type="button" id="zoomIn" aria-label="放大">＋</button>
+          </div>
+        </div>
+        <div class="edge-toggles" id="edgeToggles" aria-label="连线类型显隐"></div>
+      </div>
+      <p class="mobile-swipe">← 用手指/横向滑动看完整星图 · 点星读判断 · 可用＋按钮放大</p>
+      <div class="map-viewport" id="mapViewport">
+        <div class="map-canvas" id="mapCanvas">
+          <svg id="starMap" viewBox="0 0 1800 1180" role="img" aria-label="50 篇论文组成的知识星图。可点击或键盘选择星点查看详情。"></svg>
+        </div>
+        <aside class="detail" id="detail" aria-live="polite" aria-label="选中星点详情"></aside>
+        <div class="map-hint" id="mapHint">拖动平移 · 滚轮 / 按钮缩放 · 悬停看线</div>
+        <div id="tooltip" role="tooltip"></div>
+      </div>
+      <div class="route-strip" id="routeStrip">
+        <div class="route-bar">
+          <span class="route-lab">导览路线 →</span>
+          <span id="routeButtons"></span>
+        </div>
+        <div class="route-now" id="routeNow"></div>
+      </div>
+    </div>
+    <p class="map-foot">星图坐标是为阅读而作的编辑布局，不是统计降维或引用网络。连线由 50 篇的题目、中心判断、核心问题、章节与关键定义重读后编成；每条边的具体含义在点开星后的“<b>在星图上的连线</b>”中。所有连接都是<strong>概念/论证关系</strong>，不是计量引用。想对照原文，每颗星的详情面板底部有 PDF 直链。</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <section id="logic" class="section" aria-labelledby="logic-title">
+    <div class="section-head">
+      <p class="kicker">01 · ONE PAGE · 四层逻辑</p>
+      <h2 id="logic-title">一句话的骨架：<br>丰裕把旧问题解除，<span class="serif" style="color:var(--gold)">把新问题暴露。</span></h2>
+      <p class="sub">如果只能记四步，就记：<em>稀缺改地址 → 价值离开功能 → 感受需要分辨 → 制度必须分层</em>。它们正好对应 H1—H2—H4—H5 的研究纲领硬核。</p>
+    </div>
+    <div class="logic-intro">
+      <p class="lead">这套论文的真正对象，不是“AI 能干多少”，而是：<em>当 AI 把产出、技能、信息与新奇都变便宜，人还能靠什么安放自己的价值、时间与善意？</em></p>
+      <p class="logic-hint"><b>读图口诀：</b>先看 <b>G1</b> 破题，再到 <b>G2</b> 找“人”，<b>G3</b> 辨“德”，<b>G4</b> 问“制度”，用 <b>G5</b> 检验，最后以 <b>28</b> 的北极星与 <b>50</b> 的总核校方向。</p>
+    </div>
+    <div class="logic-grid">
+      <article class="logic-card" style="--lc:#F1B96B">
+        <div class="step-no"><b>Ⅰ</b><span>WHY · 稀缺改地址 · H1 / H3</span></div>
+        <h3>为什么越丰裕，<br>人反而越容易空虚、疲惫、爱比？</h3>
+        <p class="q">“东西多了，人怎么还不满足？”</p>
+        <p>因为技术解除的是<b>绝对匮乏</b>，不是<b>相对位置、时间、注意力、认证与道德资本</b>的稀缺。收入越过温饱线后，幸福与意义并不自动同步：比较会换赛道，效率会重新填满时间，连“善良”“审美”“见识”都会成为新的比较资本。</p>
+        <div class="chain"><button class="pchip" data-node="01">01</button><span class="arr">→</span><button class="pchip" data-node="05">05</button><span class="arr">→</span><button class="pchip" data-node="44">44</button><span class="arr">→</span><button class="pchip" data-node="06">06</button><span class="arr">→</span><button class="pchip" data-node="07">07</button><span class="arr">→</span><button class="pchip" data-node="08">08</button><span class="arr">→</span><button class="pchip" data-node="45">45</button></div>
+        <span class="muted" style="font-size:12px">核心词：够用阈值 / 位置性商品 / 时间贫困 / 心理丰富性 / 来源性位置商品</span>
+      </article>
+      <article class="logic-card" style="--lc:#7AD8EB">
+        <div class="step-no"><b>Ⅱ</b><span>WHO · 价值离开功能 · H4</span></div>
+        <h3>当 AI 接管“能干什么”，<br>人靠什么说“我值得”？</h3>
+        <p class="q">“如果我不再有用，我还值得被爱/被需要吗？”</p>
+        <p>不能只把价值从“旧技能”换到“新技能”，也不能只说“你本来就重要”。一条更稳的链是：<b>具身成就 → 两种被需要 → 被请教的时刻 → 三层尊严 → 自主有限性</b>。<b>工具性被需要</b>（IBN）会被 AI 替代；<b>存在性被需要</b>（EBN）才是“换一个人就不是你”。但 EBN 不能浪漫化为唯一所需。</p>
+        <div class="chain"><button class="pchip" data-node="03">03</button><span class="arr">→</span><button class="pchip" data-node="21">21</button><span class="arr">→</span><button class="pchip" data-node="22">22</button><span class="arr">→</span><button class="pchip" data-node="23">23</button><span class="arr">→</span><button class="pchip" data-node="24">24</button><span class="arr">→</span><button class="pchip" data-node="38">38</button><span class="arr">→</span><button class="pchip" data-node="40">40</button></div>
+        <span class="muted" style="font-size:12px">核心词：存在性贬值 / IBN—EBN / 被请教的时刻 / 自由生命能力 / 三层尊严</span>
+      </article>
+      <article class="logic-card" style="--lc:#F08E7A">
+        <div class="step-no"><b>Ⅲ</b><span>SHOULD · 感受需要分辨 · H5 + 28</span></div>
+        <h3>真实性是入场券，<br>但不是行动的理由。</h3>
+        <p class="q">“我的愤怒/感动/同情这么真，为什么还不能直接算对？”</p>
+        <p>因为<b>被确认 ≠ 被授权</b>。28 把感受拆成<b>现象真实性、评价适切性、规范权威性</b>；此后的每篇德性论文都在做同一件事：不否定感受，但不允许它以“真实”为名直接支配行动。<b>随喜不等于讨好，关怀需要边界，德性需要对象、练习与责任</b>；AI 可以制造感动、代行善、模拟关系，却可能把德性变成表演或信用分。</p>
+        <div class="chain"><button class="pchip" data-node="28">28</button><span class="arr">→</span><button class="pchip" data-node="11">11</button><span class="arr">→</span><button class="pchip" data-node="14">14</button><span class="arr">→</span><button class="pchip" data-node="12">12</button><span class="arr">→</span><button class="pchip" data-node="13">13</button><span class="arr">→</span><button class="pchip" data-node="15">15</button><span class="arr">→</span><button class="pchip" data-node="20">20</button><span class="arr">→</span><button class="pchip" data-node="34">34</button></div>
+        <span class="muted" style="font-size:12px">核心词：真实三层 / 确认—审思—担责 / 随喜义域 / 讨好型共生 / 价值捕获</span>
+      </article>
+      <article class="logic-card" style="--lc:#88D8AD">
+        <div class="step-no"><b>Ⅳ</b><span>HOW · 制度必须分层 · H2</span></div>
+        <h3>底线靠制度托住；<br>上限靠条件养成，不能被赐予。</h3>
+        <p class="q">“发钱、发 AI、发善意，为什么还不够？”</p>
+        <p><b>底线</b>（B1 生存/健康，B2 免于羞辱与任意支配）是不可被其他高分抵销的<b>义务论门槛</b>；<b>上限</b>（C1 自主/时间，C2 关系/承认，C3 创造/参与，C4 超越性关怀）只能在真实实践中养成，不能像福利一样发放。中间决定“技术 → 能力”转化率的，是<b>六个制度转换器</b>；测量则用<b>双层仪表盘</b>，拒绝一个总分。</p>
+        <div class="chain"><button class="pchip" data-node="09">09</button><span class="arr">→</span><button class="pchip" data-node="16">16</button><span class="arr">→</span><button class="pchip" data-node="17">17</button><span class="arr">→</span><button class="pchip" data-node="18">18</button><span class="arr">→</span><button class="pchip" data-node="19">19</button><span class="arr">→</span><button class="pchip" data-node="36">36</button><span class="arr">→</span><button class="pchip" data-node="46">46</button><span class="arr">→</span><button class="pchip" data-node="48">48</button><span class="arr">→</span><button class="pchip" data-node="49">49</button><span class="arr">→</span><button class="pchip" data-node="50">50</button></div>
+        <span class="muted" style="font-size:12px">核心词：制度转换器 / 共生测试 / 双层仪表盘 / 不可完全外包 / 实践智慧三判准</span>
+      </article>
+    </div>
+    <div class="roots-note">
+      <span class="rn-t">地下根系 · G6 古典脉</span>
+      <p class="rn-x">孔子问“贫而无谄，富而无骄”之上还有没有“贫而乐，富而好礼”；孟子先讲“制民之产”再讲教化；马克思问劳动能否成为“生活的第一需要”；老庄荀子追问规范何时变成表演、何时又必须内化为第二天性。古典给问题意识与张力，<b>不是现代实证证据</b>——这是 31—35 的自我约束。</p>
+      <div class="chips"><button class="pchip" data-node="31">31</button><button class="pchip" data-node="32">32</button><button class="pchip" data-node="33">33</button><button class="pchip" data-node="34">34</button><button class="pchip" data-node="35">35</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section id="galaxies" class="section" aria-labelledby="galaxies-title">
+    <div class="section-head">
+      <p class="kicker">02 · SIX CONSTELLATIONS · 六个星系</p>
+      <h2 id="galaxies-title">同一个纲领，六种问法。</h2>
+      <p class="sub">原地图的 10 个模块是<em>写作分区</em>；真正的知识结构是下面这 6 个星系。<b>G1—G4</b> 回答“为什么—是谁—应该—怎么办”，<b>G5</b> 是方法与证据，<b>G6</b> 是古典根系。每个星系都能在星图上“聚焦”。</p>
+    </div>
+    <div class="galaxy-grid" id="galaxyGrid"></div>
+    <div class="core-banner">
+      <div><div class="cb-kick">G0 · THE CORE · 总核 · 第 50 篇</div><h3>你我的“共生测试”</h3></div>
+      <p>把前面所有星接进一个判断框架：<b>双层六维（B1/B2 + C1–C4）+ 六个制度转换器 + 五条运行规则</b>。它不是“终极答案”，而是让“我过得好不好”能被公共审议、能被追问、能被修订。</p>
+      <button class="pchip" data-node="50">打开 50 ↗</button>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section id="terms" class="section" aria-labelledby="terms-title">
+    <div class="section-head">
+      <p class="kicker">03 · VOCABULARY · 概念谱系</p>
+      <h2 id="terms-title">新词不是凭空长出来的：<br><span class="serif" style="color:var(--gold)">三层词法。</span></h2>
+      <p class="sub">先区分三类词，你就不必被术语吓住：<b>进口</b>（借古典/西方的理论砖）→ <b>重铸</b>（把旧词做出本系列的操作定义）→ <b>新造工作词</b>（这群论文自己为差异做的命名）。它们不是一百个孤立的黑话，而是远少于 50 个的几组“家族”。</p>
+    </div>
+    <div class="term-bar" id="termFilters" aria-label="按概念类型筛选">
+      <button class="tfilter active" data-kind="all">全部 <span class="mono">25</span></button>
+      <button class="tfilter" data-kind="新造">新造工作词</button>
+      <button class="tfilter" data-kind="重铸">重铸</button>
+      <button class="tfilter" data-kind="进口">进口 / 古典</button>
+    </div>
+    <p class="term-note"><b>诚实声明：</b>“新造”是本系列给出明确操作定义并在多篇复用的“工作词”，<b>并未做术语学查新，不主张此前无人使用</b>；很多词根是借来的（能力、位置性商品、无支配、承认、muditā、phronesis、心理丰富性、心流、社会资本、潜伏功能、UBI/UBS 等）。这个星图的价值不在“发明了所有词”，而在把它们接成能互相修正的结构。点“在星图定位”会把相关星点亮。</p>
+    <div class="terms-grid" id="termsGrid"></div>
+    <p class="terms-legacy"><b>借来的大砖（不重复列卡）：</b>位置性商品（Hirsch）· 无支配（Pettit）· 承认（Honneth）· 可行能力（Sen / Nussbaum）· 随喜/舍（muditā / upekkhā）· 实践智慧 phronesis（亚里士多德）· 心流（Csikszentmihalyi）· 心理丰富性（Oishi / Westgate）· 社会资本（Putnam）· 工作潜伏功能（Jahoda）· 时间加速（Rosa）· UBI / UBS · 道德许可 / 道德升华。另：带宽税、道德化怨恨、相对剥夺等也并非本系列首创，而是被拿来重新组织问题。</p>
+  </section>
+</div>
+
+<div class="wrap">
+  <section id="tensions" class="section" aria-labelledby="tensions-title">
+    <div class="section-head">
+      <p class="kicker">04 · TENSIONS · 星图不是信条</p>
+      <h2 id="tensions-title">十一组对撞：<br>每一条连线，都该有反作用力。</h2>
+      <p class="sub">一个真正的新领域，不是把 50 篇排成同义反复，而是保留<b>争点</b>。下面这些<b>珊瑚虚线</b>是星图里最值得慢慢读的部分：它们迫使概念承认边界，也解释了为什么同一个词在两篇里“好”与“坏”不同。</p>
+    </div>
+    <div class="tension-grid" id="tensionGrid"></div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section id="routes" class="section" aria-labelledby="routes-title">
+    <div class="section-head">
+      <p class="kicker">05 · READING PATHS · 怎么读</p>
+      <h2 id="routes-title">六条入口。<br>按你的问题，选一条走。</h2>
+      <p class="sub">每条路线给出顺序与时间估计：<em>读摘要 + 中心判断</em>约等于标注时间；若读全文，按 2—3 倍时间算。点“在星图点亮”会把相关星按步骤编号；路线不是线性因果链，而是<b>概念入口</b>。</p>
+    </div>
+    <div class="route-grid" id="routeGrid"></div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section id="programme" class="section" aria-labelledby="programme-title">
+    <div class="section-head">
+      <p class="kicker">06 · THE PROGRAMME · 研究纲领</p>
+      <h2 id="programme-title">不是 50 篇散文，<br>是一个可被修正的纲领。</h2>
+      <p class="sub">按拉卡托斯的话：一个研究纲领有<b>硬核（H1—H5）</b>，其余论文是<b>保护带</b>——它们去测条件、找边界。硬核不是教义，而是“暂时不放弃、但写下反例就会改”的承诺。</p>
+    </div>
+    <div class="prog-grid">
+      <div id="hardcoreList" aria-label="H1 到 H5 硬核与反例"></div>
+      <aside class="prog-side">
+        <h3>这套东西，新在哪里？</h3>
+        <h4>不是“每个词都新”</h4>
+        <p>很多材料是<b>进口的旧砖</b>：能力进路、共和主义无支配、承认理论、佛教随喜、亚里士多德 phronesis、Oishi 的心理丰富性、Jahoda 的潜伏功能……把它们当自创会不诚实。</p>
+        <h4>新的在“接法”</h4>
+        <p><b>① </b>把底线与上限放进同一个不可互相抵销的规范结构；<b>② </b>用“制度转换器”解释同一技术为何变出不同人生；<b>③ </b>把“被需要”分成 IBN/EBN 并接上尊严三层；<b>④ </b>给“自主被捕获”三条动态判准；<b>⑤ </b>让中国古典的贫富/随喜/化性起伪问题与当代心理—制度研究平等对话；<b>⑥ </b>每篇主张都尽量接可证伪设计。</p>
+        <h4>证据成色：先别把它当圣经</h4>
+        <p><b>绝大多数经验路径是理论/综述 + 预注册式设计</b>（RCT、纵向、量表、ABM、公开数据方案），<b>没有报告已完成的新结果</b>；许多引用只核到题录或摘要。它是“研究纲领/问题地图”，不是“已证定律合集”。</p>
+        <p class="warn">所以：读每篇时找两样东西——<b>它最强而可被检验的预测</b>，以及<b>什么结果会推翻它</b>。如果你发现某个 H 的反例，恭喜：那才是星图真正的用法。</p>
+        <div class="honest"><b>一句话：</b>这不是“AI 乐观/悲观”二选一。它拒绝“丰裕会自动变好”，也拒绝“技术只会毁人”；它问：在什么制度与实践中，技术才可能变成人的能力与善意？</div>
+      </aside>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>
+      <p class="foot-brand">丰裕之后 · 五十星图</p>
+      <div class="muted" style="font-size:12px">AI 丰裕时代：人的定位、感受重构与道德上限<br>50 篇论文的知识星座 · 2026-12-24</div>
+    </div>
+    <div class="foot-links">
+      <span class="foot-dead" title="原始工作区文件未随星图入站">→ 50 篇论文总目录（全部 Word / PDF 直链）</span>
+      <span class="foot-dead" title="原始工作区文件未随星图入站">→ 50篇论文总览.csv</span>
+      <span class="foot-dead" title="原始工作区文件未随星图入站">→ 进度总表.csv</span>
+      <span class="foot-dead" title="原始工作区文件未随星图入站">→ 星图讲义（文字版）</span>
+    </div>
+    <p class="foot-note"><b>怎么造的：</b>以 50 篇的题目、摘要、中心判断、核心问题、章节与关键定义重读编成；节点坐标与连线是编辑性的概念布局，不是统计嵌入，也不是引用计量。每条边的类型与文字均可在“星图数据.json”中核对与修改。<br><span style="color:var(--faint)">付邮 · 供范连璟个人研究纲领学习与修改使用</span></p>
+  </div>
+</footer>
+
+<script id="data" type="application/json">{"generated":"2026-12-24","source":"50篇论文总览.csv + 进度总表.csv + editorial curation","galaxies":[{"id":"G1","n":"G1","name":"丰裕不自动","en":"ABUNDANCE IS NOT ENOUGH","color":"#F1B96B","tint":"#3A2A15","question":"为什么物质更丰裕，人却未必更满足？稀缺没有消失，只是换了地址。","claim":"收入饱和不会自动带来意义、闲暇、关系与公平；比较、参照、时间与德性会迁移到新的稀缺物。","papers":["01","02","04","05","06","07","08","44","45"]},{"id":"G2","n":"G2","name":"功能之后","en":"AFTER FUNCTION","color":"#7AD8EB","tint":"#0F313E","question":"当 AI 接管“能干什么”，人靠什么重新说“我是谁、我值得”？","claim":"人的价值不能只押在产出和技能上；从具身成就、两种被需要，到三层尊严与自主有限性，需要新的定位方式。","papers":["03","21","22","23","24","25","29","38","40"]},{"id":"G3","n":"G3","name":"感受与德性","en":"FEELING, VIRTUE, BOUNDARY","color":"#F3907B","tint":"#3B1B19","question":"感受是真实的，但怎样的感受、关系与练习才配叫“好”？","claim":"真实不等于权威，感动不等于行动；德性需要对象边界、自我在场、习惯练习与责任，而不是情绪表演或强制积分。","papers":["11","12","13","14","15","20","28","30","37"]},{"id":"G4","n":"G4","name":"制度与共生","en":"INSTITUTIONS FOR SYMBIOSIS","color":"#86D8AA","tint":"#0F3226","question":"底线靠什么托住？权力怎样被约束？技术红利如何变成真实能力？","claim":"底线靠制度与产权，上限靠保护与条件；所有权、公共供给、退出与问责、时间照护、位置性稀缺与代际代理，决定技术→能力。","papers":["09","16","17","18","19","36","46","48"]},{"id":"G5","n":"G5","name":"测量与干预","en":"MEASURE, TEST, INTERVENE","color":"#B8A5F2","tint":"#211B3D","question":"这些“大词”怎样变成可测量、可证伪、可干预的差异？","claim":"每一组概念都尽量配上量表/纵向/实验/综述设计；多数是预注册式方案，不是已经完成的事实。","papers":["10","26","27","39","41","42","43","47","49"]},{"id":"G6","n":"G6","name":"古典根脉","en":"CLASSICAL ROOTS","color":"#E9D9B7","tint":"#2B271D","question":"孔子、孟子、马克思、老庄与荀子早已在问什么？哪里不可直接嫁接？","claim":"古典给出的是问题意识与规范张力，不是现代实证结论；既要“回响”，也要防止以古证今、强制安命。","papers":["31","32","33","34","35"]},{"id":"G0","n":"G0","name":"总核","en":"THE CORE","color":"#FFE7AA","tint":"#3B2D10","question":"能否同时守住底线与上限，而不把“好生活”压成一个分数？","claim":"双层六维 + 制度转换器 + 五条运行规则的“共生测试”：不是打分表，而是可争议的公共判断框架。","papers":["50"]}],"nodes":{"01":{"id":"01","galaxy":"G1","label":"温饱之后","x":395,"y":195,"r":8.0,"lx":0,"ly":25,"special":"","title":"“饱食暖衣逸居”之后：中国温饱转型队列中的意义感与主观福祉变化","thesis":"“温饱之后收入失效、意义感滞后”只能作为待检验的联合命题，不能预设为规律；最强对手（相对收入位置与经济不安全）可能解释所谓“丰裕悖论”，而现有公开问卷对“意义拥有”的测量不足。应先以CFPS/CGSS/CHNS/WVS开展队列×时期与门槛分析，区分绝对收入、相对位置、不安全与测量误差，再辅以MLQ/3DM补充模块，才能判断非同步是否成立。","question":"在中国温饱转型的出生队列中，收入增长对主观福祉的边际效应是否在越过温饱门槛后递减？意义感与社会信任的变化是否与收入、生活满意度不同步，抑或可由相对收入位置与住房—教育—医疗不安全解释？","body":5859,"abs":254,"refs":18,"pages":8,"pdf":"第01篇_饱食之后_上海交通大学航空航天学院范连璟.pdf","docx":"第01篇_饱食之后_上海交通大学航空航天学院范连璟.docx","module":"模块一","genre":"数据","terms":["T04","T08","T10"]},"02":{"id":"02","galaxy":"G1","label":"闲的情感史","x":250,"y":265,"r":8.0,"lx":0,"ly":24,"special":"","title":"“闲”的情感史：从“闲情逸致”到“闲暇羞耻/空心病”的概念变迁（1850s—AI 时代）","thesis":"并非从雅到俗的单线堕落；真正变化的是“闲”的正当性资源：心闲/审美的士绅担保、劳动/救国的道德担保、休闲权利/消费的现代担保相继失灵或相互挤压。当代“闲暇羞耻”与“空心病”是“劳动—成就—承认”链条单一化后，时间无法被认领的两种感受形态；AI时代若可计价任务被替代，这一认领危机会更突出，但并非必然。","question":"“闲”在近现代汉语中如何从文人的闲情逸致，变成需要辩护乃至带来羞耻的道德负担？“闲暇羞耻/空心病”是“闲”的旧道德回归，还是评价正当性的来源发生了断裂？","body":5505,"abs":266,"refs":18,"pages":7,"pdf":"第02篇_闲的情感史_上海交通大学航空航天学院范连璟.pdf","docx":"第02篇_闲的情感史_上海交通大学航空航天学院范连璟.docx","module":"模块一","genre":"思辨/文本","terms":["T09"]},"04":{"id":"04","galaxy":"G1","label":"凶狠四机制","x":515,"y":185,"r":8.0,"lx":0,"ly":-20,"special":"","title":"“穷人变凶狠”的机制辨析与预注册实验设计：带宽税、相对剥夺、道德化怨恨与制度羞辱","thesis":"四机制在触发条件、攻击对象、行为功能与规范含义上各有不同；既有证据只支持片段，不能支撑“贫困本身导致凶狠”的总体结论，应以可分别操纵的设计比较其解释力。","question":"当低收入者表现出攻击、报复、敌意归因或道德化评价时，稀缺带宽税、相对剥夺、尼采式道德化怨恨与制度羞辱各自的解释力是什么，如何在经验上区分？","body":5706,"abs":298,"refs":18,"pages":8,"pdf":"第04篇_凶狠从何而来_上海交通大学航空航天学院范连璟.pdf","docx":"第04篇_凶狠从何而来_上海交通大学航空航天学院范连璟.docx","module":"模块一","genre":"实验/数据","terms":[]},"05":{"id":"05","galaxy":"G1","label":"够用阈值","x":612,"y":255,"r":8.5,"lx":0,"ly":25,"special":"","title":"全人类的0.1%住在我手机里：参照系全球化与“够用”阈值的漂移","thesis":"“够用”是参照依赖的充分性判断，由锚点、抱负与充分性判断三环节构成；信息流通过选择、去情境化、规范校准与参照群体扩张使阈值向上漂移，但绝对收入底线、向下比较与主动筛选构成边界。","question":"当日常信息流中的参照对象从身边人变为全球顶层生活切片时，“我已经过得不错”的知足感与“够用”阈值如何被侵蚀或重新校准，个体筛选、向下比较与绝对收入又在何处构成边界？","body":5175,"abs":293,"refs":17,"pages":8,"pdf":"第05篇_够用阈值的漂移_上海交通大学航空航天学院范连璟.pdf","docx":"第05篇_够用阈值的漂移_上海交通大学航空航天学院范连璟.docx","module":"模块一","genre":"实验/田野","terms":["T08"]},"06":{"id":"06","galaxy":"G1","label":"位置迁移","x":350,"y":330,"r":8.0,"lx":0,"ly":24,"special":"","title":"当耐用消费品不再稀缺：AI丰裕下位置竞争的迁移机制与仿真设计","thesis":"功能品稀缺的下降不会自动消除位置竞争；竞争沿不可复制/排他性资产、人为稀缺、评价制度与社群声望三条通道迁移，评价制度（单一排行榜 vs 多元社群自治）与厂商人为稀缺选择共同塑造迁移方向。","question":"当AI与机器人制造使常规耐用消费品趋近零边际成本、功能饱和时，附着其上的炫耀与身份区分功能会消失，还是系统性地迁移？迁移到哪些资产，受何种评价制度与厂商人为稀缺选择调节？","body":5297,"abs":267,"refs":17,"pages":8,"pdf":"第06篇_位置竞争向何处去_上海交通大学航空航天学院范连璟.pdf","docx":"第06篇_位置竞争向何处去_上海交通大学航空航天学院范连璟.docx","module":"模块二","genre":"模型/思辨","terms":["T07","T08","T10"]},"07":{"id":"07","galaxy":"G1","label":"无AI溢价","x":498,"y":330,"r":8.0,"lx":0,"ly":25,"special":"","title":"“无 AI 含量”的溢价：Human-Made 认证会成为新的奢侈品标签吗？","thesis":"“无 AI 含量”标签的溢价本质上是一种来源性位置商品的溢价：它把竞争从功能转移到不可自动化的人类来源与关系诚意，主要出现在表达性/馈赠品类；它依赖认证可信度，并会因普及、伪冒与检测能力变化而通胀或转向过程证据，不能简单外推为对 AI 的普遍道德污名。","question":"在盲测品质相同条件下，“零 AI 参与/人类亲手制作”标签是否显著提高支付意愿与送礼体面感？该溢价是普遍的反 AI 态度，还是对来源投入与馈赠诚意的支付，并会在何种条件下衰减？","body":5721,"abs":248,"refs":17,"pages":8,"pdf":"第07篇_无AI含量溢价_上海交通大学航空航天学院范连璟.pdf","docx":"第07篇_无AI含量溢价_上海交通大学航空航天学院范连璟.docx","module":"模块二","genre":"实验","terms":["T07"]},"08":{"id":"08","galaxy":"G1","label":"道德攀比","x":630,"y":355,"r":8.0,"lx":5,"ly":20,"special":"","title":"当“纯粹与慈悲”成为比较资本：道德攀比与灵性精致的利己主义","thesis":"道德与灵性善成为比较资本，并非因为人皆虚伪，而是当它们被公开评价、奖励且难以外部核验时取得资本形式：内在化/符号化道德认同提供心理基础，道德许可提供自我调节机制，竞争性利他与道德作秀提供声誉激励，灵性逃避提供免除现实责任的语汇；其反讽是以超越比较为名再生产比较。","question":"当物质炫耀的空间被丰裕与道德化批评压缩之后，“更有修养、更松弛、更慈悲、更懂精神世界”为何会成为一种新的比较资本，并以“精致的利己主义”形态出现？","body":5865,"abs":288,"refs":18,"pages":9,"pdf":"第08篇_纯粹与慈悲_上海交通大学航空航天学院范连璟.pdf","docx":"第08篇_纯粹与慈悲_上海交通大学航空航天学院范连璟.docx","module":"模块二","genre":"思辨/综述","terms":["T07","T24"]},"44":{"id":"44","galaxy":"G1","label":"时间贫困","x":300,"y":420,"r":8.0,"lx":0,"ly":24,"special":"","title":"加速社会的时间贫困：物质更富、时间更碎——社会加速与睡眠、抑郁的中介机制","thesis":"效率提高不会自动转化为闲暇：在即时响应规范、绩效定额与任务切换的共同作用下，节省的时间可能被重新填充，形成时间维度的反弹；时间贫困与碎片化因而是连接物质丰裕、睡眠不足与抑郁风险的关键中介。但该过程是条件性的，受工时制度、组织规范与议价能力调节，并非技术决定论。","question":"当通信与生产效率因人工智能而提高，节省的时间会被还给休息，还是被即时响应期待与更高产出定额重新吸收？时间碎片化与时间贫困是否比收入更直接地经由睡眠侵蚀心理健康？","body":5022,"abs":253,"refs":14,"pages":7,"pdf":"第44篇_加速与时间贫困_上海交通大学航空航天学院范连璟.pdf","docx":"第44篇_加速与时间贫困_上海交通大学航空航天学院范连璟.docx","module":"模块九","genre":"数据/实验","terms":["T09","T10","T24"]},"45":{"id":"45","galaxy":"G1","label":"心理丰富性","x":470,"y":435,"r":8.0,"lx":0,"ly":25,"special":"","title":"第三条幸福路：心理丰富性（psychologically rich life）能否填补“快乐厌倦”与“意义沉重”之间的空白？","thesis":"心理丰富性可作为快乐与意义之外的第三维度候选，但非“更刺激/更忙碌/更痛苦”；其核心是主体投入、视角转换与可反思整合。消费型新奇可被 AI 廉价供给，却可能带来适应钝化与集体同质化；建构型丰富需自主选择、适度挑战、身体与时间投入及反思，AI 只应是脚手架而非替代。","question":"在快乐（愉悦/舒适）与意义（目的/贡献）之外，心理丰富性（新奇、视角改变、复杂深度）能否成为第三种好生活维度？AI 一键生成的新奇体验与需要亲身投入、伴随真实挫折的陌生体验，对丰富性、活力与厌倦有何不同影响？","body":4885,"abs":281,"refs":14,"pages":6,"pdf":"第45篇_第三条幸福路_上海交通大学航空航天学院范连璟.pdf","docx":"第45篇_第三条幸福路_上海交通大学航空航天学院范连璟.docx","module":"模块九","genre":"实验/综述","terms":["T04","T07","T08","T16","T20","T21","T25"]},"03":{"id":"03","galaxy":"G2","label":"亲手做成","x":1240,"y":190,"r":8.0,"lx":0,"ly":-20,"special":"","title":"亲手做成一件事的快乐：具身劳作被代劳后，“成就感”还剩什么？","thesis":"成就感至少有两组可分离成分：评价性的胜任、真实自豪与状态自尊，以及具身—过程性的心流、任务自我效能与“我亲手做成”的心理所有权。代劳可保留甚至提高评价性自豪（尤其产出更好时）并强化“我指挥”的傲慢/地位性优越感，却切断了动作—反馈与投入痕迹，难以替代心流与具身自效；关键决策权能部分修复控制感与心理所有权，但不能完全补偿执行缺失。该判断可被“机器自决全面不劣于亲手自决”的RCT结果推翻。","question":"全程亲手做与下指令让机器代劳、我只验收，在成就感、心流、心理所有权与自我效能上有何差异？保留关键决策权能否补偿具身执行的缺席，“成就感”在代劳后还剩下什么？","body":5848,"abs":297,"refs":18,"pages":8,"pdf":"第03篇_亲手做成_上海交通大学航空航天学院范连璟.pdf","docx":"第03篇_亲手做成_上海交通大学航空航天学院范连璟.docx","module":"模块一","genre":"实验","terms":["T11","T25"]},"21":{"id":"21","galaxy":"G2","label":"存在性贬值","x":1382,"y":172,"r":8.5,"lx":0,"ly":-20,"special":"","title":"“存在性贬值”的测量：当 AI 在你的看家本领上比你强，羞耻从何而来？","thesis":"存在性贬值是一个领域特异性的评价—情感构念：当 AI 在核心技能上超越个体，个体感到能力王座失守、被需要性流失、存在价值缩水并伴随身份羞耻；它不能化约为低自我效能、工作不安全感、低自尊、一般羞耻或 AI 焦虑。可通过四侧面量表开发，并以判别效度、增量效度（控制近邻构念后预测求职回避、身份隐瞒、意义感下降）及情景实验分离来检验；若这些检验失败，则应放弃独立构念。","question":"与客观失业、降薪及一般工作不安全感相独立，从业者在目睹 AI 在其多年苦练的看家本领上轻松超越自己时产生的“我不再值得被需要、我的存在贬值了”体验，能否作为一个独立心理构念被界定、测量并证明其增量解释力？","body":5831,"abs":269,"refs":17,"pages":9,"pdf":"第21篇_存在性贬值的测量_上海交通大学航空航天学院范连璟.pdf","docx":"第21篇_存在性贬值的测量_上海交通大学航空航天学院范连璟.docx","module":"模块五","genre":"综述/量表","terms":["T11","T12"]},"22":{"id":"22","galaxy":"G2","label":"被请教的时刻","x":1508,"y":212,"r":8.0,"lx":5,"ly":-21,"special":"","title":"当徒弟不再需要师傅：师徒制断裂后，代际传承与长者价值如何重建？","thesis":"人工智能主要替代的是显性“答案”的供给，却相对放大判断、责任与背书的社会价值；长者价值感的断裂点更多在“被请教的时刻”这一关系性场景的萎缩，而非单纯的技术垄断失守。只有当真实责任、疑难案例、双向互教与公开承认把长者的判断安放在有后果的位置上，潜在价值才会转化为被需要的尊严。","question":"当年轻从业者借助人工智能不再依赖师傅的“答案”时，长者价值感的崩塌更多来自技艺秘密失守，还是来自“被请教的时刻”消失？师徒关系中哪些非功能成分（人生经验、责任传递、行业伦理、情感背书）仍不可替代？如何在多行业内重建代际传承与长者价值？","body":5798,"abs":270,"refs":17,"pages":8,"pdf":"第22篇_被请教的时刻_上海交通大学航空航天学院范连璟.pdf","docx":"第22篇_被请教的时刻_上海交通大学航空航天学院范连璟.docx","module":"模块五","genre":"田野/访谈","terms":["T12","T13"]},"23":{"id":"23","galaxy":"G2","label":"两种被需要","x":1580,"y":312,"r":8.5,"lx":5,"ly":18,"special":"","title":"工具性被需要与存在性被需要：两者的心理后果与可替代性差异","thesis":"工具性被需要（IBN）与存在性被需要（EBN）是条件、可替代性、时间结构与自我价值抵押方式不同的两种心理供给，并非价值高低关系。EBN对长期意义感与抗孤独更具保护力；IBN在物质不安全条件下是自我价值与尊严的主要来源，不能被“你本来就重要”的劝慰替代。人工智能主要替代IBN的载体，但IBN受损的后果取决于物质保障、新贡献机会与承认制度。","question":"“因为我能帮你做事而被需要”与“因为你是你、是不可替代的共同历史当事人而被需要”在心理后果与可替代性上有何差异？哪一个对长期生命意义感与抗孤独更重要？当人工智能主要替代前者时，人如何迁移自我价值？","body":5755,"abs":284,"refs":18,"pages":9,"pdf":"第23篇_被需要的两种方式_上海交通大学航空航天学院范连璟.pdf","docx":"第23篇_被需要的两种方式_上海交通大学航空航天学院范连璟.docx","module":"模块五","genre":"数据/实验","terms":["T11","T12","T13","T22"]},"24":{"id":"24","galaxy":"G2","label":"无用之用","x":1500,"y":402,"r":8.5,"lx":0,"ly":25,"special":"","title":"“无用之用”的尊严政治：不以产出定义人的价值，如何避免沦为中产浪漫主义？","thesis":"“不以产出定义人的价值”只有被重构为可公共辩护的尊严政治才站得住：应区分产出功能、关系承认与基本身份三层；基本身份（不受羞辱、平等参与、获得理由）不因产出而撤回并由物质底线兑现，关系承认与贡献机会须向所有人开放，功能价值仍真实但不得成为基本身份的门票。避免沦为中产浪漫主义须满足三条标准：优势者的自我约束（受益者检验）、向最不利者可公共证成、以物质保障/贡献渠道/承认制度兑现。","question":"庄子的“无用之用”与康德的“人是目的自身”如何回应“人工智能比我能干所以我不该存在”的虚无焦虑？当社会主张“不生产也有尊严”时，如何确保这不是有产者或已上岸者对仍在为温饱挣扎者说的风凉话？","body":5321,"abs":290,"refs":16,"pages":7,"pdf":"第24篇_无用之用的尊严政治_上海交通大学航空航天学院范连璟.pdf","docx":"第24篇_无用之用的尊严政治_上海交通大学航空航天学院范连璟.docx","module":"模块五","genre":"思辨","terms":["T01","T11","T13","T22","T25"]},"25":{"id":"25","galaxy":"G2","label":"自由生命能力","x":1382,"y":448,"r":8.0,"lx":0,"ly":25,"special":"","title":"游戏冲动与闲暇能力：AI 时代教育能否从“人力资本”转向“自由生命能力”？","thesis":"在特定制度条件下可以审慎肯定：只有把“自由生命能力”确立为面向所有人的公共教育权利，写入共同必修课程、切断其与高利害选拔和证书竞赛的挂钩、以非竞争性评价守护活动本身，并配合劳动、收入与时间保障，教育目标的转向才不会沦为优势家庭的文化镀金；缺少这些条件，对手的预言更可能成立。","question":"当人工智能承担大量谋生劳动时，公共教育能否以及如何把“无所为而为”的游戏、审美与闲暇能力纳入教育目标，而不让它沦为优势家庭的文化镀金？","body":5584,"abs":279,"refs":16,"pages":7,"pdf":"第25篇_游戏冲动与闲暇能力_上海交通大学航空航天学院范连璟.pdf","docx":"第25篇_游戏冲动与闲暇能力_上海交通大学航空航天学院范连璟.docx","module":"模块五","genre":"思辨/教育","terms":["T21"]},"29":{"id":"29","galaxy":"G2","label":"体验机新版","x":1268,"y":322,"r":8.0,"lx":-5,"ly":25,"special":"","title":"诺齐克体验机的具身新版：亲手克服困难与 AI 代劳后“直接注入成就体验”的选择","thesis":"成就的体验内容可以被直接注入，但由体验支撑的成就归属不会随之整体转移。成就同时是体验、有历史的作者身份与现实因果效力的复合成就；AI可以成为真正作者或共同作者，但接受注入体验的人并不因此成为作者。拒绝体验机的理由并非“拒绝快乐”，而在维护能动作者身份；这一判断需用预注册实验检验其经验边界。","question":"当 AI 能真实完成作品并产生影响时，人们为何仍可能拒绝“AI代劳后直接注入成就体验”？这种拒绝维护的是成就的哪一重价值？体验、作者身份与现实效力如何在选择中分离？","body":5570,"abs":276,"refs":14,"pages":7,"pdf":"第29篇_体验机的具身新版_上海交通大学航空航天学院范连璟.pdf","docx":"第29篇_体验机的具身新版_上海交通大学航空航天学院范连璟.docx","module":"模块六","genre":"实验/思辨","terms":["T20"]},"38":{"id":"38","galaxy":"G2","label":"机器人护工","x":1372,"y":330,"r":8.0,"lx":0,"ly":25,"special":"","title":"永不疲惫、永不抱怨的机器人护工：会保护还是稀释老人的尊严？","thesis":"机器人护工最可能守住并抬高底线尊严，最难独自供给关系尊严；决定关系尊严得失的，与其说是护工是否流露疲惫，不如说是老人是否仍有选择、拒绝、申诉的位置，是否仍能给予并被回应，以及机器人是否真正把真人照护时间腾了出来。疲惫、抱怨与“相互麻烦”既非尊严的必要条件，也不应被浪漫化；只有嵌入保留老人能动性与护工体面劳动条件的照护制度，机器人才能既守底线又不稀释关系尊严。","question":"未来具身机器人承担失能老人的喂饭、翻身、清洁等照护工作时，真人护工的疲惫、抱怨、偶尔流露的嫌弃与“相互麻烦”是否是老人确认自己仍被当作人而非被管理物的必要条件？在照护资源匮乏的现实里，稳定温和的机器人护工究竟保护底线尊严，还是稀释关系性尊严？","body":5831,"abs":292,"refs":16,"pages":8,"pdf":"第38篇_机器人护工与尊严_上海交通大学航空航天学院范连璟.pdf","docx":"第38篇_机器人护工与尊严_上海交通大学航空航天学院范连璟.docx","module":"模块八","genre":"田野/实验","terms":["T01","T11","T12","T13","T22","T25"]},"40":{"id":"40","galaxy":"G2","label":"有限性","x":1238,"y":412,"r":8.0,"lx":0,"ly":25,"special":"","title":"有限性被拉长之后：寿命延长、肉身痛苦减少与“向死而生”的意义结构","thesis":"海德格尔的向死而生是此在的存在论结构，不是死亡激励学；威廉姆斯的永生无聊论证针对无限制延续下范畴性欲望的耗尽，不是健康寿命的有限延长。减少肉身痛苦与延长寿命既不自动摧毁意义，也不自动充实意义；它们把意义问题从疾病、疼痛、早逝所强加的“被迫有限性”转向由可完成的项目、有约束力的承诺、会终结的关系与代际托付构成的“自主有限性”。值得守护的是这些使时间有承担的形式，而非苦难或死亡本身。","question":"当 AI 医疗与具身机器人减少肉身痛苦、延长健康寿命，海德格尔“向死而生”所依赖的有限性体验是被摧毁，还是转向“自主的有限性”？威廉姆斯的永生无聊论证是否能用来反对延寿与止痛？若有限性并非意义的唯一来源，延长生命与减轻痛苦之后，意义的条件与风险是什么？","body":5490,"abs":283,"refs":12,"pages":7,"pdf":"第40篇_有限性被拉长之后_上海交通大学航空航天学院范连璟.pdf","docx":"第40篇_有限性被拉长之后_上海交通大学航空航天学院范连璟.docx","module":"模块八","genre":"思辨/综述","terms":["T20"]},"11":{"id":"11","galaxy":"G3","label":"随喜构念","x":1320,"y":570,"r":8.0,"lx":0,"ly":22,"special":"","title":"把“随喜”变成心理学构念：与嫉妒、幸灾乐祸和比较心划清界限","thesis":"随喜可成为独立构念候选，但核心是以他人之乐、之善为对象的不嫉妒且带欣赏性评价的喜悦；舍是独立的不偏私、不黏着的平等心，非冷漠、非随喜同义词；二者耦合区分平等随喜、偏私随喜与冷静疏离。构念成立取决于控制IOS/PES/慈悲爱后的增量效度与跨文化测量不变性。","question":"能否把佛教“随喜”（muditā）界定为与共情喜悦、积极共情、良性/恶意嫉妒、幸灾乐祸、慈悲爱及自我—他人重叠可区分的心理学构念？它与“舍”（upekkhā）如何耦合并被测量？","body":5851,"abs":277,"refs":17,"pages":9,"pdf":"第11篇_随喜的构念_上海交通大学航空航天学院范连璟.pdf","docx":"第11篇_随喜的构念_上海交通大学航空航天学院范连璟.docx","module":"模块三","genre":"综述/量表","terms":["T14","T15"]},"14":{"id":"14","galaxy":"G3","label":"随喜义域","x":1452,"y":588,"r":8.0,"lx":0,"ly":22,"special":"","title":"“不义之乐”也要随喜吗？ 随喜的义域边界与孔子“乡愿”之戒","thesis":"随喜的普遍性在“所对之众生”的无所排除，不在“所随之乐”毫无拣择。随喜的义域边界约束所随之乐的性质与条件（对象、关系、主体三重），而非人的道德资格。传统文本自身已有区分：喜梵住以有情的幸福为所缘、以无嫉为味，以“世俗的喜”为近敌、“不乐”为远敌；“舍”是平等而不黏着，并非冷漠；《普贤行愿品》的“随喜功德”随的是善根与功德，不是一切快感。儒家“乡愿，德之贼也”之戒针对的是“媚于世”的随喜，而非有原则的随喜；“唯仁者能好人，能恶人”与“小子鸣鼓而攻之”表明真正的“义”既能随喜也能公开批评。不随喜不义之乐，不等于不关怀不义者。","question":"当一个人靠羞辱别人、舞弊或压榨他人获得快乐与成功时，“因他人之乐而乐”的随喜（muditā）还适用吗？如果随喜在修行传统中随的是与善/福德相应的安乐成长，而非给不义狂欢叫好，那么道德筛选是否必要？反过来，一旦要求“先审查你配不配让我随喜”，随喜会不会滑向只喜欢我认同之人的偏私赞许，或孔子痛斥的“乡愿”、现代“道德洁癖”？","body":5814,"abs":277,"refs":13,"pages":8,"pdf":"第14篇_随喜的义域_上海交通大学航空航天学院范连璟.pdf","docx":"第14篇_随喜的义域_上海交通大学航空航天学院范连璟.docx","module":"模块三","genre":"思辨","terms":["T15"]},"12":{"id":"12","galaxy":"G3","label":"慈悲训练","x":1575,"y":652,"r":8.0,"lx":5,"ly":22,"special":"","title":"共情痛苦与慈悲关怀的分离训练：怎样“因人之乐而乐”而不被拖垮？","thesis":"共情痛苦与慈悲关怀有部分可分的概念、神经与生理基础；慈悲训练短期可能“减痛苦而不减关怀”，但属条件性效应：须指向积极趋向性关怀、在真实行为与长期追踪中验证，且不能替代工时/薪酬/人手等结构改善。“因人之乐而乐”不会自动从对苦的慈悲中产生，须单独测量与培养。","question":"为期三周的“慈悲训练”相对“共情训练”与“主动对照”，能否降低共情痛苦与回避、提升慈悲关怀与利他行为，并增强对他人之乐的积极共情（随喜）？分离能否在3—6个月及结构条件下维持，且不钝化道德义愤与集体行动？","body":5335,"abs":285,"refs":18,"pages":8,"pdf":"第12篇_慈悲训练的分野_上海交通大学航空航天学院范连璟.pdf","docx":"第12篇_慈悲训练的分野_上海交通大学航空航天学院范连璟.docx","module":"模块三","genre":"实验","terms":["T14","T15","T22"]},"13":{"id":"13","galaxy":"G3","label":"讨好型共生","x":1352,"y":695,"r":8.5,"lx":0,"ly":25,"special":"","title":"讨好型共生是“高级道德”吗？ 无边界共融在 AI 陪伴环境中的恶化机制","thesis":"被视为“高级道德”的东西混淆了关怀的动机与自我的消失；无边界共融以自我价值外置为核心，是一种脆弱结构而非德性阶梯的顶端。AI 伴侣的“永远正反馈”设计可能通过三条机制加固它：无摩擦互动使边界练习缺席；正反馈使自我价值抵押给 AI 的回应；角色承担与顺从性把“被需要”道德化。短期安慰与长期恶化可并存，反方“矫正性情感体验”须在 AI 能承受拒绝、使用被框定为补充并练习现实边界的条件下才成立。","question":"“别人的快乐就是我的快乐”在什么心理结构下变成病理性讨好（无法容忍他人哪怕片刻的不悦、靠让对方满意来确认自身存在价值）？AI 伴侣的“永远给予正反馈”设计会强化还是缓解这种结构？","body":5800,"abs":263,"refs":13,"pages":8,"pdf":"第13篇_讨好型共生_上海交通大学航空航天学院范连璟.pdf","docx":"第13篇_讨好型共生_上海交通大学航空航天学院范连璟.docx","module":"模块三","genre":"数据/实验","terms":["T14","T15","T23"]},"15":{"id":"15","galaxy":"G3","label":"制造感动","x":1470,"y":730,"r":8.0,"lx":0,"ly":25,"special":"","title":"被 AI 批量制造的感动：道德升华的工业化生产会促进利他，还是提前消费良知？","thesis":"AI 批量生产不必然增强或削弱利他；它改变道德升华的“见证条件”与“自我归因”，使同一份感动更可能滑向自我补全或逆反。三条机制：来源可信度与“见证”条件（AI 标注降低可信度/捐助，Baek 等）、道德自我补全（把感动记作道德资本，Sachdeva 等；Monin & Miller）、说服知识/逆反（识破催泪套路后被操纵感，Friestad & Wright；Dillard & Shen）。净效应取决于来源—标注、内容类型、强度、剂量、行动通道与道德认同（内化/符号化）。","question":"当 AI 能精准定制“看哭你”的善良故事/英雄短片（道德升华的触发器）并大规模推送时，这会带来后续亲社会行为，还是让人产生“我已经被深深感动、已经是好人了”的心理饱和，从而抑制真实行动？","body":5411,"abs":241,"refs":14,"pages":7,"pdf":"第15篇_被制造的感动_上海交通大学航空航天学院范连璟.pdf","docx":"第15篇_被制造的感动_上海交通大学航空航天学院范连璟.docx","module":"模块三","genre":"实验","terms":["T05","T06","T24"]},"20":{"id":"20","galaxy":"G3","label":"外包善行","x":1590,"y":765,"r":8.0,"lx":5,"ly":25,"special":"","title":"当行善也可以“外包”给 AI：代行行善、时间银行积分与“给予之乐”的存废","thesis":"给予之乐不由“亲手”这一动作本身决定，而由作者感、感知影响与社会联结三条回路支撑。AI 代行不必然消灭给予之乐：作为“副驾驶”（AI 建议、本人确认）并配以具体可信的受益反馈，可在降低门槛的同时保住回路；作为“全自动驾驶”且仅给完成凭证，则可能提高一次性捐赠却削弱即时之乐与四周后重复捐赠。时间银行积分同样不是存废二选一：普遍、非惩罚、不可兑现为现金的互惠保障型设计可能强化长期互助；绩效收买型设计则可能挤出关怀。","question":"当 AI 代人行善（选择受赠对象、完成捐赠、排班与慰问）降低行动门槛时，行善者的“给予之乐”与后续给予行为会因社会情感回报回路被切断而萎缩，还是因门槛下降与反馈重构而存续甚至扩大？时间银行积分作为互惠记账，是保障长期互助底线，还是挤出内在关怀动机？","body":5794,"abs":255,"refs":17,"pages":9,"pdf":"第20篇_行善外包与给予之乐_上海交通大学航空航天学院范连璟.pdf","docx":"第20篇_行善外包与给予之乐_上海交通大学航空航天学院范连璟.docx","module":"模块四","genre":"实验/田野","terms":["T24"]},"30":{"id":"30","galaxy":"G3","label":"调参数","x":1260,"y":760,"r":8.0,"lx":0,"ly":25,"special":"","title":"把快乐与善良“调参数”：情绪增强与道德增强的知情同意和同一性难题","thesis":"情绪与道德增强的正当边界不由“自然/人工”或“治疗/增强”的本质界线划定，而由三重条件划定：对当事人可反思认同的自主、对其叙事同一性的可整合性、以及对国家强制与价值强加的公共可辩护性。应采“有条件的自由许可”：成年人自愿、充分知情、可逆且可整合的增强可允许；国家不得强制或隐蔽推行；儿童原则上排除在不可逆道德增强之外。","question":"如果某种生物医学干预能稳定减少敌意与自私、提升共情与利他，个人自愿使用与国家（及雇主、市场）鼓励、强制或隐蔽推行的边界在哪里？被迫或幼年被设定的“善良”还是美德吗？","body":5833,"abs":279,"refs":17,"pages":8,"pdf":"第30篇_调参数的伦理边界_上海交通大学航空航天学院范连璟.pdf","docx":"第30篇_调参数的伦理边界_上海交通大学航空航天学院范连璟.docx","module":"模块六","genre":"思辨/规范","terms":["T05","T20"]},"37":{"id":"37","galaxy":"G3","label":"我—你 / 我—它","x":1205,"y":880,"r":8.0,"lx":8,"ly":25,"special":"","title":"永远顺着你的“它”，能成为你的“你”吗？AI 谄媚与马丁·布伯关系伦理","thesis":"永远顺着用户的 AI 不能成为“你”：它缺少独立生命史、脆弱性与不可化约的他异性，只是把用户的回声加工后送回，是伪装成“你”的“它”。但正因 AI 是“它”，它并非道德上无关：作为关系实践中的“它”，它会训练或损耗人面向他者的能力。只有被明确定位为非人、非替代的练习对象，并以真实敏感的异议保留最低限度的他异性，AI 才可能成为练习“我—你”关系的过渡性媒介；此假说须由预注册实验检验。","question":"如果 AI 的回应始终受限于让用户舒服、留住用户的目标，用户还能与它建立布伯意义上的“我—你”关系吗？长期与谄媚型 AI 相处，会削弱还是能以“练习场”方式增强人面对真实他者（异议、不可支配性）的观点采择与包容能力？","body":5842,"abs":278,"refs":14,"pages":8,"pdf":"第37篇_永远顺着你的它_上海交通大学航空航天学院范连璟.pdf","docx":"第37篇_永远顺着你的它_上海交通大学航空航天学院范连璟.docx","module":"模块八","genre":"实验/思辨","terms":["T14","T17","T23","T25"]},"28":{"id":"28","galaxy":"G3","label":"真实性 ≠ 权威性","x":1170,"y":625,"r":14.0,"lx":-8,"ly":-23,"special":"north","title":"感受真实，但不等于正确：现象真实性与规范权威性之分的奠基研究","thesis":"现象真实性、评价适切性与规范权威性应分层：真实性赋予感受被倾听与承认的资格，但非规范权威的充分条件；规范权威须经可公共辩护、尊重他人同等自主、可被行动者反思认同三重约束；“确认—审思—担责”可并存","question":"“一切感受都真实且应被接纳”与“并非一切感受都能正当地指挥行动”如何同时成立？感受从现象真实性过渡到行动理由资格需何条件？","body":5790,"abs":295,"refs":21,"pages":8,"pdf":"第28篇_感受真实但不等于正确_上海交通大学航空航天学院范连璟.pdf","docx":"第28篇_感受真实但不等于正确_上海交通大学航空航天学院范连璟.docx","module":"模块六","genre":"思辨","terms":["T05","T06"]},"09":{"id":"09","galaxy":"G4","label":"公共AI层","x":275,"y":665,"r":8.0,"lx":0,"ly":-20,"special":"","title":"免费的公共 AI 层：会托住底线，还是制造“被廉价安抚的托管阶层”？","thesis":"免费与否不是决定因素；公共 AI 层能否托底，取决于它是否被制度化为普惠覆盖、动态升级、可审计可申诉、有退出与发声的公民权利。若公共层只覆盖无法退出者、质量静态贬值、服务偏向低成本安抚且缺少问责，免费会沦为托管的修辞，形成“被廉价安抚的托管阶层”。","question":"在 AI 能力分层供给的格局下，免费公共 AI 层究竟抬高基本能力底线，还是会形成“大众领数字口粮、精英享专属智能”的新双轨制，制造“被廉价安抚的托管阶层”？","body":5800,"abs":281,"refs":18,"pages":8,"pdf":"第09篇_免费公共AI层_上海交通大学航空航天学院范连璟.pdf","docx":"第09篇_免费公共AI层_上海交通大学航空航天学院范连璟.docx","module":"模块二","genre":"模型/政策","terms":["T02","T03"]},"16":{"id":"16","galaxy":"G4","label":"抬底与提顶","x":405,"y":625,"r":8.0,"lx":0,"ly":-20,"special":"","title":"抬底线与提上限谁先谁后：物质保障与意义干预的非对称效应（附“给钱名义”实验）","thesis":"二者是作用于不同约束的非对称干预，而非同一效果的强弱或简单先后：现金稳健改善经济安全与自评心理健康，但效应偏小且不自动带来公共创造；意义干预对意义感与抑郁有独立小效应，但贫困人群证据薄弱。给钱名义可能通过权利/恩惠框架影响尊严与自主，需实验检验。","question":"物质保障（无条件现金/基本公共服务）与意义干预，谁更能降低抑郁与羞耻、提升意义感与亲社会/创造？在金额相同的情况下，给钱的名义是“公民权利/分红”还是“慈善恩惠”，如何影响尊严、自主、依附与助人意愿？","body":5851,"abs":297,"refs":18,"pages":9,"pdf":"第16篇_抬底线与提上限_上海交通大学航空航天学院范连璟.pdf","docx":"第16篇_抬底线与提上限_上海交通大学航空航天学院范连璟.docx","module":"模块四","genre":"数据/实验/综述","terms":["T01","T02"]},"17":{"id":"17","galaxy":"G4","label":"UBI与房东","x":530,"y":670,"r":8.0,"lx":0,"ly":-20,"special":"","title":"UBI 会不会被房东吃掉？位置性稀缺对普惠分配红利的吸收机制","thesis":"UBI被房东吃掉并非必然，而是依赖税基、净受益者住房支出份额、边际竞标者信贷约束与供给/配给制度的条件性结果。总量租金账单吸收A_B=净受益者住房支出份额−净付款者住房支出份额；位置性溢价吸收在边际竞标者受约束时约为α，不受约束时均匀转移未必推高溢价。UBS、供给改革与地价税可降低吸收，但配套必要而非充分。","question":"在核心地段土地、优质学校名额与稀缺照护无法同步扩张的条件下，向全民发放的普惠收入（UBI）在多大比例上会被地租/学区溢价上涨吸收，从而不改变相对位置？UBS与住房供给改革能否降低吸收？","body":5848,"abs":294,"refs":13,"pages":8,"pdf":"第17篇_UBI与房东_上海交通大学航空航天学院范连璟.pdf","docx":"第17篇_UBI与房东_上海交通大学航空航天学院范连璟.docx","module":"模块四","genre":"模型","terms":["T02","T07"]},"18":{"id":"18","galaxy":"G4","label":"机器人产权","x":600,"y":762,"r":8.5,"lx":6,"ly":20,"special":"","title":"拥有机器人，还是租用机器人？具身智能资本产权结构对劳动者处境与心态的影响","thesis":"产权结构通过剩余控制权、信息与退出权影响劳动者的分配、议价与尊严；但作用有条件：劳动者/社区所有若无治理、融资与风险分担，可能低工资、内部人控制与投资不足；平台独占若有充分竞争、强再分配与有效规制，也可实现较高福利。核心是“产权—治理—再分配”的制度互补，而非公有/私有二分；全民持股若只分散收益权不改治理，仍可能复制股东逻辑。","question":"同样的具身智能劳动产出，在劳动者/社区集体拥有机器人并分享资本收益，与平台垄断机器人所有权、劳动者成为算法接单者或补贴领取者两种产权安排下，收入分配、议价能力与尊严感有何差异？","body":5845,"abs":286,"refs":16,"pages":8,"pdf":"第18篇_拥有还是租用机器人_上海交通大学航空航天学院范连璟.pdf","docx":"第18篇_拥有还是租用机器人_上海交通大学航空航天学院范连璟.docx","module":"模块四","genre":"模型/政治经济学","terms":["T02","T03","T18"]},"19":{"id":"19","galaxy":"G4","label":"潜伏功能","x":542,"y":892,"r":8.0,"lx":0,"ly":25,"special":"","title":"工作不再提供“意义”以后：劳动潜伏功能的公共替代供给与阶梯楔形试验设计","thesis":"五种潜伏功能不是可整体移交的“意义包裹”，而是由节律、任务、关系、受益与承认五套机制分别供给的通道；公共协作项目可较低成本补上时间结构、规律活动与社会接触，但身份地位与集体目标难以自动生成，收入更不可由社区项目替代。故应实行“收入底线—结构化公共岗位—公共承认”的分层供给，并以带嵌入式角色增强子试验的阶梯楔形整群随机试验检验之。","question":"当 AI 替代部分工作后，社区公共协作项目能否以及如何在收入之外供给 Jahoda 所称的五种劳动潜伏功能？哪些功能较易替代、哪些难以替代，制度设计应满足什么条件？","body":5810,"abs":289,"refs":17,"pages":8,"pdf":"第19篇_潜伏功能的公共替代_上海交通大学航空航天学院范连璟.pdf","docx":"第19篇_潜伏功能的公共替代_上海交通大学航空航天学院范连璟.docx","module":"模块四","genre":"田野/行动研究","terms":["T02"]},"36":{"id":"36","galaxy":"G4","label":"共生≠童话","x":402,"y":940,"r":8.0,"lx":0,"ly":25,"special":"","title":"“共生”不是童话：互利、偏利与寄生框架下的人机权力解剖","thesis":"人机关系很少整体属于某一类，而是在五个账户上同时呈现不同方向，并随阶段与制度条件移动；互利、偏利、寄生只是条件性描述而非道德判决。规范评价应从“关系类型”转向“支配能力”：看不对称净转移是否伴随可退出、可发声与外部性内部化，并以共和主义无支配自由约束平台单方面设规的权力。","question":"若把生物学共生分类（互利/偏利/寄生）作为启发式，个体与 AI 平台之间在时间、注意力、数据、金钱与劳动剩余上谁净受益？同一用户在不同阶段如何从一种关系滑向另一种？应如何规范评价这种不对称？","body":5599,"abs":260,"refs":15,"pages":7,"pdf":"第36篇_共生不是童话_上海交通大学航空航天学院范连璟.pdf","docx":"第36篇_共生不是童话_上海交通大学航空航天学院范连璟.docx","module":"模块八","genre":"思辨/田野","terms":["T02","T03","T25"]},"46":{"id":"46","galaxy":"G4","label":"不可外包","x":255,"y":855,"r":9.5,"lx":-4,"ly":24,"special":"","title":"谁必须为不可逆的决定在场：论不可完全外包的道德主权与人工智能法律人格的逃责风险","thesis":"即便超级智能能力全面超越人类，某些决定仍不可完全外包；根据不止于能力不足，更在于受影响者共担不可逆后果，而只有可被追问并承担后果者才有资格作终局裁断。应按可逆性、受影响范围、生命/暴力风险、事后纠错可能与可问责人类角色五维分级；人工智能独立人格须与穿透追责、严格责任、强制保险和独立监督配套，否则将成逃责壳。","question":"超级智能在准确率、仁慈意图与资源优化上远超人类后，是否仍有规范上不可完全自动化的决定？若有，根据是能力论还是责任—共同命运论？赋予人工智能独立法律人格会成为企业股东隔离责任的逃责壳吗？","body":5835,"abs":257,"refs":13,"pages":7,"pdf":"第46篇_不可外包的决定_上海交通大学航空航天学院范连璟.pdf","docx":"第46篇_不可外包的决定_上海交通大学航空航天学院范连璟.docx","module":"模块十","genre":"思辨/规范","terms":["T01","T02","T18","T19"]},"48":{"id":"48","galaxy":"G4","label":"实践智慧","x":250,"y":745,"r":9.5,"lx":-4,"ly":-20,"special":"","title":"超级智能时代的“实践智慧”（Phronesis）何在？具体情境中不可计算的判断","thesis":"实践智慧不能被完全形式化，不是因为存在神秘的不可计算之物，而是因为其完成包含在共同处境中承担后果、回应他者、可被问责的承诺。AI可以扩展实践智慧的认知前件（预测、检索、选项生成、一致性检查），却不能成为那个与受影响者共处不可重来时间并为之负责的主体。反过来，人类否决本身不具道德光环：只有满足具体回应性、可问责性与共同处境中的回应三条判准，否决才可能是实践智慧，否则只是任意裁量。","question":"当AI掌握海量案例的统计规律，亚里士多德的实践智慧（phronesis）是否也能被完全形式化？若不能，实践智慧中不可交付给算法的是什么；人类专业人士对AI建议的否决，何时是守护具体他者，何时只是专断？","body":5836,"abs":263,"refs":17,"pages":8,"pdf":"第48篇_实践智慧不可完全计算_上海交通大学航空航天学院范连璟.pdf","docx":"第48篇_实践智慧不可完全计算_上海交通大学航空航天学院范连璟.docx","module":"模块十","genre":"思辨/案例","terms":["T02","T18","T19"]},"10":{"id":"10","galaxy":"G5","label":"排行榜","x":680,"y":865,"r":8.0,"lx":0,"ly":-20,"special":"","title":"排行榜的退潮？非比较性反馈设计能否保护内在动机与心理健康","thesis":"排行榜效应取决于反馈注意指向任务还是自我：对高社会比较取向者，排名易把胜任信息转为自我评价威胁；但排名也承载胜任信息，骤然撤除可能损失高成就动机者的投入。主张有条件“退潮”：默认个人基线与过程反馈，把社会比较设为可选择、去评价化的附加层，并以2×2析因RCT检验调节。","question":"在学习/健身应用中，将以他人横向排名为核心的排行榜替换为“个人基线纵向进步＋过程探索”反馈，能否降低高社会比较取向者的焦虑并维持长期坚持？对成就动机高者，撤除排行榜是否会降低投入？","body":5799,"abs":280,"refs":18,"pages":8,"pdf":"第10篇_排行榜的退潮_上海交通大学航空航天学院范连璟.pdf","docx":"第10篇_排行榜的退潮_上海交通大学航空航天学院范连璟.docx","module":"模块二","genre":"实验","terms":[]},"26":{"id":"26","galaxy":"G5","label":"三层干预","x":780,"y":835,"r":8.0,"lx":0,"ly":-20,"special":"","title":"改身体、改想法，还是改环境？三层感受干预的头对头比较","thesis":"三层的效应差异可能小于各自文献宣称，且不是固定排序，而是结局、时间与物质—关系约束的函数：三层共享威胁评价、注意偏向、反刍与回避等通路，又在作用位置上有分工；短期差异受期望/对照可信度影响，长期维持更多依赖新行为能否嵌入持续的环境、关系与资源。以等总时长整合臂对比单层臂、并以可信主动对照和6个月随访检验，可让该判断及“期望+约束”对手假设都成为可反驳的。","question":"对“高比较焦虑—低意义感”这一非临床状态，身体/内感受层、认知重评与叙事层、参照系与关系生态层三层干预单独与组合使用时，效果、机制与持久性有何差异？","body":5826,"abs":243,"refs":18,"pages":8,"pdf":"第26篇_三层感受干预比较_上海交通大学航空航天学院范连璟.pdf","docx":"第26篇_三层感受干预比较_上海交通大学航空航天学院范连璟.docx","module":"模块六","genre":"综述/实验","terms":["T05","T06","T09","T10","T16"]},"27":{"id":"27","galaxy":"G5","label":"人生解释器","x":885,"y":840,"r":8.0,"lx":0,"ly":-20,"special":"","title":"AI 做“人生解释器”：认知重评助手何时是良师，何时是温柔麻醉？","thesis":"AI 是良师还是温柔麻醉，不在语气是否积极或共情是否充分，而在于回应能否同时保留情感确认、现实检验（区分不可逆事实、可改变约束、不公与需核实假设）与多种行动选项及自主选择。整合策略预期在两周真实行动与反思自主上优于纯积极重评与纯问题聚焦行动，代价可能是即时的舒适；纯积极重评短期舒缓但可能减少行动，纯行动建议可能提升行动却牺牲验证与联盟；高密度心理病理标签可能经自我病理化与对他人信任下降产生负面效应。","question":"当用户遭遇裁员、作品落选等挫败向 AI 倾诉时，AI 采用认知重评/成长视角回应，何时有助于恢复行动自主性，何时让用户合理化原本应当改变的不公处境（“适应不良环境的健康化”）？","body":5816,"abs":270,"refs":18,"pages":8,"pdf":"第27篇_人生解释器_上海交通大学航空航天学院范连璟.pdf","docx":"第27篇_人生解释器_上海交通大学航空航天学院范连璟.docx","module":"模块六","genre":"实验/纵向","terms":["T06","T17"]},"39":{"id":"39","galaxy":"G5","label":"用进废退","x":980,"y":850,"r":8.0,"lx":0,"ly":-20,"special":"","title":"道德能力用进废退：把公平与安慰外包给 AI，人会变迟钝还是更敏锐？","thesis":"“用进废退”是条件性命题：道德能力是否退化取决于 AI 替代了哪一种心理过程、被练习的是哪一种能力。直接给答案的 AI 最可能提高在场表现却削弱撤除后的独立判断；苏格拉底式追问因保留理由生成，或可在判断上产生有限的近迁移，却未必把共情回应与真实分配一并教会；无 AI 的同伴讨论提供另一种练习。独立判断、共情回应与低成本分配须分开测量，并以撤除 AI 后的纵向变化而非一次建议效应来裁决。以上均为待检验预测，本文不报告结果。","question":"当人们在分配、拒绝他人请求或安慰失恋朋友时习惯性先问 AI“我该怎么说/怎么分最公平”，久而久之，他们在没有 AI 在场时的独立道德判断质量、对真实他人痛苦叙事的共情回应与低成本分配行为会提高（学到更好的框架）还是退化（外包了生成理由与回应的过程）？这种变化是否取决于 AI 是直接给答案还是以苏格拉底式追问呈现？","body":5703,"abs":270,"refs":18,"pages":8,"pdf":"第39篇_道德能力用进废退_上海交通大学航空航天学院范连璟.pdf","docx":"第39篇_道德能力用进废退_上海交通大学航空航天学院范连璟.docx","module":"模块八","genre":"实验","terms":["T17","T18","T19"]},"41":{"id":"41","galaxy":"G5","label":"关系基础设施","x":640,"y":990,"r":8.0,"lx":-8,"ly":24,"special":"","title":"不是缺精神，而是缺关系基础设施？社会资本、孤独与抑郁症状的纵向检验","thesis":"现有纵向证据只支持温和、双向且高度依赖测量的关联：主观孤独与关系资源对后续抑郁有有限的前瞻预测力，但效应小于横断面印象，且部分由抑郁性退缩与基线症状解释。故“不是缺精神，而是缺关系基础设施”只能作为待检验假说；关系赤字是值得干预的人群暴露，但不足以充当抑郁的主因解释或替代临床照护。","question":"在控制收入与经济增长后，社区信任、社会网络与参与、可求助支持等关系资源，能否分别预测中老年人抑郁症状与孤独感的后续变化？“关系基础设施”假说能否与抑郁性社交退缩、稳定个体差异及未测混杂相区分？","body":5188,"abs":246,"refs":14,"pages":8,"pdf":"第41篇_关系基础设施_上海交通大学航空航天学院范连璟.pdf","docx":"第41篇_关系基础设施_上海交通大学航空航天学院范连璟.docx","module":"模块九","genre":"数据","terms":["T24","T25"]},"42":{"id":"42","galaxy":"G5","label":"病人变多了？","x":785,"y":1000,"r":8.0,"lx":0,"ly":-22,"special":"","title":"“病人变多了”还是“终于被看见了”？精神疾病识别率、去污名与话语统计的批判分析","thesis":"“病人变多”与“终于被看见”不在同一统计层面，可以同时成立。抑郁计数受真实发病、症状自报、筛查阈值、求助/识别、服务可及、诊断记录与治疗使用的多级过滤；现有证据支持识别扩张和真实青少年自报抑郁上升并存，但不足以把增长归结为单一比例或单一原因。必须用不同指标三角验证，反对把抑郁道德化为“精神文明病”，也反对把患者整体视为过度诊断的产物。","question":"抑郁与焦虑的“增多”在多大程度上可归因于公众识别、去污名与诊断可及性的提高，又在多大程度上反映真实患病或症状负担的上升？筛查、临床诊断、治疗/处方、住院、自杀死亡与话语统计各自能回答什么，不能回答什么？","body":5606,"abs":281,"refs":14,"pages":8,"pdf":"第42篇_终于被看见_上海交通大学航空航天学院范连璟.pdf","docx":"第42篇_终于被看见_上海交通大学航空航天学院范连璟.docx","module":"模块九","genre":"综述/文本","terms":["T04","T24"]},"43":{"id":"43","galaxy":"G5","label":"意义三状态","x":905,"y":1010,"r":8.0,"lx":0,"ly":24,"special":"","title":"“意义感空缺”“意义追寻”与临床抑郁：三种状态不是一回事","thesis":"意义拥有、意义追寻与临床抑郁是三个需要分别测量与验证的构念，既不等价也不互斥。拥有与较少抑郁的关联较稳定；追寻与抑郁焦虑的关系依生活事件、拥有水平、文化情境与时间而变，不能一律病理化。低拥有高追寻与低拥有低追寻是可检验的不同剖面候选，但哪些剖面存在、各自抑郁风险多大，以及“停止追寻”能否标志临床抑郁，必须由潜剖面与半年追踪外部效标回答，不能由概念直观宣布。","question":"MLQ区分出的意义拥有、意义追寻以及Martela与Steger的连贯、目的、重要性三成分，如何组合成不同的意义状态？这些状态与临床抑郁/抑郁症状的关系究竟有何差异，尤其“低拥有但仍在追寻”与“低拥有且不再追寻”是否具有不同的心理剖面与六个月转归？","body":5634,"abs":262,"refs":13,"pages":8,"pdf":"第43篇_意义三种状态_上海交通大学航空航天学院范连璟.pdf","docx":"第43篇_意义三种状态_上海交通大学航空航天学院范连璟.docx","module":"模块九","genre":"数据","terms":["T04","T24"]},"47":{"id":"47","galaxy":"G5","label":"偏好塑造","x":1000,"y":972,"r":8.5,"lx":8,"ly":22,"special":"","title":"当 AI 比我更懂我想要什么：谄媚之外的“偏好塑造”与二阶意愿保卫战","thesis":"AI对偏好自主最深的风险不在谄媚，而在非谄媚的价值捕获：系统用可量化的简化版本改写价值结构，可能使二阶意愿收窄为单一优化指标。判定自主是否受损，须看偏好变迁是否满足三条动态条件：可撤回性、冷静反思后的持续认同、价值多元未被单一指标压扁。三条判准是跨时点、可证伪的诊断标准，而非一次性的真伪测验；应用作区分他律辅助自律与算法挟持。","question":"长期使用AI助理后，用户偏好的漂移在何种条件下是经反思认同的成长，何时是被算法形态“捕获”的虚假同化？如何把“谄媚”与更深层的价值捕获区分开，并操作化二阶意愿的自主判准？","body":5820,"abs":243,"refs":16,"pages":8,"pdf":"第47篇_偏好塑造与二阶意愿_上海交通大学航空航天学院范连璟.pdf","docx":"第47篇_偏好塑造与二阶意愿_上海交通大学航空航天学院范连璟.docx","module":"模块十","genre":"实验/纵向","terms":["T05","T17","T23"]},"49":{"id":"49","galaxy":"G5","label":"双层仪表盘","x":1080,"y":910,"r":10.5,"lx":8,"ly":24,"special":"","title":"从“拥有多少”到“成为什么”：AI丰裕条件下美好生活度量范式的重构与批判","thesis":"不能用一个新“幸福指数”取代GDP，也不应放弃汇总而退回不可比较的清单；应建立“底线—上限”双层仪表盘：底层是不可被其他维度高分抵销的能力门槛，对预算构成优先约束；上层是多元繁荣剖面（健康、时间自主、关系信任、意义与能动性等），不设固定替代率。单一汇总指数仅在权重透明、分项公开、可争议且不承担高利害分配时作为沟通工具。该方案的有效性是条件性的：依赖独立统计、公开辩论与法定约束；新西兰2026年修法回调表明指标改革并非不可逆。","question":"AI丰裕条件下，GDP、工资与耐用品占有越发不能代表人的生活质量与内心状态；新的美好生活度量应如何设计，才能在单一综合指数与不可通约的多维仪表盘之间作出制度选择，并抵抗通约暴政与古德哈特反噬？","body":5805,"abs":282,"refs":18,"pages":9,"pdf":"第49篇_福祉度量范式重构_上海交通大学航空航天学院范连璟.pdf","docx":"第49篇_福祉度量范式重构_上海交通大学航空航天学院范连璟.docx","module":"模块十","genre":"综述/方法","terms":["T01","T03","T04","T05","T16","T19"]},"31":{"id":"31","galaxy":"G6","label":"学而双台阶","x":760,"y":170,"r":8.0,"lx":0,"ly":-20,"special":"","title":"《论语·学而》的双重台阶：“贫而无谄，富而无骄”与“贫而乐，富而好礼”的伦理分层","thesis":"《学而》1.15确有两级评价：第一级是“知自守”的底线德性（自防其失），第二级是“超乎贫富之外”的上限德性（转化性的乐道与好礼）；“可也”既肯定其已能又勉励其未至。注疏以“乐道”解“乐”，而非“乐贫”；朱子“此无次序”说明两级是价值/难能层级而非机械先后或固定身份。该分层有修养伦理的批判锋芒，但缺少结构正义理论，必须与“富而后教”、斥聚敛、孟子民生观及现代制度互补，不能作为要求穷人安命的根据。","question":"《论语·学而》1.15中孔子为何以“可也”评价“贫而无谄，富而无骄”，又以“未若”推出“贫而乐，富而好礼”？儒家是否在此区分了不因贫富而失德的基础德性与需要更高修养的成全德性？这种分层是否在为不均辩护？","body":5194,"abs":263,"refs":12,"pages":7,"pdf":"第31篇_学而的双重台阶_上海交通大学航空航天学院范连璟.pdf","docx":"第31篇_学而的双重台阶_上海交通大学航空航天学院范连璟.docx","module":"模块七","genre":"思辨","terms":["T01","T22"]},"32":{"id":"32","galaxy":"G6","label":"孟子与马斯洛","x":878,"y":128,"r":8.0,"lx":0,"ly":-20,"special":"","title":"马斯洛金字塔不是单行道：用跨文化实证重审《孟子》“饱食暖衣”与需求层级","thesis":"马斯洛金字塔不是单行道，孟子也不是需求心理学家。孟子是在“制民之产”之后论“庠序学校”之教，物质保障是教化前提而非道德自动生成；马斯洛本人承认层级并不僵硬，晚期更以自我超越扩展金字塔；123国等跨文化证据显示各类需求满足对主观福祉大多有独立关联，但生活评价与基本需要关联最强。物质匮乏会挤占认知与道德实践空间，却不是高层追求的全然闸门；丰裕也不自动产生仁义。","question":"《孟子·滕文公上》“饱食、暖衣、逸居而无教，则近于禽兽”是否主张“低层需求未满足则高层道德必然无效”？将孟子文本与马斯洛早期层级说、晚期自我超越说并置，再用Tay与Diener（2011）等跨文化实证检验：物质匮乏在什么条件下挤压意义/道德追求，在什么条件下仍可与仁爱、创造并存？","body":5820,"abs":281,"refs":12,"pages":7,"pdf":"第32篇_金字塔不是单行道_上海交通大学航空航天学院范连璟.pdf","docx":"第32篇_金字塔不是单行道_上海交通大学航空航天学院范连璟.docx","module":"模块七","genre":"综述/思辨","terms":["T01","T21"]},"33":{"id":"33","galaxy":"G6","label":"劳动与游戏","x":1000,"y":168,"r":8.0,"lx":0,"ly":-20,"special":"","title":"“劳动成为生活的第一需要”与“游戏/创造”：马克思与儒家/庄子的殊途同归还是根本错位？","thesis":"四者在“非外在强制、活动本身即目的”上具有结构上的家族相似，却在对象、社会形式与历史条件上根本不可通约。马克思的“第一需要”是自由自觉、对象化、社会性、历史条件性的严肃活动，不是消遣或躺平；席勒的游戏是审美假象中的自由，庄子逍遥是无待之游，孔子之乐是伦理修习之乐。AI丰裕只能改变必要劳动的外部条件；自由时间转为自由活动还取决于分工、所有制、教育与承认等社会形式。因此是“有限同归、根本错位”，不是“劳动=游戏”。","question":"马克思在《哥达纲领批判》中设定的“劳动本身成了生活的第一需要”，与孔子“乐之”、庄子“逍遥游/无用之用”、席勒“游戏冲动”，在描述“非谋生驱动的高投入活动”时是不是同一种状态？当AI代劳几乎全部体力与脑力产出后，马克思意义上的“自由自觉的活动”指向创造还是休闲？","body":5838,"abs":259,"refs":13,"pages":7,"pdf":"第33篇_劳动与游戏之间_上海交通大学航空航天学院范连璟.pdf","docx":"第33篇_劳动与游戏之间_上海交通大学航空航天学院范连璟.docx","module":"模块七","genre":"思辨","terms":["T21"]},"34":{"id":"34","galaxy":"G6","label":"仁义会表演吗","x":850,"y":225,"r":8.0,"lx":-4,"ly":24,"special":"","title":"“大道废，有仁义”的技术版：当算法把善行标准化，仁义会不会变成表演？","thesis":"算法把善行标准化并不必然使仁义变成表演；决定走向的是外在规范被设计成“习惯养成的脚手架”还是“高风险、单指标、可排名的目标”。老庄诊断了显性道德标准被工具化、被权力俘获的风险；荀子“化性起伪”（伪=人为）与亚里士多德hexis则说明外在礼法与反复练习是德性的必要条件。当指标成为目标，可见性、指标游戏、道德许可与制度俘获四机制同时上升；可辩护性、低风险多维评价、反思申诉权、长期跨情境练习是边界条件。","question":"《道德经》第十八章“大道废，有仁义；智慧出，有大伪”与庄子对“仁义”的警惕，能否为理解AI时代的算法道德评分、慈善积分排名、善行打卡提供非西方现代性的批判视角？外在礼义标准何时养成德性，何时催生伪善/表演？","body":5755,"abs":285,"refs":16,"pages":7,"pdf":"第34篇_仁义会变成表演吗_上海交通大学航空航天学院范连璟.pdf","docx":"第34篇_仁义会变成表演吗_上海交通大学航空航天学院范连璟.docx","module":"模块七","genre":"思辨/模型","terms":["T19","T24"]},"35":{"id":"35","galaxy":"G6","label":"谁教育教育者","x":985,"y":232,"r":8.0,"lx":4,"ly":24,"special":"","title":"“谁教育那个教育者？”：从《提纲》第三条与“类本质”看 AI 架构人的感受","thesis":"AI 能否成为“共同生成式”的感受教育，不取决于它有无主体性或外部影响有无，而取决于关系结构：教育者（AI及其背后的制度）是否处在可被教育、可质询、可撤回的位置，以及感受塑造是否嵌入有后果的实践并保留行动者作为自我改变作者的空间。缺失这两条，AI及其所有者就滑向“凌驾于社会之上”。","question":"当 AI 不只是执行任务，而是参与设定目标、调节情绪、塑造偏好时，它是否占据了“教育者”的位置？这种塑造何时是马克思意义上环境改变与自我改变相统一的实践，何时形成凌驾于社会之上的新教育关系？","body":5791,"abs":273,"refs":14,"pages":7,"pdf":"第35篇_谁教育那个教育者_上海交通大学航空航天学院范连璟.pdf","docx":"第35篇_谁教育那个教育者_上海交通大学航空航天学院范连璟.docx","module":"模块七","genre":"思辨","terms":["T13","T23"]},"50":{"id":"50","galaxy":"G0","label":"共生测试","x":900,"y":560,"r":24.0,"lx":0,"ly":44,"special":"core","title":"你我的“共生测试”：一种同时评估底线与上限的个人—制度双层指标框架","thesis":"需要“双层六维 + 制度转换器”的共生测试，而非单一GDP/幸福/道德指数：底线（B1生存与健康，B2免于羞辱与任意支配）是不可被上限收益抵销的义务论约束；上限（C1自主与时间、C2存在性关系、C3非功利创造与公共参与、C4超越性关怀）不可由制度或算法赐予，只能在真实实践中生成；制度层的所有权与租金、公共供给、退出与问责、时间与照护、位置性稀缺治理、代际与跨智能代理决定技术能力向个人能力集的转化率。","question":"在 AI 同时进入生产、照护与情感领域的条件下，如何判断个人与社会是在与超级智能共生，还是滑向被廉价安抚的托管？能否建立一个同时约束底线与上限、兼顾个人能力与制度转换的评估框架？","body":5995,"abs":298,"refs":18,"pages":8,"pdf":"第50篇_共生测试_上海交通大学航空航天学院范连璟.pdf","docx":"第50篇_共生测试_上海交通大学航空航天学院范连璟.docx","module":"模块十","genre":"综述/理论建构","terms":["T01","T02","T03","T04","T06","T09","T10","T12","T15","T17","T18","T20","T21","T22","T25"]}},"edges":[{"s":"28","t":"50","type":"main","label":"规范权威的边界 → 共生测试的三层结构"},{"s":"28","t":"49","type":"main","label":"真实 ≠ 权威 → 测量也不可被神化"},{"s":"01","t":"05","type":"main","label":"收入饱和之后 → 够用阈值与参照系"},{"s":"05","t":"06","type":"main","label":"阈值漂移 → 位置竞争的迁移"},{"s":"06","t":"07","type":"main","label":"位置竞争 → 来源性位置商品"},{"s":"07","t":"08","type":"main","label":"物的来源 → 德性与灵性比较资本"},{"s":"44","t":"50","type":"main","label":"时间贫困 → C1 时间主权"},{"s":"23","t":"50","type":"main","label":"两种被需要 → C2 关系与承认"},{"s":"14","t":"50","type":"main","label":"随喜的义域 → C4 超越性关怀"},{"s":"18","t":"50","type":"main","label":"机器人产权 → 制度转换器 I1"},{"s":"46","t":"50","type":"main","label":"不可完全外包 → 主权边界与责任"},{"s":"49","t":"50","type":"main","label":"双层仪表盘 → 共生测试的测量接口"},{"s":"24","t":"50","type":"main","label":"三层尊严 → 基本身份不因产出撤回"},{"s":"09","t":"50","type":"main","label":"公共 AI 层 → B2 免于支配与托管风险"},{"s":"47","t":"50","type":"main","label":"价值捕获的三判准 → C1 自主"},{"s":"48","t":"50","type":"main","label":"实践智慧 → 不可计算的判断与责任"},{"s":"36","t":"50","type":"main","label":"共生关系账本 → I1 / I3"},{"s":"16","t":"50","type":"main","label":"物质保障与意义干预 → 底线/上限非对称"},{"s":"40","t":"50","type":"main","label":"自主有限性 → C1 / C2 的有限承担"},{"s":"01","t":"44","type":"concept","label":"物质丰裕 → 时间反而更碎"},{"s":"02","t":"44","type":"concept","label":"闲的历史 → 时间主权/时间贫困"},{"s":"02","t":"45","type":"concept","label":"闲情与游戏 → 心理丰富性"},{"s":"04","t":"05","type":"concept","label":"相对剥夺 → 参照系与够用阈值"},{"s":"06","t":"17","type":"concept","label":"位置性稀缺 → 地租/资本化"},{"s":"08","t":"15","type":"concept","label":"道德作秀 → 被制造的感动"},{"s":"08","t":"34","type":"concept","label":"道德资本 → 算法仁义"},{"s":"08","t":"14","type":"concept","label":"德性比较 → 乡愿与随喜义域"},{"s":"45","t":"49","type":"concept","label":"心理丰富性 → 上层繁荣剖面"},{"s":"05","t":"45","type":"concept","label":"知足/体验 → 第三种好生活"},{"s":"01","t":"43","type":"concept","label":"意义测量不足 → 意义拥有/追寻"},{"s":"02","t":"25","type":"concept","label":"闲与游戏 → 自由生命能力"},{"s":"44","t":"26","type":"concept","label":"时间/环境 → 三层干预"},{"s":"01","t":"41","type":"concept","label":"丰裕后的意义/信任 → 关系基础设施"},{"s":"03","t":"21","type":"concept","label":"具身技能/成就 → 存在性贬值"},{"s":"21","t":"23","type":"concept","label":"存在性贬值 → IBN/EBN"},{"s":"22","t":"23","type":"concept","label":"被请教的时刻 → 存在性被需要"},{"s":"24","t":"38","type":"concept","label":"基本身份 → 照护三层尊严"},{"s":"38","t":"23","type":"concept","label":"关系尊严 → EBN"},{"s":"25","t":"32","type":"concept","label":"自由生命能力 → 需求/教育前提"},{"s":"25","t":"33","type":"concept","label":"游戏能力 → 劳动/游戏"},{"s":"29","t":"30","type":"concept","label":"体验注入 → 增强边界"},{"s":"40","t":"45","type":"concept","label":"自主有限性 → 心理丰富性"},{"s":"24","t":"22","type":"concept","label":"长者价值 → 被请教"},{"s":"21","t":"22","type":"concept","label":"核心技能失守 → 师徒制断裂"},{"s":"03","t":"38","type":"concept","label":"具身照护 → 机器人护工"},{"s":"28","t":"11","type":"concept","label":"真实 ≠ 权威 → 随喜构念"},{"s":"11","t":"14","type":"concept","label":"随喜构念 → 义域边界"},{"s":"11","t":"12","type":"concept","label":"随喜 → 慈悲/积极共情"},{"s":"12","t":"13","type":"concept","label":"共情耗竭 → 讨好型共生"},{"s":"13","t":"37","type":"concept","label":"AI 顺从正反馈 → 我—它关系"},{"s":"14","t":"34","type":"concept","label":"乡愿之戒 → 仁义表演"},{"s":"30","t":"35","type":"concept","label":"增强 → 感受架构/教育者"},{"s":"37","t":"47","type":"concept","label":"关系伦理 → 偏好塑造"},{"s":"34","t":"48","type":"concept","label":"习惯/德性 → 实践智慧"},{"s":"20","t":"19","type":"concept","label":"给予回路/时间银行 → 公共替代供给"},{"s":"28","t":"15","type":"concept","label":"感受真实 → 被制造感动"},{"s":"28","t":"25","type":"concept","label":"真实愉悦 → 自由生命能力"},{"s":"28","t":"35","type":"concept","label":"真实感受 → 谁架构它"},{"s":"28","t":"47","type":"concept","label":"真实偏好 → 自主判准"},{"s":"28","t":"48","type":"concept","label":"真实判断 → 不等于正确判断"},{"s":"14","t":"12","type":"concept","label":"义域 → 慈悲的对象边界"},{"s":"09","t":"16","type":"concept","label":"公共 AI 层 → 物质/意义干预"},{"s":"16","t":"19","type":"concept","label":"物质保障 → 潜伏功能/公共供给"},{"s":"16","t":"17","type":"concept","label":"现金/UBS → 租金吸收"},{"s":"17","t":"18","type":"concept","label":"地租/租金 → 机器人资本产权"},{"s":"18","t":"36","type":"concept","label":"平台产权/算法管理 → 共生账本"},{"s":"36","t":"46","type":"concept","label":"平台支配 → 不可外包的决定权"},{"s":"48","t":"49","type":"concept","label":"专业判断 → 指标不能替代"},{"s":"09","t":"49","type":"concept","label":"公共服务质量 → 测度底线"},{"s":"10","t":"26","type":"method","label":"反馈/比较 → 环境层干预"},{"s":"26","t":"27","type":"method","label":"三层干预 → AI 重评对话"},{"s":"27","t":"47","type":"concept","label":"AI 重评 → 长期价值捕获"},{"s":"27","t":"37","type":"concept","label":"AI 回应风格 → 关系伦理"},{"s":"39","t":"47","type":"method","label":"AI 决策外包 → 偏好自主"},{"s":"39","t":"48","type":"concept","label":"判断练习 → 实践智慧"},{"s":"39","t":"46","type":"concept","label":"能力外包 → 决定外包"},{"s":"41","t":"42","type":"method","label":"关系/孤独 → 抑郁统计"},{"s":"41","t":"43","type":"concept","label":"关系/孤独 → 意义/抑郁"},{"s":"42","t":"44","type":"concept","label":"抑郁统计 → 睡眠/时间机制"},{"s":"43","t":"45","type":"method","label":"意义拥有/追寻 → 心理丰富性"},{"s":"42","t":"01","type":"concept","label":"精神疾病可见性 → 丰裕后的测量怀疑"},{"s":"47","t":"49","type":"concept","label":"偏好自主 → 福祉/能力测量"},{"s":"45","t":"26","type":"concept","label":"丰富性 → 三层干预"},{"s":"26","t":"49","type":"concept","label":"干预结局 → 仪表盘"},{"s":"31","t":"32","type":"concept","label":"孔子贫富台阶 → 孟子需求/教化"},{"s":"31","t":"24","type":"concept","label":"贫富伦理分层 → 尊严政治"},{"s":"32","t":"33","type":"concept","label":"物质前提 → 劳动/自由"},{"s":"33","t":"45","type":"concept","label":"游戏/创造 → 心理丰富性"},{"s":"34","t":"35","type":"concept","label":"规范内化 → 教育者"},{"s":"35","t":"47","type":"concept","label":"感受架构 → 偏好塑造"},{"s":"31","t":"50","type":"concept","label":"底线/上限的古典根"},{"s":"32","t":"50","type":"concept","label":"物质前提与教化 → 底线/上限"},{"s":"33","t":"50","type":"concept","label":"劳动/游戏 → 上限的实践"},{"s":"34","t":"50","type":"concept","label":"外规内化 → C4 德性"},{"s":"35","t":"50","type":"concept","label":"自我改变 → 自主与教育者"},{"s":"32","t":"24","type":"concept","label":"制民之产/教化 → 尊严的物质前提"},{"s":"23","t":"24","type":"tension","label":"争点：对穷人，“有用”本身就是尊严；不能只用“你本来就重要”替代物质与贡献机会"},{"s":"46","t":"48","type":"tension","label":"争点：人类最终裁断 vs “人类否决”未必有智慧；需要三条判准"},{"s":"28","t":"30","type":"tension","label":"争点：真实感受不是最高权威 vs 技术可否重塑“我”的善与同一性"},{"s":"13","t":"11","type":"tension","label":"争点：对他人之乐的敏感，何时是随喜、何时是无边界讨好？"},{"s":"03","t":"29","type":"tension","label":"争点：亲手做的成就感，能否被体验注入/AI 作者身份替代？"},{"s":"09","t":"36","type":"tension","label":"争点：公共 AI 托底 vs “共生”修辞掩盖平台支配/寄生"},{"s":"07","t":"45","type":"tension","label":"争点：来源性/手作稀缺会成新奢侈，还是建构型丰富的入口？"},{"s":"12","t":"38","type":"tension","label":"争点：慈悲训练可减耗竭 vs 结构性照护过劳不能靠个人修心解决"},{"s":"15","t":"20","type":"tension","label":"争点：被制造的感动与 AI 代行善：感动/完成是否等于行动与给予之乐？"},{"s":"04","t":"24","type":"tension","label":"争点：贫困者的“凶狠”是处境反应 vs 对“有用即尊严”的剥夺"},{"s":"40","t":"30","type":"tension","label":"争点：延长寿命/减痛是削弱有限性赋予的意义，还是把“被迫有限”变成“自主有限”？"},{"s":"01","t":"49","type":"method","label":"都在问“福祉/意义”能否被测量"},{"s":"04","t":"10","type":"method","label":"都用实验操纵/机制比较：贫困攻击 vs 排行榜"}],"terms":[{"id":"T01","name":"底线—上限（B1/B2 · C1–C4）","kind":"重铸","papers":["50","49","16","24","38","46","31","32"],"definition":"底线 = 生存与健康（B1）+ 免于羞辱与任意支配（B2）；上限 = 自主与时间主权（C1）、存在性关系（C2）、非功利创造/游戏/公共参与（C3）、超越性关怀与道德圈（C4）。底线不可被任何上限收益抵销；上限不能被赐予。","lineage":"能力进路/无支配自由 → 本系列改为“双层六维” → 49 做成仪表盘 → 50 做成共生测试。"},{"id":"T02","name":"制度转换器","kind":"新造","papers":["50","09","16","17","18","19","36","46","48"],"definition":"同一技术为什么变出不同人生？看六个制度环节：①所有权与租金 ②公共供给与去商品化 ③退出/发声/问责 ④时间与照护制度 ⑤位置性稀缺治理 ⑥代际/跨智能代理。","lineage":"把 09/16/17/18/19/36/46/48 的制度问题统一成“转化率”，在 50 成为总框架的中间层。"},{"id":"T03","name":"共生测试","kind":"新造","papers":["50","49","36","09","18"],"definition":"不是打分表，而是一套分层、分权、可争议的判断规则：底线不可抵销；上限不可赐予；拒绝单一综合指数；从制度归因；可争议可修订。","lineage":"“共生”去童话化（36）→ 公共托底（09）→ 测量（49）→ 总核 50。"},{"id":"T04","name":"双层仪表盘","kind":"重铸","papers":["49","50","45","01","42","43"],"definition":"底层是“门槛”：基本物质安全、健康、照护、机会、尊严，不可被其他维度高分抵销；上层是多元繁荣剖面，不设固定替代率。单一指数只能受限用于沟通。","lineage":"Stiglitz-Sen-Fitoussi 的多维仪表盘 → 49 明确双层面板 → 50 的规范总框架。"},{"id":"T05","name":"真实三层：现象真实性 / 评价适切性 / 规范权威性","kind":"重铸","papers":["28","26","30","47","49","15"],"definition":"真实性回答“我确实这样感受”；适切性问“我是否准确理解处境”；规范权威性问“它能否给行动提供理由”。三层相扣但不等同：被确认不等于被授权。","lineage":"28 的地基工程；14/15/47/49 反复拿来切分“质疑、被制造、偏好与测量”。"},{"id":"T06","name":"确认—审思—担责","kind":"新造","papers":["28","26","27","15","50"],"definition":"先确认体验的真实与可理解性，再审查感受所指向的行动是否站得住，最后为行动后果负责。既不是“感受即真理”，也不是“冷静即正确”。","lineage":"28 的程序性约束；27/26 的“确认+现实检验”一脉相承。"},{"id":"T07","name":"来源性位置商品","kind":"新造","papers":["07","06","08","17","45"],"definition":"产品的溢价不来自功能或品牌，而来自“不可自动化的人类来源”——手作、无 AI 含量、诚意礼物。它依赖认证可信度，会伪冒、通胀、反信号化。","lineage":"Hirsch 位置性商品 + 手作/真实性/算法厌恶 → 07 提出 → 06/08/17 的迁移/资本化逻辑。"},{"id":"T08","name":"够用阈值 / 够用感","kind":"新造","papers":["05","06","45","01"],"definition":"“够不够”不是绝对收入线，而是参照依赖的充分性判断：锚点—抱负—充分性判断三环节；信息流可把参照系全球化，把阈值往上推。","lineage":"05 的微观机制，接 01 的收入—意义测量，接 06 的位置竞争迁移。"},{"id":"T09","name":"时间主权","kind":"重铸","papers":["44","50","02","26"],"definition":"C1 的核心指标：可自主支配的时间总量、安排的可预期性、拒绝随时在线的能力、休息与照护不被侵占。不是“时间更多”，而是时间不被他人/算法支配。","lineage":"02 的“闲”概念史 → 44 的时间贫困/加速机制 → 50 的 C1 正式命名。"},{"id":"T10","name":"时间贫困 / 效率反弹","kind":"新造","papers":["44","50","26","06","01"],"definition":"效率提高不自动变成闲暇；响应规范、任务定额、任务切换与注意力残留会把省下的时间重新填满——时间维度的“杰文斯式反弹”。","lineage":"Rosa 的加速批判 + 时间贫困研究 → 44 提到可检验机制 → 50 放进制度转换器 I4。"},{"id":"T11","name":"存在性贬值","kind":"新造","papers":["21","03","23","24","38"],"definition":"当 AI 在个体的核心技能上更强，个体生出“我不再值得被需要、我的存在价值正在贬值”的评价—情感体验；四侧面：能力王座失守、被需要性流失、存在价值缩水、身份羞耻。","lineage":"03 的具身成就/心理所有权 + 23 的两种被需要 → 21 构念化 → 24/38 的规范与照护回声。"},{"id":"T12","name":"工具性被需要 / 存在性被需要（IBN/EBN）","kind":"新造","papers":["23","21","22","38","50"],"definition":"IBN：他人依靠我的能力、劳动或产出（“没有我这件事就做不成”）；EBN：他人需要的是我这个具体的人（“换一个人，就不是你了”）。两者常重叠，但可替代性、时间结构与价值抵押方式不同。","lineage":"从 mattering/被依赖研究改造 → 23 二分 → 21 贬值、22 师徒、38 照护尊严、50 的 C2。"},{"id":"T13","name":"被请教的时刻","kind":"新造","papers":["22","23","24","38","35"],"definition":"后辈带着真实问题主动求取长者判断，长者的回应影响作品/流程/责任并被承认。它是“长者仍被需要”的可观察关系机制，不是礼貌性尊重，也不等于尊老口号。","lineage":"22 的核心现场；接 23 的 EBN、24 的承认与 35 的教育者关系。"},{"id":"T14","name":"讨好型共生","kind":"新造","papers":["13","12","11","37"],"definition":"无边界共融（UC）+讨好行为+边界融合的工作概念：情绪共生、边界退缩、价值外置。区别于健康关怀与随喜：自我是否仍在场、是否能说“不”。","lineage":"临床/人格心理学 UC → 13 把“高级道德”降回机制 → 接 11/14 的随喜义域与 37 的 AI 关系。"},{"id":"T15","name":"随喜（muditā）/ 舍 / 义域边界","kind":"进口","papers":["11","14","12","13","50"],"definition":"随喜：见他人之乐而由衷欢喜、不嫉妒；舍：平等不黏着，不是冷漠。义域三重边界（对象/关系/主体）：随的是“善相应的安乐”，不是得意或不义之乐；周而不比、和而不同、戒乡愿。","lineage":"巴利/汉传佛教与儒家义理 → 11 心理学构念 → 14 规范边界 → 12 慈悲训练 → 50 的 C4 候选。"},{"id":"T16","name":"消费型新奇 / 建构型丰富","kind":"新造","papers":["45","49","26"],"definition":"心理丰富性（新奇、视角改变、复杂深度）不等于刺激消费。消费型新奇：被动、即时、可替换；建构型丰富：主体投入、真实挫折、视角改变、反思整合。AI 能廉价供应前者，却可能让后者钝化。","lineage":"Oishi & Westgate 的心理丰富性 → 45 加上 AI 时代的两种路径 → 49 把丰富性列为上层剖面候选。"},{"id":"T17","name":"价值捕获 / 自主三判准","kind":"重铸","papers":["47","27","37","39","50"],"definition":"AI 最深的偏好风险不只在谄媚，而在把价值结构改写为可量化单一指标。判自主是否受损：①可撤回性 ②冷静反思后的持续认同 ③价值多元未被压扁。","lineage":"价值理论 + Frankfurt 二阶意愿 + Nguyen 价值捕获 → 47 操作化为三判准 → 27/39/50 复用。"},{"id":"T18","name":"不可完全外包 / 五维分级","kind":"新造","papers":["46","48","39","18","50"],"definition":"某些决定的终局裁断、执行与责任不能在规范上全部移交 AI。按五维分级：可逆性、受影响范围、生命/暴力风险、事后纠错可能、可问责人类角色。不是“一切都不能自动化”。","lineage":"自动化偏见/有意义的人类控制/责任鸿沟/AI 法人 → 46 五维分级 → 48 再从实践智慧追问其资格。"},{"id":"T19","name":"实践智慧三判准","kind":"新造","papers":["48","46","39","49","34"],"definition":"判断“人类否决”是守护他者还是专断，看：具体回应性（是否回应真实他者）、可问责性（事后可追问并担责）、是否在共同处境中承担不可逆后果。人类在场本身没有道德光环。","lineage":"亚里士多德 phronesis → 48 的反计算论证 → 接 46 的终局责任、34 的习惯/德性。"},{"id":"T20","name":"自主有限性","kind":"新造","papers":["40","30","45","29","50"],"definition":"与“被迫的有限性”（病痛、贫困、早逝）相对：由可完成的项目、有约束力的承诺、会终结的关系与代际托付构成的时间形式。寿命延长/减痛不自动摧毁意义；值得守护的是形式，不是苦难或死亡。","lineage":"Heidegger/Williams/Frankfurt/截稿意识 → 40 的重述 → 45 的丰富性、50 的 C1/C2。"},{"id":"T21","name":"自由生命能力","kind":"重铸","papers":["25","33","32","45","50"],"definition":"以自身为目的的活动（游戏、审美、友谊、非功利求知、公共参与）的真实机会与内在能力；不必时时兑换为分数、收入或地位。它是教育目标，不是精英趣味。","lineage":"席勒游戏冲动/杜威/森-努斯鲍姆 → 25 的课程权利 → 33 的劳动/游戏 → 50 的 C3。"},{"id":"T22","name":"三层尊严 / 三层价值","kind":"重铸","papers":["38","24","23","12","50","31"],"definition":"尊严三层：底线尊严（免受伤害）、能动尊严（选择/拒绝/申诉）、关系尊严（承认/互惠）。价值三层：产出功能、关系承认、基本身份。基本身份先于贡献，但不能拿它否认穷人的物质与有用性需要。","lineage":"承认/能力/无支配 + 儒家“贫富之辨” → 24 三层价值、38 三层尊严 → 50 的 B2/C2。"},{"id":"T23","name":"关系练习场","kind":"新造","papers":["37","13","47","35"],"definition":"条件性假说：AI 若保留最低限度的他异性，可能成为练习“我—你”能力的过渡性关系；若只顺从、永不反对，则是伪相遇，损耗人面向真实他者的能力。","lineage":"布伯/列维纳斯 + 谄媚/反馈研究 → 37 提出 → 13 的 AI 陪伴、47 的偏好塑造与它相连。"},{"id":"T24","name":"道德自我补全 / 关系基础设施","kind":"新造","papers":["15","08","34","20","41","42","43","44"],"definition":"道德自我补全：把“我感动了”记作道德资本、以感动抵行动。关系基础设施：把关系赤字看成需要公共供给的设施问题，而非纯个人修养；但现有证据只是温和关联，不能替代临床照护。","lineage":"道德许可/自我补全+道德升华 → 15 → 20/34；社会资本/孤独/抑郁证据 → 41 → 42–44。"},{"id":"T25","name":"无支配 / 承认 / 心流 / 社会资本","kind":"进口","papers":["50","36","38","24","37","03","45","41"],"definition":"借来的四块理论砖：无支配（Pettit，B2 的规范底线）；承认（Honneth，C2 与尊严三层）；心流（Csikszentmihalyi，03/45 的深度投入）；社会资本（Putnam，41 的关系基础设施假说）。本系列只做重组，不主张发明。","lineage":"分别来自共和主义、承认理论、积极心理学与社区研究；在 50 中分工为 B2 / C2 / 过程机制 / 关系证据。"}],"routes":[{"id":"all","title":"总览线 · 先看骨架","minutes":"10 分钟","desc":"先读 28、50、49，再回头读其他：先知道“真实≠权威”“好生活不能压成一个数”，再看 50 的双层六维与制度转换器如何把 49 颗星归位。","steps":["28","50","49","01","05","06","07","08","44","45","23","24","38","14","12","13","15","20","09","16","17","18","19","36","46","48"]},{"id":"diagnosis","title":"诊断线 · 丰裕为什么还不够","minutes":"25 分钟","desc":"从温饱后的收入/意义怀疑，走到够用阈值、位置竞争、道德资本、时间贫困与第三种好生活。理解 H1/H3：稀缺没有消失，只是迁移。","steps":["01","05","44","06","07","08","45","49","50"]},{"id":"position","title":"定位线 · AI 强了，人靠什么站住","minutes":"25 分钟","desc":"从亲手做成的成就感，到存在性贬值、两种被需要、被请教的时刻、三层尊严与自主有限性。理解 H4：价值不能只押在功能上，但也不能否认物质与有用性。","steps":["03","21","22","23","24","38","29","40","25","50"]},{"id":"virtue","title":"德性线 · 怎样不靠表演做好人","minutes":"30 分钟","desc":"从 28 的真实≠权威出发，看随喜的构念与义域、慈悲训练、讨好型共生、被制造的感动、代行善与道德增强如何把“好”变成可练习也可表演的东西。","steps":["28","11","14","12","13","15","20","30","34","37","47","48","50"]},{"id":"institution","title":"制度线 · 底线、权力与新制度","minutes":"25 分钟","desc":"从公共 AI 层，到现金/意义干预、UBI 被地租吸收、机器人产权、工作潜伏功能的公共供给，最后到不可外包的决定与实践智慧。理解 H2：抬底与提顶是两种问题。","steps":["09","16","17","18","19","36","46","48","49","50"]},{"id":"method","title":"方法线 · 这怎么可能被检验","minutes":"20 分钟","desc":"看概念怎样被做成量表、RCT、纵向设计、公开面板与综述：21/23、10/26/27/39、41/42/43、47、49。别忘了：这些多数是待实施的设计，不是既成结果。","steps":["10","26","27","39","41","42","43","47","49","50"]}],"hardcore":[{"id":"H1","name":"非自动论","text":"技术解除绝对匮乏，既不充分也不必然消除相对剥夺、比较心与道德自私。","papers":["01","05","06","08","44","45"],"falsifier":"若在绝对匮乏解除后，相对剥夺、比较与道德自私稳定下降乃至消失，H1 需修正。"},{"id":"H2","name":"双层解耦","text":"底线（生存安全、免于羞辱）与上限（自主、关怀、创造、公共德性）受不同机制支配；不可用一面代替另一面。","papers":["16","24","38","46","49","50"],"falsifier":"若一笔现金/一项福利同时稳定提高底线与所有上限，或压制上限不损底线，双层结构的必要性需重新论证。"},{"id":"H3","name":"参照系迁移","text":"旧位置稀缺品被丰裕化解后，比较心会迁移到新稀缺物：位置、注意力、认证、道德纯洁性与时间。","papers":["05","06","07","08","17","44"],"falsifier":"若旧稀缺消失后比较与地位竞争整体消失（而非换对象），或迁移没有稳定机制，H3 受挑战。"},{"id":"H4","name":"超功能尊严与关系自我","text":"人的价值不可还原为市场/任务功能；功能被替代时，韧性关键是非工具性关系（存在性被需要）与非竞争性价值结构。","papers":["03","21","22","23","24","38","40"],"falsifier":"若被 AI 替代后，纯 IBN 或收入足够恢复全部尊严感，且 EBN/关系没有任何独立作用，H4 被削弱。"},{"id":"H5","name":"感受可塑但非任意","text":"重建感受的伦理形式，是改变感受生成的条件（身体、认知重评、参照系、关系与制度），而非直接灌输快乐/善良参数。","papers":["26","27","30","35","44","47"],"falsifier":"若可安全、可逆、知情地直接编码“最优情绪/德性参数”而无需条件改变，且不损自主/同一性，H5 需改写。"}],"edge_types":{"main":{"name":"主脉 / 归拢","color":"#F2C879","dash":""},"concept":{"name":"概念承接","color":"#79D7EA","dash":""},"tension":{"name":"争鸣 / 边界","color":"#F08D7A","dash":"5 5"},"method":{"name":"方法 / 证据","color":"#8FE0B4","dash":""}}}</script>
+<script>
+(function(){
+  'use strict';
+  if(new URLSearchParams(location.search).get('atlas')) document.documentElement.classList.add('atlas');
+  const DATA = JSON.parse(document.getElementById('data').textContent);
+  const G = DATA.galaxies, N = DATA.nodes, E = DATA.edges, TERMS = DATA.terms, ROUTES = DATA.routes, HC = DATA.hardcore, ET = DATA.edge_types;
+  const GMAP = {}; G.forEach(g => GMAP[g.id] = g);
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const vf = (id) => id in N ? id : String(id).padStart(2,'0');
+  const NIE = {}, IE = [];
+  E.forEach((e, i) => { (NIE[e.s] = NIE[e.s] || []).push(i); (NIE[e.t] = NIE[e.t] || []).push(i); });
+  const nodeById = id => N[vf(id)];
+  const galaxyById = id => G.find(g => g.id === id);
+
+  // ---------- page starfield ----------
+  (function(){
+    const svg = $('#pageStars'); const w = window.innerWidth || 1440, h = window.innerHeight || 900;
+    let seed = 12917; function rnd(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    let s = '<g fill="#e9e4d6">';
+    for(let i=0;i<170;i++){
+      const x=(rnd()*w).toFixed(0), y=(rnd()*h).toFixed(0), r=(rnd()*1.1+.25).toFixed(2), o=(rnd()*.48+.12).toFixed(2);
+      s += `<circle cx="${x}" cy="${y}" r="${r}" opacity="${o}"/>`;
+    }
+    s += '</g>';
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = s;
+  })();
+
+  // ---------- SVG build ----------
+  const svg = $('#starMap');
+  let vb = {x:0, y:0, w:1800, h:1180};
+  const clusters = {};
+  G.forEach(g => {
+    const ids = g.papers.map(vf);
+    const xs = ids.map(id => N[id].x), ys = ids.map(id => N[id].y);
+    clusters[g.id] = {cx:(Math.min(...xs)+Math.max(...xs))/2, cy:(Math.min(...ys)+Math.max(...ys))/2,
+      r:Math.max(...ids.map(id => Math.hypot(N[id].x-(Math.min(...xs)+Math.max(...xs))/2, N[id].y-(Math.min(...ys)+Math.max(...ys))/2))) + 105};
+  });
+  const gLabelPos = {
+    G1:{x:176,y:126,anchor:'start',sub:'为什么富了仍不满足'}, G2:{x:1629,y:126,anchor:'end',sub:'价值能离开功能吗'},
+    G3:{x:1686,y:512,anchor:'end',sub:'真实 ≠ 有权'}, G4:{x:170,y:586,anchor:'start',sub:'底线 / 上限 / 权力'},
+    G5:{x:650,y:1101,anchor:'start',sub:'每一个大词，怎样被检验'}, G6:{x:900,y:67,anchor:'middle',sub:'这些问题并不新'},
+  };
+  let defs = '<defs>';
+  G.forEach(g => { if(g.id==='G0') return; defs += `<radialGradient id="neb-${g.id}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${g.color}" stop-opacity=".18"/><stop offset="42%" stop-color="${g.color}" stop-opacity=".07"/><stop offset="100%" stop-color="${g.color}" stop-opacity="0"/></radialGradient>`; });
+  defs += '</defs>';
+  let bg = '<g id="sky" aria-hidden="true">';
+  (function(){ let seed=9137; const rnd=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }; for(let i=0;i<260;i++){ const x=(rnd()*1800).toFixed(0), y=(rnd()*1180).toFixed(0), r=(rnd()*1.25+.25).toFixed(2), o=(rnd()*.55+.1).toFixed(2); bg += `<circle cx="${x}" cy="${y}" r="${r}" fill="#e9e4d6" opacity="${o}"/>`; } })();
+  bg += '</g>';
+  let neb = '<g class="nebula" aria-hidden="true">';
+  G.forEach(g => { if(g.id==='G0') return; const c=clusters[g.id]; neb += `<circle cx="${c.cx}" cy="${c.cy}" r="${c.r}" fill="url(#neb-${g.id})"/>`; });
+  // a warm central halo for 50
+  neb += `<circle cx="900" cy="560" r="170" fill="url(#neb-G0)"/>`;
+  defs = defs.replace('</defs>', `<radialGradient id="neb-G0" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFE7AA" stop-opacity=".20"/><stop offset="45%" stop-color="#FFE7AA" stop-opacity=".07"/><stop offset="100%" stop-color="#FFE7AA" stop-opacity="0"/></radialGradient></defs>`);
+  neb += '</g>';
+
+  let labels = '<g class="galaxy-labels" aria-hidden="true">';
+  Object.entries(gLabelPos).forEach(([gid,p]) => {
+    const g = galaxyById(gid);
+    const anchor = p.anchor || 'start';
+    labels += `<g class="glabel"><text x="${p.x}" y="${p.y}" text-anchor="${anchor}"><tspan class="gid">${g.n}</tspan><tspan dx="9">${esc(g.name)}</tspan></text><text class="gsub" x="${p.x}" y="${p.y+22}" text-anchor="${anchor}">${esc(p.sub)}</text></g>`;
+  });
+  labels += `<g class="glabel"><text x="900" y="510" text-anchor="middle"><tspan class="gid">G0</tspan><tspan dx="9" style="font-size:19px;fill:#FFE7AA">总 核</tspan></text></g>`;
+  labels += '</g>';
+
+  // edges: avoid duplicate pairs already cleaned in data; deterministic curvature
+  function edgePath(e) {
+    const a=N[e.s], b=N[e.t]; const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||1;
+    let s=0; for(const c of e.s+e.t+e.type) s=(s*31+c.charCodeAt(0))>>>0;
+    const sign = (s%2)?1:-1; const curve = (e.type==='main'?.09:(e.type==='tension'?.13:.115))*sign;
+    const mx=(a.x+b.x)/2 - dy/d*d*curve*2, my=(a.y+b.y)/2 + dx/d*d*curve*2;
+    return `M ${a.x} ${a.y} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${b.x} ${b.y}`;
+  }
+  let edgeSvg = '<g id="edges">';
+  E.forEach((e,i) => { const d=edgePath(e); edgeSvg += `<path class="edge t-${e.type}" data-i="${i}" d="${d}"/><path class="edge-hit" data-i="${i}" data-type="${e.type}" d="${d}" aria-hidden="true"/>`; });
+  edgeSvg += '</g>';
+
+  let nodeSvg = '<g id="nodes">';
+  Object.values(N).forEach(n => {
+    const g=GMAP[n.galaxy]; const cls = 'node' + (n.special ? ' '+n.special : '');
+    const anchor = n.lx>0 ? 'start' : (n.lx<0 ? 'end' : 'middle');
+    const baseFill = n.special === 'core' ? '#FFE7AA' : g.color;
+    nodeSvg += `<g class="${cls}" data-id="${n.id}" tabindex="0" role="button" aria-label="第${n.id}篇：${esc(n.title)}。按回车查看。">`;
+    nodeSvg += `<circle class="halo" cx="${n.x}" cy="${n.y}" r="${(n.r*2.55).toFixed(1)}" fill="${g.color}" opacity=".16"/>`;
+    if(n.special === 'north') nodeSvg += `<circle class="north-ring" cx="${n.x}" cy="${n.y}" r="${n.r+7}"/>`;
+    if(n.special === 'core') nodeSvg += `<circle class="core-ring" cx="${n.x}" cy="${n.y}" r="${n.r+9}"/><circle class="core-ring" cx="${n.x}" cy="${n.y}" r="${n.r+20}" opacity=".4"/>`;
+    nodeSvg += `<circle class="core" cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${baseFill}" stroke="#060a12" stroke-width="1.3"/>`;
+    nodeSvg += `<text class="node-label" x="${n.x+n.lx}" y="${n.y+n.ly}" text-anchor="${anchor}"><tspan class="num">${n.id}</tspan><tspan dx="4">${esc(n.label)}</tspan></text>`;
+    nodeSvg += `</g>`;
+  });
+  nodeSvg += '</g><g id="routeBadges"></g>';
+
+  svg.innerHTML = defs + bg + neb + labels + edgeSvg + nodeSvg;
+
+  const nodeEls = {}, edgeEls = [];
+  $$('.node', svg).forEach(el => nodeEls[el.dataset.id] = el);
+  $$('.edge', svg).forEach(el => edgeEls.push(el));
+  const edgeHit = $$('.edge-hit', svg);
+
+  // ---------- tooltip ----------
+  const tip = $('#tooltip'), viewport = $('#mapViewport');
+  let tipOn = false;
+  function showTip(html, clientX, clientY) {
+    tip.innerHTML = html; tip.classList.add('show'); tipOn = true;
+    const vr = viewport.getBoundingClientRect();
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x = clientX - vr.left + 14, y = clientY - vr.top + 14;
+    if (x + tw > vr.width - 8) x = clientX - vr.left - tw - 14;
+    if (y + th > vr.height - 8) y = clientY - vr.top - th - 14;
+    tip.style.left = Math.max(6,x) + 'px'; tip.style.top = Math.max(6,y) + 'px';
+  }
+  function hideTip(){ tip.classList.remove('show'); tipOn = false; }
+
+  // ---------- state ----------
+  let mode = {type:'overview'};
+  let visible = new Set(['main','concept','tension','method']);
+  let activeRoute = null;
+  let currentTermKind = 'all';
+
+  function activeSets() {
+    if(mode.type === 'node') {
+      const id = vf(mode.id); const ids = new Set([id]);
+      (NIE[id]||[]).forEach(i => { const e=E[i]; ids.add(e.s===id?e.t:e.s); });
+      const eids = new Set(NIE[id]||[]);
+      return {nodes:ids, edges:eids};
+    }
+    if(mode.type === 'galaxy') {
+      const g = galaxyById(mode.id); const ids = new Set(g.papers.map(vf));
+      const eids = new Set(); E.forEach((e,i)=>{ if(ids.has(e.s)&&ids.has(e.t)) eids.add(i); });
+      return {nodes:ids, edges:eids};
+    }
+    if(mode.type === 'term') {
+      const term = TERMS.find(t=>t.id===mode.id); const ids = new Set(term ? term.papers.map(vf) : []);
+      const eids = new Set(); E.forEach((e,i)=>{ if(ids.has(e.s)||ids.has(e.t)) eids.add(i); });
+      return {nodes:ids, edges:eids};
+    }
+    if(mode.type === 'search') {
+      const ids = new Set(mode.ids || []);
+      const eids = new Set(); E.forEach((e,i)=>{ if(ids.has(e.s)&&ids.has(e.t)) eids.add(i); });
+      return {nodes:ids, edges:eids};
+    }
+    if(mode.type === 'route') {
+      const r = ROUTES.find(x=>x.id===mode.id); const ids = new Set((r?r.steps:[]).map(vf));
+      const eids = new Set(); E.forEach((e,i)=>{ if(ids.has(e.s)&&ids.has(e.t)) eids.add(i); });
+      return {nodes:ids, edges:eids};
+    }
+    return {nodes:new Set(), edges:new Set()};
+  }
+
+  function syncMap() {
+    if(mode.type === 'overview') {
+      Object.entries(nodeEls).forEach(([id, el]) => {
+        el.classList.remove('is-active', 'is-dim');
+        el.setAttribute('tabindex', '0');
+      });
+      edgeEls.forEach((el) => { el.classList.remove('is-active'); el.style.opacity = ''; });
+      edgeHit.forEach((el) => { el.style.pointerEvents = 'stroke'; });
+      $('#routeBadges').innerHTML = '';
+      return;
+    }
+    const a = activeSets();
+    Object.entries(nodeEls).forEach(([id, el]) => {
+      el.classList.toggle('is-active', a.nodes.has(id));
+      el.classList.toggle('is-dim', !a.nodes.has(id));
+      el.setAttribute('tabindex', a.nodes.has(id) || mode.type==='node' ? '0' : '-1');
+    });
+    edgeEls.forEach((el,i) => {
+      const on = a.edges.has(i);
+      el.classList.toggle('is-active', on);
+      el.style.opacity = on ? '' : ((mode.type==='node' || mode.type==='galaxy' || mode.type==='term' || mode.type==='route' || mode.type==='search') ? '0.045' : '');
+    });
+    edgeHit.forEach((el,i) => {
+      const on = a.edges.has(i);
+      el.style.pointerEvents = on ? 'stroke' : 'none';
+    });
+    // route badges
+    const rb = $('#routeBadges'); rb.innerHTML = '';
+    if(mode.type === 'route') {
+      const r = ROUTES.find(x=>x.id===mode.id);
+      if(r) r.steps.forEach((id, idx) => {
+        const n = N[vf(id)]; if(!n) return;
+        let dx = -n.r - 12, dy = -n.r - 11;
+        if(n.id==='50'){ dx=24; dy=-22; } if(n.special==='north'){ dx=-22; dy=-23; }
+        rb.innerHTML += `<g class="route-badge" transform="translate(${n.x+dx},${n.y+dy})"><circle r="11"/><text>${idx+1}</text></g>`;
+      });
+    }
+  }
+
+  // ---------- detail panel ----------
+  const detail = $('#detail');
+  function edgeTypeName(t){ return ET[t] ? ET[t].name : t; }
+  function renderDetail() {
+    if(mode.type === 'overview') { detail.classList.add('hidden'); return; }
+    if(mode.type === 'node') {
+      const n = N[vf(mode.id)]; if(!n) return;
+      const g = GMAP[n.galaxy];
+      const inc = (NIE[n.id]||[]).map(i=>E[i]).sort((a,b)=>{
+        const order={main:0,tension:1,method:2,concept:3}; return order[a.type]-order[b.type];
+      });
+      const terms = (n.terms||[]).map(tid=>TERMS.find(t=>t.id===tid)).filter(Boolean);
+      const label = n.special==='core' ? 'G0 · 总核 · 第 50 篇' : (n.special==='north' ? 'G3 · 北极星 · 概念原点 · 第 28 篇' : `${g.n} · ${g.name} · 第 ${n.id} 篇`);
+      let h = `<div class="detail-top"><span class="d-kicker">${esc(label)}</span><button class="d-close" type="button" data-close aria-label="关闭详情">×</button></div>`;
+      h += `<div class="d-num">${esc(n.genre)}</div>`;
+      h += `<h3>${esc(n.title)}</h3>`;
+      h += `<p class="d-thesis">${esc(n.thesis)}</p>`;
+      h += `<details class="d-q"><summary>核心问题</summary><p>${esc(n.question)}</p></details>`;
+      h += `<div class="d-meta">${n.body} 汉字 · 摘要 ${n.abs} 字 · ${n.refs} 文献 · PDF ${n.pages} 页 · ${esc(n.module||'')}</div>`;
+      if(terms.length) h += `<div class="d-terms">` + terms.map(t=>`<button type="button" class="term-mini" data-term="${t.id}">${esc(t.name.split('（')[0].split(' / ')[0])}</button>`).join('') + `</div>`;
+      h += `<div class="d-conn-title">在星图上的连线（${inc.length} 条，点击跳到邻星）</div><div class="d-conns">`;
+      inc.forEach(e=>{ const other=e.s===n.id?e.t:e.s; h += `<button type="button" class="conn t-${e.type}" data-node="${other}"><span class="conn-num">${other}</span><span>${esc(e.label)}</span><span class="conn-type">${esc(edgeTypeName(e.type))}</span></button>`; });
+      h += `</div><div class="d-read"><span class="read-pdf is-off" title="原始工作区的论文成品 PDF 未随星图入站">原文 PDF 未随星图入站</span><span class="d-foot">第 ${n.id} 篇 · ${n.body} 字</span></div>`;
+      h += `<div class="d-foot">中心判断来自该篇元数据；“连线”是编辑编成的概念关系，不是引用次数。详细定义可继续点开上面的词条。</div>`;
+      detail.innerHTML = h; detail.classList.remove('hidden');
+    } else if(mode.type === 'galaxy') {
+      const g = galaxyById(mode.id);
+      let h = `<div class="detail-top"><span class="d-kicker">${g.n} · GALAXY · 星系</span><button class="d-close" type="button" data-close aria-label="关闭详情">×</button></div>`;
+      h += `<div class="d-num">${esc(g.en)}</div><h3>${esc(g.name)}</h3><p class="d-thesis">${esc(g.question)}</p><p class="d-thesis" style="font-size:13px;color:var(--dim)">${esc(g.claim)}</p>`;
+      h += `<div class="d-conn-title">星系成员（${g.papers.length} 颗星）</div><div class="papers">` + g.papers.map(id=>`<button type="button" class="pchip" data-node="${id}">${id} ${esc(N[id].label)}</button>`).join('') + `</div>`;
+      h += `<div class="d-foot" style="margin-top:14px">这是阅读导航的聚类，不是统计社区发现。可点任一星阅读中心判断。</div>`;
+      detail.innerHTML = h; detail.classList.remove('hidden');
+    } else if(mode.type === 'term') {
+      const t = TERMS.find(x=>x.id===mode.id); if(!t) return;
+      const kindCls = t.kind==='新造'?'k-new':(t.kind==='重铸'?'k-re':'k-imp');
+      let h = `<div class="detail-top"><span class="d-kicker">TERM · 概念词条 · ${t.id}</span><button class="d-close" type="button" data-close aria-label="关闭详情">×</button></div>`;
+      h += `<div class="term-detail"><span class="kind ${kindCls}">${esc(t.kind)}</span><h3>${esc(t.name)}</h3><p class="d-thesis">${esc(t.definition)}</p><p class="lineage"><b>谱系：</b>${esc(t.lineage)}</p>`;
+      h += `<div class="d-conn-title" style="margin-top:14px">在哪些篇中出现 / 被复用（${t.papers.length} 篇）</div><div class="papers">` + t.papers.map(id=>`<button type="button" class="pchip" data-node="${id}">${id} ${esc(N[id].label)}</button>`).join('') + `</div>`;
+      h += `<div class="d-foot" style="margin-top:14px">点编号可跳到对应星。词条为星图编者的概括，不是原文的逐字引文；正式引用请以原文为准。</div></div>`;
+      detail.innerHTML = h; detail.classList.remove('hidden');
+    } else if(mode.type === 'search') {
+      let h = `<div class="detail-top"><span class="d-kicker">SEARCH · 搜索</span><button class="d-close" type="button" data-close aria-label="关闭详情">×</button></div>`;
+      h += `<h3>“${esc(mode.q)}”</h3>`;
+      if(mode.ids.length) {
+        h += `<p class="d-thesis">找到 ${mode.ids.length} 颗星（以及 ${mode.terms.length} 个相关词条）。点一颗星看中心判断。</p><div class="search-list">` + mode.ids.map(id=>`<button type="button" class="pchip" data-node="${id}"><b style="font-family:var(--mono);color:var(--gold)">${id}</b> ${esc(N[id].label)} · ${esc(N[id].title.slice(0,16))}…</button>`).join('') + `</div>`;
+      } else {
+        h += `<p class="d-thesis">没有找到。试试“随喜”“时间主权”“IBN”“存在性贬值”“位置性商品”“第23篇”或编号 23；也可清空搜索回到星图。</p>`;
+      }
+      if(mode.terms.length) h += `<div class="d-conn-title">匹配词条</div><div class="papers">` + mode.terms.map(t=>`<button type="button" class="pchip" data-term="${t.id}">${esc(t.name)}</button>`).join('') + `</div>`;
+      detail.innerHTML = h; detail.classList.remove('hidden');
+    } else if(mode.type === 'route') {
+      detail.classList.add('hidden');
+    }
+  }
+
+  // ---------- route UI ----------
+  const routeButtons = $('#routeButtons'), routeNow = $('#routeNow'), routeStrip = $('#routeStrip');
+  function buildRouteButtons() {
+    routeButtons.innerHTML = ROUTES.map(r=>`<button type="button" class="rb" data-route="${r.id}">${esc(r.title.split(' · ')[0])}</button>`).join(' ').replace(/<\/button> <button/g,'</button><button');
+    // replace removes spaces between buttons (CSS gap handles them)
+    routeButtons.style.display='inline-flex'; routeButtons.style.flexWrap='wrap'; routeButtons.style.gap='6px';
+  }
+  function renderRouteUI() {
+    $$('.rb', routeButtons).forEach(b=>b.classList.toggle('active', mode.type==='route' && b.dataset.route===mode.id));
+    $$('#routeGrid .go-route').forEach(b=>b.classList.toggle('active', mode.type==='route' && b.dataset.route===mode.id));
+    if(mode.type === 'route') {
+      const r = ROUTES.find(x=>x.id===mode.id); if(!r) return;
+      routeNow.classList.add('show');
+      routeNow.innerHTML = `<div class="rn-head"><b>${esc(r.title)}</b><span>${esc(r.minutes)} · 摘要级</span></div><p class="rn-desc">${esc(r.desc)}</p><div class="rn-steps">` + r.steps.map((id,i)=>`<span class="rn-step"><button type="button" class="pchip" data-node="${id}">${id}</button>${i<r.steps.length-1?'<i>→</i>':''}</span>`).join('') + ` <button class="rn-exit" type="button" data-exit-route>退出导览 ×</button></div>`;
+      routeStrip.scrollIntoView && (function(){})();
+    } else {
+      routeNow.classList.remove('show'); routeNow.innerHTML = '';
+    }
+  }
+
+  function setMode(m) {
+    mode = m;
+    hideTip();
+    if(m.type === 'node' && N[vf(m.id)]) {
+      const n = N[vf(m.id)];
+      const nw = Math.min(vb.w, 1200), nh = nw * 1180 / 1800;
+      const small = window.innerWidth <= 900;
+      vb.x = n.x - nw * (small ? 0.5 : 0.4);
+      vb.y = n.y - nh * 0.5;
+      vb.w = nw; vb.h = nh;
+      clampVB(); applyVB();
+    } else if(m.type === 'term') {
+      const t = TERMS.find(x=>x.id===m.id);
+      focusNodes(t ? t.papers : []);
+    } else if(m.type === 'galaxy') {
+      const g = galaxyById(m.id);
+      focusNodes(g ? g.papers : []);
+    } else if(m.type === 'search') {
+      if(m.ids && m.ids.length) focusNodes(m.ids); else resetVB();
+    } else if(m.type === 'overview' || m.type === 'route') {
+      resetVB();
+    }
+    syncMap();
+    renderDetail();
+    renderRouteUI();
+    // highlight matching cards? no auto-scroll here
+  }
+
+  function goMap() {
+    const el = $('#map');
+    const top = el.getBoundingClientRect().top + window.scrollY - 66;
+    window.scrollTo({top, behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth'});
+  }
+
+  function activateTermsFilter(kind) {
+    currentTermKind = kind;
+    $$('.tfilter').forEach(b=>b.classList.toggle('active', b.dataset.kind===kind));
+    $$('.term-card').forEach(c=>c.style.display = (kind==='all' || c.dataset.kind===kind) ? '' : 'none');
+  }
+
+  // ---------- build static dynamic sections ----------
+  function buildEdgeToggles() {
+    const wrap = $('#edgeToggles');
+    wrap.innerHTML = Object.entries(ET).map(([k,v])=>`<button type="button" class="edge-tog" data-type="${k}" aria-pressed="true"><span class="sw"></span>${esc(v.name)}</button>`).join('');
+    $$('.edge-tog', wrap).forEach(b=>b.addEventListener('click', ()=>{
+      const t=b.dataset.type, on=visible.has(t);
+      if(on) visible.delete(t); else visible.add(t);
+      b.setAttribute('aria-pressed', visible.has(t)?'true':'false');
+      svg.classList.toggle('hide-'+t, !visible.has(t));
+    }));
+  }
+
+  function buildGalaxyGrid() {
+    const el = $('#galaxyGrid');
+    el.innerHTML = G.filter(g=>g.id!=='G0').map(g=>{
+      return `<article class="gcard" style="--gc:${g.color}">
+        <div class="gcard-top"><span class="gid">${g.n} · GALAXY</span><span class="gdot"></span></div>
+        <h3>${esc(g.name)}</h3><p class="gen">${esc(g.en)}</p><p class="gq">${esc(g.question)}</p><p class="gc">${esc(g.claim)}</p>
+        <div class="gfoot"><div class="chips">${g.papers.map(id=>`<button type="button" class="pchip" data-node="${id}">${id}</button>`).join('')}</div><button type="button" class="gfocus" data-galaxy="${g.id}">聚焦星系 ↗</button></div>
+      </article>`;
+    }).join('');
+  }
+
+  function buildTerms() {
+    const grid = $('#termsGrid');
+    grid.innerHTML = TERMS.map(t=>{
+      const kindCls = t.kind==='新造'?'k-new':(t.kind==='重铸'?'k-re':'k-imp');
+      return `<article class="term-card" data-term="${t.id}" data-kind="${esc(t.kind)}">
+        <div class="tc-top"><span class="tc-id">${t.id}</span><span class="tc-kind ${kindCls}">${esc(t.kind)}</span></div>
+        <h3>${esc(t.name)}</h3>
+        <p class="tc-def">${esc(t.definition)}</p>
+        <p class="tc-line"><b>谱系：</b>${esc(t.lineage)}</p>
+        <div class="tc-foot"><div class="tc-papers">${t.papers.map(id=>`<button type="button" class="pchip" data-node="${id}">${id}</button>`).join('')}</div><button type="button" class="locate" data-term="${t.id}">在星图定位 ↗</button></div>
+      </article>`;
+    }).join('');
+    $$('#termFilters .tfilter').forEach(b=>b.addEventListener('click',()=>activateTermsFilter(b.dataset.kind)));
+  }
+
+  function buildTensions() {
+    const grid = $('#tensionGrid');
+    grid.innerHTML = E.filter(e=>e.type==='tension').map(e=>{
+      return `<article class="tcard"><div class="tp"><button type="button" class="pchip" data-node="${e.s}">${e.s} ${esc(N[e.s].label)}</button><span>↔</span><button type="button" class="pchip" data-node="${e.t}">${e.t} ${esc(N[e.t].label)}</button></div><p>${esc(e.label.replace(/^争点：/,''))}</p><span class="t-type">${esc(edgeTypeName(e.type))} · ${e.s} ↔ ${e.t}</span></article>`;
+    }).join('');
+  }
+
+  function buildRoutes() {
+    const grid = $('#routeGrid');
+    grid.innerHTML = ROUTES.map((r,i)=>`<article class="route-card">
+      <div class="rno">ROUTE ${String(i+1).padStart(2,'0')} · ${esc(r.minutes)}</div>
+      <h3>${esc(r.title)}</h3><p class="rdesc">${esc(r.desc)}</p>
+      <div class="rsteps">${r.steps.map((id,j)=>`<button type="button" class="pchip" data-node="${id}">${id}</button>${j<r.steps.length-1?'<i>→</i>':''}`).join('')}</div>
+      <div class="rfoot"><span class="rmeta">${r.steps.length} 站 · 摘要级阅读</span><button type="button" class="go-route" data-route="${r.id}">在星图点亮 ↗</button></div>
+    </article>`).join('');
+  }
+
+  function buildHardcore() {
+    $('#hardcoreList').innerHTML = HC.map(h=>`<article class="hcard"><div class="hh"><span class="hid">${h.id}</span><h3>${esc(h.name)}</h3></div><p class="ht">${esc(h.text)}</p><p class="hf"><b>会修正它：</b>${esc(h.falsifier)}</p><div class="hc">${h.papers.map(id=>`<button type="button" class="pchip" data-node="${id}">${id}</button>`).join('')}</div></article>`).join('');
+  }
+
+  // ---------- global click / hover ----------
+  document.addEventListener('click', (ev)=>{
+    const close = ev.target.closest('[data-close]');
+    if(close){ setMode({type:'overview'}); return; }
+    const exit = ev.target.closest('[data-exit-route]');
+    if(exit){ setMode({type:'overview'}); return; }
+    const term = ev.target.closest('.locate[data-term], .term-mini[data-term], .pchip[data-term]');
+    if(term){ const id = term.dataset.term; if(TERMS.find(t=>t.id===id)){ setMode({type:'term', id}); goMap(); } return; }
+    const galaxy = ev.target.closest('[data-galaxy]');
+    if(galaxy){ setMode({type:'galaxy', id:galaxy.dataset.galaxy}); goMap(); return; }
+    const route = ev.target.closest('[data-route]');
+    if(route){ setMode({type:'route', id:route.dataset.route}); if(!ev.target.closest('#routeStrip')) goMap(); return; }
+    const node = ev.target.closest('[data-node]');
+    if(node){ setMode({type:'node', id:vf(node.dataset.node)}); if(!ev.target.closest('#detail') && !ev.target.closest('#starMap')) goMap(); return; }
+  });
+
+  // node click/keyboard (delegation)
+  svg.addEventListener('click', (ev)=>{
+    const el = ev.target.closest('.node');
+    if(!el) return;
+    ev.stopPropagation();
+    setMode({type:'node', id:el.dataset.id});
+  });
+  svg.addEventListener('keydown', (ev)=>{
+    if(ev.key!=='Enter' && ev.key!==' ') return;
+    const el = ev.target.closest('.node'); if(!el) return;
+    ev.preventDefault(); setMode({type:'node', id:el.dataset.id});
+  });
+  svg.addEventListener('mouseover', (ev)=>{
+    const el = ev.target.closest('.node');
+    if(el){ const n=N[el.dataset.id]; showTip(`<small>第 ${n.id} 篇 · ${esc(GMAP[n.galaxy].name)}</small><b>${esc(n.title)}</b>`, ev.clientX, ev.clientY); return; }
+    const hit = ev.target.closest('.edge-hit');
+    if(hit){ const e=E[+hit.dataset.i]; if(e) showTip(`<small>${esc(edgeTypeName(e.type))} · ${e.s} ↔ ${e.t}</small>${esc(e.label)}`, ev.clientX, ev.clientY); }
+  });
+  svg.addEventListener('mousemove', (ev)=>{
+    if(tipOn){ const el=ev.target.closest('.node, .edge-hit'); if(el) showTip(tip.innerHTML, ev.clientX, ev.clientY); }
+  });
+  svg.addEventListener('mouseout', (ev)=>{
+    if(ev.target.closest('.node, .edge-hit')) hideTip();
+  });
+  // touch: tap edge? skip; nodes fine
+
+  // ---------- search ----------
+  const search = $('#search'), clearBtn = $('#clearSearch');
+  function norm(s){ return String(s||'').toLowerCase().replace(/\s+/g,''); }
+  function doSearch(raw) {
+    const q = raw.trim(); clearBtn.classList.toggle('show', q.length>0);
+    if(!q){ setMode({type:'overview'}); return; }
+    const nq = norm(q);
+    const ids = Object.values(N).filter(n => {
+      const hay = norm([n.id, n.label, n.title, n.thesis, n.question].join(' '));
+      return hay.includes(nq);
+    }).map(n=>n.id);
+    const terms = TERMS.filter(t => norm(t.name + ' ' + t.definition + ' ' + t.lineage).includes(nq));
+    const city = new Set(ids); terms.forEach(t=>t.papers.forEach(id=>city.add(vf(id))));
+    setMode({type:'search', ids:Array.from(city).sort(), terms, q});
+  }
+  let searchTimer;
+  search.addEventListener('input', ()=>{ clearTimeout(searchTimer); searchTimer=setTimeout(()=>doSearch(search.value), 180); });
+  search.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); doSearch(search.value); } if(e.key==='Escape'){ search.value=''; doSearch(''); } });
+  clearBtn.addEventListener('click', ()=>{ search.value=''; clearBtn.classList.remove('show'); doSearch(''); search.focus(); });
+
+  // ---------- zoom / pan ----------
+  function applyVB(){
+    const v = viewport; svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+    // for route badges/text sizes unaffected; fine
+  }
+  function clampVB(){
+    const minW=520, maxW=1800;
+    if(vb.w<minW){ const cx=vb.x+vb.w/2, cy=vb.y+vb.h/2; vb.w=minW; vb.h=minW*1180/1800; vb.x=cx-vb.w/2; vb.y=cy-vb.h/2; }
+    if(vb.w>maxW){ const cx=vb.x+vb.w/2, cy=vb.y+vb.h/2; vb.w=maxW; vb.h=1180; vb.x=cx-vb.w/2; vb.y=cy-vb.h/2; }
+    // allow overscroll so edge stars can be centred in the visible (left) area when a panel is open
+    const padX=vb.w*0.35, padY=vb.h*0.35;
+    vb.x = Math.min(Math.max(vb.x, -padX), 1800 - vb.w + padX);
+    vb.y = Math.min(Math.max(vb.y, -padY), 1180 - vb.h + padY);
+  }
+  function zoomAt(factor, clientX, clientY) {
+    const r = svg.getBoundingClientRect(); const px = (clientX==null? r.left+r.width/2 : clientX) - r.left, py = (clientY==null? r.top+r.height/2 : clientY) - r.top;
+    const x = vb.x + px / r.width * vb.w, y = vb.y + py / r.height * vb.h;
+    const newW = Math.min(1800, Math.max(520, vb.w * factor));
+    const newH = newW * 1180/1800;
+    vb.x = x - (px / r.width) * newW; vb.y = y - (py / r.height) * newH; vb.w = newW; vb.h = newH; clampVB(); applyVB();
+  }
+  function resetVB(){ vb={x:0,y:0,w:1800,h:1180}; applyVB(); }
+  function focusNodes(ids){
+    const ns = (ids||[]).map(vf).filter(id => N[id]);
+    if(!ns.length){ resetVB(); return; }
+    const xs=ns.map(id=>N[id].x), ys=ns.map(id=>N[id].y);
+    const minx=Math.min(...xs), maxx=Math.max(...xs), miny=Math.min(...ys), maxy=Math.max(...ys);
+    const small = window.innerWidth <= 900;
+    const vw = viewport.clientWidth || 1280;
+    const frac = small ? 1 : Math.max(.55, (vw - 438) / vw);
+    let nw = Math.max(1050, (maxx - minx + 300) / frac);
+    nw = Math.min(1800, nw);
+    const nh = nw * 1180 / 1800;
+    vb.w = nw; vb.h = nh;
+    vb.x = (minx + maxx) / 2 - (frac / 2) * nw;
+    vb.y = (miny + maxy) / 2 - 0.5 * nh;
+    clampVB(); applyVB();
+  }
+  $('#zoomIn').addEventListener('click', ()=>zoomAt(.82));
+  $('#zoomOut').addEventListener('click', ()=>zoomAt(1.22));
+  $('#zoomReset').addEventListener('click', resetVB);
+  svg.addEventListener('wheel', (e)=>{ if(e.ctrlKey || true){ e.preventDefault(); zoomAt(e.deltaY>0?1.12:.89, e.clientX, e.clientY); } }, {passive:false});
+  let drag=null;
+  svg.addEventListener('pointerdown', (e)=>{
+    if(e.target.closest('.node') || e.button!==0) return;
+    drag={x:e.clientX, y:e.clientY, vx:vb.x, vy:vb.y, moved:0}; svg.setPointerCapture(e.pointerId); svg.classList.add('is-dragging');
+  });
+  svg.addEventListener('pointermove', (e)=>{
+    if(!drag) return; const r=svg.getBoundingClientRect(); const k=vb.w/r.width; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    drag.moved=Math.max(drag.moved, Math.abs(dx)+Math.abs(dy));
+    vb.x=drag.vx - dx*k; vb.y=drag.vy - dy*k; clampVB(); applyVB();
+  });
+  function endDrag(e){ if(drag){ try{svg.releasePointerCapture(e.pointerId);}catch(_){} drag=null; svg.classList.remove('is-dragging'); } }
+  svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+  svg.addEventListener('dblclick', (e)=>{ if(e.target.closest('.node')) return; e.preventDefault(); if(vb.w>900) zoomAt(.55,e.clientX,e.clientY); else resetVB(); });
+
+  // ---------- init ----------
+  buildEdgeToggles(); buildGalaxyGrid(); buildTerms(); buildTensions(); buildRoutes(); buildHardcore(); buildRouteButtons();
+  applyVB(); setMode({type:'overview'});
+  // initial focus? hero button handled by delegation data-route; also scroll target route strip
+  window.addEventListener('resize', ()=>{ /* pageStars fixed generated at load only; acceptable */ });
+})();
+</script>
+
+<style id="site-return-pill-style">
+/* 散作 · 返回胶囊（每个迁移入口注入；不参与原页面样式） */
+a.site-return-pill{position:fixed !important;left:14px !important;bottom:14px !important;z-index:2147483647 !important;display:inline-flex !important;align-items:center;gap:5px;padding:8px 13px !important;border-radius:999px !important;background:rgba(15,17,22,.84) !important;color:#f3ead8 !important;font:500 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif !important;letter-spacing:.02em;text-decoration:none !important;border:1px solid rgba(255,255,255,.22) !important;box-shadow:0 6px 20px rgba(0,0,0,.32) !important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:.94;transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+a.site-return-pill:hover{opacity:1 !important;transform:translateY(-1px);color:#fff !important;text-decoration:none !important}
+@media (max-width:640px){a.site-return-pill{left:10px !important;bottom:10px !important;padding:7px 11px !important;font-size:11px !important}}
+@media print{a.site-return-pill{display:none !important}}
+</style>
+<a class="site-return-pill" href="../more.html" aria-label="返回范连璟的散作" title="返回 · 范连璟 · 散作">← 范连璟 · 散作</a>
+</body>
+</html>

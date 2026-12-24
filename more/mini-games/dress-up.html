@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>✨ 梦幻换装屋</title>
+    <style>
+        
+        *{margin:0;padding:0;box-sizing:border-box}
+        html,body{width:100%;height:100%;overflow:hidden;font-family:'ZCOOL KuaiLe',sans-serif;
+            background:linear-gradient(135deg,#fce4ec 0%,#f3e5f5 25%,#e8eaf6 50%,#e0f7fa 75%,#fff9c4 100%);
+            user-select:none;-webkit-user-select:none}
+
+        #app{display:flex;height:100vh;width:100vw;overflow:hidden}
+
+        /* === 左：人物展示 === */
+        .preview-area{
+            flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+            position:relative;min-width:0;padding:10px;
+        }
+        .preview-title{
+            font-size:clamp(18px,3.5vw,28px);
+            background:linear-gradient(135deg,#e91e63,#9c27b0,#3f51b5);
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+            margin-bottom:6px;letter-spacing:3px;
+        }
+        .canvas-wrap{
+            position:relative;
+            background:radial-gradient(ellipse at 50% 80%,rgba(255,255,255,0.6) 0%,transparent 70%);
+            border-radius:24px;
+        }
+        canvas#avatar{display:block;border-radius:24px}
+
+        .name-input{
+            margin-top:8px;background:rgba(255,255,255,0.6);border:2px solid #e1bee7;
+            border-radius:20px;padding:6px 16px;font-family:'ZCOOL KuaiLe';font-size:14px;
+            color:#6a1b9a;text-align:center;outline:none;width:160px;
+        }
+        .name-input::placeholder{color:#ce93d8}
+        .name-input:focus{border-color:#ab47bc;background:rgba(255,255,255,0.85)}
+
+        .action-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+        .action-btn{
+            padding:6px 16px;border-radius:20px;border:none;font-family:'ZCOOL KuaiLe';
+            font-size:13px;cursor:pointer;transition:all 0.2s;color:#fff;letter-spacing:1px;
+        }
+        .action-btn:hover{transform:translateY(-2px)}
+        .btn-pink{background:linear-gradient(135deg,#ec407a,#ab47bc);box-shadow:0 3px 12px rgba(236,64,122,0.3)}
+        .btn-purple{background:linear-gradient(135deg,#7e57c2,#5c6bc0);box-shadow:0 3px 12px rgba(126,87,194,0.3)}
+        .btn-teal{background:linear-gradient(135deg,#26a69a,#42a5f5);box-shadow:0 3px 12px rgba(38,166,154,0.3)}
+
+        /* === 右：控制面板 === */
+        .panel{
+            width:clamp(260px,35vw,380px);height:100vh;
+            background:rgba(255,255,255,0.75);backdrop-filter:blur(12px);
+            border-left:2px solid rgba(255,255,255,0.5);
+            display:flex;flex-direction:column;overflow:hidden;
+            box-shadow:-4px 0 30px rgba(0,0,0,0.05);
+        }
+
+        /* 标签页 */
+        .tabs{
+            display:flex;gap:0;border-bottom:2px solid #f3e5f5;flex-shrink:0;
+            overflow-x:auto;scrollbar-width:none;
+        }
+        .tabs::-webkit-scrollbar{display:none}
+        .tab{
+            flex:1;min-width:0;padding:10px 4px;text-align:center;cursor:pointer;
+            font-size:12px;color:#9e9e9e;transition:all 0.2s;border-bottom:3px solid transparent;
+            white-space:nowrap;
+        }
+        .tab:hover{color:#7b1fa2}
+        .tab.active{color:#7b1fa2;border-bottom-color:#ab47bc;background:rgba(171,71,188,0.06)}
+        .tab .tab-icon{font-size:20px;display:block;line-height:1.2}
+        .tab .tab-label{font-size:10px;margin-top:1px}
+
+        /* 面板内容 */
+        .panel-content{
+            flex:1;overflow-y:auto;padding:14px;
+            scrollbar-width:thin;scrollbar-color:#e1bee7 transparent;
+        }
+        .panel-content::-webkit-scrollbar{width:5px}
+        .panel-content::-webkit-scrollbar-thumb{background:#e1bee7;border-radius:3px}
+
+        .section-title{
+            font-size:13px;color:#7b1fa2;margin:10px 0 8px;
+            display:flex;align-items:center;gap:5px;
+        }
+        .section-title:first-child{margin-top:0}
+
+        /* 样式选择网格 */
+        .style-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+        .style-card{
+            width:56px;height:56px;border-radius:12px;cursor:pointer;
+            border:2.5px solid #e1bee7;background:rgba(255,255,255,0.8);
+            display:flex;align-items:center;justify-content:center;
+            transition:all 0.2s;position:relative;overflow:hidden;
+        }
+        .style-card:hover{border-color:#ab47bc;transform:scale(1.08)}
+        .style-card.active{border-color:#7b1fa2;box-shadow:0 0 12px rgba(123,31,163,0.3);background:#f3e5f5}
+        .style-card .preview-icon{font-size:28px}
+        .style-card canvas{border-radius:8px}
+
+        /* 颜色选择 */
+        .color-palette{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+        .color-dot{
+            width:28px;height:28px;border-radius:50%;cursor:pointer;
+            border:3px solid transparent;transition:all 0.15s;
+            box-shadow:inset 0 -2px 4px rgba(0,0,0,0.1);
+        }
+        .color-dot:hover{transform:scale(1.2)}
+        .color-dot.active{border-color:#333;transform:scale(1.15);box-shadow:0 0 8px rgba(0,0,0,0.2)}
+
+        /* 自定义颜色 */
+        .custom-color-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+        .color-picker-wrap{
+            width:32px;height:32px;border-radius:50%;overflow:hidden;
+            border:2px solid #e1bee7;cursor:pointer;position:relative;
+        }
+        .color-picker-wrap input{
+            position:absolute;inset:-8px;width:50px;height:50px;
+            border:none;cursor:pointer;opacity:0.01;
+        }
+        .color-picker-label{font-size:12px;color:#9e9e9e}
+
+        /* 滑块 */
+        .slider-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+        .slider-label{font-size:12px;color:#7b1fa2;min-width:50px}
+        .slider-val{font-size:12px;color:#ab47bc;min-width:30px;text-align:right}
+        .slider-input{
+            flex:1;-webkit-appearance:none;appearance:none;height:5px;
+            border-radius:3px;background:#e1bee7;outline:none;
+        }
+        .slider-input::-webkit-slider-thumb{
+            -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+            background:linear-gradient(135deg,#ab47bc,#7b1fa2);cursor:pointer;
+        }
+
+        /* 背景粒子 */
+        .sparkle{
+            position:fixed;pointer-events:none;z-index:0;
+            width:6px;height:6px;border-radius:50%;
+            animation:sparkleFloat linear infinite;
+        }
+        @keyframes sparkleFloat{
+            0%{transform:translateY(110vh) rotate(0) scale(0);opacity:0}
+            10%{opacity:1;transform:translateY(90vh) rotate(60deg) scale(1)}
+            90%{opacity:0.6}
+            100%{transform:translateY(-10vh) rotate(720deg) scale(0);opacity:0}
+        }
+
+        /* 响应式 */
+        @media(max-width:600px){
+            #app{flex-direction:column}
+            .preview-area{flex:none;height:45vh}
+            .panel{width:100%;height:55vh;border-left:none;border-top:2px solid rgba(255,255,255,0.5)}
+        }
+    </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" media="print" onload="this.media='all'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Cpath d='M8 23L16 8l8 15' fill='none' stroke='%23e6b566' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%23e6b566'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="app">
+    <!-- 人物展示 -->
+    <div class="preview-area">
+        <div class="preview-title">✨ 梦幻换装屋 ✨</div>
+        <div class="canvas-wrap">
+            <canvas id="avatar" width="300" height="480"></canvas>
+        </div>
+        <input class="name-input" id="nameInput" placeholder="给她起个名字..." maxlength="10">
+        <div class="action-btns">
+            <button class="action-btn btn-pink" onclick="randomize()">🎲 随机搭配</button>
+            <button class="action-btn btn-purple" onclick="resetAll()">🔄 重置</button>
+            <button class="action-btn btn-teal" onclick="saveImage()">📸 保存</button>
+        </div>
+    </div>
+
+    <!-- 控制面板 -->
+    <div class="panel">
+        <div class="tabs" id="tabs"></div>
+        <div class="panel-content" id="panelContent"></div>
+    </div>
+</div>
+
+<script>
+// ================================================================
+//  ✨ 梦幻换装屋 — Dress Up Game
+// ================================================================
+
+const C = document.getElementById('avatar');
+const ctx = C.getContext('2d');
+
+// ================================================================
+//  配色库
+// ================================================================
+const PALETTES = {
+    skin:   ['#FDEBD0','#F5CBA7','#F0B27A','#E0A370','#C68642','#8D5524','#5C3317'],
+    hair:   ['#1a1a2e','#3d2b1f','#5a3825','#8b5e3c','#c7a17a','#e8c07a','#f7dc6f','#ff8c94','#c39bd3','#85c1e9','#76d7c4','#f0f0f0','#ff6b6b','#a29bfe'],
+    eyes:   ['#1a1a2e','#2c3e50','#5d4e37','#27ae60','#2980b9','#8e44ad','#c0392b','#e91e63'],
+    lip:    ['#e74c3c','#ff6b81','#fd79a8','#e84393','#d63031','#b33939','#fab1a0','#ff9ff3'],
+    top:    ['#fff','#fce4ec','#f8bbd0','#f48fb1','#e1bee7','#ce93d8','#b39ddb','#9fa8da','#90caf9','#80deea','#80cbc4','#a5d6a7','#c5e1a5','#fff59d','#ffe082','#ffcc80','#ffab91','#333','#e0e0e0'],
+    skirt:  ['#fff','#fce4ec','#f8bbd0','#f48fb1','#e1bee7','#ce93d8','#b39ddb','#9fa8da','#90caf9','#80deea','#80cbc4','#a5d6a7','#c5e1a5','#fff59d','#ffe082','#ffcc80','#ffab91','#333','#e0e0e0'],
+    shoe:   ['#1a1a2e','#333','#5d4e37','#e74c3c','#e91e63','#9c27b0','#2196f3','#fff','#f5f5dc','#ffb6c1'],
+    bg:     ['#fce4ec','#f3e5f5','#e8eaf6','#e0f7fa','#e8f5e9','#fff9c4','#fff3e0','#fafafa','#cfd8dc','#d1c4e9'],
+};
+
+// ================================================================
+//  服装样式定义
+// ================================================================
+const HAIR_STYLES = [
+    {id:'long',    name:'长直发',  icon:'💇‍♀️'},
+    {id:'wavy',    name:'波浪卷',  icon:'👩‍🦱'},
+    {id:'short',   name:'短发',    icon:'💇'},
+    {id:'ponytail',name:'马尾辫',  icon:'👧'},
+    {id:'bun',     name:'丸子头',  icon:'👩‍🦰'},
+    {id:'twintail',name:'双马尾',  icon:'👩'},
+];
+
+const TOP_STYLES = [
+    {id:'tshirt',    name:'T恤',     icon:'👕'},
+    {id:'blouse',    name:'衬衫',    icon:'👚'},
+    {id:'tank',      name:'吊带',    icon:'🎽'},
+    {id:'hoodie',    name:'卫衣',    icon:'🧥'},
+    {id:'crop',      name:'短上衣',  icon:'👗'},
+    {id:'off_shoulder',name:'一字肩',icon:'✨'},
+];
+
+const TOP_PATTERNS = [
+    {id:'solid',  name:'纯色'},
+    {id:'stripe', name:'条纹'},
+    {id:'dot',    name:'波点'},
+    {id:'heart',  name:'爱心'},
+    {id:'star',   name:'星星'},
+    {id:'gradient',name:'渐变'},
+];
+
+const SKIRT_STYLES = [
+    {id:'mini',    name:'迷你裙',  icon:'👗'},
+    {id:'midi',    name:'中长裙',  icon:'👘'},
+    {id:'long',    name:'长裙',    icon:'💃'},
+    {id:'pleated', name:'百褶裙',  icon:'🩱'},
+    {id:'tutu',    name:'蓬蓬裙',  icon:'🩰'},
+    {id:'overalls',name:'背带裙',  icon:'🧶'},
+];
+
+const SKIRT_PATTERNS = [
+    {id:'solid',   name:'纯色'},
+    {id:'stripe',  name:'条纹'},
+    {id:'plaid',   name:'格纹'},
+    {id:'floral',  name:'碎花'},
+    {id:'dot',     name:'波点'},
+    {id:'gradient',name:'渐变'},
+];
+
+const SHOE_STYLES = [
+    {id:'sneaker',  name:'运动鞋',icon:'👟'},
+    {id:'heel',     name:'高跟鞋',icon:'👠'},
+    {id:'boot',     name:'靴子',  icon:'👢'},
+    {id:'sandal',   name:'凉鞋',  icon:'🩴'},
+    {id:'flat',     name:'平底鞋',icon:'🥿'},
+    {id:'slipper',  name:'拖鞋',  icon:'🩰'},
+];
+
+const ACCESSORIES = [
+    {id:'none',      name:'无',    icon:'❌'},
+    {id:'bow',       name:'蝴蝶结',icon:'🎀'},
+    {id:'crown',     name:'皇冠',  icon:'👑'},
+    {id:'flower',    name:'花朵',  icon:'🌸'},
+    {id:'glasses',   name:'眼镜',  icon:'👓'},
+    {id:'cat_ears',  name:'猫耳',  icon:'🐱'},
+    {id:'bunny_ears',name:'兔耳',  icon:'🐰'},
+    {id:'hat',       name:'帽子',  icon:'🎩'},
+    {id:'necklace',  name:'项链',  icon:'📿'},
+    {id:'earring',   name:'耳环',  icon:'💎'},
+    {id:'scarf',     name:'围巾',  icon:'🧣'},
+    {id:'wings',     name:'翅膀',  icon:'🦋'},
+];
+
+const EXPRESSIONS = [
+    {id:'smile',   name:'微笑',  icon:'😊'},
+    {id:'wink',    name:'眨眼',  icon:'😉'},
+    {id:'shy',     name:'害羞',  icon:'☺️'},
+    {id:'star',    name:'星星眼',icon:'🤩'},
+    {id:'cat',     name:'猫咪嘴',icon:'😸'},
+    {id:'pout',    name:'嘟嘴',  icon:'😗'},
+];
+
+// ================================================================
+//  状态
+// ================================================================
+let S = {
+    skin: '#FDEBD0',
+    hairStyle: 'long',   hairColor: '#3d2b1f',
+    eyeColor: '#2c3e50', expression: 'smile',
+    lipColor: '#fd79a8',
+    topStyle: 'blouse',  topColor: '#f8bbd0', topPattern: 'solid', topColor2: '#fff',
+    skirtStyle: 'midi',  skirtColor: '#ce93d8', skirtPattern: 'solid', skirtColor2: '#fff',
+    shoeStyle: 'heel',   shoeColor: '#e91e63',
+    accessory: 'bow',    accColor: '#e91e63',
+    bgColor: '#fce4ec',
+    blush: 0.4,
+};
+
+const TABS = [
+    {id:'hair',  icon:'💇‍♀️', label:'发型'},
+    {id:'face',  icon:'😊',   label:'妆容'},
+    {id:'top',   icon:'👚',   label:'上衣'},
+    {id:'skirt', icon:'👗',   label:'裙子'},
+    {id:'shoe',  icon:'👠',   label:'鞋子'},
+    {id:'acc',   icon:'🎀',   label:'配饰'},
+    {id:'bg',    icon:'🎨',   label:'背景'},
+];
+
+let activeTab = 'hair';
+let animFrame = 0;
+
+// ================================================================
+//  UI 构建
+// ================================================================
+function buildTabs() {
+    const el = document.getElementById('tabs');
+    el.innerHTML = TABS.map(t =>
+        `<div class="tab ${t.id===activeTab?'active':''}" onclick="switchTab('${t.id}')">
+            <span class="tab-icon">${t.icon}</span>
+            <span class="tab-label">${t.label}</span>
+        </div>`
+    ).join('');
+}
+
+function switchTab(id) {
+    activeTab = id;
+    buildTabs();
+    buildPanel();
+}
+
+function buildPanel() {
+    const el = document.getElementById('panelContent');
+    let html = '';
+    switch(activeTab) {
+    case 'hair':
+        html += sectionTitle('✂️ 发型');
+        html += styleGrid(HAIR_STYLES, S.hairStyle, 'hairStyle');
+        html += sectionTitle('🎨 发色');
+        html += colorPalette(PALETTES.hair, S.hairColor, 'hairColor');
+        html += customColor('hairColor');
+        break;
+    case 'face':
+        html += sectionTitle('🧴 肤色');
+        html += colorPalette(PALETTES.skin, S.skin, 'skin');
+        html += sectionTitle('👁️ 瞳色');
+        html += colorPalette(PALETTES.eyes, S.eyeColor, 'eyeColor');
+        html += customColor('eyeColor');
+        html += sectionTitle('💄 唇色');
+        html += colorPalette(PALETTES.lip, S.lipColor, 'lipColor');
+        html += sectionTitle('😊 表情');
+        html += styleGrid(EXPRESSIONS, S.expression, 'expression');
+        html += sectionTitle('✨ 腮红');
+        html += sliderRow('blush', '腮红', 0, 1, 0.05, S.blush);
+        break;
+    case 'top':
+        html += sectionTitle('👚 款式');
+        html += styleGrid(TOP_STYLES, S.topStyle, 'topStyle');
+        html += sectionTitle('🎨 主色');
+        html += colorPalette(PALETTES.top, S.topColor, 'topColor');
+        html += customColor('topColor');
+        html += sectionTitle('🌈 花纹');
+        html += patternGrid(TOP_PATTERNS, S.topPattern, 'topPattern');
+        if (S.topPattern !== 'solid') {
+            html += sectionTitle('🎨 花纹色');
+            html += colorPalette(PALETTES.top, S.topColor2, 'topColor2');
+            html += customColor('topColor2');
+        }
+        break;
+    case 'skirt':
+        html += sectionTitle('👗 款式');
+        html += styleGrid(SKIRT_STYLES, S.skirtStyle, 'skirtStyle');
+        html += sectionTitle('🎨 主色');
+        html += colorPalette(PALETTES.skirt, S.skirtColor, 'skirtColor');
+        html += customColor('skirtColor');
+        html += sectionTitle('🌈 花纹');
+        html += patternGrid(SKIRT_PATTERNS, S.skirtPattern, 'skirtPattern');
+        if (S.skirtPattern !== 'solid') {
+            html += sectionTitle('🎨 花纹色');
+            html += colorPalette(PALETTES.skirt, S.skirtColor2, 'skirtColor2');
+            html += customColor('skirtColor2');
+        }
+        break;
+    case 'shoe':
+        html += sectionTitle('👠 款式');
+        html += styleGrid(SHOE_STYLES, S.shoeStyle, 'shoeStyle');
+        html += sectionTitle('🎨 颜色');
+        html += colorPalette(PALETTES.shoe, S.shoeColor, 'shoeColor');
+        html += customColor('shoeColor');
+        break;
+    case 'acc':
+        html += sectionTitle('🎀 配饰');
+        html += styleGrid(ACCESSORIES, S.accessory, 'accessory');
+        if (S.accessory !== 'none') {
+            html += sectionTitle('🎨 配饰色');
+            html += colorPalette(PALETTES.top, S.accColor, 'accColor');
+            html += customColor('accColor');
+        }
+        break;
+    case 'bg':
+        html += sectionTitle('🖼️ 背景色');
+        html += colorPalette(PALETTES.bg, S.bgColor, 'bgColor');
+        html += customColor('bgColor');
+        break;
+    }
+    el.innerHTML = html;
+    bindEvents();
+}
+
+// HTML 辅助
+function sectionTitle(t) { return `<div class="section-title">${t}</div>`; }
+
+function colorPalette(colors, current, key) {
+    return `<div class="color-palette">${colors.map(c =>
+        `<div class="color-dot ${c===current?'active':''}" style="background:${c}" data-key="${key}" data-val="${c}"></div>`
+    ).join('')}</div>`;
+}
+
+function customColor(key) {
+    return `<div class="custom-color-row">
+        <div class="color-picker-wrap" style="background:${S[key]}">
+            <input type="color" value="${S[key]}" data-key="${key}" class="custom-picker">
+        </div>
+        <span class="color-picker-label">自定义颜色</span>
+    </div>`;
+}
+
+function styleGrid(items, current, key) {
+    return `<div class="style-grid">${items.map(it =>
+        `<div class="style-card ${it.id===current?'active':''}" data-key="${key}" data-val="${it.id}" title="${it.name}">
+            <span class="preview-icon">${it.icon}</span>
+        </div>`
+    ).join('')}</div>`;
+}
+
+function patternGrid(items, current, key) {
+    return `<div class="style-grid">${items.map(it =>
+        `<div class="style-card ${it.id===current?'active':''}" data-key="${key}" data-val="${it.id}" title="${it.name}"
+            style="font-size:11px;color:#7b1fa2">${it.name}</div>`
+    ).join('')}</div>`;
+}
+
+function sliderRow(key, label, min, max, step, val) {
+    return `<div class="slider-row">
+        <span class="slider-label">${label}</span>
+        <input type="range" class="slider-input" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${val}">
+        <span class="slider-val">${(val*100)|0}%</span>
+    </div>`;
+}
+
+function bindEvents() {
+    // 颜色点
+    document.querySelectorAll('.color-dot').forEach(d => {
+        d.onclick = () => { S[d.dataset.key] = d.dataset.val; buildPanel(); draw(); };
+    });
+    // 样式卡
+    document.querySelectorAll('.style-card').forEach(d => {
+        d.onclick = () => { S[d.dataset.key] = d.dataset.val; buildPanel(); draw(); };
+    });
+    // 自定义颜色
+    document.querySelectorAll('.custom-picker').forEach(d => {
+        d.oninput = () => {
+            S[d.dataset.key] = d.value;
+            d.parentElement.style.background = d.value;
+            draw();
+        };
+        d.onchange = () => buildPanel();
+    });
+    // 滑块
+    document.querySelectorAll('.slider-input').forEach(d => {
+        d.oninput = () => {
+            S[d.dataset.key] = parseFloat(d.value);
+            d.nextElementSibling.textContent = (S[d.dataset.key]*100|0)+'%';
+            draw();
+        };
+    });
+}
+
+// ================================================================
+//  绘制人物
+// ================================================================
+const W = 300, H = 480;
+// 身体基准坐标
+const HEAD_X = 150, HEAD_Y = 100, HEAD_R = 42;
+const NECK_Y = HEAD_Y + HEAD_R - 5;
+const SHOULDER_Y = NECK_Y + 18;
+const BODY_W = 56;
+const WAIST_Y = SHOULDER_Y + 75;
+const HIP_Y = WAIST_Y + 12;
+
+function draw() {
+    animFrame++;
+    ctx.clearRect(0, 0, W, H);
+
+    // 背景
+    ctx.fillStyle = S.bgColor;
+    ctx.fillRect(0, 0, W, H);
+
+    // 地面阴影
+    ctx.fillStyle = 'rgba(0,0,0,0.06)';
+    ctx.beginPath();
+    ctx.ellipse(HEAD_X, 460, 55, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const breathe = Math.sin(animFrame * 0.03) * 1.5;
+
+    // 翅膀（画在身体后面）
+    if (S.accessory === 'wings') drawWings(breathe);
+
+    // === 头发后层 ===
+    drawHairBack(breathe);
+
+    // === 身体 ===
+    drawBody(breathe);
+
+    // === 裙子 ===
+    drawSkirt(breathe);
+
+    // === 腿和鞋 ===
+    drawLegsAndShoes(breathe);
+
+    // === 手臂 ===
+    drawArms(breathe);
+
+    // === 头部 ===
+    drawHead(breathe);
+
+    // === 头发前层 ===
+    drawHairFront(breathe);
+
+    // === 配饰 ===
+    drawAccessory(breathe);
+
+    // 名字
+    const name = document.getElementById('nameInput').value;
+    if (name) {
+        ctx.font = '16px "ZCOOL KuaiLe"';
+        ctx.fillStyle = '#7b1fa2';
+        ctx.textAlign = 'center';
+        ctx.fillText(name, HEAD_X, 475);
+    }
+}
+
+// --- 头部 ---
+function drawHead(br) {
+    const y = HEAD_Y + br;
+    // 脖子
+    ctx.fillStyle = S.skin;
+    ctx.fillRect(HEAD_X - 8, y + HEAD_R - 12, 16, 20);
+
+    // 头
+    ctx.fillStyle = S.skin;
+    ctx.beginPath();
+    ctx.ellipse(HEAD_X, y, HEAD_R - 2, HEAD_R, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 腮红
+    if (S.blush > 0) {
+        ctx.fillStyle = `rgba(255,150,150,${S.blush * 0.35})`;
+        ctx.beginPath(); ctx.ellipse(HEAD_X - 22, y + 10, 12, 8, -0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(HEAD_X + 22, y + 10, 12, 8, 0.15, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 眼睛
+    drawEyes(y);
+
+    // 嘴巴
+    drawMouth(y);
+
+    // 耳朵
+    ctx.fillStyle = S.skin;
+    ctx.beginPath(); ctx.ellipse(HEAD_X - HEAD_R + 4, y + 2, 6, 10, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(HEAD_X + HEAD_R - 4, y + 2, 6, 10, 0.2, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawEyes(hy) {
+    const ex = S.expression;
+    const lx = HEAD_X - 15, rx = HEAD_X + 15, ey = hy - 2;
+
+    // 眼白
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.ellipse(lx, ey, 9, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(rx, ey, 9, 10, 0, 0, Math.PI * 2); ctx.fill();
+
+    if (ex === 'wink') {
+        // 左眼正常，右眼眨
+        ctx.fillStyle = S.eyeColor;
+        ctx.beginPath(); ctx.ellipse(lx + 1, ey + 1, 5, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.beginPath(); ctx.ellipse(lx + 1.5, ey + 2, 2.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+        // 高光
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(lx + 3, ey - 1, 2, 0, Math.PI * 2); ctx.fill();
+        // 右眼闭
+        ctx.strokeStyle = S.eyeColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(rx, ey + 2, 7, 0.2, Math.PI - 0.2); ctx.stroke();
+    } else if (ex === 'star') {
+        // 星星眼
+        [lx, rx].forEach(x => {
+            ctx.fillStyle = S.eyeColor;
+            drawStar(x + 1, ey + 1, 5, 7, 3);
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(x + 3, ey - 2, 2, 0, Math.PI * 2); ctx.fill();
+        });
+    } else if (ex === 'shy') {
+        // 害羞（半闭眼弧线）
+        [lx, rx].forEach(x => {
+            ctx.strokeStyle = S.eyeColor;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(x, ey + 2, 7, Math.PI + 0.3, -0.3); ctx.stroke();
+        });
+    } else {
+        // 默认圆眼
+        [lx, rx].forEach(x => {
+            ctx.fillStyle = S.eyeColor;
+            ctx.beginPath(); ctx.ellipse(x + 1, ey + 1, 5, 6, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#111';
+            ctx.beginPath(); ctx.ellipse(x + 1.5, ey + 2, 2.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(x + 3, ey - 1, 2, 0, Math.PI * 2); ctx.fill();
+        });
+    }
+
+    // 睫毛
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 1.5;
+    [lx, rx].forEach(x => {
+        ctx.beginPath(); ctx.moveTo(x - 7, ey - 6); ctx.lineTo(x - 10, ey - 10); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + 5, ey - 7); ctx.lineTo(x + 8, ey - 11); ctx.stroke();
+    });
+
+    // 眉毛
+    ctx.strokeStyle = darken(S.hairColor, 0.3);
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(lx, ey - 12, 10, Math.PI + 0.5, -0.3); ctx.stroke();
+    ctx.beginPath(); ctx.arc(rx, ey - 12, 10, Math.PI + 0.3, -0.5); ctx.stroke();
+}
+
+function drawMouth(hy) {
+    const mx = HEAD_X, my = hy + 16;
+    ctx.fillStyle = S.lipColor;
+    ctx.strokeStyle = S.lipColor;
+    ctx.lineWidth = 2;
+
+    switch(S.expression) {
+    case 'cat':
+        ctx.beginPath();
+        ctx.moveTo(mx - 8, my);
+        ctx.quadraticCurveTo(mx - 4, my + 5, mx, my);
+        ctx.quadraticCurveTo(mx + 4, my + 5, mx + 8, my);
+        ctx.stroke();
+        break;
+    case 'pout':
+        ctx.beginPath();
+        ctx.ellipse(mx, my + 2, 5, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+    default:
+        ctx.beginPath();
+        ctx.arc(mx, my - 2, 7, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(mx, my - 2, 7, 0.15, Math.PI - 0.15);
+        ctx.lineTo(mx - 6.5, my - 1);
+        ctx.fill();
+    }
+}
+
+// --- 头发 ---
+function drawHairBack(br) {
+    const y = HEAD_Y + br;
+    ctx.fillStyle = S.hairColor;
+    const hs = S.hairStyle;
+
+    if (hs === 'long' || hs === 'wavy') {
+        // 后方长发
+        ctx.beginPath();
+        ctx.moveTo(HEAD_X - 44, y - 10);
+        ctx.quadraticCurveTo(HEAD_X - 50, y + 80, HEAD_X - 35, WAIST_Y + 40 + br);
+        ctx.lineTo(HEAD_X + 35, WAIST_Y + 40 + br);
+        ctx.quadraticCurveTo(HEAD_X + 50, y + 80, HEAD_X + 44, y - 10);
+        ctx.fill();
+    }
+    if (hs === 'ponytail') {
+        ctx.beginPath();
+        ctx.moveTo(HEAD_X + 5, y - HEAD_R + 10);
+        ctx.quadraticCurveTo(HEAD_X + 50, y - 20, HEAD_X + 35, WAIST_Y + 20 + br);
+        ctx.quadraticCurveTo(HEAD_X + 40, y + 20, HEAD_X + 15, y - 10);
+        ctx.fill();
+    }
+    if (hs === 'twintail') {
+        [-1, 1].forEach(side => {
+            ctx.beginPath();
+            ctx.moveTo(HEAD_X + side * 30, y - 15);
+            ctx.quadraticCurveTo(HEAD_X + side * 55, y + 40, HEAD_X + side * 40, WAIST_Y + 30 + br);
+            ctx.quadraticCurveTo(HEAD_X + side * 45, y + 20, HEAD_X + side * 25, y - 10);
+            ctx.fill();
+        });
+    }
+}
+
+function drawHairFront(br) {
+    const y = HEAD_Y + br;
+    ctx.fillStyle = S.hairColor;
+    const hs = S.hairStyle;
+
+    // 头顶
+    ctx.beginPath();
+    ctx.ellipse(HEAD_X, y - 8, HEAD_R + 3, HEAD_R - 5, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // 刘海
+    if (hs === 'long' || hs === 'ponytail' || hs === 'twintail') {
+        // 齐刘海
+        ctx.beginPath();
+        ctx.moveTo(HEAD_X - 36, y - 15);
+        ctx.quadraticCurveTo(HEAD_X - 30, y + 2, HEAD_X - 18, y + 2);
+        ctx.lineTo(HEAD_X - 5, y - 2);
+        ctx.lineTo(HEAD_X + 5, y + 3);
+        ctx.lineTo(HEAD_X + 18, y - 1);
+        ctx.quadraticCurveTo(HEAD_X + 30, y + 1, HEAD_X + 36, y - 15);
+        ctx.fill();
+    }
+    if (hs === 'wavy') {
+        // 侧分波浪刘海
+        ctx.beginPath();
+        ctx.moveTo(HEAD_X - 38, y - 12);
+        ctx.quadraticCurveTo(HEAD_X - 20, y + 8, HEAD_X - 5, y - 2);
+        ctx.quadraticCurveTo(HEAD_X + 10, y + 6, HEAD_X + 25, y - 3);
+        ctx.quadraticCurveTo(HEAD_X + 35, y + 2, HEAD_X + 40, y - 12);
+        ctx.fill();
+        // 侧边波浪
+        [-1, 1].forEach(s => {
+            ctx.beginPath();
+            const sx = HEAD_X + s * 40;
+            ctx.moveTo(sx, y - 5);
+            for (let i = 0; i < 5; i++) {
+                ctx.quadraticCurveTo(sx + s * 8, y + i * 25 + 12, sx + s * 2, y + i * 25 + 25);
+                ctx.quadraticCurveTo(sx - s * 4, y + i * 25 + 35, sx, y + (i + 1) * 25);
+            }
+            ctx.lineTo(sx + s * 4, y - 5);
+            ctx.fill();
+        });
+    }
+    if (hs === 'short') {
+        ctx.beginPath();
+        ctx.moveTo(HEAD_X - 40, y - 10);
+        ctx.quadraticCurveTo(HEAD_X - 35, y + 15, HEAD_X - 28, y + 25);
+        ctx.quadraticCurveTo(HEAD_X - 20, y + 10, HEAD_X, y + 5);
+        ctx.quadraticCurveTo(HEAD_X + 20, y + 10, HEAD_X + 28, y + 25);
+        ctx.quadraticCurveTo(HEAD_X + 35, y + 15, HEAD_X + 40, y - 10);
+        ctx.fill();
+    }
+    if (hs === 'bun') {
+        // 丸子
+        ctx.beginPath();
+        ctx.arc(HEAD_X, y - HEAD_R - 5, 18, 0, Math.PI * 2);
+        ctx.fill();
+        // 短刘海
+        ctx.beginPath();
+        ctx.moveTo(HEAD_X - 34, y - 14);
+        ctx.quadraticCurveTo(HEAD_X, y + 4, HEAD_X + 34, y - 14);
+        ctx.fill();
+    }
+}
+
+// --- 身体 ---
+function drawBody(br) {
+    const sy = SHOULDER_Y + br;
+    const wy = WAIST_Y + br;
+    const bw = BODY_W / 2;
+
+    // 皮肤（脖子到上衣覆盖区）
+    ctx.fillStyle = S.skin;
+    ctx.beginPath();
+    ctx.moveTo(HEAD_X - bw, sy);
+    ctx.lineTo(HEAD_X + bw, sy);
+    ctx.lineTo(HEAD_X + bw - 4, wy);
+    ctx.lineTo(HEAD_X - bw + 4, wy);
+    ctx.closePath();
+    ctx.fill();
+
+    // 上衣
+    drawTop(br);
+}
+
+function drawTop(br) {
+    const sy = SHOULDER_Y + br;
+    const wy = WAIST_Y + br;
+    const bw = BODY_W / 2;
+    const ts = S.topStyle;
+
+    ctx.save();
+
+    let topY = sy;
+    let neckW = bw;
+
+    if (ts === 'tank') { neckW = 12; topY = sy + 6; }
+    if (ts === 'crop') { }
+    if (ts === 'off_shoulder') { topY = sy + 10; neckW = bw + 4; }
+
+    const bottomY = ts === 'crop' ? wy - 18 : wy + 4;
+
+    // 上衣形状
+    ctx.beginPath();
+    if (ts === 'hoodie') {
+        ctx.moveTo(HEAD_X - bw - 6, topY);
+        ctx.lineTo(HEAD_X + bw + 6, topY);
+        ctx.lineTo(HEAD_X + bw + 2, bottomY);
+        ctx.lineTo(HEAD_X - bw - 2, bottomY);
+    } else if (ts === 'tank' || ts === 'off_shoulder') {
+        ctx.moveTo(HEAD_X - neckW, topY);
+        ctx.quadraticCurveTo(HEAD_X - bw - 2, topY + 8, HEAD_X - bw, topY + 16);
+        ctx.lineTo(HEAD_X - bw + 4, bottomY);
+        ctx.lineTo(HEAD_X + bw - 4, bottomY);
+        ctx.lineTo(HEAD_X + bw, topY + 16);
+        ctx.quadraticCurveTo(HEAD_X + bw + 2, topY + 8, HEAD_X + neckW, topY);
+    } else {
+        ctx.moveTo(HEAD_X - bw, topY);
+        ctx.lineTo(HEAD_X + bw, topY);
+        ctx.lineTo(HEAD_X + bw - 4, bottomY);
+        ctx.lineTo(HEAD_X - bw + 4, bottomY);
+    }
+    ctx.closePath();
+    ctx.fillStyle = S.topColor;
+    ctx.fill();
+
+    // 花纹
+    ctx.clip();
+    drawPattern(S.topPattern, S.topColor2, HEAD_X - bw, topY, BODY_W, bottomY - topY);
+
+    ctx.restore();
+
+    // V领/领口
+    if (ts === 'blouse') {
+        ctx.strokeStyle = darken(S.topColor, 0.15);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(HEAD_X - 12, sy);
+        ctx.lineTo(HEAD_X, sy + 18);
+        ctx.lineTo(HEAD_X + 12, sy);
+        ctx.stroke();
+    }
+    if (ts === 'hoodie') {
+        ctx.fillStyle = darken(S.topColor, 0.08);
+        ctx.beginPath();
+        ctx.moveTo(HEAD_X - 16, sy - 2);
+        ctx.quadraticCurveTo(HEAD_X - 20, sy + 8, HEAD_X - 14, sy + 12);
+        ctx.lineTo(HEAD_X + 14, sy + 12);
+        ctx.quadraticCurveTo(HEAD_X + 20, sy + 8, HEAD_X + 16, sy - 2);
+        ctx.fill();
+    }
+}
+
+// --- 裙子 ---
+function drawSkirt(br) {
+    const wy = WAIST_Y + br;
+    const ss = S.skirtStyle;
+    const bw = BODY_W / 2;
+
+    let skLen = 80;
+    if (ss === 'mini') skLen = 50;
+    if (ss === 'long') skLen = 130;
+    if (ss === 'tutu') skLen = 65;
+    if (ss === 'overalls') skLen = 85;
+
+    const botY = wy + skLen;
+    const flare = ss === 'pleated' ? 22 : ss === 'tutu' ? 30 : ss === 'long' ? 18 : 15;
+
+    ctx.save();
+
+    ctx.beginPath();
+    if (ss === 'tutu') {
+        // 蓬蓬裙
+        ctx.moveTo(HEAD_X - bw + 2, wy);
+        ctx.lineTo(HEAD_X + bw - 2, wy);
+        for (let i = 0; i <= 12; i++) {
+            const angle = (i / 12) * Math.PI;
+            const x = HEAD_X + bw + flare - (bw * 2 + flare * 2) * (i / 12);
+            const y = botY + Math.sin(i * 1.8) * 8;
+            ctx.lineTo(x, y);
+        }
+    } else {
+        ctx.moveTo(HEAD_X - bw + 2, wy);
+        ctx.lineTo(HEAD_X + bw - 2, wy);
+        ctx.lineTo(HEAD_X + bw + flare, botY);
+        ctx.lineTo(HEAD_X - bw - flare, botY);
+    }
+    ctx.closePath();
+    ctx.fillStyle = S.skirtColor;
+    ctx.fill();
+
+    ctx.clip();
+    drawPattern(S.skirtPattern, S.skirtColor2, HEAD_X - bw - flare, wy, BODY_W + flare * 2, skLen);
+
+    // 百褶线
+    if (ss === 'pleated') {
+        ctx.strokeStyle = darken(S.skirtColor, 0.1);
+        ctx.lineWidth = 1;
+        for (let i = -5; i <= 5; i++) {
+            ctx.beginPath();
+            ctx.moveTo(HEAD_X + i * 8, wy + 2);
+            ctx.lineTo(HEAD_X + i * 8 + i * 2, botY);
+            ctx.stroke();
+        }
+    }
+
+    ctx.restore();
+
+    // 背带裙的背带
+    if (ss === 'overalls') {
+        ctx.strokeStyle = darken(S.skirtColor, 0.1);
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        [-1, 1].forEach(s => {
+            ctx.beginPath();
+            ctx.moveTo(HEAD_X + s * 12, wy + 4);
+            ctx.lineTo(HEAD_X + s * 14, SHOULDER_Y + br + 2);
+            ctx.stroke();
+        });
+    }
+}
+
+// --- 腿和鞋 ---
+function drawLegsAndShoes(br) {
+    const wy = WAIST_Y + br;
+    const ss = S.skirtStyle;
+    let skLen = 80;
+    if (ss === 'mini') skLen = 50;
+    if (ss === 'long') skLen = 130;
+    if (ss === 'tutu') skLen = 65;
+    if (ss === 'overalls') skLen = 85;
+
+    const legTop = wy + skLen - 10;
+    const footY = 450;
+
+    // 腿
+    ctx.fillStyle = S.skin;
+    [-1, 1].forEach(s => {
+        ctx.beginPath();
+        ctx.moveTo(HEAD_X + s * 8, legTop);
+        ctx.lineTo(HEAD_X + s * 14, legTop);
+        ctx.lineTo(HEAD_X + s * 14, footY);
+        ctx.lineTo(HEAD_X + s * 8, footY);
+        ctx.fill();
+    });
+
+    // 鞋
+    drawShoes(footY);
+}
+
+function drawShoes(footY) {
+    const ss = S.shoeStyle;
+    ctx.fillStyle = S.shoeColor;
+
+    [-1, 1].forEach(s => {
+        const cx = HEAD_X + s * 11;
+        ctx.save();
+        if (ss === 'heel') {
+            // 高跟鞋
+            ctx.beginPath();
+            ctx.moveTo(cx - 8, footY);
+            ctx.lineTo(cx + 10 * s, footY);
+            ctx.lineTo(cx + 12 * s, footY + 5);
+            ctx.lineTo(cx - 4, footY + 5);
+            ctx.fill();
+            ctx.fillRect(cx + 2 * s, footY + 5, 3, 8);
+        } else if (ss === 'boot') {
+            ctx.beginPath();
+            ctx.moveTo(cx - 7, footY - 25);
+            ctx.lineTo(cx + 7, footY - 25);
+            ctx.lineTo(cx + 9, footY + 5);
+            ctx.lineTo(cx - 9, footY + 5);
+            ctx.fill();
+        } else if (ss === 'sandal') {
+            ctx.fillStyle = S.skin;
+            ctx.fillRect(cx - 7, footY, 14, 5);
+            ctx.fillStyle = S.shoeColor;
+            ctx.fillRect(cx - 8, footY + 3, 16, 3);
+            ctx.fillRect(cx - 2, footY - 2, 4, 5);
+        } else if (ss === 'flat') {
+            ctx.beginPath();
+            ctx.ellipse(cx + 2 * s, footY + 3, 12, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            // 运动鞋 / 拖鞋
+            ctx.beginPath();
+            ctx.moveTo(cx - 8, footY - 3);
+            ctx.lineTo(cx + 10 * s, footY - 3);
+            ctx.quadraticCurveTo(cx + 14 * s, footY + 3, cx + 10 * s, footY + 6);
+            ctx.lineTo(cx - 8, footY + 6);
+            ctx.fill();
+            if (ss === 'sneaker') {
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(cx - 6, footY + 3, 12, 2);
+            }
+        }
+        ctx.restore();
+    });
+}
+
+// --- 手臂 ---
+function drawArms(br) {
+    const sy = SHOULDER_Y + br;
+    const bw = BODY_W / 2;
+    ctx.fillStyle = S.skin;
+
+    [-1, 1].forEach(s => {
+        const sx = HEAD_X + s * bw;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy + 2);
+        ctx.quadraticCurveTo(sx + s * 20, sy + 45, sx + s * 12, sy + 85);
+        ctx.quadraticCurveTo(sx + s * 14, sy + 90, sx + s * 8, sy + 88);
+        ctx.quadraticCurveTo(sx + s * 12, sy + 40, sx - s * 2, sy + 2);
+        ctx.fill();
+
+        // 袖子
+        if (S.topStyle !== 'tank' && S.topStyle !== 'off_shoulder') {
+            ctx.fillStyle = S.topColor;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy + 2);
+            const sleeveLen = S.topStyle === 'hoodie' ? 40 : S.topStyle === 'tshirt' ? 25 : 18;
+            ctx.quadraticCurveTo(sx + s * 18, sy + sleeveLen * 0.6, sx + s * 14, sy + sleeveLen);
+            ctx.lineTo(sx + s * 6, sy + sleeveLen - 2);
+            ctx.quadraticCurveTo(sx + s * 8, sy + sleeveLen * 0.4, sx - s * 2, sy + 2);
+            ctx.fill();
+            ctx.fillStyle = S.skin;
+        }
+
+        // 手
+        ctx.beginPath();
+        ctx.ellipse(sx + s * 10, sy + 88, 6, 7, s * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+    });
+}
+
+// --- 配饰 ---
+function drawAccessory(br) {
+    const y = HEAD_Y + br;
+    const acc = S.accessory;
+    ctx.fillStyle = S.accColor;
+
+    if (acc === 'bow') {
+        const bx = HEAD_X + 25, by = y - HEAD_R + 8;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.quadraticCurveTo(bx + 14, by - 10, bx + 16, by);
+        ctx.quadraticCurveTo(bx + 14, by + 10, bx, by);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.quadraticCurveTo(bx - 14, by - 10, bx - 16, by);
+        ctx.quadraticCurveTo(bx - 14, by + 10, bx, by);
+        ctx.fill();
+        ctx.beginPath(); ctx.arc(bx, by, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    if (acc === 'crown') {
+        const cx = HEAD_X, cy = y - HEAD_R - 8;
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath();
+        ctx.moveTo(cx - 18, cy + 12);
+        ctx.lineTo(cx - 18, cy);
+        ctx.lineTo(cx - 10, cy + 6);
+        ctx.lineTo(cx, cy - 4);
+        ctx.lineTo(cx + 10, cy + 6);
+        ctx.lineTo(cx + 18, cy);
+        ctx.lineTo(cx + 18, cy + 12);
+        ctx.fill();
+        // 宝石
+        ctx.fillStyle = '#e74c3c';
+        ctx.beginPath(); ctx.arc(cx, cy + 4, 3, 0, Math.PI * 2); ctx.fill();
+    }
+    if (acc === 'flower') {
+        const fx = HEAD_X - 30, fy = y - 20;
+        const petalC = S.accColor;
+        for (let i = 0; i < 5; i++) {
+            const a = (Math.PI * 2 / 5) * i - 0.3;
+            ctx.fillStyle = petalC;
+            ctx.beginPath();
+            ctx.ellipse(fx + Math.cos(a) * 8, fy + Math.sin(a) * 8, 7, 5, a, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath(); ctx.arc(fx, fy, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    if (acc === 'glasses') {
+        ctx.strokeStyle = S.accColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(HEAD_X - 15, y - 2, 12, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(HEAD_X + 15, y - 2, 12, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(HEAD_X - 3, y - 2); ctx.lineTo(HEAD_X + 3, y - 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(HEAD_X - 27, y - 4); ctx.lineTo(HEAD_X - 38, y - 8); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(HEAD_X + 27, y - 4); ctx.lineTo(HEAD_X + 38, y - 8); ctx.stroke();
+    }
+    if (acc === 'cat_ears') {
+        ctx.fillStyle = S.accColor;
+        [-1, 1].forEach(s => {
+            ctx.beginPath();
+            ctx.moveTo(HEAD_X + s * 20, y - HEAD_R + 5);
+            ctx.lineTo(HEAD_X + s * 32, y - HEAD_R - 22);
+            ctx.lineTo(HEAD_X + s * 40, y - HEAD_R + 2);
+            ctx.fill();
+            ctx.fillStyle = lighten(S.accColor, 0.3);
+            ctx.beginPath();
+            ctx.moveTo(HEAD_X + s * 24, y - HEAD_R + 3);
+            ctx.lineTo(HEAD_X + s * 32, y - HEAD_R - 14);
+            ctx.lineTo(HEAD_X + s * 37, y - HEAD_R + 1);
+            ctx.fill();
+            ctx.fillStyle = S.accColor;
+        });
+    }
+    if (acc === 'bunny_ears') {
+        ctx.fillStyle = S.accColor;
+        [-1, 1].forEach(s => {
+            ctx.beginPath();
+            ctx.ellipse(HEAD_X + s * 20, y - HEAD_R - 25, 10, 28, s * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = lighten(S.accColor, 0.3);
+            ctx.beginPath();
+            ctx.ellipse(HEAD_X + s * 20, y - HEAD_R - 25, 5, 20, s * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = S.accColor;
+        });
+    }
+    if (acc === 'hat') {
+        ctx.fillStyle = S.accColor;
+        ctx.beginPath();
+        ctx.ellipse(HEAD_X, y - HEAD_R + 2, HEAD_R + 12, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(HEAD_X, y - HEAD_R - 10, 25, 18, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = lighten(S.accColor, 0.2);
+        ctx.fillRect(HEAD_X - 25, y - HEAD_R - 2, 50, 5);
+    }
+    if (acc === 'necklace') {
+        ctx.strokeStyle = S.accColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(HEAD_X, NECK_Y + br + 10, 16, 0.3, Math.PI - 0.3);
+        ctx.stroke();
+        ctx.fillStyle = S.accColor;
+        ctx.beginPath(); ctx.arc(HEAD_X, NECK_Y + br + 25, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    if (acc === 'earring') {
+        ctx.fillStyle = S.accColor;
+        [-1, 1].forEach(s => {
+            ctx.beginPath();
+            ctx.arc(HEAD_X + s * (HEAD_R + 1), y + 10, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = lighten(S.accColor, 0.3);
+            ctx.beginPath();
+            ctx.arc(HEAD_X + s * (HEAD_R + 1), y + 10, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = S.accColor;
+        });
+    }
+    if (acc === 'scarf') {
+        ctx.fillStyle = S.accColor;
+        ctx.beginPath();
+        ctx.ellipse(HEAD_X, NECK_Y + br + 8, 28, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(HEAD_X + 8, NECK_Y + br + 14);
+        ctx.quadraticCurveTo(HEAD_X + 16, NECK_Y + br + 40, HEAD_X + 10, NECK_Y + br + 50);
+        ctx.lineTo(HEAD_X + 2, NECK_Y + br + 48);
+        ctx.quadraticCurveTo(HEAD_X + 8, NECK_Y + br + 38, HEAD_X + 2, NECK_Y + br + 14);
+        ctx.fill();
+    }
+}
+
+function drawWings(br) {
+    const wy = SHOULDER_Y + br + 20;
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = S.accColor;
+    const flutter = Math.sin(animFrame * 0.05) * 5;
+
+    [-1, 1].forEach(s => {
+        ctx.beginPath();
+        ctx.moveTo(HEAD_X + s * 20, wy);
+        ctx.quadraticCurveTo(HEAD_X + s * 70 + flutter * s, wy - 40, HEAD_X + s * 60, wy - 60);
+        ctx.quadraticCurveTo(HEAD_X + s * 80 + flutter * s, wy - 20, HEAD_X + s * 75, wy + 10);
+        ctx.quadraticCurveTo(HEAD_X + s * 50, wy + 20, HEAD_X + s * 20, wy);
+        ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+}
+
+// --- 花纹绘制 ---
+function drawPattern(pat, color2, x, y, w, h) {
+    if (pat === 'solid') return;
+    ctx.fillStyle = color2;
+    ctx.strokeStyle = color2;
+    ctx.lineWidth = 1.5;
+    ctx.globalAlpha = 0.5;
+
+    if (pat === 'stripe') {
+        for (let i = 0; i < w + h; i += 8) {
+            ctx.beginPath();
+            ctx.moveTo(x + i, y);
+            ctx.lineTo(x + i - h, y + h);
+            ctx.stroke();
+        }
+    } else if (pat === 'dot') {
+        for (let dy = 5; dy < h; dy += 12) {
+            for (let dx = (dy % 24 < 12 ? 0 : 6); dx < w; dx += 12) {
+                ctx.beginPath();
+                ctx.arc(x + dx, y + dy, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+    } else if (pat === 'heart') {
+        for (let dy = 8; dy < h; dy += 18) {
+            for (let dx = (dy % 36 < 18 ? 0 : 10); dx < w; dx += 20) {
+                drawHeart(x + dx + 5, y + dy, 5);
+            }
+        }
+    } else if (pat === 'star') {
+        for (let dy = 8; dy < h; dy += 18) {
+            for (let dx = (dy % 36 < 18 ? 0 : 10); dx < w; dx += 20) {
+                drawStar(x + dx + 5, y + dy, 5, 5, 2.5);
+            }
+        }
+    } else if (pat === 'plaid') {
+        for (let i = 0; i < w; i += 14) {
+            ctx.fillRect(x + i, y, 2, h);
+        }
+        for (let i = 0; i < h; i += 14) {
+            ctx.fillRect(x, y + i, w, 2);
+        }
+    } else if (pat === 'floral') {
+        for (let dy = 10; dy < h; dy += 22) {
+            for (let dx = (dy % 44 < 22 ? 0 : 12); dx < w; dx += 24) {
+                const fx = x + dx + 6, fy = y + dy;
+                for (let p = 0; p < 5; p++) {
+                    const a = (Math.PI * 2 / 5) * p;
+                    ctx.beginPath();
+                    ctx.ellipse(fx + Math.cos(a) * 4, fy + Math.sin(a) * 4, 3, 2, a, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+    } else if (pat === 'gradient') {
+        const grd = ctx.createLinearGradient(x, y, x, y + h);
+        grd.addColorStop(0, 'transparent');
+        grd.addColorStop(1, color2);
+        ctx.fillStyle = grd;
+        ctx.fillRect(x, y, w, h);
+    }
+    ctx.globalAlpha = 1;
+}
+
+function drawHeart(x, y, s) {
+    ctx.beginPath();
+    ctx.moveTo(x, y + s * 0.3);
+    ctx.bezierCurveTo(x - s, y - s * 0.5, x - s * 0.5, y - s, x, y - s * 0.4);
+    ctx.bezierCurveTo(x + s * 0.5, y - s, x + s, y - s * 0.5, x, y + s * 0.3);
+    ctx.fill();
+}
+
+function drawStar(cx, cy, spikes, or, ir) {
+    ctx.beginPath();
+    for (let i = 0; i < spikes; i++) {
+        const a1 = -Math.PI / 2 + (Math.PI * 2 / spikes) * i;
+        const a2 = a1 + Math.PI / spikes;
+        ctx.lineTo(cx + Math.cos(a1) * or, cy + Math.sin(a1) * or);
+        ctx.lineTo(cx + Math.cos(a2) * ir, cy + Math.sin(a2) * ir);
+    }
+    ctx.closePath();
+    ctx.fill();
+}
+
+// --- 颜色工具 ---
+function darken(hex, amt) { return adjustColor(hex, -amt); }
+function lighten(hex, amt) { return adjustColor(hex, amt); }
+function adjustColor(hex, amt) {
+    let r, g, b;
+    if (hex.length === 4) {
+        r = parseInt(hex[1]+hex[1],16); g = parseInt(hex[2]+hex[2],16); b = parseInt(hex[3]+hex[3],16);
+    } else {
+        r = parseInt(hex.slice(1,3),16); g = parseInt(hex.slice(3,5),16); b = parseInt(hex.slice(5,7),16);
+    }
+    r = Math.max(0, Math.min(255, r + Math.round(amt * 255)));
+    g = Math.max(0, Math.min(255, g + Math.round(amt * 255)));
+    b = Math.max(0, Math.min(255, b + Math.round(amt * 255)));
+    return `rgb(${r},${g},${b})`;
+}
+
+// ================================================================
+//  功能按钮
+// ================================================================
+function randomize() {
+    const rp = arr => arr[Math.floor(Math.random() * arr.length)];
+    S.skin = rp(PALETTES.skin);
+    S.hairStyle = rp(HAIR_STYLES).id;
+    S.hairColor = rp(PALETTES.hair);
+    S.eyeColor = rp(PALETTES.eyes);
+    S.lipColor = rp(PALETTES.lip);
+    S.expression = rp(EXPRESSIONS).id;
+    S.topStyle = rp(TOP_STYLES).id;
+    S.topColor = rp(PALETTES.top);
+    S.topPattern = rp(TOP_PATTERNS).id;
+    S.topColor2 = rp(PALETTES.top);
+    S.skirtStyle = rp(SKIRT_STYLES).id;
+    S.skirtColor = rp(PALETTES.skirt);
+    S.skirtPattern = rp(SKIRT_PATTERNS).id;
+    S.skirtColor2 = rp(PALETTES.skirt);
+    S.shoeStyle = rp(SHOE_STYLES).id;
+    S.shoeColor = rp(PALETTES.shoe);
+    S.accessory = rp(ACCESSORIES).id;
+    S.accColor = rp(PALETTES.top);
+    S.bgColor = rp(PALETTES.bg);
+    S.blush = Math.random() * 0.8;
+    buildPanel();
+    draw();
+}
+
+function resetAll() {
+    S = {
+        skin:'#FDEBD0', hairStyle:'long', hairColor:'#3d2b1f',
+        eyeColor:'#2c3e50', expression:'smile', lipColor:'#fd79a8',
+        topStyle:'blouse', topColor:'#f8bbd0', topPattern:'solid', topColor2:'#fff',
+        skirtStyle:'midi', skirtColor:'#ce93d8', skirtPattern:'solid', skirtColor2:'#fff',
+        shoeStyle:'heel', shoeColor:'#e91e63',
+        accessory:'bow', accColor:'#e91e63',
+        bgColor:'#fce4ec', blush:0.4,
+    };
+    buildPanel();
+    draw();
+}
+
+function saveImage() {
+    const link = document.createElement('a');
+    link.download = (document.getElementById('nameInput').value || '我的搭配') + '.png';
+    link.href = C.toDataURL();
+    link.click();
+}
+
+// ================================================================
+//  背景粒子
+// ================================================================
+function createSparkles() {
+    const colors = ['#ffcdd2','#f8bbd0','#e1bee7','#d1c4e9','#c5cae9','#b2dfdb','#fff9c4','#ffe0b2'];
+    for (let i = 0; i < 15; i++) {
+        const s = document.createElement('div');
+        s.className = 'sparkle';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.background = colors[Math.floor(Math.random() * colors.length)];
+        s.style.animationDuration = (10 + Math.random() * 15) + 's';
+        s.style.animationDelay = (-Math.random() * 15) + 's';
+        s.style.width = s.style.height = (3 + Math.random() * 5) + 'px';
+        document.body.appendChild(s);
+    }
+}
+
+// ================================================================
+//  初始化
+// ================================================================
+createSparkles();
+buildTabs();
+buildPanel();
+
+// 动画循环（呼吸动画）
+function animate() {
+    draw();
+    requestAnimationFrame(animate);
+}
+animate();
+
+document.getElementById('nameInput').addEventListener('input', draw);
+</script>
+</body>
+</html>

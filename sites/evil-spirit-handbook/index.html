@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="day">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>恶灵手册 · 跨文化恶灵与民俗怪谈图鉴</title>
+    <!-- 内联朱印 favicon：省一次请求，也就不会在验收里留下 /favicon.ico 404 -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23efe7d6'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' fill='none' stroke='%23a8322a' stroke-width='3'/%3E%3Ctext x='16' y='23.5' font-family='serif' font-size='17' text-anchor='middle' fill='%23a8322a'%3E%E6%81%B6%3C/text%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="恶灵手册：一部关于恶灵、妖怪与都市传说的跨文化分类图鉴。收录民俗、文学、都市传说与虚构条目，附档案编号、母题索引与内容警告。"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // 主题预置，避免首屏闪白
+      (function () {
+        var KEY = 'esh.prefs.v1';
+        try {
+          // ?night=1 直接写进偏好，让无头截图与真人操作走同一条读取路径，
+          // 避免界面层出现第二套主题判定。
+          if (/[?&]night=1\b/.test(window.location.search || '')) {
+            var p = JSON.parse(localStorage.getItem(KEY) || '{}');
+            p.theme = 'night';
+            localStorage.setItem(KEY, JSON.stringify(p));
+          }
+          var raw = localStorage.getItem(KEY);
+          var t = raw ? (JSON.parse(raw).theme || 'day') : 'day';
+          if (t === 'auto') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-BjysOZTM.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-KeGYuitz.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  <!-- site-return-pill:start -->
+<style id="site-return-pill-style">
+  .site-return-pill{position:fixed!important;left:14px!important;bottom:14px!important;z-index:2147483000!important;display:inline-flex!important;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:9px 15px!important;border-radius:999px!important;background:rgba(12,16,22,.82)!important;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 28px rgba(0,0,0,.3);color:#f6f1e7!important;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif!important;letter-spacing:.02em;text-decoration:none!important;text-transform:none!important;white-space:nowrap;backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px) saturate(120%);transition:background .18s ease,transform .18s ease,color .18s ease;box-sizing:border-box;text-shadow:none;}
+  .site-return-pill:hover{background:rgba(12,16,22,.95)!important;color:#ffd47a!important;transform:translateY(-1px);}
+  .site-return-pill:focus-visible{outline:2px solid #ffd47a;outline-offset:2px;}
+  @media (max-width:640px){.site-return-pill{left:10px!important;bottom:10px!important;padding:8px 12px!important;font-size:11px!important;}}
+</style>
+<a class="site-return-pill" id="site-return-pill" href="../../projects.html">← 范连璟 · 项目</a>
+<!-- site-return-pill:end -->
+</body>
+</html>

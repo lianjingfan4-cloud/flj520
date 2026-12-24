@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>👻 闹鬼的房子 · 沙漠废弃教堂</title>
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;
+  font-family:'ZCOOL KuaiLe',sans-serif;user-select:none;-webkit-user-select:none}
+canvas{display:block;cursor:none}
+
+#hud{position:fixed;top:0;left:0;right:0;z-index:20;pointer-events:none;
+  padding:8px 14px;display:flex;justify-content:space-between;align-items:flex-start}
+#hud.hidden{display:none}
+.hl,.hr{display:flex;flex-direction:column;gap:4px}
+.hp{background:rgba(5,5,18,0.88);border:1.5px solid #a78bfa;border-radius:10px;
+  padding:4px 12px;color:#e2e8f0;font-size:13px;display:flex;align-items:center;gap:5px;
+  backdrop-filter:blur(6px);box-shadow:0 2px 12px rgba(0,0,0,0.4)}
+.hp .ic{font-size:16px}
+
+#ab{position:fixed;bottom:0;left:0;right:0;z-index:20;pointer-events:none;
+  padding:8px 16px 12px;background:linear-gradient(transparent,rgba(5,5,18,0.94))}
+#ab.hidden{display:none}
+.al{display:flex;justify-content:space-between;margin-bottom:3px}
+.an{color:#c4b5fd;font-size:12px;letter-spacing:2px}
+.at{height:10px;background:rgba(255,255,255,0.06);border-radius:5px;overflow:hidden;
+  border:1px solid rgba(167,139,250,0.2)}
+.af{height:100%;border-radius:5px;transition:width 0.5s;width:0%}
+
+#ph{position:fixed;bottom:46px;left:50%;transform:translateX(-50%);z-index:20;
+  background:rgba(5,5,18,0.92);border:1px solid #a78bfa;border-radius:16px;
+  padding:5px 16px;color:#c4b5fd;font-size:12px;opacity:0;transition:opacity 0.25s;
+  pointer-events:none;white-space:nowrap;backdrop-filter:blur(6px)}
+#ph.show{opacity:1}
+
+#pi{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:20;
+  background:rgba(5,5,18,0.94);border:1.5px solid #a78bfa;border-radius:14px;
+  padding:5px 18px;color:#e2e8f0;font-size:13px;pointer-events:none;
+  display:none;backdrop-filter:blur(6px);text-align:center;
+  box-shadow:0 0 25px rgba(167,139,250,0.3)}
+#pi .nm{color:#c4b5fd;font-weight:bold}
+#pi .tip{font-size:10px;color:#7c3aed;margin-top:2px}
+
+.ov{position:fixed;inset:0;z-index:50;
+  background:radial-gradient(ellipse at 50% 40%,#1a0f2e,#050208);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.ov.hidden{display:none}
+.cd{background:linear-gradient(180deg,#1a1030,#08040f);border:2.5px solid #a78bfa;
+  border-radius:22px;padding:26px 32px;text-align:center;max-width:500px;width:95%;
+  box-shadow:0 0 80px rgba(167,139,250,0.2)}
+.cd h1{font-size:34px;color:#c4b5fd;letter-spacing:4px;margin-bottom:2px;
+  text-shadow:0 0 40px #7c3aed}
+.cd .sub{color:#8b5cf6;font-size:12px;margin-bottom:12px;line-height:1.7}
+.bt{padding:11px 28px;border:2px solid #a78bfa;border-radius:50px;background:transparent;
+  font-family:'ZCOOL KuaiLe';font-size:16px;color:#c4b5fd;cursor:pointer;
+  letter-spacing:3px;transition:all 0.2s}
+.bt:hover{background:#7c3aed;color:#fff;box-shadow:0 0 30px #7c3aed;transform:translateY(-2px)}
+.ct{background:rgba(0,0,0,0.35);padding:10px 12px;border-radius:10px;margin:10px 0;
+  font-size:11px;color:#cbd5e1;line-height:1.65;text-align:left}
+.ct b{color:#c4b5fd}
+.es{color:#8b5cf6;font-size:13px;line-height:1.8;margin:10px 0;
+  background:rgba(0,0,0,0.35);padding:10px 12px;border-radius:10px;text-align:left}
+.es b{color:#c4b5fd}
+.st{font-size:26px;margin:0 2px;opacity:0.2}.st.on{opacity:1;text-shadow:0 0 10px #fbbf24}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" media="print" onload="this.media='all'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Cpath d='M8 23L16 8l8 15' fill='none' stroke='%23e6b566' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%23e6b566'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="hl">
+    <div class="hp"><span class="ic">👤</span>访客: <b id="gc">28</b></div>
+    <div class="hp"><span class="ic">💀</span>吓死: <b id="dc" style="color:#fb7185">0</b></div>
+    <div class="hp"><span class="ic">⏱️</span><span id="tm">0:00</span></div>
+  </div>
+  <div class="hr">
+    <div class="hp"><span class="ic">🌙</span>气氛 Lv.<b id="lv">1</b></div>
+  </div>
+</div>
+<div id="pi"><span class="ic" id="pii">🔔</span> <span class="nm" id="pin">钟</span>
+  <div class="tip">按 ← → ↑ ↓ 执行不同惊吓 · 空格脱离</div></div>
+<div id="ab" class="hidden">
+  <div class="al"><span class="an" id="amn">☁️ 宁静</span><span class="an" id="aml" style="font-size:10px;color:#6d28d9"></span></div>
+  <div class="at"><div class="af" id="amf"></div></div>
+</div>
+<div id="ph"></div>
+
+<!-- 菜单 -->
+<div class="ov" id="menu">
+  <div class="cd">
+    <div style="font-size:56px;margin-bottom:4px">⛪👻🏜️</div>
+    <h1>沙漠废弃教堂</h1>
+    <div class="sub">场景三 · 美西荒野上的鬼教堂<br>彩色玻璃窗投射出诡异光影，28名游客误入此地打算过夜...</div>
+    <button class="bt" onclick="startGame()">开始闹鬼 🌵</button>
+    <div class="ct">
+      <b>🎮 操控：</b> <b>WASD/方向键</b> 飘动 · <b>空格</b> 附身/脱离 · <b>方向键（附身后）</b>四种惊吓<br>
+      <b>💡 目标：</b> 附身30+物品制造恐怖，把28个访客从正门赶走！<br>
+      <b>⚠️</b> 过度惊吓导致跳窗死亡会扣分。气氛值越高惊吓越强！
+    </div>
+  </div>
+</div>
+
+<!-- 结束 -->
+<div class="ov hidden" id="end">
+  <div class="cd">
+    <div style="font-size:56px;margin-bottom:4px" id="ei">🏆</div>
+    <h1 id="et">清场完毕!</h1>
+    <div class="sub" id="eu"></div>
+    <div id="esr" style="margin:6px 0"></div>
+    <div class="es" id="ess"></div>
+    <div style="margin-top:12px"><button class="bt" onclick="startGame()">🔄 再来</button></div>
+  </div>
+</div>
+
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+let W,H;
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+resize();addEventListener('resize',resize);
+
+// ====== 建筑 ======
+const BLD={x:0,w:1200,floors:[]};
+const FL_H=175;
+const FL_NAMES=['-1F 地下墓穴','1F 主厅·神父房','2F 管风琴台·唱诗班','3F 钟楼'];
+const ROOMS=[
+  [{name:'墓穴入口',x1:0,x2:.35},{name:'墓室',x1:.35,x2:.65},{name:'祭坛室',x1:.65,x2:1}],
+  [{name:'门廊',x1:0,x2:.18},{name:'主厅',x1:.18,x2:.6},{name:'神父房',x1:.6,x2:.82},{name:'后院',x1:.82,x2:1}],
+  [{name:'管风琴台',x1:0,x2:.45},{name:'唱诗班席',x1:.45,x2:.75},{name:'告解室',x1:.75,x2:1}],
+  [{name:'钟楼',x1:0,x2:.55},{name:'阁楼',x1:.55,x2:1}],
+];
+
+// ====== 30+物品 ======
+const ITEMS=[
+  // -1F 地下墓穴
+  {id:'coffin',fl:0,rx:.18,ry:.55,icon:'⚰️',name:'石棺',bs:22,
+    sc:[ {d:'棺盖缝隙渗出冷气',a:'shake'},{d:'棺盖缓缓滑开',a:'slide'},{d:'骷髅手从棺中伸出！',a:'alive'}]},
+  {id:'skulls',fl:0,rx:.45,ry:.72,icon:'💀',name:'骷髅堆',bs:20,
+    sc:[ {d:'骷髅下颌微动',a:'shake'},{d:'骷髅眼眶发出绿光',a:'glow'},{d:'骷髅拼凑成人形站起！',a:'alive'}]},
+  {id:'altar',fl:0,rx:.78,ry:.50,icon:'🕯️',name:'祭坛',bs:25,
+    sc:[ {d:'祭坛烛火忽明忽暗',a:'flicker'},{d:'祭坛冒出黑烟',a:'burst'},{d:'祭坛裂开！黑影升起！',a:'face'}]},
+  {id:'painting',fl:0,rx:.55,ry:.30,icon:'🖼️',name:'古老油画',bs:18,
+    sc:[ {d:'油画中人脸的嘴角微动',a:'shake'},{d:'画中人的眼睛在看你',a:'glow'},{d:'画中人伸出手来！',a:'alive'}]},
+  {id:'chains',fl:0,rx:.30,ry:.40,icon:'⛓️',name:'铁链',bs:14,
+    sc:[ {d:'铁链微微晃动',a:'shake'},{d:'铁链剧烈摇摆撞击墙壁',a:'spin'},{d:'铁链像蛇一样扭动！',a:'alive'}]},
+  {id:'rat',fl:0,rx:.88,ry:.80,icon:'🐀',name:'老鼠窝',bs:10,
+    sc:[ {d:'窸窣声从角落传来',a:'shake'},{d:'一群老鼠冲了出来',a:'burst'},{d:'巨鼠从暗处扑出！',a:'lunge'}]},
+  {id:'cobweb2',fl:0,rx:.08,ry:.25,icon:'🕸️',name:'蛛网',bs:8,
+    sc:[ {d:'蛛网轻颤',a:'shake'},{d:'巨型蜘蛛爬过网面',a:'walk'},{d:'蛛丝从天花板垂下缠人！',a:'wrap'}]},
+  // 1F 主厅+神父房
+  {id:'pulpit',fl:1,rx:.32,ry:.52,icon:'📖',name:'讲道台',bs:18,
+    sc:[ {d:'圣经书页无风自动',a:'shake'},{d:'讲台上浮现血字',a:'glow'},{d:'台上圣经飞了起来！',a:'burst'}]},
+  {id:'chalice',fl:1,rx:.42,ry:.68,icon:'🏆',name:'圣杯',bs:20,
+    sc:[ {d:'杯中液体泛红',a:'shake'},{d:'圣杯自行滑动',a:'walk'},{d:'圣杯溢出鲜血！',a:'burst'}]},
+  {id:'stglass',fl:1,rx:.25,ry:.28,icon:'🪟',name:'彩色玻璃窗',bs:24,
+    sc:[ {d:'光影异常闪烁',a:'flicker'},{d:'玻璃窗上的人影在动',a:'alive'},{d:'圣徒画像的眼睛流出血泪！',a:'face'}]},
+  {id:'robe',fl:1,rx:.68,ry:.55,icon:'🧥',name:'神父袍',bs:22,
+    sc:[ {d:'袍子微微飘动',a:'shake'},{d:'袍子鼓起像有人穿着',a:'float'},{d:'透明人影从袍子里走出！',a:'alive'}]},
+  {id:'cross',fl:1,rx:.52,ry:.22,icon:'✝️',name:'十字架',bs:20,
+    sc:[ {d:'十字架轻微倾斜',a:'shake'},{d:'十字架倒转！',a:'flip'},{d:'十字架发出刺眼红光！',a:'glow'}]},
+  {id:'pews',fl:1,rx:.38,ry:.80,icon:'🪑',name:'长椅',bs:10,
+    sc:[ {d:'椅子微微移位',a:'shake'},{d:'一排椅子齐齐推后',a:'slide'},{d:'椅子全部飞了起来！',a:'burst'}]},
+  {id:'holywater',fl:1,rx:.15,ry:.72,icon:'💧',name:'圣水池',bs:12,
+    sc:[ {d:'水面泛起涟漪',a:'shake'},{d:'水变成黑色',a:'glow'},{d:'水池中伸出惨白的手！',a:'alive'}]},
+  {id:'bell_rope',fl:1,rx:.08,ry:.40,icon:'🪢',name:'钟绳',bs:10,
+    sc:[ {d:'绳子轻微摆动',a:'shake'},{d:'绳子自己拉动',a:'spin'},{d:'远处传来沉重钟声',a:'burst'}]},
+  {id:'rosary',fl:1,rx:.75,ry:.35,icon:'📿',name:'念珠',bs:14,
+    sc:[ {d:'念珠珠子微动',a:'shake'},{d:'念珠自行盘旋',a:'spin'},{d:'念珠碎裂散落一地！',a:'burst'}]},
+  {id:'carpet',fl:1,rx:.40,ry:.88,icon:'🟫',name:'地毯',bs:8,
+    sc:[ {d:'地毯边缘卷起',a:'shake'},{d:'地毯下有东西蠕动',a:'alive'},{d:'地毯掀开露出血迹！',a:'face'}]},
+  // 2F 管风琴台+唱诗班
+  {id:'organ',fl:2,rx:.20,ry:.45,icon:'🎹',name:'管风琴',bs:28,
+    sc:[ {d:'琴键微颤发出嗡鸣',a:'shake'},{d:'管风琴自行演奏安魂曲',a:'glow'},{d:'琴管喷出鬼火！',a:'burst'}]},
+  {id:'choir_chair',fl:2,rx:.55,ry:.72,icon:'💺',name:'唱诗班席',bs:14,
+    sc:[ {d:'椅子微微移动',a:'shake'},{d:'椅子自行排成诡异图案',a:'walk'},{d:'透明唱诗班出现在座位上！',a:'alive'}]},
+  {id:'bible',fl:2,rx:.60,ry:.40,icon:'📕',name:'圣经',bs:16,
+    sc:[ {d:'书页无风自翻',a:'shake'},{d:'文字在发光',a:'glow'},{d:'圣经飞起翻到诅咒页！',a:'burst'}]},
+  {id:'candelabra',fl:2,rx:.40,ry:.25,icon:'🕎',name:'七烛台',bs:18,
+    sc:[ {d:'烛光忽明忽暗',a:'flicker'},{d:'七支蜡烛同时熄灭',a:'dark'},{d:'烛火变成蓝色鬼火升空！',a:'face'}]},
+  {id:'statue',fl:2,rx:.82,ry:.48,icon:'🗿',name:'天使像',bs:20,
+    sc:[ {d:'雕像的头微微转动',a:'shake'},{d:'雕像在流泪',a:'glow'},{d:'天使像转过头来直视你！',a:'face'}]},
+  {id:'confess',fl:2,rx:.90,ry:.65,icon:'🚪',name:'告解室门',bs:12,
+    sc:[ {d:'门缝透出冷光',a:'flicker'},{d:'门内传出低语',a:'shake'},{d:'门猛然打开！里面空无一人...',a:'burst'}]},
+  {id:'sheet',fl:2,rx:.50,ry:.55,icon:'📜',name:'乐谱架',bs:10,
+    sc:[ {d:'乐谱页微动',a:'shake'},{d:'音符从谱子上飞出',a:'burst'},{d:'乐谱变成诅咒咒文！',a:'glow'}]},
+  // 3F 钟楼
+  {id:'bell',fl:3,rx:.20,ry:.40,icon:'🔔',name:'教堂大钟',bs:30,
+    sc:[ {d:'钟体微微震动',a:'shake'},{d:'大钟缓缓摇摆',a:'spin'},{d:'大钟疯狂敲响！整栋教堂震动！',a:'burst'}]},
+  {id:'rope2',fl:3,rx:.30,ry:.65,icon:'🪢',name:'大钟绳索',bs:14,
+    sc:[ {d:'绳索微颤',a:'shake'},{d:'绳索像蛇一样扭动',a:'alive'},{d:'绳索缠住最近的人！',a:'wrap'}]},
+  {id:'doves',fl:3,rx:.45,ry:.35,icon:'🕊️',name:'鸽笼',bs:22,
+    sc:[ {d:'鸽子不安地扑翅',a:'shake'},{d:'鸽群冲出笼子',a:'burst'},{d:'鸽子变成乌鸦疯狂撞窗！',a:'lunge'}]},
+  {id:'organ2',fl:3,rx:.70,ry:.50,icon:'🎵',name:'老式留声机',bs:16,
+    sc:[ {d:'唱针自行落下',a:'shake'},{d:'播放倒放的赞美诗',a:'glow'},{d:'留声机发出恐怖尖叫声！',a:'burst'}]},
+  {id:'dust',fl:3,rx:.85,ry:.70,icon:'📦',name:'积灰木箱',bs:8,
+    sc:[ {d:'箱盖震动',a:'shake'},{d:'箱子自行打开',a:'flip'},{d:'箱中涌出成群蝙蝠！',a:'burst'}]},
+  {id:'window3',fl:3,rx:.55,ry:.22,icon:'🌹',name:'玫瑰圆窗',bs:26,
+    sc:[ {d:'彩光异常变幻',a:'flicker'},{d:'窗上圣母像的手在动',a:'alive'},{d:'整个圆窗碎裂！寒风灌入！',a:'burst'}]},
+  {id:'bat',fl:3,rx:.92,ry:.28,icon:'🦇',name:'蝙蝠群',bs:12,
+    sc:[ {d:'翅膀拍打声',a:'shake'},{d:'蝙蝠绕着人飞',a:'spin'},{d:'蝙蝠群俯冲而下！',a:'lunge'}]},
+];
+
+const ATMO=['☁️ 宁静','🌫️ 沉寂','😰 疑虑','❓ 诡异','😨 恐慌','👁️ 窥视','💀 凶兆','🔥 末日'];
+const ATMO_C=['#94a3b8','#a78bfa','#818cf8','#6366f1','#eab308','#f97316','#ef4444','#dc2626'];
+
+const HTYPES=[
+  {type:'woman',courage:25,speed:1.7,bodyC:'#f9a8d4',headC:'#fef3c7'},
+  {type:'man',courage:45,speed:1.4,bodyC:'#93c5fd',headC:'#fde68a'},
+  {type:'child',courage:16,speed:2.1,bodyC:'#86efac',headC:'#fef9c3',small:true},
+  {type:'tough',courage:62,speed:1.1,bodyC:'#d8b4fe',headC:'#d4d4d8'},
+  {type:'elder',courage:35,speed:0.9,bodyC:'#fbbf24',headC:'#e5e7eb'},
+];
+
+let G=null;
+const keys={};
+addEventListener('keydown',e=>{
+  keys[e.code]=true;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+  if(!G||G.state!=='playing')return;
+  if(e.code==='Space'){if(G.gh.poss)unposs();else if(G.near)poss(G.near);}
+  if(G.gh.poss){
+    const d={ArrowUp:0,KeyW:0,ArrowDown:1,KeyS:1,ArrowLeft:2,KeyA:2,ArrowRight:3,KeyD:3};
+    if(d[e.code]!==undefined)doScare(G.gh.poss,d[e.code]);
+  }
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+
+function calcLayout(){
+  BLD.x=(W-BLD.w)/2;
+  const total=FL_NAMES.length*FL_H;
+  const base=(H-total)/2+20;
+  BLD.floors=[];
+  for(let i=0;i<FL_NAMES.length;i++)
+    BLD.floors.push({id:i,name:FL_NAMES[i],y:base+(FL_NAMES.length-1-i)*FL_H});
+}
+
+function startGame(){
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('end').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('ab').classList.remove('hidden');
+  calcLayout();
+  G={
+    gh:{x:BLD.x+BLD.w/2,y:BLD.floors[3].y+FL_H/2,vx:0,vy:0,poss:null},
+    items:ITEMS.map(it=>({
+      ...it,x:BLD.x+it.rx*BLD.w,y:BLD.floors[it.fl].y+it.ry*FL_H,
+      cd:0,anim:0,animAct:null,sx:0,sy:0,glow:0,rot:0,scY:1,
+      origIcon:it.icon,curIcon:it.icon,
+    })),
+    humans:[],particles:[],floats:[],
+    atmo:0,atmoLv:0,left:28,dead:0,escaped:0,
+    time:0,frame:0,state:'playing',near:null,_fl:0,
+    tumbleweed:{x:BLD.x-100,y:0,rot:0}, // 风滚草
+  };
+  spawnHumans(28);
+  updateHUD();updateAtmo();
+}
+
+function spawnHumans(n){
+  for(let i=0;i<n;i++){
+    const fl=Math.floor(Math.random()*4);
+    const t=HTYPES[Math.floor(Math.random()*HTYPES.length)];
+    G.humans.push({
+      ...t,x:BLD.x+50+Math.random()*(BLD.w-100),
+      y:BLD.floors[fl].y+FL_H-32,floor:fl,
+      panic:0,panicDecay:.012,state:'idle',facing:Math.random()>.5?1:-1,
+      stTimer:80+Math.random()*200,alive:true,escaped:false,
+      anim:Math.random()*Math.PI*2,sweat:0,
+      wanderTarget:null,wanderCd:60+Math.random()*150,
+    });
+  }
+}
+
+function poss(it){
+  G.gh.poss=it;G.gh.x=it.x;G.gh.y=it.y;
+  document.getElementById('pi').style.display='block';
+  document.getElementById('pii').textContent=it.icon;
+  document.getElementById('pin').textContent=it.name;
+}
+function unposs(){
+  const it=G.gh.poss;G.gh.x=it.x;G.gh.y=it.y-25;G.gh.poss=null;
+  it.curIcon=it.origIcon; // 恢复图标
+  document.getElementById('pi').style.display='none';
+}
+
+function doScare(it,dir){
+  if(it.cd>0)return;
+  const maxLv=G.atmoLv<3?0:G.atmoLv<6?1:2;
+  const lv=Math.min(maxLv,2);
+  const s=it.sc[lv];
+  const power=it.bs*(1+lv*.9);
+  it.cd=50+lv*20;it.anim=45+lv*20;it.animAct=s.a;it.glow=1;
+
+  // 动画参数
+  if(s.a==='shake')it.sx=5+lv*4;
+  if(s.a==='spin')it.rot=1+lv*.5;
+  if(s.a==='flip'){it.scY=-1;}
+  if(s.a==='slide')it.sx=8+lv*3;
+  if(s.a==='float')it.sy=-12-lv*5;
+  if(s.a==='alive'||s.a==='face'){
+    it.curIcon=['👻','👹','😈'][lv]; // 变形！
+  }
+  if(s.a==='lunge'){it.curIcon='💀';it.sx=15;}
+  if(s.a==='wrap'){it.curIcon='🕷️';}
+  if(s.a==='walk'){it.sx=3+lv*2;}
+  if(s.a==='glow')it.glow=2+lv;
+  if(s.a==='flicker'||s.a==='dark')G._fl=30+lv*15;
+
+  // 粒子
+  const pIcons=['✨','💀','👁️','🔥','💜','🦇','🕊️'];
+  for(let i=0;i<(lv+1)*5;i++){
+    const a=Math.random()*Math.PI*2;
+    G.particles.push({
+      x:it.x,y:it.y,vx:Math.cos(a)*(2+lv*2.5),vy:Math.sin(a)*(2+lv*2.5)-1.5,
+      life:30+lv*12,color:ATMO_C[G.atmoLv],size:2+Math.random()*3,gravity:.1,
+      icon:Math.random()<.18?pIcons[Math.floor(Math.random()*pIcons.length)]:null,
+    });
+  }
+  if(s.a==='burst'){
+    for(let i=0;i<12;i++){
+      const a=Math.random()*Math.PI*2;
+      G.particles.push({
+        x:it.x,y:it.y,vx:Math.cos(a)*(4+lv*3),vy:Math.sin(a)*(4+lv*3)-3,
+        life:40,color:'#fbbf24',size:3+Math.random()*4,gravity:.15,
+        icon:Math.random()<.3?'💥':null,
+      });
+    }
+  }
+
+  G.floats.push({x:it.x,y:it.y-38,text:s.d,life:75,color:ATMO_C[Math.min(7,G.atmoLv+lv)],size:12+lv*2});
+
+  const rad=140+lv*55;
+  for(const h of G.humans){
+    if(!h.alive||h.escaped)continue;
+    const d=Math.hypot(h.x-it.x,h.y-it.y);
+    if(d<rad&&h.floor===it.fl) scareHuman(h,power*(1-d/rad*.4),it);
+  }
+  addAtmo(power*.18);
+}
+
+function addAtmo(v){
+  G.atmo=Math.min(100,G.atmo+v);
+  G.atmoLv=Math.min(7,Math.floor(G.atmo/12.5));
+  updateAtmo();
+}
+
+function scareHuman(h,power,it){
+  h.panic=Math.min(100,h.panic+power/(h.courage/25));
+  h.sweat=Math.min(1,h.sweat+.35);h.wanderCd=200;
+  if(h.panic>=92){
+    if(h.floor>1&&Math.random()<.22)killHuman(h);
+    else{h.state='fleeing';h.facing=h.x<it.x?-1:1;}
+  }else if(h.panic>=55){h.state='running';h.facing=h.x<it.x?-1:1;}
+  else if(h.panic>=25){h.state='nervous';h.facing=h.x<it.x?-1:1;}
+  else{h.stTimer=20;h.facing=h.x<it.x?-1:1;}
+}
+
+function killHuman(h){
+  h.alive=false;G.dead++;G.left--;
+  for(let i=0;i<18;i++)G.particles.push({
+    x:h.x,y:h.y,vx:(Math.random()-.5)*5,vy:-2-Math.random()*4,
+    life:35,color:'#fb7185',size:3,gravity:.2,
+  });
+  G.floats.push({x:h.x,y:h.y-45,text:'💀 跳窗了!',life:80,color:'#fb7185',size:16});
+  updateHUD();checkWin();
+}
+function escapeHuman(h){
+  h.escaped=true;h.alive=false;G.escaped++;G.left--;
+  G.floats.push({x:h.x,y:h.y-30,text:'🏃 逃走了!',life:60,color:'#34d399',size:14});
+  updateHUD();checkWin();
+}
+function checkWin(){if(G.left<=0){G.state='won';setTimeout(showEnd,800);}}
+
+// ====== 更新 ======
+function update(){
+  if(!G||G.state!=='playing')return;
+  G.frame++;G.time++;
+
+  // 幽灵
+  if(!G.gh.poss){
+    let mx=0,my=0;
+    if(keys.KeyW||keys.ArrowUp)my=-1;
+    if(keys.KeyS||keys.ArrowDown)my=1;
+    if(keys.KeyA||keys.ArrowLeft)mx=-1;
+    if(keys.KeyD||keys.ArrowRight)mx=1;
+    const l=Math.hypot(mx,my);if(l>0){mx/=l;my/=l;}
+    G.gh.vx+=mx*.7;G.gh.vy+=my*.7;
+    G.gh.vx*=.82;G.gh.vy*=.82;
+    G.gh.x+=G.gh.vx;G.gh.y+=G.gh.vy;
+    const minY=BLD.floors[3].y-20,maxY=BLD.floors[0].y+FL_H+20;
+    G.gh.x=Math.max(BLD.x-20,Math.min(BLD.x+BLD.w+20,G.gh.x));
+    G.gh.y=Math.max(minY,Math.min(maxY,G.gh.y));
+    G.near=null;let md=48;
+    for(const it of G.items){const d=Math.hypot(it.x-G.gh.x,it.y-G.gh.y);if(d<md){md=d;G.near=it;}}
+    const ph=document.getElementById('ph');
+    if(G.near){ph.textContent=`空格附身 ${G.near.icon} ${G.near.name}`;ph.classList.add('show');}
+    else ph.classList.remove('show');
+  }
+
+  // 物品动画
+  for(const it of G.items){
+    if(it.cd>0)it.cd--;
+    if(it.anim>0){
+      it.anim--;
+      if(it.sx>0.3)it.sx*=.92;
+      if(Math.abs(it.rot)>.01)it.rot*=(it.anim>0?1:.88);
+      if(it.scY<0&&it.anim<=0)it.scY=1;
+      if(it.sy<0){it.sy+=.8;if(it.sy>0)it.sy=0;}
+    }else{
+      it.sx=0;it.rot=0;it.scY=1;it.sy=0;it.animAct=null;
+      if(it.curIcon!==it.origIcon)it.curIcon=it.origIcon; // 恢复图标
+    }
+    if(it.glow>0)it.glow*=.95;
+  }
+  if(G._fl&&G._fl>0)G._fl--;
+
+  // 人类
+  for(const h of G.humans){
+    if(!h.alive||h.escaped)continue;
+    h.anim+=.08;h.panic=Math.max(0,h.panic-h.panicDecay);
+    h.sweat=Math.max(0,h.sweat-.003);
+    h.stTimer--;
+    if(h.stTimer<=0){if(h.panic<15)h.state='idle';h.stTimer=80+Math.random()*150;}
+    // 闲逛
+    h.wanderCd--;
+    if(h.state==='idle'&&h.wanderCd<=0){
+      h.wanderCd=100+Math.random()*200;
+      h.wanderTarget=BLD.x+60+Math.random()*(BLD.w-120);
+      h.state='wander';h.facing=h.wanderTarget>h.x?1:-1;
+      h.stTimer=150+Math.random()*100;
+    }
+    let spd=0;
+    switch(h.state){
+      case'idle':spd=0;break;case'wander':spd=h.speed*.3;break;
+      case'nervous':spd=h.speed*.8;break;case'running':spd=h.speed*1.5;break;
+      case'fleeing':spd=h.speed*2.5;break;
+    }
+    if(h.state==='wander'&&h.wanderTarget!==null&&Math.abs(h.x-h.wanderTarget)<10){
+      h.state='idle';h.wanderTarget=null;h.facing=Math.random()>.5?1:-1;
+    }
+    h.x+=h.facing*spd;
+    // 逃跑碰墙→下楼
+    if(h.state==='running'||h.state==='fleeing'||h.state==='nervous'){
+      if(h.x<BLD.x+25){
+        if(h.floor>1){h.floor--;h.y=BLD.floors[h.floor].y+FL_H-32;h.facing=1;}
+        else if(h.floor===1){escapeHuman(h);continue;}
+        else{h.facing=1;}
+      }
+      if(h.x>BLD.x+BLD.w-25){
+        if(h.floor>1){h.floor--;h.y=BLD.floors[h.floor].y+FL_H-32;h.facing=-1;}
+        else if(h.floor===1){h.facing=-1;}// 1F右侧无出口
+        else{h.facing=-1;}
+      }
+    }else{
+      if(h.x<BLD.x+25){h.x=BLD.x+25;h.facing=1;}
+      if(h.x>BLD.x+BLD.w-25){h.x=BLD.x+BLD.w-25;h.facing=-1;}
+    }
+    h.y=BLD.floors[h.floor].y+FL_H-32;
+  }
+
+  // 粒子
+  for(let i=G.particles.length-1;i>=0;i--){
+    const p=G.particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=(p.gravity||0);p.vx*=.97;p.life--;
+    if(p.life<=0)G.particles.splice(i,1);
+  }
+  for(let i=G.floats.length-1;i>=0;i--){G.floats[i].y-=.5;G.floats[i].life--;if(G.floats[i].life<=0)G.floats.splice(i,1);}
+
+  // 风滚草
+  G.tumbleweed.x+=.8;G.tumbleweed.rot+=.03;
+  if(G.tumbleweed.x>BLD.x+BLD.w+200)G.tumbleweed.x=BLD.x-200;
+
+  if(G.frame%180===0&&G.atmo>0){G.atmo=Math.max(0,G.atmo-.6);G.atmoLv=Math.min(7,Math.floor(G.atmo/12.5));updateAtmo();}
+  if(G.frame%60===0)updateHUD();
+}
+
+// ====== 渲染 ======
+function render(){
+  // 沙漠夜空
+  const sg=cx.createLinearGradient(0,0,0,H);
+  sg.addColorStop(0,'#0f0a1e');sg.addColorStop(.3,'#1a1030');
+  sg.addColorStop(.55,'#2a1535');sg.addColorStop(.75,'#3a2030');
+  sg.addColorStop(1,'#5a3520');
+  cx.fillStyle=sg;cx.fillRect(0,0,W,H);
+
+  // 星空
+  cx.fillStyle='rgba(255,255,240,0.55)';
+  for(let i=0;i<80;i++){
+    const sx=(i*137.3+(G?.frame||0)*.006)%W;
+    const sy=(i*79.7)%(H*.45);
+    const tw=.3+.7*Math.abs(Math.sin((G?.frame||0)*.01+i*2));
+    cx.globalAlpha=tw*.5;cx.beginPath();cx.arc(sx,sy,1+Math.random()*.5,0,Math.PI*2);cx.fill();
+  }
+  cx.globalAlpha=1;
+
+  // 月亮（大且有光晕）
+  const moonX=W*.15,moonY=H*.12;
+  cx.fillStyle='rgba(255,245,200,.05)';cx.beginPath();cx.arc(moonX,moonY,90,0,Math.PI*2);cx.fill();
+  cx.fillStyle='rgba(255,248,220,.1)';cx.beginPath();cx.arc(moonX,moonY,55,0,Math.PI*2);cx.fill();
+  cx.fillStyle='rgba(255,252,240,.25)';cx.beginPath();cx.arc(moonX,moonY,35,0,Math.PI*2);cx.fill();
+
+  if(!G)return;
+
+  // 沙漠地面
+  const groundY=BLD.floors[1].y+FL_H;
+  const gg=cx.createLinearGradient(0,groundY,0,H);
+  gg.addColorStop(0,'#c2956a');gg.addColorStop(.3,'#a07848');gg.addColorStop(1,'#705030');
+  cx.fillStyle=gg;cx.fillRect(0,groundY,W,H-groundY);
+  // 沙丘纹理
+  cx.strokeStyle='rgba(160,120,72,.3)';cx.lineWidth=1;
+  for(let i=0;i<30;i++){
+    cx.beginPath();
+    const sy2=groundY+10+(i*17)%60;
+    cx.moveTo(BLD.x-200+(i*53)%1600,sy2);
+    cx.quadraticCurveTo(BLD.x-200+(i*53)%1600+40,sy2-3,BLD.x-200+(i*53)%1600+80,sy2);
+    cx.stroke();
+  }
+
+  // 远景仙人掌
+  cx.fillStyle='#2a4a2a';
+  const cactusPos=[[BLD.x-120,40],[BLD.x-60,28],[BLD.x+BLD.w+50,35],[BLD.x+BLD.w+120,25],[BLD.x+BLD.w+180,45]];
+  cactusPos.forEach(([cx2,ch])=>{
+    cx.fillRect(cx2-4,groundY-ch,8,ch);
+    cx.fillRect(cx2-14,groundY-ch*.7,10,5);
+    cx.fillRect(cx2-14,groundY-ch*.7-12,5,12);
+    cx.fillRect(cx2+6,groundY-ch*.55,10,5);
+    cx.fillRect(cx2+11,groundY-ch*.55-10,5,10);
+  });
+
+  // 风滚草
+  cx.save();
+  cx.translate(G.tumbleweed.x,groundY-12);
+  cx.rotate(G.tumbleweed.rot);
+  cx.strokeStyle='#8a7040';cx.lineWidth=1.5;
+  for(let i=0;i<8;i++){
+    const a=Math.PI*2/8*i;
+    cx.beginPath();cx.moveTo(0,0);
+    cx.quadraticCurveTo(Math.cos(a)*8,Math.sin(a)*8,Math.cos(a)*12,Math.sin(a)*12);
+    cx.stroke();
+  }
+  cx.restore();
+
+  // ====== 教堂建筑 ======
+  drawChurch();
+
+  // 物品
+  for(const it of G.items)drawItem(it);
+  // 人类
+  for(const h of G.humans)if(h.alive&&!h.escaped)drawHuman(h);
+  // 幽灵
+  if(!G.gh.poss)drawGhost();
+  // 闪烁
+  if(G._fl&&G._fl>0&&G._fl%4<2){
+    cx.fillStyle='rgba(0,0,0,.45)';
+    for(let i=0;i<4;i++)cx.fillRect(BLD.x,BLD.floors[i].y,BLD.w,FL_H);
+  }
+  // 粒子
+  for(const p of G.particles){
+    cx.globalAlpha=Math.min(1,p.life/18);
+    if(p.icon){cx.font=`${8+p.size*2}px serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.icon,p.x,p.y);}
+    else{cx.fillStyle=p.color;cx.beginPath();cx.arc(p.x,p.y,p.size*(p.life/30),0,Math.PI*2);cx.fill();}
+  }
+  cx.globalAlpha=1;
+  // 浮字
+  for(const f of G.floats){
+    cx.globalAlpha=Math.min(1,f.life/22);
+    cx.font=`bold ${f.size}px "ZCOOL KuaiLe"`;cx.textAlign='center';
+    cx.fillStyle='rgba(0,0,0,.6)';cx.fillText(f.text,f.x+1.5,f.y+1.5);
+    cx.fillStyle=f.color;cx.fillText(f.text,f.x,f.y);
+  }
+  cx.globalAlpha=1;
+}
+
+function drawChurch(){
+  const bx=BLD.x,bw=BLD.w;
+
+  // 彩色玻璃窗光线投射（地面光斑）
+  const groundY=BLD.floors[1].y+FL_H;
+  const t=G.frame*.005;
+  const stainColors=['rgba(200,50,50,.06)','rgba(50,100,200,.06)','rgba(200,180,50,.06)','rgba(100,200,100,.06)'];
+  for(let i=0;i<4;i++){
+    const lx=bx+bw*.2+i*bw*.18;
+    cx.fillStyle=stainColors[i];
+    cx.beginPath();
+    cx.moveTo(lx,BLD.floors[1].y+30);
+    cx.lineTo(lx-30,groundY+20);cx.lineTo(lx+60,groundY+20);
+    cx.closePath();cx.fill();
+  }
+
+  // 逐层绘制
+  for(let i=0;i<4;i++){
+    const f=BLD.floors[i];const fy=f.y;
+    const isBasement=i===0;
+    const isBellTower=i===3;
+
+    // 墙壁
+    if(isBasement){
+      // 地下墓穴：石墙
+      const wg=cx.createLinearGradient(bx,fy,bx,fy+FL_H);
+      wg.addColorStop(0,'#3a3535');wg.addColorStop(1,'#1a1515');
+      cx.fillStyle=wg;cx.fillRect(bx,fy,bw,FL_H);
+      // 石块
+      cx.strokeStyle='rgba(0,0,0,.35)';cx.lineWidth=1.5;
+      for(let y2=fy;y2<fy+FL_H;y2+=22){
+        for(let x2=bx;x2<bx+bw;x2+=38){
+          const off=(Math.floor((y2-fy)/22)%2)?19:0;
+          cx.strokeRect(x2+off,y2,38,22);
+        }
+      }
+    } else {
+      // 教堂：砂岩色
+      const wg=cx.createLinearGradient(bx,fy,bx,fy+FL_H);
+      wg.addColorStop(0,isBellTower?'#b89a6a':'#c8a878');
+      wg.addColorStop(1,isBellTower?'#9a7a4a':'#a88858');
+      cx.fillStyle=wg;cx.fillRect(bx,fy,bw,FL_H);
+      // 石缝纹理
+      cx.strokeStyle='rgba(120,90,50,.18)';cx.lineWidth=1;
+      for(let y2=fy+15;y2<fy+FL_H;y2+=30){
+        cx.beginPath();cx.moveTo(bx,y2);cx.lineTo(bx+bw,y2);cx.stroke();
+      }
+    }
+
+    // 地板
+    cx.fillStyle=isBasement?'#2a2020':'#8a6a4a';
+    cx.fillRect(bx,fy+FL_H-10,bw,10);
+    cx.fillStyle=isBasement?'#332828':'#9a7a5a';
+    cx.fillRect(bx,fy+FL_H-12,bw,3);
+
+    // 房间分隔
+    ROOMS[i].forEach((rm,ri)=>{
+      if(ri>0){
+        const rx=bx+rm.x1*bw;
+        cx.fillStyle=isBasement?'#2a2020':'#8a6a3a';
+        cx.fillRect(rx-3,fy,6,FL_H);
+        // 拱形门洞
+        cx.fillStyle=isBasement?'#151010':'#6a4a2a';
+        const doorW=34,doorH=FL_H*.45;
+        cx.fillRect(rx-doorW/2,fy+FL_H-doorH,doorW,doorH);
+        // 拱顶
+        cx.beginPath();
+        cx.arc(rx,fy+FL_H-doorH,doorW/2,Math.PI,0);
+        cx.fill();
+      }
+      // 房间名
+      cx.font='9px "ZCOOL KuaiLe"';cx.fillStyle='rgba(200,180,140,.3)';
+      cx.textAlign='left';cx.fillText(rm.name,bx+rm.x1*bw+8,fy+14);
+    });
+
+    // 彩色玻璃窗（1F和2F）
+    if(i===1||i===2){
+      const wps=i===1?[.22,.42,.72]:[.15,.55];
+      wps.forEach((p,wi)=>{
+        const ww=42,wh=58;
+        const wx=bx+p*bw-ww/2,wy=fy+22;
+        // 尖拱窗框
+        cx.fillStyle='#5a4020';
+        cx.fillRect(wx-4,wy,ww+8,wh);
+        cx.beginPath();cx.arc(wx+ww/2,wy,ww/2+4,Math.PI,0);cx.fill();
+        // 彩色玻璃
+        const gc=cx.createLinearGradient(wx,wy,wx+ww,wy+wh);
+        const cols=[['#8b0000','#00008b','#006400'],['#4b0082','#ffd700','#8b0000'],['#006400','#ffd700','#4b0082']];
+        const c=cols[wi%3];
+        gc.addColorStop(0,c[0]+'88');gc.addColorStop(.5,c[1]+'88');gc.addColorStop(1,c[2]+'88');
+        cx.fillStyle=gc;
+        cx.fillRect(wx,wy,ww,wh);
+        cx.beginPath();cx.arc(wx+ww/2,wy,ww/2,Math.PI,0);cx.fill();
+        // 网格
+        cx.strokeStyle='#3a2a10';cx.lineWidth=2;
+        cx.beginPath();cx.moveTo(wx+ww/2,wy-ww/2+2);cx.lineTo(wx+ww/2,wy+wh);cx.stroke();
+        cx.beginPath();cx.moveTo(wx,wy+wh*.35);cx.lineTo(wx+ww,wy+wh*.35);cx.stroke();
+        cx.beginPath();cx.moveTo(wx,wy+wh*.65);cx.lineTo(wx+ww,wy+wh*.65);cx.stroke();
+        // 光斑闪烁
+        if(G.frame%120<60){
+          cx.fillStyle=`rgba(255,255,200,${.03+Math.sin(G.frame*.03+wi)*0.02})`;
+          cx.fillRect(wx,wy,ww,wh);
+        }
+      });
+    }
+
+    // 钟楼窗户
+    if(isBellTower){
+      [.2,.75].forEach(p=>{
+        const wx=bx+p*bw-18,wy=fy+25,ww=36,wh=50;
+        cx.fillStyle='#1a1a2e';
+        cx.fillRect(wx,wy,ww,wh);
+        cx.beginPath();cx.arc(wx+ww/2,wy,ww/2,Math.PI,0);cx.fill();
+        cx.strokeStyle='#8a6a3a';cx.lineWidth=3;
+        cx.strokeRect(wx,wy,ww,wh);
+        cx.beginPath();cx.arc(wx+ww/2,wy,ww/2,Math.PI,0);cx.stroke();
+      });
+    }
+
+    // 楼梯
+    if(i<3){
+      cx.fillStyle=isBasement?'#3a3030':'#9a7a5a';
+      for(let s=0;s<7;s++){cx.fillRect(bx+8,fy-s*5,22,5);cx.fillRect(bx+bw-30,fy-s*5,22,5);}
+    }
+
+    // 1F大门
+    if(i===1){
+      cx.fillStyle='#5a3a18';
+      cx.fillRect(bx+4,fy+FL_H-90,55,90);
+      // 拱顶
+      cx.beginPath();cx.arc(bx+31.5,fy+FL_H-90,27.5,Math.PI,0);cx.fill();
+      cx.fillStyle='#7a5a30';
+      cx.fillRect(bx+7,fy+FL_H-87,49,87);
+      cx.beginPath();cx.arc(bx+31.5,fy+FL_H-87,24.5,Math.PI,0);cx.fill();
+      // 铁钉装饰
+      cx.fillStyle='#333';
+      for(let ny=fy+FL_H-80;ny<fy+FL_H-10;ny+=18){
+        cx.beginPath();cx.arc(bx+17,ny,2,0,Math.PI*2);cx.fill();
+        cx.beginPath();cx.arc(bx+46,ny,2,0,Math.PI*2);cx.fill();
+      }
+      cx.fillStyle='#fbbf24';cx.beginPath();cx.arc(bx+45,fy+FL_H-45,4,0,Math.PI*2);cx.fill();
+      cx.fillStyle='#34d399';cx.font='bold 9px "ZCOOL KuaiLe"';cx.textAlign='center';
+      cx.fillText('EXIT',bx+31,fy+FL_H-95);
+    }
+  }
+
+  // 屋顶 — 尖塔教堂风格
+  const topY=BLD.floors[3].y;
+  // 主塔尖
+  cx.fillStyle='#7a5a30';
+  cx.beginPath();
+  cx.moveTo(bx+bw*.25-10,topY);
+  cx.lineTo(bx+bw*.25+bw*.15,topY-80);
+  cx.lineTo(bx+bw*.25+bw*.3+10,topY);
+  cx.closePath();cx.fill();
+  cx.strokeStyle='#5a3a18';cx.lineWidth=2;cx.stroke();
+  // 十字架
+  cx.strokeStyle='#fbbf24';cx.lineWidth=4;cx.lineCap='round';
+  const crossX=bx+bw*.25+bw*.15,crossY=topY-80;
+  cx.beginPath();cx.moveTo(crossX,crossY-20);cx.lineTo(crossX,crossY+5);cx.stroke();
+  cx.beginPath();cx.moveTo(crossX-8,crossY-12);cx.lineTo(crossX+8,crossY-12);cx.stroke();
+  // 副塔
+  cx.fillStyle='#8a6a3a';
+  cx.beginPath();
+  cx.moveTo(bx+bw*.7,topY);cx.lineTo(bx+bw*.8,topY-45);cx.lineTo(bx+bw*.9,topY);
+  cx.closePath();cx.fill();
+
+  // 装饰：门廊柱子
+  cx.fillStyle='#9a7a4a';
+  cx.fillRect(bx-12,BLD.floors[1].y+20,14,FL_H-20);
+  cx.fillRect(bx+55,BLD.floors[1].y+20,14,FL_H-20);
+  // 柱顶
+  cx.fillStyle='#b89a6a';
+  cx.fillRect(bx-16,BLD.floors[1].y+16,22,8);
+  cx.fillRect(bx+51,BLD.floors[1].y+16,22,8);
+
+  // 装饰emoji
+  cx.font='14px serif';cx.textAlign='center';
+  cx.fillText('🌵',bx-50,BLD.floors[1].y+FL_H-5);
+  cx.fillText('🌵',bx+bw+45,BLD.floors[1].y+FL_H-10);
+  cx.fillText('💀',bx+bw+25,BLD.floors[1].y+FL_H-3);
+}
+
+function drawItem(it){
+  const x=it.x+(it.sx>.3?(Math.random()-.5)*it.sx:0);
+  const y=it.y+it.sy;
+  const possessed=G.gh.poss===it;
+
+  if(possessed){
+    const pulse=Math.sin(G.frame*.08)*.15;
+    cx.fillStyle=`rgba(167,139,250,${.1+pulse})`;
+    cx.beginPath();cx.arc(x,y,40,0,Math.PI*2);cx.fill();
+    cx.strokeStyle='#a78bfa';cx.lineWidth=1.5;cx.setLineDash([4,4]);
+    cx.beginPath();cx.arc(x,y,40,0,Math.PI*2);cx.stroke();cx.setLineDash([]);
+  }
+  if(it.glow>.05){
+    const gc=it.animAct==='face'||it.animAct==='glow'?'rgba(220,38,38,':'rgba(167,139,250,';
+    cx.fillStyle=gc+(it.glow*.25)+')';
+    cx.beginPath();cx.arc(x,y,30+it.glow*8,0,Math.PI*2);cx.fill();
+  }
+
+  cx.save();cx.translate(x,y);
+  if(it.rot)cx.rotate(G.frame*it.rot*.3);
+  cx.scale(1,it.scY);
+  const sz=possessed?30:26;
+  cx.font=`${sz}px serif`;cx.textAlign='center';cx.textBaseline='middle';
+  cx.fillText(it.curIcon,0,0);
+  cx.restore();
+
+  if(G.near===it&&!G.gh.poss){
+    cx.strokeStyle='rgba(196,181,253,.4)';cx.lineWidth=1.5;
+    const pulse=Math.sin(G.frame*.1)*3;
+    cx.beginPath();cx.arc(x,y,28+pulse,0,Math.PI*2);cx.stroke();
+  }
+}
+
+function drawHuman(h){
+  const y=h.y;
+  const bob=(h.state!=='idle')?Math.sin(h.anim*3)*2:0;
+  const sc=h.small?.75:1;
+  cx.save();cx.translate(h.x,y+bob);cx.scale(h.facing*sc,sc);
+
+  if(h.sweat>.08){
+    cx.fillStyle=`rgba(96,165,250,${h.sweat})`;
+    cx.beginPath();cx.arc(9,-24,2.5,0,Math.PI*2);cx.fill();
+    if(h.sweat>.4){cx.beginPath();cx.arc(-8,-22,2,0,Math.PI*2);cx.fill();}
+  }
+
+  cx.fillStyle=h.bodyC;cx.fillRect(-7,-6,14,20);
+  cx.fillStyle='rgba(0,0,0,.15)';cx.fillRect(-5,-6,10,4);
+  cx.fillStyle=h.headC;cx.beginPath();cx.arc(0,-16,10,0,Math.PI*2);cx.fill();
+  cx.fillStyle=h.type==='tough'?'#6b7280':h.type==='elder'?'#9ca3af':h.type==='woman'?'#92400e':'#44403c';
+  cx.beginPath();cx.arc(0,-20,9,Math.PI,0);cx.fill();
+  if(h.type==='woman')cx.fillRect(-9,-20,18,14);
+  if(h.type==='elder'){cx.fillStyle='#9ca3af';cx.fillRect(-7,-8,14,4);}
+
+  cx.fillStyle='#1e293b';
+  if(h.panic<25){
+    cx.beginPath();cx.arc(-3,-17,1.5,0,Math.PI*2);cx.fill();
+    cx.beginPath();cx.arc(3,-17,1.5,0,Math.PI*2);cx.fill();
+    cx.strokeStyle='#1e293b';cx.lineWidth=1;
+    cx.beginPath();cx.arc(0,-12,2.5,0,Math.PI);cx.stroke();
+  }else if(h.panic<55){
+    cx.beginPath();cx.arc(-3,-17,2,0,Math.PI*2);cx.fill();
+    cx.beginPath();cx.arc(3,-17,2,0,Math.PI*2);cx.fill();
+    cx.strokeStyle='#1e293b';cx.lineWidth=1;
+    cx.beginPath();cx.arc(0,-12,2,Math.PI,0);cx.stroke();
+  }else{
+    cx.fillStyle='#fff';
+    cx.beginPath();cx.arc(-3,-17,3,0,Math.PI*2);cx.fill();
+    cx.beginPath();cx.arc(3,-17,3,0,Math.PI*2);cx.fill();
+    cx.fillStyle='#1e293b';
+    cx.beginPath();cx.arc(-3,-17,1.5,0,Math.PI*2);cx.fill();
+    cx.beginPath();cx.arc(3,-17,1.5,0,Math.PI*2);cx.fill();
+    cx.fillStyle='#1e293b';cx.beginPath();cx.ellipse(0,-11,3,4.5,0,0,Math.PI*2);cx.fill();
+  }
+
+  cx.fillStyle=h.headC;
+  const arm=(h.state!=='idle')?Math.sin(h.anim*3)*.5:0;
+  cx.save();cx.translate(-8,0);cx.rotate(-.3+arm);cx.fillRect(-2,0,4,12);cx.restore();
+  cx.save();cx.translate(8,0);cx.rotate(.3-arm);cx.fillRect(-2,0,4,12);cx.restore();
+  cx.fillStyle='#44403c';
+  const leg=(h.state!=='idle')?Math.sin(h.anim*3)*.45:0;
+  cx.save();cx.translate(-3,14);cx.rotate(leg);cx.fillRect(-2.5,0,5,11);cx.restore();
+  cx.save();cx.translate(3,14);cx.rotate(-leg);cx.fillRect(-2.5,0,5,11);cx.restore();
+
+  cx.restore();
+
+  if(h.panic>8){
+    const bw2=26,bh=3;
+    cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(h.x-bw2/2,y-33,bw2,bh);
+    cx.fillStyle=h.panic>60?'#fb7185':h.panic>30?'#fbbf24':'#34d399';
+    cx.fillRect(h.x-bw2/2,y-33,bw2*(h.panic/100),bh);
+  }
+}
+
+function drawGhost(){
+  const g=G.gh;const t=G.frame*.05;const bobY=Math.sin(t)*6;
+  cx.save();cx.translate(g.x,g.y+bobY);
+  cx.globalAlpha=.75+Math.sin(t*3)*.1;
+  cx.fillStyle=`rgba(167,139,250,${.06+Math.sin(t*2)*.03})`;
+  cx.beginPath();cx.arc(0,0,34,0,Math.PI*2);cx.fill();
+  cx.fillStyle='#e8ecf0';
+  cx.beginPath();
+  cx.moveTo(-11,5);
+  cx.quadraticCurveTo(-13,22,-7+Math.sin(t*2)*3,26);
+  cx.quadraticCurveTo(0,17,7+Math.sin(t*2+1)*3,26);
+  cx.quadraticCurveTo(13,22,11,5);
+  cx.closePath();cx.fill();
+  cx.beginPath();cx.arc(0,-3,15,0,Math.PI*2);cx.fill();
+  cx.fillStyle='#334155';
+  cx.beginPath();cx.arc(-5,-5,3.5,0,Math.PI*2);cx.fill();
+  cx.beginPath();cx.arc(5,-5,3.5,0,Math.PI*2);cx.fill();
+  cx.fillStyle='#fff';
+  cx.beginPath();cx.arc(-4,-6,1.3,0,Math.PI*2);cx.fill();
+  cx.beginPath();cx.arc(6,-6,1.3,0,Math.PI*2);cx.fill();
+  cx.fillStyle='#334155';cx.beginPath();cx.arc(0,2,3.5,0,Math.PI);cx.fill();
+  cx.fillStyle='rgba(248,113,113,.35)';
+  cx.beginPath();cx.ellipse(-9,0,3.5,2,0,0,Math.PI*2);cx.fill();
+  cx.beginPath();cx.ellipse(9,0,3.5,2,0,0,Math.PI*2);cx.fill();
+  cx.globalAlpha=1;cx.restore();
+}
+
+function updateHUD(){
+  if(!G)return;
+  document.getElementById('gc').textContent=G.left;
+  document.getElementById('dc').textContent=G.dead;
+  const sec=Math.floor(G.time/60);
+  document.getElementById('tm').textContent=`${Math.floor(sec/60)}:${(sec%60).toString().padStart(2,'0')}`;
+  document.getElementById('lv').textContent=G.atmoLv+1;
+}
+function updateAtmo(){
+  document.getElementById('amf').style.width=G.atmo+'%';
+  document.getElementById('amf').style.background=`linear-gradient(90deg,${ATMO_C[Math.max(0,G.atmoLv-1)]},${ATMO_C[G.atmoLv]})`;
+  document.getElementById('amn').textContent=ATMO[G.atmoLv];
+}
+function showEnd(){
+  document.getElementById('end').classList.remove('hidden');
+  const sec=Math.floor(G.time/60);
+  const ts=`${Math.floor(sec/60)}:${(sec%60).toString().padStart(2,'0')}`;
+  const stars=G.dead===0?3:G.dead<=2?2:1;
+  let sh='';for(let i=0;i<3;i++)sh+=`<span class="st ${i<stars?'on':''}">⭐</span>`;
+  document.getElementById('esr').innerHTML=sh;
+  document.getElementById('ei').textContent=stars===3?'👻':stars===2?'🎃':'💀';
+  document.getElementById('et').textContent=stars===3?'完美清场!':stars===2?'任务完成!':'太暴力了...';
+  document.getElementById('eu').textContent=stars===3?'🏆 友好幽灵！无人伤亡！':stars===2?'基本合格，有人受伤了...':'太多人跳窗了...';
+  document.getElementById('ess').innerHTML=
+    `🏃 逃走: <b>${G.escaped}</b> · 💀 跳窗: <b style="color:#fb7185">${G.dead}</b><br>⏱️ 用时: <b>${ts}</b> · 🌙 最高气氛: <b>Lv.${G.atmoLv+1} ${ATMO[G.atmoLv]}</b>`;
+}
+
+function loop(){update();render();requestAnimationFrame(loop);}
+loop();
+</script>
+</body>
+</html>

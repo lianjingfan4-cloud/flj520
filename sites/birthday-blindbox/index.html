@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#fff6f7">
+<meta name="format-detection" content="telephone=no">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>生日盲盒</title>
+<link rel="stylesheet" href="style.css">
+<!-- deploy-static-a: inline favicon (avoids /favicon.ico 404) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307080a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23cfe3ef' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%238fb0c9'/%3E%3C/svg%3E">
+</head>
+<body>
+<!-- 彩带粒子层 -->
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<a class="skip" href="#main">跳到主要内容</a>
+
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="brand-title">生日盲盒</span>
+    </div>
+    <div class="progress-pill" id="progress-pill" role="status" aria-live="polite">已解锁 <b id="prog-num">0</b>/<span id="prog-total">5</span></div>
+  </header>
+
+  <!-- 顶部进度条 -->
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="bar">
+    <div class="bar-fill" id="bar-fill"></div>
+  </div>
+
+  <main id="main">
+    <!-- 1. 口令页 -->
+    <section class="view" id="view-gate" hidden>
+      <div class="card gate-card">
+        <div class="emoji" aria-hidden="true">🎂</div>
+        <h1 id="gate-label">输入只有我们俩知道的暗号</h1>
+        <p class="muted" id="gate-hint"></p>
+        <form id="gate-form" autocomplete="off">
+          <input id="gate-input" class="input" type="text" inputmode="text" enterkeyhint="go"
+                 placeholder="暗号" aria-label="暗号" maxlength="40">
+          <button class="btn primary" type="submit">进来</button>
+        </form>
+        <p class="err" id="gate-err" role="alert"></p>
+<p class="tiny">本页不联网、不收集信息。暗号只用来挡一挡随手乱点的人。<br>不认识寿星？用试玩暗号 <button type="button" id="gate-demo-code" style="padding:1px 7px;border:1px solid currentColor;border-radius:99px;background:transparent;color:inherit;font:inherit;cursor:pointer">cake</button> 也可以进去逛逛。</p>
+      </div>
+    </section>
+
+    <!-- 2. 首页 -->
+    <section class="view" id="view-home" hidden>
+      <div class="hero">
+        <p class="kicker" id="home-kicker"></p>
+        <h1 class="title" id="home-title"></h1>
+        <p class="sub" id="home-sub"></p>
+        <div class="intro" id="home-intro"></div>
+        <div class="count" id="countdown" hidden></div>
+        <button class="btn big primary" id="btn-start">开始拆盲盒</button>
+        <p class="rules" id="home-rules"></p>
+      </div>
+      <div class="shelf-wrap" id="shelf-wrap" hidden>
+        <h2 class="h2">已收集</h2>
+        <div class="shelf" id="shelf"></div>
+      </div>
+    </section>
+
+    <!-- 3. 答题页 -->
+    <section class="view" id="view-quiz" hidden>
+      <div class="qhead">
+        <p class="label" id="q-label"></p>
+        <h1 class="qtext" id="q-text"></h1>
+      </div>
+      <form id="answer-form" autocomplete="off">
+        <input id="answer-input" class="input" type="text" enterkeyhint="done"
+               placeholder="把你的答案写在这里" aria-label="答案" maxlength="60">
+        <div class="row">
+          <button class="btn ghost" type="button" id="btn-hint">看提示</button>
+          <button class="btn primary" type="submit">提交答案</button>
+        </div>
+      </form>
+      <ul class="hints" id="hints"></ul>
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+
+      <!-- 奖励展示区 -->
+      <div class="reveal" id="reveal" hidden>
+        <div class="reveal-inner" id="reveal-inner"></div>
+        <button class="btn big primary" id="btn-next">收下啦，继续</button>
+      </div>
+
+      <div class="quiz-foot">
+        <button class="btn text" id="btn-back-home">回首页</button>
+        <button class="btn text" id="btn-skip" hidden>调试：跳过本题</button>
+      </div>
+    </section>
+
+    <!-- 4. 专属生日页面 -->
+    <section class="view" id="view-finale" hidden>
+      <div class="finale-head">
+        <p class="kicker" id="f-kicker"></p>
+        <h1 class="title" id="f-title"></h1>
+        <p class="sub" id="f-sub"></p>
+      </div>
+
+      <section class="block">
+        <h2 class="h2">时间线 · 照片墙</h2>
+        <div class="wall" id="wall"></div>
+      </section>
+
+      <section class="block">
+        <h2 class="h2">五张夸夸卡</h2>
+        <div class="praises" id="praises"></div>
+      </section>
+
+      <section class="block">
+        <h2 class="h2">语音播放区</h2>
+        <div class="voice-list" id="voice-list"><p class="muted">还没有解锁到语音。</p></div>
+      </section>
+
+      <section class="block">
+        <h2 class="h2">想对你说的话</h2>
+        <div class="blessing" id="blessing"></div>
+        <p class="sign" id="f-sign"></p>
+      </section>
+
+      <div class="cta-row">
+        <button class="btn primary" id="btn-card">生成纪念卡</button>
+        <button class="btn ghost" id="btn-print">存成 PDF / 打印</button>
+      </div>
+      <p class="tiny">纪念卡在本机绘制；若浏览器禁止把照片写进图片，会自动改用打印方式，不会失败。</p>
+
+      <button class="egg" id="egg" hidden aria-expanded="false">✦</button>
+      <div class="egg-box" id="egg-box" hidden></div>
+    </section>
+  </main>
+
+  <!-- 底部工具条 -->
+  <nav class="dock" aria-label="工具">
+    <button class="dock-btn" id="dock-home" aria-label="首页">🏠</button>
+    <button class="dock-btn" id="dock-quiz" aria-label="题目">🎁</button>
+    <button class="dock-btn" id="dock-finale" aria-label="最终页">🎉</button>
+    <button class="dock-btn" id="dock-set" aria-label="设置">⚙️</button>
+  </nav>
+</div>
+
+<!-- 灯箱 -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="图片查看">
+  <img id="lightbox-img" alt="">
+  <p class="lb-cap" id="lightbox-cap"></p>
+  <button class="lb-close" id="lightbox-close" aria-label="关闭">✕</button>
+</div>
+
+<!-- 设置面板 -->
+<div class="sheet-mask" id="sheet-mask" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="设置" hidden>
+  <h2 class="sheet-title">设置</h2>
+  <div class="opt"><span>夜间模式</span><button class="switch" id="op-night" role="switch"></button></div>
+  <div class="opt"><span>彩带与动效</span><button class="switch" id="op-confetti" role="switch"></button></div>
+  <div class="opt"><span>逐字显示文案</span><button class="switch" id="op-typewriter" role="switch"></button></div>
+  <div class="opt"><span>轻音效</span><button class="switch" id="op-sound" role="switch"></button></div>
+  <div class="opt"><span>背景音乐（点击后播放）</span><button class="switch" id="op-bgm" role="switch"></button></div>
+  <div class="opt"><span>调试模式（可跳题、可直看最终页）</span><button class="switch" id="op-debug" role="switch"></button></div>
+  <button class="btn danger wide" id="op-reset">重置全部进度</button>
+  <button class="btn ghost wide" id="sheet-close">关闭</button>
+  <p class="tiny" id="sec-note"></p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div style="padding:24px;font:16px/1.7 system-ui">这个页面需要 JavaScript 才能玩。请在浏览器设置里允许脚本，或换 Chrome / Safari / 微信内置浏览器打开。</div>
+</noscript>
+
+<!-- 打印用简化版 -->
+<div id="print-area" aria-hidden="true"></div>
+
+<script src="config.js"></script>
+<script src="secrets.js" onerror="window.__noSecret=true"></script>
+<script src="app.js"></script>
+<script>
+/* 站内试玩：不认识寿星的访客也能用示例暗号进去看看。 */
+(function () {
+  var b = document.getElementById('gate-demo-code');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    var i = document.getElementById('gate-input');
+    var f = document.getElementById('gate-form');
+    if (!i || !f) return;
+    i.value = 'cake';
+    if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+})();
+</script>
+
+<!-- deploy-static-a: return pill -->
+<style id="site-return-pill-style">
+  .site-return-pill {
+    position: fixed !important; left: 14px !important; bottom: 14px !important;
+    top: auto !important; right: auto !important;
+    z-index: 2147483647 !important;
+    box-sizing: border-box !important; display: inline-flex !important;
+    align-items: center !important; justify-content: center !important;
+    width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important;
+    max-width: calc(100vw - 28px) !important; margin: 0 !important;
+    padding: 8px 14px !important;
+    border: 1px solid rgba(255, 255, 255, .26) !important;
+    border-radius: 999px !important;
+    background: rgba(9, 12, 18, .82) !important;
+    color: #f3f6fa !important; -webkit-text-fill-color: currentColor !important;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "JetBrains Mono", ui-monospace, monospace !important;
+    font-size: 12px !important; font-weight: 500 !important; line-height: 1.3 !important;
+    letter-spacing: .06em !important; text-align: left !important;
+    text-decoration: none !important; text-transform: none !important; text-indent: 0 !important;
+    text-shadow: none !important; white-space: nowrap !important;
+    opacity: 1 !important; visibility: visible !important; overflow: visible !important;
+    transform: none !important; filter: none !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(125%) !important;
+    backdrop-filter: blur(12px) saturate(125%) !important;
+    pointer-events: auto !important; cursor: pointer !important;
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .site-return-pill:hover {
+    background: rgba(20, 27, 38, .94) !important;
+    border-color: rgba(255, 255, 255, .48) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+  }
+  .site-return-pill:focus-visible {
+    outline: 2px solid #a9c7df !important;
+    outline-offset: 3px !important;
+  }
+  @media (max-width: 640px) {
+    .site-return-pill {
+      left: 10px !important; bottom: 10px !important;
+      max-width: calc(100vw - 20px) !important;
+      padding: 6px 11px !important; font-size: 11px !important;
+    }
+  }
+  @media print { .site-return-pill { display: none !important; } }
+</style>
+<a class="site-return-pill" href="../../projects.html" aria-label="返回范连璟的项目档案">← 范连璟 · 项目</a>
+</body>
+</html>

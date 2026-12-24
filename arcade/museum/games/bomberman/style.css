@@ -1,0 +1,51 @@
+/* 炸弹人 · 专用样式（画布 + 触摸方向键，窄屏纵向排列） */
+.mg-stage.bmb-stage {
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bmb-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+  touch-action: none;
+}
+
+.bmb-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 4px;
+  touch-action: none;
+}
+.bmb-btn {
+  appearance: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mg-ink);
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-line);
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.bmb-btn:active,
+.bmb-btn.held {
+  background: linear-gradient(135deg, var(--mg-accent), var(--mg-accent-2));
+  color: #fff;
+  border-color: transparent;
+}
+.bmb-btn.bomb {
+  font-size: 20px;
+  background: #b91c1c;
+  border-color: #ef4444;
+  color: #fff;
+}
+.bmb-btn.bomb:active { background: #ef4444; }
+.bmb-empty { visibility: hidden; }

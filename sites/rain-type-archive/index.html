@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雨型分类簿 · 只记录雨本身</title>
+<meta name="description" content="雨型分类簿：一份关于雨本身的标本馆藏。">
+<style>
+  :root{
+    --paper:#f6f5f2;
+    --card:#fcfbf9;
+    --stage:#fbfaf8;
+    --ink:#22262a;
+    --ink-2:#4a5259;
+    --ink-3:#7d858b;
+    --ink-4:#9aa1a6;
+    --line:#e3e1db;
+    --line-2:#eeece7;
+    --accent:#64757f;
+    --accent-soft:#ecefef;
+    --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,"Times New Roman",serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:14px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1320px;margin:0 auto;padding:0 32px 72px}
+
+  /* ---------- masthead ---------- */
+  .masthead{border-bottom:1px solid var(--line);padding:56px 0 26px;margin-bottom:34px}
+  .masthead-top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap}
+  .title-block{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+  h1{
+    font-family:var(--serif);
+    font-size:34px;font-weight:500;letter-spacing:.18em;margin:0;
+  }
+  .sub-lock{
+    font-size:10px;letter-spacing:.42em;text-transform:uppercase;color:var(--ink-4);
+    border-left:1px solid var(--line);padding-left:14px;
+  }
+  .tagline{
+    font-family:var(--serif);font-size:14px;color:var(--ink-2);margin:14px 0 0;letter-spacing:.08em;
+  }
+  .mast-meta{display:flex;gap:26px;font-size:11px;letter-spacing:.16em;color:var(--ink-3);white-space:nowrap}
+  .mast-meta b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+  .rule{height:1px;background:var(--line-2);margin-top:26px}
+
+  /* ---------- layout ---------- */
+  .shell{
+    display:grid;
+    grid-template-columns:206px minmax(320px,1fr) 316px;
+    gap:38px;align-items:start;
+  }
+  .col-title{
+    font-size:10px;letter-spacing:.36em;color:var(--ink-4);font-weight:500;
+    margin:0 0 16px;text-transform:uppercase;
+  }
+
+  /* ---------- left: tags ---------- */
+  .tag-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-2)}
+  .tag-item{
+    width:100%;display:flex;align-items:baseline;gap:12px;
+    background:none;border:0;border-bottom:1px solid var(--line-2);
+    padding:13px 2px 12px;cursor:pointer;text-align:left;
+    font-family:var(--serif);font-size:16px;letter-spacing:.14em;color:var(--ink-2);
+    transition:color .25s, padding-left .25s, background .25s;
+  }
+  .tag-item .tag-code{
+    font-family:var(--sans);font-size:9px;letter-spacing:.18em;color:var(--ink-4);
+    font-variant-numeric:tabular-nums;margin-left:auto;
+  }
+  .tag-item:hover{color:var(--ink);padding-left:8px}
+  .tag-item.on{color:var(--ink);background:linear-gradient(90deg,var(--accent-soft),transparent 70%);padding-left:8px}
+  .tag-item.on .tag-code{color:var(--accent)}
+  .tag-item.on::before{
+    content:"";position:absolute;left:0;width:2px;height:1.1em;background:var(--accent);
+  }
+  .tag-item{position:relative}
+  .col-foot{font-size:11px;letter-spacing:.1em;color:var(--ink-4);margin:18px 0 0}
+
+  /* ---------- center: stage ---------- */
+  .stage-frame{
+    position:relative;background:var(--stage);
+    border:1px solid var(--line);height:min(66vh,640px);min-height:400px;
+  }
+  canvas#stage{display:block;width:100%;height:100%}
+  .stage-corner{position:absolute;font-size:10px;letter-spacing:.24em;color:var(--ink-4);pointer-events:none}
+  .sc-tl{top:14px;left:16px}
+  .sc-tr{top:14px;right:16px}
+  .sc-bl{bottom:14px;left:16px}
+  .stage-corner b{font-family:var(--serif);font-weight:500;font-size:13px;letter-spacing:.2em;color:var(--ink-2)}
+  .preview-flag{
+    position:absolute;top:12px;left:50%;transform:translateX(-50%);
+    display:none;align-items:center;gap:10px;
+    background:rgba(252,251,249,.9);border:1px solid var(--line);
+    padding:4px 6px 4px 12px;font-size:10px;letter-spacing:.18em;color:var(--accent);
+  }
+  .preview-flag.show{display:flex}
+  .preview-flag button{
+    border:0;background:none;font:inherit;letter-spacing:.14em;color:var(--ink-3);
+    cursor:pointer;text-decoration:underline;padding:0 2px;
+  }
+  .preview-flag button:hover{color:var(--ink)}
+
+  /* ---------- 舞台工具条 / 底色 / 全屏 ---------- */
+  .stage-bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+  .stage-bar .col-title{margin:0}
+  .bg-ctl{display:flex;align-items:center;gap:12px;margin-left:auto;flex-wrap:wrap}
+  .ctl-label{font-size:10px;letter-spacing:.3em;color:var(--ink-4)}
+  .swatches{display:flex;gap:7px}
+  .sw{width:19px;height:19px;border:1px solid var(--line);background:#fff;padding:0;cursor:pointer;
+      transition:transform .2s, box-shadow .2s}
+  .sw:hover{transform:translateY(-1px)}
+  .sw.on{box-shadow:0 0 0 1px var(--paper), 0 0 0 2px var(--accent)}
+  .custom-pick{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.14em;color:var(--ink-4);cursor:pointer}
+  .custom-pick input[type=color]{width:22px;height:19px;border:1px solid var(--line);background:none;padding:0;cursor:pointer}
+  .fs-btn{
+    border:1px solid var(--line);background:var(--card);color:var(--ink-3);
+    font:inherit;font-size:10.5px;letter-spacing:.24em;padding:7px 14px;cursor:pointer;
+    transition:border-color .25s,color .25s;
+  }
+  .fs-btn:hover{border-color:var(--accent);color:var(--ink)}
+  .sc-br{bottom:14px;right:16px}
+  .fs-exit{display:none;border:1px solid currentColor;background:none;color:inherit;opacity:.55;
+    font:inherit;font-size:10px;letter-spacing:.24em;padding:6px 12px;cursor:pointer}
+  .fs-exit:hover{opacity:1}
+  .fs-legend{display:none;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+    gap:6px 15px;flex-wrap:wrap;justify-content:center;font-size:11px;letter-spacing:.06em;
+    color:var(--ink-3);max-width:94vw}
+  .fs-legend i{font-style:normal;opacity:.6;margin-right:5px;letter-spacing:.16em}
+  .fs-legend span{font-variant-numeric:tabular-nums}
+  .stage-frame.dark .stage-corner{color:rgba(228,234,238,.60)}
+  .stage-frame.dark .stage-corner b{color:rgba(234,239,242,.92)}
+  .stage-frame.dark .preview-flag{background:rgba(20,24,28,.55);border-color:rgba(226,232,236,.25);color:#dfe5e9}
+  .stage-frame.dark .preview-flag button{color:rgba(226,232,236,.7)}
+  .stage-frame:fullscreen,.stage-frame:-webkit-full-screen{
+    height:100vh;width:100vw;border:0;background:var(--stage);
+  }
+  .stage-frame:fullscreen .fs-exit,.stage-frame:-webkit-full-screen .fs-exit{display:inline-block}
+  .stage-frame:fullscreen .fs-legend,.stage-frame:-webkit-full-screen .fs-legend{display:flex}
+  .stage-frame:fullscreen .stage-corner,.stage-frame:-webkit-full-screen .stage-corner{font-size:11px}
+  .hint-line{font-size:10.5px;letter-spacing:.12em;color:var(--ink-4);margin:12px 0 0}
+  .legend{
+    display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;padding-top:12px;
+    border-top:1px solid var(--line-2);font-size:11px;color:var(--ink-3);letter-spacing:.06em;
+  }
+  .legend span{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+  .legend i{font-style:normal;color:var(--ink-4);letter-spacing:.16em;margin-right:6px}
+  .reduced-note{display:none;align-items:center;gap:12px;margin-top:12px;font-size:11px;color:var(--ink-3)}
+  .reduced-note button{border:1px solid var(--line);background:var(--card);font:inherit;font-size:11px;padding:4px 10px;cursor:pointer;letter-spacing:.1em}
+  @media (prefers-reduced-motion:reduce){.reduced-note{display:flex}}
+
+  /* ---------- right: record ---------- */
+  .rec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px}
+  .rec-name{font-family:var(--serif);font-size:26px;letter-spacing:.16em;margin:0;font-weight:500}
+  .rec-code{font-size:10px;letter-spacing:.22em;color:var(--ink-4);font-variant-numeric:tabular-nums}
+  .rec-badge{
+    margin-left:auto;font-size:9px;letter-spacing:.2em;color:var(--accent);
+    border:1px solid var(--accent-soft);background:var(--accent-soft);padding:2px 7px;
+  }
+  .rec-block{margin-top:22px}
+  .rec-label{font-size:10px;letter-spacing:.3em;color:var(--ink-4);margin:0 0 8px}
+  .rec-text{font-family:var(--serif);font-size:14.5px;line-height:2.05;color:var(--ink);margin:0;letter-spacing:.02em}
+  .rec-hint{font-size:12.5px;line-height:1.95;color:var(--ink-2);margin:0}
+  .param-list{margin:0;padding:0;list-style:none}
+  .param-row{display:grid;grid-template-columns:66px 1fr 46px;align-items:center;gap:10px;padding:5px 0}
+  .param-row .pl{font-size:11px;letter-spacing:.14em;color:var(--ink-3)}
+  .param-row .pv{font-size:11px;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+  .bar{height:1px;background:var(--line);position:relative}
+  .bar i{position:absolute;left:0;top:-1px;height:3px;background:var(--accent);opacity:.6;transition:width .5s cubic-bezier(.22,.61,.36,1)}
+  .rec-meta{
+    margin-top:26px;padding-top:14px;border-top:1px solid var(--line-2);
+    display:flex;flex-wrap:wrap;gap:6px 20px;font-size:10.5px;letter-spacing:.12em;color:var(--ink-4);
+  }
+  .rec-meta b{font-weight:400;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+  /* ---------- intake form ---------- */
+  .intake{margin-top:64px;border-top:1px solid var(--line);padding-top:34px}
+  .intake-head{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+  .intake-head h2{font-family:var(--serif);font-size:19px;font-weight:500;letter-spacing:.2em;margin:0}
+  .intake-head p{margin:0;font-size:11.5px;color:var(--ink-4);letter-spacing:.08em}
+  .form-grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(300px,1.15fr);gap:44px}
+  .field{margin-bottom:22px}
+  .field label{display:block;font-size:10px;letter-spacing:.3em;color:var(--ink-4);margin-bottom:7px}
+  .field .desc{font-size:10.5px;color:var(--ink-4);margin:6px 0 0;letter-spacing:.04em}
+  input[type=text],textarea{
+    width:100%;background:var(--card);border:1px solid var(--line);border-radius:0;
+    font-family:var(--serif);font-size:14px;line-height:1.9;color:var(--ink);
+    padding:11px 13px;transition:border-color .25s;
+  }
+  input[type=text]:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  textarea{resize:vertical;min-height:104px}
+  .err{display:none;margin-top:7px;font-size:11px;color:#8c5a52;letter-spacing:.06em}
+  .err.show{display:block}
+  .param-editor{display:grid;grid-template-columns:1fr 1fr;gap:2px 26px}
+  .pe-row{padding:7px 0}
+  .pe-top{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:.14em;color:var(--ink-3)}
+  .pe-top output{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:11px}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:14px;background:transparent;margin:2px 0 0;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line);}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:9px;height:9px;border-radius:50%;background:var(--accent);
+    margin-top:-4px;border:0;transition:transform .2s;
+  }
+  input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.35)}
+  input[type=range]::-moz-range-track{height:1px;background:var(--line)}
+  input[type=range]::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:var(--accent)}
+  .form-actions{display:flex;align-items:center;gap:16px;margin-top:26px;flex-wrap:wrap}
+  .btn{
+    font-family:var(--sans);font-size:11px;letter-spacing:.26em;cursor:pointer;
+    padding:11px 26px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+    transition:background .25s,color .25s,border-color .25s;
+  }
+  .btn:hover{background:transparent;color:var(--ink)}
+  .btn-ghost{border:1px solid var(--line);background:none;color:var(--ink-3);padding:11px 18px}
+  .btn-ghost:hover{border-color:var(--ink-3);color:var(--ink)}
+  .saved-note{display:none;font-size:11px;letter-spacing:.1em;color:var(--accent)}
+  .saved-note.show{display:block}
+
+  /* ---------- footer ---------- */
+  .colophon{margin-top:56px;padding-top:20px;border-top:1px solid var(--line-2);
+    display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
+    font-size:10.5px;letter-spacing:.16em;color:var(--ink-4)}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1120px){
+    .shell{grid-template-columns:180px minmax(280px,1fr);}
+    .col-right{grid-column:1 / -1;border-top:1px solid var(--line-2);padding-top:30px}
+    .form-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
+    .wrap{padding:0 20px 56px}
+    .masthead{padding-top:38px}
+    h1{font-size:26px}
+    .shell{grid-template-columns:1fr;gap:26px}
+    .tag-list{display:flex;flex-wrap:wrap;border-top:0;gap:8px}
+    .tag-item{width:auto;border:1px solid var(--line);padding:8px 12px;font-size:14px}
+    .tag-item:hover,.tag-item.on{padding-left:12px}
+    .tag-item.on::before{display:none}
+    .tag-item .tag-code{margin-left:4px}
+    .stage-frame{height:52vh;min-height:320px}
+    .stage-bar{gap:12px}
+    .bg-ctl{margin-left:0}
+    .param-editor{grid-template-columns:1fr}
+  }
+</style>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="masthead-top">
+      <div>
+        <div class="title-block">
+          <h1>雨型分类簿</h1>
+          <span class="sub-lock">Rain Type Archive</span>
+        </div>
+        <p class="tagline">只记录雨本身，不记录雨里发生的故事</p>
+      </div>
+      <div class="mast-meta">
+        <div>馆藏标本 <b id="metaTotal">9</b></div>
+        <div>本次浏览 <b id="metaViews">0</b></div>
+        <div>存储 本机 localStorage</div>
+      </div>
+    </div>
+    <div class="rule"></div>
+  </header>
+
+  <main class="shell">
+    <!-- 左：分类标签 -->
+    <aside class="col col-left">
+      <h2 class="col-title">雨分类</h2>
+      <ul class="tag-list" id="tagList"></ul>
+      <p class="col-foot">点击标签切换标本</p>
+    </aside>
+
+    <!-- 中：粒子舞台 -->
+    <section class="col col-stage">
+      <div class="stage-bar">
+        <h2 class="col-title">实时粒子</h2>
+        <div class="bg-ctl">
+          <span class="ctl-label">底色</span>
+          <div class="swatches" id="swatches"></div>
+          <label class="custom-pick" title="自定义底色">自定义
+            <input type="color" id="bgCustom" value="#fbfaf8">
+          </label>
+        </div>
+        <button type="button" class="fs-btn" id="fsBtn">全屏观看</button>
+      </div>
+      <div class="stage-frame" id="stageFrame">
+        <canvas id="stage" role="img" aria-label="当前雨型的实时粒子画面"></canvas>
+        <div class="stage-corner sc-tl"><b id="stageName">毛雨</b></div>
+        <div class="stage-corner sc-tr" id="stageCode">RY-01</div>
+        <div class="stage-corner sc-bl" id="stageStamp">—</div>
+        <div class="stage-corner sc-br"><button type="button" class="fs-exit" id="fsExit">退出全屏</button></div>
+        <div class="fs-legend" id="fsLegend"></div>
+        <div class="preview-flag" id="previewFlag">
+          <span>入库预览中</span>
+          <button type="button" id="exitPreview">回到当前标本</button>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <p class="hint-line">左右方向键切换标本，F 键全屏，Esc 退出全屏。</p>
+      <div class="reduced-note" id="reducedNote">
+        <span>系统已请求减弱动效，画面默认静止。</span>
+        <button type="button" id="playAnyway">仍然播放</button>
+      </div>
+    </section>
+
+    <!-- 右：观测记录 -->
+    <aside class="col col-right">
+      <h2 class="col-title">观测记录</h2>
+      <article id="record"></article>
+    </aside>
+  </main>
+
+  <!-- 底：入库表单 -->
+  <section class="intake">
+    <div class="intake-head">
+      <h2>标本入库</h2>
+      <p>填一项分类、一段观测记录、一句视觉特征提示，调好粒子参数与底色，存入本地馆藏。</p>
+    </div>
+    <form id="addForm" novalidate>
+      <div class="form-grid">
+        <div>
+          <div class="field">
+            <label for="fName">分类名称</label>
+            <input type="text" id="fName" maxlength="8" placeholder="如：漏雨、线雨" autocomplete="off">
+            <p class="desc">两到四个字为宜；同名分类不重复收录。</p>
+          </div>
+          <div class="field">
+            <label for="fRecord">观测记录</label>
+            <textarea id="fRecord" maxlength="400" placeholder="只写雨本身：形状、密度、速度、方向、落地之后的样子、声音。"></textarea>
+            <p class="desc">不写人物，不写经过。</p>
+          </div>
+          <div class="field">
+            <label for="fHint">视觉特征提示</label>
+            <input type="text" id="fHint" maxlength="80" placeholder="如：粗、快、成幕，落地即碎" autocomplete="off">
+            <p class="desc">一句话概括粒子该长成什么样。</p>
+          </div>
+          <p class="err" id="formErr"></p>
+          <div class="form-actions">
+            <button class="btn" type="submit">收入馆藏</button>
+            <button class="btn btn-ghost" type="button" id="btnClear">清空重填</button>
+            <span class="saved-note" id="savedNote"></span>
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label>粒子参数（拖动即在画面上预览）</label>
+            <div class="param-editor" id="paramEditor"></div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <footer class="colophon">
+    <span>雨型分类簿 · 本地单文件网页</span>
+    <span id="storeInfo">馆藏存于本机浏览器，不上传</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   1. 参数定义
+   ============================================================ */
+var PARAMS = [
+  {k:"density", label:"密度",   min:0,   max:1,  step:0.01, unit:"",  fmt:"pct", note:"疏密"},
+  {k:"weight",  label:"粗细",   min:0,   max:1,  step:0.01, unit:"",  fmt:"pct", note:"颗粒直径"},
+  {k:"speed",   label:"速度",   min:0,   max:1,  step:0.01, unit:"",  fmt:"pct", note:"下落快慢"},
+  {k:"tilt",    label:"倾角",   min:-45, max:45, step:1,    unit:"°", fmt:"deg", note:"统一倾斜"},
+  {k:"faint",   label:"淡度",   min:0,   max:1,  step:0.01, unit:"",  fmt:"pct", note:"透明度"},
+  {k:"length",  label:"尾长",   min:0,   max:1,  step:0.01, unit:"",  fmt:"pct", note:"拖尾"},
+  {k:"wobble",  label:"摆移",   min:0,   max:1,  step:0.01, unit:"",  fmt:"pct", note:"横向游移"},
+  {k:"breaks",  label:"分段",   min:0,   max:1,  step:0.01, unit:"",  fmt:"pct", note:"雨丝断裂"},
+  {k:"ripple",  label:"涟漪",   min:0,   max:1,  step:0.01, unit:"",  fmt:"pct", note:"落地成环"},
+  {k:"clump",   label:"聚散",   min:0,   max:1,  step:0.01, unit:"",  fmt:"pct", note:"分布均匀度"},
+  {k:"chaos",   label:"乱向",   min:0,   max:1,  step:0.01, unit:"",  fmt:"pct", note:"单滴方向各偏"},
+  {k:"pulse",   label:"阵发",   min:0,   max:1,  step:0.01, unit:"",  fmt:"pct", note:"疏密成阵扫过"}
+];
+var PARAM_KEYS = PARAMS.map(function(p){ return p.k; });
+
+/* 底色预设：低饱和，含两种深色底 */
+var BGS = [
+  {k:"paper", name:"纸白", hex:"#fbfaf8"},
+  {k:"xuan",  name:"宣纸", hex:"#f4f0e7"},
+  {k:"ash",   name:"灰白", hex:"#e8e9e9"},
+  {k:"night", name:"夜蓝", hex:"#171c22"},
+  {k:"ink",   name:"墨黑", hex:"#0f1113"}
+];
+function bgHex(v){
+  for(var i=0;i<BGS.length;i++) if(BGS[i].k===v || BGS[i].hex===v) return BGS[i].hex;
+  return (/^#[0-9a-fA-F]{6}$/.test(v||"") ? v : BGS[0].hex);
+}
+function bgName(v){
+  var h = bgHex(v);
+  for(var i=0;i<BGS.length;i++) if(BGS[i].hex===h) return BGS[i].name;
+  return "自定义";
+}
+
+/* ============================================================
+   2. 初始馆藏：十八种雨（只描述雨本身）
+   ============================================================ */
+function P(density,weight,speed,tilt,faint,length,wobble,breaks,ripple,clump,chaos,pulse){
+  return {density:density,weight:weight,speed:speed,tilt:tilt,faint:faint,
+          length:length,wobble:wobble,breaks:breaks,ripple:ripple,clump:clump,
+          chaos:chaos||0,pulse:pulse||0};
+}
+
+var SEEDS = [
+  { name:"毛雨", bg:"paper",
+    record:"极细的颗粒悬在近地的一层空气里，下落几乎看不出方向。触及石面先不淌开，而是凝成一层绒，绒积满了才成珠。整场雨没有清晰的边界，看上去像空气本身变稠了一点。",
+    hint:"密度最高、颗粒最细、下落慢、倾角近零，淡、尾短、带轻微横向摆移。",
+    params:P(0.88,0.07,0.20,3,0.38,0.12,0.62,0.00,0.04,0.10) },
+
+  { name:"斜雨", bg:"paper",
+    record:"所有雨丝共用一个倾角，约二十四度，彼此平行而不交叉。风定则角度定，风偏则整片同偏，像一面被推斜的帘。雨滴沿斜线本身位移，落点整体偏向一侧，地面湿痕也带方向。",
+    hint:"中等密度、细长尾、统一倾角二十四度、沿斜向移动、摆移几乎为零。",
+    params:P(0.52,0.16,0.52,24,0.26,0.58,0.05,0.00,0.18,0.06) },
+
+  { name:"碎雨", bg:"paper",
+    record:"雨丝在半途断开，短段之间留出空隙，长短不均。落到水面不成连续的纹，而是一串孤立的小圈。颗粒清楚，节奏零乱，整场雨像被剪短的线头。",
+    hint:"雨丝分三段、尾短、中等粗细、密度偏高、方向略乱。",
+    params:P(0.58,0.20,0.56,8,0.24,0.22,0.28,0.85,0.30,0.16,0.20) },
+
+  { name:"骤雨", bg:"paper",
+    record:"起势突然，颗粒粗、密度大、下落快，尾痕被拉成连续的白线。远处景物先被抹成一层灰白，落地即碎，碎末又向上返。声压铺满整个空间，盖过其他细节。",
+    hint:"密度最高、最粗、最快、尾最长，分布均匀，落地碎成一片。",
+    params:P(0.98,0.72,0.96,6,0.14,0.88,0.10,0.15,0.80,0.05) },
+
+  { name:"滞雨", bg:"paper",
+    record:"黏而重，落下时像被什么从下方拖住。颗粒在末端减速、悬停、再坠，整场的速度慢得均匀。地面湿得很深，却看不出来正在下雨。",
+    hint:"低密度、粗颗粒、极慢下落、近乎垂直、几乎不摆移。",
+    params:P(0.34,0.55,0.10,1,0.20,0.30,0.12,0.00,0.30,0.10) },
+
+  { name:"敲雨", bg:"ash",
+    record:"颗粒大而分明，间隔有规律，每一滴都只敲一次。落地留下一个独立的圆环，环与环之间来得及消失。声音比形状更早被察觉，密度低而单次冲击强。",
+    hint:"低密度、最粗颗粒、中快下落、零倾角、涟漪拉满。",
+    params:P(0.28,0.80,0.70,0,0.12,0.20,0.04,0.00,1.00,0.05) },
+
+  { name:"雾雨", bg:"ash",
+    record:"几乎不成滴，是含水的空气。密度极低，先降的是能见度，衣物的潮湿感来得比看见更晚。看不见落点，也听不到敲击，只有远处的轮廓被慢慢抹平。",
+    hint:"淡度最高、成团不成丝、稀疏、极慢、大幅横向游移。",
+    params:P(0.34,0.10,0.06,-6,0.62,0.02,0.80,0.00,0.00,0.22) },
+
+  { name:"垂雨", bg:"paper",
+    record:"严格竖直，倾角为零，长而细的丝自上而下不间断。彼此互不干扰，落点与起点几乎在同一条垂线上。整场雨像一排被拉开的线，安静而规整。",
+    hint:"低密度、最细、尾长拉满、零倾角、零摆移、不分段。",
+    params:P(0.30,0.10,0.45,0,0.30,0.95,0.00,0.00,0.15,0.00) },
+
+  { name:"散雨", bg:"paper",
+    record:"分布不均，一处密、一处空，空隙宽到看得出地面还是干的。颗粒中等，方向各自漂移，没有统一倾角。起止都不明显，无法指出这场雨从哪一秒开始。",
+    hint:"低密度、高聚散度、方向散乱、尾中等、颗粒中等。",
+    params:P(0.35,0.30,0.40,0,0.34,0.30,0.55,0.30,0.25,0.95,0.45) },
+
+  { name:"帘雨", bg:"night",
+    record:"整片像一面挂起来的帘，密度高而每一根都很细，下落速度一致，尾痕自上而下不中断。帘后景物只降对比度，不降形状。落地不成环，只连成一片水色。",
+    hint:"高密度、最细、尾长拉满、零倾角、淡度偏高，成幕不成点。",
+    params:P(0.92,0.10,0.55,0,0.46,0.95,0.05,0.00,0.08,0.00) },
+
+  { name:"扫雨", bg:"xuan",
+    record:"倾角接近四十度，雨丝贴着斜线走，落点整体向一侧偏移。风压稳定时角度恒定，画面里所有线条彼此平行，疏密不乱，整片像同一根弦拨出来的纹。",
+    hint:"倾角三十八度、速度快、尾长、摆移低、斜向位移明显。",
+    params:P(0.62,0.14,0.80,38,0.22,0.72,0.10,0.00,0.25,0.05) },
+
+  { name:"旋雨", bg:"paper",
+    record:"每一滴都不走直线，横向摆幅接近自身下落距离，轨迹呈拉长的弧。密度不高，因此看得清单条弧线，落点比起点偏移很大。",
+    hint:"摆移拉满、中等尾长、低密度、下落偏慢、弧线可辨。",
+    params:P(0.42,0.16,0.32,10,0.30,0.42,1.00,0.00,0.20,0.20,0.15) },
+
+  { name:"沙雨", bg:"xuan",
+    record:"不成丝，成粒。颗粒细而硬，密度高，下落快且没有拖尾，落地不弹不溅，只留下一个孤立的湿点。整体观感接近固体而非液体。",
+    hint:"点状无尾、细粒、高密度、中速、几乎不摆移。",
+    params:P(0.80,0.10,0.50,4,0.34,0.02,0.15,0.00,0.12,0.05,0.12) },
+
+  { name:"雹雨", bg:"ash",
+    record:"颗粒最大、最圆、下落最快，落地是撞击而不是散开。密度中等，颗粒之间留得出空隙，每一颗都能单独数出来。",
+    hint:"颗粒最圆最大、最快、尾几乎为零、涟漪强、密度中等。",
+    params:P(0.42,0.92,0.88,5,0.10,0.03,0.05,0.00,0.95,0.05,0.15) },
+
+  { name:"墨雨", bg:"night",
+    record:"颜色重、速度慢、尾痕短，像被稀释的墨。密度中等而单滴对比度高，落下的轨迹看得清清楚楚，地面湿痕最深。",
+    hint:"淡度最低、粗颗粒、慢速、短尾、零倾角。",
+    params:P(0.46,0.60,0.28,0,0.02,0.22,0.08,0.00,0.45,0.10) },
+
+  { name:"薄雨", bg:"paper",
+    record:"只有一层，密度低、极淡、尾短，几乎不改变能见度。风偏时倾角为负，整场雨像贴在空气表面的一道薄痕。",
+    hint:"淡度高、低密度、极细、短尾、倾角为负。",
+    params:P(0.30,0.06,0.34,-8,0.52,0.28,0.35,0.00,0.06,0.05) },
+
+  { name:"乱雨", bg:"ink",
+    record:"没有统一倾角，每一滴自顾自地偏，方向差可达数十度。线条互相交叉，落点散布无序，整场雨像被搅动过。",
+    hint:"乱向拉满、基准倾角为零、中等尾长、密度中等。",
+    params:P(0.50,0.16,0.58,0,0.28,0.40,0.20,0.20,0.20,0.10,1.00) },
+
+  { name:"阵雨", bg:"xuan",
+    record:"成阵而来，一阵密一阵空，疏密带横向扫过整个画面。阵与阵之间间隔不规律，阵内密度接近骤雨，阵末只剩零星几滴。",
+    hint:"阵发拉满、高密度、快、尾中等，疏密带横向移动。",
+    params:P(0.82,0.22,0.70,14,0.26,0.55,0.25,0.10,0.35,0.15,0.10,0.95) }
+];
+
+/* ============================================================
+   3. 本地馆藏读写（localStorage）
+   ============================================================ */
+var STORE_KEY = "rain-type-archive.v2";
+var store = { specimens:[], selected:"seed-01", sessionViews:0 };
+var sessionViews = 0;
+
+function pad2(n){ return (n<10?"0":"") + n; }
+
+function buildSeeds(){
+  return SEEDS.map(function(s,i){
+    return {
+      id:"seed-" + pad2(i+1),
+      code:"RY-" + pad2(i+1),
+      name:s.name,
+      record:s.record,
+      hint:s.hint,
+      params:clampParams(s.params),
+      bg:bgHex(s.bg),
+      origin:"seed",
+      createdAt:"初始馆藏",
+      views:0
+    };
+  });
+}
+
+function normalizeParams(raw){
+  var out = {};
+  PARAM_KEYS.forEach(function(k){
+    var def = PARAMS.filter(function(p){ return p.k===k; })[0];
+    var v = (raw && typeof raw[k] === "number" && isFinite(raw[k])) ? raw[k] : def.min;
+    out[k] = v;
+  });
+  return clampParams(out);
+}
+function clampParams(p){
+  var out = {};
+  PARAMS.forEach(function(def){
+    var v = (p && typeof p[def.k]==="number" && isFinite(p[def.k])) ? p[def.k] : def.min;
+    out[def.k] = Math.min(def.max, Math.max(def.min, v));
+  });
+  return out;
+}
+function sanitizeText(s, max){
+  return String(s == null ? "" : s).replace(/[\u0000-\u001F<>"']/g," ").trim().slice(0,max);
+}
+function normalizeSpecimen(raw, fallbackIndex){
+  if(!raw || typeof raw !== "object") return null;
+  var name = sanitizeText(raw.name, 12);
+  if(!name) return null;
+  return {
+    id: sanitizeText(raw.id, 40) || ("seed-" + pad2((fallbackIndex||0)+1)),
+    code: sanitizeText(raw.code, 12) || ("RY-" + pad2((fallbackIndex||0)+1)),
+    name: name,
+    record: sanitizeText(raw.record, 400),
+    hint: sanitizeText(raw.hint, 80),
+    params: normalizeParams(raw.params),
+    bg: bgHex(raw.bg),
+    origin: raw.origin === "visitor" ? "visitor" : "seed",
+    createdAt: sanitizeText(raw.createdAt, 24) || "—",
+    views: (typeof raw.views === "number" && raw.views>=0) ? Math.floor(raw.views) : 0
+  };
+}
+
+function loadStore(){
+  var seeds = buildSeeds();
+  var parsed = null;
+  try{
+    var raw = window.localStorage.getItem(STORE_KEY);
+    if(raw) parsed = JSON.parse(raw);
+  }catch(e){ parsed = null; }
+
+  if(!parsed || !Array.isArray(parsed.specimens) || !parsed.specimens.length){
+    store.specimens = seeds;
+  }else{
+    var list = [];
+    parsed.specimens.forEach(function(sp,i){
+      var n = normalizeSpecimen(sp,i);
+      if(n) list.push(n);
+    });
+    // 缺失的初始标本补回，保证十八类标签始终可用
+    seeds.forEach(function(sd){
+      if(!list.some(function(x){ return x.id===sd.id; })) list.push(sd);
+    });
+    store.specimens = list;
+  }
+  var sel = sanitizeText(parsed && parsed.selected, 40);
+  store.selected = store.specimens.some(function(x){ return x.id===sel; }) ? sel : store.specimens[0].id;
+  sessionViews = 0;
+  saveStore();
+}
+
+var saveTimer = null;
+function saveStore(){
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    try{
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({
+        specimens: store.specimens, selected: store.selected
+      }));
+    }catch(e){ /* 隐私模式等场景下静默降级为仅本次会话可见 */ }
+  }, 200);
+}
+
+/* ============================================================
+   4. DOM
+   ============================================================ */
+var $tags   = document.getElementById("tagList");
+var $rec    = document.getElementById("record");
+var $canvas = document.getElementById("stage");
+var ctx     = $canvas.getContext("2d");
+var $legend = document.getElementById("legend");
+var $stageName = document.getElementById("stageName");
+var $stageCode = document.getElementById("stageCode");
+var $stageStamp= document.getElementById("stageStamp");
+var $metaTotal = document.getElementById("metaTotal");
+var $metaViews = document.getElementById("metaViews");
+var $previewFlag = document.getElementById("previewFlag");
+var $form = document.getElementById("addForm");
+var $fName = document.getElementById("fName");
+var $fRecord = document.getElementById("fRecord");
+var $fHint = document.getElementById("fHint");
+var $paramEditor = document.getElementById("paramEditor");
+var $err = document.getElementById("formErr");
+var $saved = document.getElementById("savedNote");
+var $frame = document.getElementById("stageFrame");
+var $swatches = document.getElementById("swatches");
+var $bgCustom = document.getElementById("bgCustom");
+var $fsBtn = document.getElementById("fsBtn");
+var $fsExit = document.getElementById("fsExit");
+var $fsLegend = document.getElementById("fsLegend");
+
+function selected(){
+  for(var i=0;i<store.specimens.length;i++){
+    if(store.specimens[i].id === store.selected) return store.specimens[i];
+  }
+  return store.specimens[0];
+}
+function fmtDate(d){
+  return d.getFullYear() + "." + pad2(d.getMonth()+1) + "." + pad2(d.getDate());
+}
+
+/* ---------- 左栏标签 ---------- */
+function renderTags(){
+  $tags.innerHTML = "";
+  store.specimens.forEach(function(sp){
+    var li = document.createElement("li");
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "tag-item" + (sp.id===store.selected ? " on" : "");
+    var nm = document.createElement("span");
+    nm.textContent = sp.name;
+    var cd = document.createElement("span");
+    cd.className = "tag-code";
+    cd.textContent = sp.code;
+    b.appendChild(nm); b.appendChild(cd);
+    b.addEventListener("click", function(){ selectSpecimen(sp.id, true); });
+    li.appendChild(b);
+    $tags.appendChild(li);
+  });
+  $metaTotal.textContent = store.specimens.length;
+}
+
+/* ---------- 右栏标本 ---------- */
+function paramRow(def, value){
+  var w = def.fmt==="deg" ? (Math.abs(value)/45*100) : (value*100);
+  var label = def.fmt==="deg" ? (Math.round(value) + "°") : Math.round(value*100);
+  return '<li class="param-row">' +
+    '<span class="pl">' + def.label + '</span>' +
+    '<span class="bar"><i style="width:' + w.toFixed(1) + '%"></i></span>' +
+    '<span class="pv">' + label + '</span>' +
+  '</li>';
+}
+function renderRecord(){
+  var sp = selected();
+  var rows = PARAMS.map(function(def){ return paramRow(def, sp.params[def.k]); }).join("");
+  $rec.innerHTML =
+    '<div class="rec-head">' +
+      '<h3 class="rec-name"></h3>' +
+      '<span class="rec-code"></span>' +
+      '<span class="rec-badge"></span>' +
+    '</div>' +
+    '<div class="rec-block"><p class="rec-label">观测记录</p><p class="rec-text"></p></div>' +
+    '<div class="rec-block"><p class="rec-label">视觉特征提示</p><p class="rec-hint"></p></div>' +
+    '<div class="rec-block"><p class="rec-label">参数读数</p>' +
+      '<ul class="param-list">' + rows + '</ul></div>' +
+    '<div class="rec-meta">' +
+      '<span>收录 <b class="m-date"></b></span>' +
+      '<span>浏览 <b class="m-views"></b> 次</span>' +
+      '<span>编号 <b class="m-code"></b></span>' +
+      '<span>底色 <b class="m-bg"></b></span>' +
+    '</div>';
+  // 用户可写入的文本一律走 textContent，避免任何标记注入
+  $rec.querySelector(".rec-name").textContent = sp.name;
+  $rec.querySelector(".rec-code").textContent = sp.code;
+  $rec.querySelector(".rec-badge").textContent = sp.origin==="seed" ? "初始馆藏" : "本馆新增";
+  $rec.querySelector(".rec-text").textContent = sp.record || "—";
+  $rec.querySelector(".rec-hint").textContent = sp.hint || "—";
+  $rec.querySelector(".m-date").textContent = sp.createdAt;
+  $rec.querySelector(".m-views").textContent = sp.views;
+  $rec.querySelector(".m-code").textContent = sp.code;
+  $rec.querySelector(".m-bg").textContent = bgName(sp.bg) + " " + bgHex(sp.bg);
+}
+
+/* ---------- 舞台底部读数（由 PARAMS 自动生成） ---------- */
+function renderLegend(p){
+  var html = PARAMS.map(function(def){
+    var v = def.fmt==="deg" ? (Math.round(p[def.k]) + "°") : Math.round(p[def.k]*100);
+    return '<div><i>' + def.label + '</i><span>' + v + '</span></div>';
+  }).join("");
+  $legend.innerHTML = html;
+  $fsLegend.innerHTML = html;
+}
+
+/* ============================================================
+   5. 粒子渲染
+   ============================================================ */
+var W = 0, H = 0, DPR = 1, GROUND = 0;
+var cur = null, target = null;
+var particles = [], ripples = [], clusters = [];
+var MAX_PARTICLES = 1200, MAX_RIPPLES = 90;
+var TAU = Math.PI * 2;
+var paused = false, dirty = true;
+
+function rand(a,b){ return a + Math.random()*(b-a); }
+
+function newParticle(){
+  var pt = { x:0, y:0, b:Math.random(), g:0, ch:0, z:Math.random(),
+             ph:Math.random()*TAU, sp:rand(0.72,1.32), lf:rand(0.7,1.25), lm:rand(0.85,1.2) };
+  pt.g = Math.random()+Math.random()+Math.random()-1.5;
+  pt.ch = Math.random()*2-1;
+  pt.x = pt.b * Math.max(1,W);
+  pt.y = Math.random() * Math.max(1,H);
+  return pt;
+}
+
+/* 起始横向位置：均匀位与团簇位按聚散度混合，返回 0..1 */
+function baseU(pt, p){
+  var ci = Math.floor(pt.b * 5.999) % clusters.length;
+  var cl = (((clusters[ci] + pt.g*0.07) % 1) + 1) % 1;
+  return pt.b + (cl - pt.b) * p.clump;
+}
+
+/* 落带：雨沿斜向位移，起点须向反方向延伸，画面才不会被拉空 */
+function lane(p){
+  var ang = p.tilt * Math.PI/180;
+  var dirX = Math.sin(ang), dirY = Math.cos(ang);
+  var span = GROUND + H*0.16;
+  var L = span / Math.max(0.7, dirY);
+  var ext = Math.abs(dirX) * L;
+  return { ang:ang, dirX:dirX, dirY:dirY,
+           lo: dirX > 0 ? -ext : 0,
+           hi: dirX > 0 ? W : W + ext };
+}
+
+function respawn(pt, ln, p, scatter){
+  pt.b = Math.random();
+  pt.g = Math.random()+Math.random()+Math.random()-1.5;
+  pt.ch = Math.random()*2-1;
+  pt.z = Math.random();
+  pt.ph = Math.random()*TAU;
+  pt.sp = rand(0.72,1.32);
+  pt.lf = rand(0.7,1.25);
+  pt.lm = rand(0.85,1.2);
+  var u = baseU(pt, p);
+  pt.x = ln.lo + u*(ln.hi - ln.lo);
+  pt.y = scatter ? rand(-H*0.16, GROUND) : -H*0.16 - Math.random()*H*0.14;
+}
+
+function resizeCanvas(){
+  var rect = $canvas.getBoundingClientRect();
+  if(rect.width < 2 || rect.height < 2) return;
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.round(rect.width); H = Math.round(rect.height);
+  $canvas.width = Math.round(W*DPR);
+  $canvas.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  GROUND = H * 0.88;
+  clusters = [];
+  for(var i=0;i<5;i++) clusters.push(Math.random());
+  dirty = true;
+}
+
+function ensureParticles(n){
+  n = Math.min(n, MAX_PARTICLES);
+  while(particles.length < n) particles.push(newParticle());
+  if(particles.length > n) particles.length = n;
+}
+
+function morph(dt){
+  var f = 1 - Math.exp(-3.2*dt), moved = false;
+  for(var i=0;i<PARAM_KEYS.length;i++){
+    var k = PARAM_KEYS[i];
+    var d = target[k] - cur[k];
+    if(Math.abs(d) > 0.0006){ cur[k] += d*f; moved = true; }
+    else cur[k] = target[k];
+  }
+  return moved;
+}
+
+function spawnRipple(x, strength, dense){
+  if(ripples.length >= MAX_RIPPLES) return;
+  ripples.push({
+    x:x, y:GROUND + rand(0,3),
+    r:1 + strength*2.2,
+    max: 8 + strength*26,
+    heavy: strength,
+    a: (0.18 + strength*0.36) * (1 - dense*0.55),
+    life: 0, dur: 0.5 + strength*0.7
+  });
+}
+
+function isMist(p){ return p.faint > 0.58 && p.length < 0.2; }
+
+var blobs = [];
+function ensureBlobs(){
+  while(blobs.length < 6) blobs.push({
+    u: Math.random(), v: rand(0.05,0.95), ph: Math.random()*TAU,
+    sp: rand(0.02,0.07), r: rand(0.16,0.34)
+  });
+}
+function drawMistVeil(p, tNow){
+  ensureBlobs();
+  var wash = Math.min(0.09, (p.faint - 0.5) * 0.16);
+  if(wash > 0.004){
+    ctx.globalAlpha = wash;
+    ctx.fillStyle = MIST;
+    ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha = 1;
+  }
+  var a = Math.min(0.14, 0.04 + (1-p.faint)*0.14);
+  for(var i=0;i<blobs.length;i++){
+    var b = blobs[i];
+    var u = (b.u + tNow*b.sp*0.01) % 1.25;
+    var x = (u - 0.12) * W + Math.sin(tNow*0.14 + b.ph) * (14 + p.wobble*70);
+    var y = (b.v + Math.sin(tNow*0.09 + b.ph)*0.05) * H;
+    var r = b.r * H * (0.85 + 0.15*Math.sin(tNow*0.17 + b.ph)) * (0.7 + p.weight*1.4);
+    if(r < 4) continue;
+    var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0,   "rgba(112,126,138," + a.toFixed(3) + ")");
+    g.addColorStop(0.55,"rgba(112,126,138," + (a*0.42).toFixed(3) + ")");
+    g.addColorStop(1,   "rgba(112,126,138,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(x-r, y-r, r*2, r*2);
+  }
+}
+
+function step(dt, tNow){
+  var p = cur;
+  var ln = lane(p);
+  var ang = ln.ang;
+
+  var areaScale = Math.max(0.5, Math.min(1.35, (W*H)/(900*520)));
+  var mist = isMist(p);   // 淡到不成滴 → 按雾团渲染
+  var count = Math.round((34 + Math.pow(p.density,1.5)*840) * areaScale * (mist ? 1.35 : 1));
+  ensureParticles(count);
+
+  var top = -H*0.16;
+  var pxSpeed = 55 + Math.pow(p.speed,1.6)*1450;
+  var alphaBase = Math.max(0.012, Math.pow(1-p.faint, 1.65) * (mist ? 0.75 : 1));
+  var baseW = 0.35 + p.weight*2.75;
+  var baseLen = 2 + p.length*42;
+  var wobAmp = p.wobble*28 * (mist ? 2.4 : 1);
+  var wobSpd = 0.4 + p.wobble*1.4;
+  var segs = 1 + Math.round(p.breaks*2);
+  var dotMode = !mist && p.length < 0.07;
+  var rippleP = p.ripple * 0.6 * (1 - p.density*0.45);
+  var pulsePh = tNow * (0.5 + p.speed*0.7);
+
+  for(var i=0;i<particles.length;i++){
+    var pt = particles[i];
+    var z = pt.z;
+    // 单滴方向 = 基准倾角 + 乱向偏移，位移与拖尾共用同一方向
+    var a2 = ang + pt.ch * 0.6 * p.chaos;
+    var cdx = Math.sin(a2), cdy = Math.max(0.2, Math.cos(a2));
+    var v = pxSpeed * pt.sp * (0.45 + z*0.95);
+    pt.x += v*cdx*dt;
+    pt.y += v*cdy*dt;
+
+    var x = pt.x + Math.sin(tNow*wobSpd + pt.ph) * wobAmp * (0.35 + z*0.8);
+    var y = pt.y;
+
+    if(y >= GROUND || x < -W*0.6 || x > W*1.6){
+      if(y >= GROUND && rippleP > 0 && Math.random() < rippleP) spawnRipple(x, 0.3 + p.weight*0.7, p.density);
+      respawn(pt, ln, p, false);
+      continue;                       // 刚回收的这一帧不画，避免顶部闪跳
+    }
+    if(y < top - 60) continue;
+
+    var a = alphaBase * (0.3 + z*0.7) * pt.lm;
+    if(p.pulse > 0.02){               // 阵发：疏密带横向扫过
+      var wv = Math.sin((x/W)*2.6*Math.PI - pulsePh + z*0.8);
+      a *= 1 - p.pulse*0.92*(0.5 - 0.5*wv);
+    }
+    if(a <= 0.004) continue;
+    var lw = baseW * (0.5 + z*0.85);
+    var len = baseLen * pt.lf * (0.5 + z*0.8);
+
+    ctx.globalAlpha = Math.min(1, a);
+    if(mist){
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.arc(x, y, 0.7 + p.weight*1.7 + z*0.6, 0, TAU);
+      ctx.fill();
+    }else if(dotMode){
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(0.85, (0.6 + p.weight*2.6 + p.speed*1.2) * (0.55 + z*0.7)), 0, TAU);
+      ctx.fill();
+    }else{
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      var segLen = len / segs * (1 - 0.45*p.breaks);
+      for(var s=0;s<segs;s++){
+        var back = (len/segs)*s;
+        var sx = x - cdx*back, sy = y - cdy*back;
+        var ex = sx - cdx*segLen, ey = sy - cdy*segLen;
+        ctx.moveTo(sx,sy); ctx.lineTo(ex,ey);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // 落地涟漪
+  for(var r=ripples.length-1;r>=0;r--){
+    var rp = ripples[r];
+    rp.life += dt;
+    var t = rp.life/rp.dur;
+    if(t >= 1){ ripples.splice(r,1); continue; }
+    var ease = 1 - Math.pow(1-t, 2.4);
+    var rad = rp.r + (rp.max-rp.r)*ease;
+    var al = rp.a * Math.pow(1-t, 1.5);
+    if(al <= 0.004) continue;
+    ctx.globalAlpha = Math.min(0.6, al);
+    ctx.lineWidth = rp.heavy > 0.62 ? 1.1 : 0.7;
+    ctx.beginPath();
+    ctx.ellipse(rp.x, rp.y, rad, rad*0.28, 0, 0, TAU);
+    ctx.stroke();
+    if(rp.heavy > 0.62 && t > 0.18){          // 重滴补一圈，敲击感分两层
+      var t2 = (t-0.18)/0.82;
+      var rad2 = rp.r + (rp.max-rp.r)*(1 - Math.pow(1-t2, 2.4));
+      ctx.globalAlpha = Math.min(0.5, al*0.7);
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, rad2*0.62, rad2*0.18, 0, 0, TAU);
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+var INK = "rgba(72,86,98,1)";
+var MIST = "rgba(112,126,138,1)";
+var bgNow = {r:251,g:250,b:248}, bgTo = {r:251,g:250,b:248};
+
+function hexRGB(h){
+  var m = /^#?([0-9a-fA-F]{6})$/.exec(h||"");
+  if(!m) return {r:251,g:250,b:248};
+  var n = parseInt(m[1],16);
+  return {r:(n>>16)&255, g:(n>>8)&255, b:n&255};
+}
+function setBg(v, snap){
+  bgTo = hexRGB(bgHex(v));
+  if(snap) bgNow = {r:bgTo.r, g:bgTo.g, b:bgTo.b};
+  var dark = (bgTo.r*0.299 + bgTo.g*0.587 + bgTo.b*0.114) < 140;
+  $frame.classList.toggle("dark", dark);
+  $frame.style.background = "rgb(" + bgTo.r + "," + bgTo.g + "," + bgTo.b + ")";
+  dirty = true;
+}
+function morphBg(dt){
+  var f = 1 - Math.exp(-3.6*dt);
+  bgNow.r += (bgTo.r-bgNow.r)*f;
+  bgNow.g += (bgTo.g-bgNow.g)*f;
+  bgNow.b += (bgTo.b-bgNow.b)*f;
+  var lum = bgNow.r*0.299 + bgNow.g*0.587 + bgNow.b*0.114;
+  var light = lum < 140;                    // 深底换浅墨，保证可读
+  INK  = light ? "rgba(214,222,228,1)" : "rgba(72,86,98,1)";
+  MIST = light ? "rgba(184,196,206,1)" : "rgba(112,126,138,1)";
+}
+
+function drawScene(dt, tNow){
+  ctx.clearRect(0,0,W,H);
+  morphBg(dt);
+  var r = bgNow.r|0, g = bgNow.g|0, b = bgNow.b|0;
+  var bgStr = "rgb(" + r + "," + g + "," + b + ")";
+  ctx.fillStyle = bgStr;
+  ctx.fillRect(0,0,W,H);
+
+  // 落地基准线（极淡）
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.13;
+  ctx.beginPath(); ctx.moveTo(0, Math.round(GROUND)+0.5); ctx.lineTo(W, Math.round(GROUND)+0.5); ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  ctx.fillStyle = INK;
+  ctx.lineCap = "round";
+  if(isMist(cur)) drawMistVeil(cur, tNow);
+  step(dt, tNow);
+
+  // 顶部极淡渐隐，新进画面的雨滴不突兀
+  var fade = ctx.createLinearGradient(0,0,0,H*0.16);
+  fade.addColorStop(0,"rgba(" + r + "," + g + "," + b + ",0.92)");
+  fade.addColorStop(1,"rgba(" + r + "," + g + "," + b + ",0)");
+  ctx.fillStyle = fade;
+  ctx.fillRect(0,0,W,H*0.16);
+}
+
+var lastT = 0, rafId = null, legendT = 0;
+function loop(ts){
+  rafId = requestAnimationFrame(loop);
+  if(!W || !H) return;
+  var t = ts/1000;
+  var dt = Math.min(0.05, Math.max(0, t - lastT));
+  lastT = t;
+
+  if(paused){
+    if(!dirty) return;
+    dirty = false;
+    for(var i=0;i<PARAM_KEYS.length;i++) cur[PARAM_KEYS[i]] = target[PARAM_KEYS[i]];
+    drawScene(0, t);
+    renderLegend(cur);
+    return;
+  }
+  var moving = morph(dt);
+  drawScene(dt, t);
+  if(moving && t - legendT > 0.12){ legendT = t; renderLegend(cur); }
+}
+
+/* ============================================================
+   6. 选择 / 预览
+   ============================================================ */
+function applyTarget(p, snap){
+  target = clampParams(p);
+  if(snap || !cur){ cur = clampParams(p); }
+  dirty = true;
+  renderLegend(target);
+}
+
+function stampText(sp){
+  return sp.origin === "visitor" ? "本馆新增 · " + sp.createdAt : "初始馆藏";
+}
+
+function selectSpecimen(id, countView){
+  var found = null;
+  for(var i=0;i<store.specimens.length;i++){
+    if(store.specimens[i].id===id){ found = store.specimens[i]; break; }
+  }
+  if(!found) return;
+  store.selected = id;
+  if(countView){
+    found.views = (found.views||0) + 1;
+    sessionViews++;
+    $metaViews.textContent = sessionViews;
+    saveStore();
+  }
+  exitPreview();
+  renderTags();
+  renderRecord();
+  applyTarget(found.params, false);
+  setBg(found.bg, false);
+  syncSwatches(bgHex(found.bg));
+  $stageName.textContent = found.name;
+  $stageCode.textContent = found.code;
+  $stageStamp.textContent = stampText(found);
+}
+
+/* ---------- 底色控制：预览中改草稿，否则改当前标本并存档 ---------- */
+function buildSwatches(){
+  BGS.forEach(function(item){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "sw";
+    b.style.background = item.hex;
+    b.title = item.name + " " + item.hex;
+    b.setAttribute("aria-label", "底色 " + item.name);
+    b.dataset.hex = item.hex;
+    b.addEventListener("click", function(){ applyBg(item.hex); });
+    $swatches.appendChild(b);
+  });
+}
+function syncSwatches(hex){
+  Array.prototype.forEach.call($swatches.children, function(b){
+    b.classList.toggle("on", b.dataset.hex === hex);
+  });
+  $bgCustom.value = hex;
+}
+function applyBg(hex){
+  syncSwatches(hex);
+  setBg(hex, false);
+  if(previewing){
+    draftBg = hex;
+    return;
+  }
+  var sp = selected();
+  sp.bg = bgHex(hex);
+  saveStore();
+  renderRecord();
+}
+$bgCustom.addEventListener("input", function(){ applyBg($bgCustom.value); });
+
+/* ============================================================
+   7. 入库表单
+   ============================================================ */
+var draft = clampParams(SEEDS[0].params);
+var draftBg = BGS[0].hex;
+var previewing = false;
+
+function buildParamEditor(){
+  $paramEditor.innerHTML = "";
+  PARAMS.forEach(function(def){
+    var row = document.createElement("div");
+    row.className = "pe-row";
+    var top = document.createElement("div");
+    top.className = "pe-top";
+    var lb = document.createElement("span");
+    lb.textContent = def.label;
+    lb.title = def.note;
+    var out = document.createElement("output");
+    top.appendChild(lb); top.appendChild(out);
+    var input = document.createElement("input");
+    input.type = "range";
+    input.min = def.min; input.max = def.max; input.step = def.step;
+    input.value = draft[def.k];
+    input.setAttribute("aria-label", def.label);
+    input.addEventListener("input", function(){
+      draft[def.k] = parseFloat(input.value);
+      out.value = readout(def, draft[def.k]);
+      startPreview();
+      dirty = true;
+    });
+    out.value = readout(def, draft[def.k]);
+    row.appendChild(top); row.appendChild(input);
+    row._input = input; row._out = out; row._def = def;
+    $paramEditor.appendChild(row);
+  });
+}
+function readout(def, v){
+  if(def.fmt==="deg"){
+    var d = Math.round(v);
+    return (d>0?"+":"") + d + "°";
+  }
+  return Math.round(v*100) + "";
+}
+function syncParamEditor(){
+  Array.prototype.forEach.call($paramEditor.children, function(row){
+    row._input.value = draft[row._def.k];
+    row._out.value = readout(row._def, draft[row._def.k]);
+  });
+}
+function startPreview(){
+  previewing = true;
+  $previewFlag.classList.add("show");
+  applyTarget(draft, false);
+  $stageName.textContent = "预览";
+  $stageCode.textContent = "草稿";
+  $stageStamp.textContent = "尚未入库";
+}
+function exitPreview(){
+  if(!previewing) return;
+  previewing = false;
+  $previewFlag.classList.remove("show");
+  var sp = selected();
+  applyTarget(sp.params, false);
+  setBg(sp.bg, false);
+  syncSwatches(bgHex(sp.bg));
+  $stageName.textContent = sp.name;
+  $stageCode.textContent = sp.code;
+}
+document.getElementById("exitPreview").addEventListener("click", function(){
+  exitPreview();
+});
+
+function showError(msg){
+  $err.textContent = msg;
+  $err.classList.add("show");
+}
+function clearError(){ $err.classList.remove("show"); }
+
+$form.addEventListener("submit", function(ev){
+  ev.preventDefault();
+  clearError();
+  $saved.classList.remove("show");
+
+  var name = $fName.value.trim();
+  var record = $fRecord.value.trim();
+  var hint = $fHint.value.trim();
+
+  if(name.length < 1){ showError("请填写分类名称。"); $fName.focus(); return; }
+  if(name.length > 8){ showError("分类名称请控制在八个字以内。"); $fName.focus(); return; }
+  if(store.specimens.some(function(s){ return s.name === name; })){
+    showError("「" + name + "」已在馆藏中，请换一个名称。"); $fName.focus(); return;
+  }
+  if(record.length < 10){ showError("观测记录太短，请至少写十字，只写雨本身。"); $fRecord.focus(); return; }
+  if(hint.length < 2){ showError("请补一句视觉特征提示，方便粒子对齐描述。"); $fHint.focus(); return; }
+
+  var maxCode = 0;
+  store.specimens.forEach(function(s){
+    var m = /RY-(\d+)/.exec(s.code);
+    if(m) maxCode = Math.max(maxCode, parseInt(m[1],10));
+  });
+  var sp = {
+    id: "v-" + Date.now().toString(36) + "-" + Math.floor(Math.random()*1000),
+    code: "RY-" + pad2(maxCode+1),
+    name: name,
+    record: record,
+    hint: hint,
+    params: clampParams(draft),
+    bg: bgHex(draftBg),
+    origin: "visitor",
+    createdAt: fmtDate(new Date()),
+    views: 0
+  };
+  store.specimens.push(sp);
+  saveStore();
+  selectSpecimen(sp.id, false);
+  $saved.textContent = "已存入馆藏 · " + sp.code + " " + sp.name;
+  $saved.classList.add("show");
+  $fName.value = ""; $fRecord.value = ""; $fHint.value = "";
+});
+
+document.getElementById("btnClear").addEventListener("click", function(){
+  $fName.value = ""; $fRecord.value = ""; $fHint.value = "";
+  clearError(); $saved.classList.remove("show");
+  draft = clampParams(SEEDS[0].params);
+  draftBg = BGS[0].hex;
+  syncParamEditor();
+  exitPreview();
+});
+
+[$fName,$fRecord,$fHint].forEach(function(el){
+  el.addEventListener("input", clearError);
+});
+
+/* ============================================================
+   8. 全屏与键盘浏览
+   ============================================================ */
+function isFS(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function toggleFS(){
+  if(isFS()){
+    var ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if(ex) ex.call(document);
+    return;
+  }
+  var req = $frame.requestFullscreen || $frame.webkitRequestFullscreen || $frame.msRequestFullscreen;
+  if(!req) return;
+  try{
+    var pr = req.call($frame);
+    if(pr && pr.catch) pr.catch(function(){ /* 浏览器拒绝时保持窗口模式 */ });
+  }catch(e){ /* 同上 */ }
+}
+function onFSChange(){
+  $fsBtn.textContent = isFS() ? "退出全屏" : "全屏观看";
+  setTimeout(resizeCanvas, 80);
+  dirty = true;
+}
+$fsBtn.addEventListener("click", toggleFS);
+$fsExit.addEventListener("click", toggleFS);
+document.addEventListener("fullscreenchange", onFSChange);
+document.addEventListener("webkitfullscreenchange", onFSChange);
+
+function stepSpecimen(dir){
+  var n = store.specimens.length, idx = 0;
+  for(var i=0;i<n;i++) if(store.specimens[i].id === store.selected){ idx = i; break; }
+  selectSpecimen(store.specimens[(idx + dir + n) % n].id, true);
+}
+document.addEventListener("keydown", function(ev){
+  var t = (ev.target && ev.target.tagName || "").toLowerCase();
+  if(t === "input" || t === "textarea" || t === "select") return;
+  if(ev.key === "ArrowRight"){ ev.preventDefault(); stepSpecimen(1); }
+  else if(ev.key === "ArrowLeft"){ ev.preventDefault(); stepSpecimen(-1); }
+  else if(ev.key === "f" || ev.key === "F"){ ev.preventDefault(); toggleFS(); }
+});
+
+/* ============================================================
+   9. 启动
+   ============================================================ */
+buildParamEditor();
+buildSwatches();
+loadStore();
+renderTags();
+var sp0 = selected();
+draft = clampParams(SEEDS[0].params);
+draftBg = BGS[0].hex;
+syncParamEditor();
+resizeCanvas();
+applyTarget(sp0.params, true);
+setBg(sp0.bg, true);
+syncSwatches(bgHex(sp0.bg));
+renderRecord();
+$stageName.textContent = sp0.name;
+$stageCode.textContent = sp0.code;
+$stageStamp.textContent = stampText(sp0);
+$metaViews.textContent = "0";
+
+if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  paused = true;
+}
+document.getElementById("playAnyway").addEventListener("click", function(){
+  paused = false; dirty = true;
+  document.getElementById("reducedNote").style.display = "none";
+});
+
+var ro = null;
+if(window.ResizeObserver){
+  ro = new ResizeObserver(function(){ resizeCanvas(); });
+  ro.observe($canvas.parentNode);
+}else{
+  window.addEventListener("resize", resizeCanvas);
+}
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden){
+    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+  }else if(!rafId){
+    lastT = performance.now()/1000;
+    rafId = requestAnimationFrame(loop);
+  }
+});
+
+rafId = requestAnimationFrame(loop);
+
+})();
+</script>
+<!-- site-return-pill:start -->
+<style id="site-return-pill-style">
+  .site-return-pill{position:fixed!important;left:14px!important;bottom:14px!important;z-index:2147483000!important;display:inline-flex!important;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:9px 15px!important;border-radius:999px!important;background:rgba(12,16,22,.82)!important;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 28px rgba(0,0,0,.3);color:#f6f1e7!important;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif!important;letter-spacing:.02em;text-decoration:none!important;text-transform:none!important;white-space:nowrap;backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px) saturate(120%);transition:background .18s ease,transform .18s ease,color .18s ease;box-sizing:border-box;text-shadow:none;}
+  .site-return-pill:hover{background:rgba(12,16,22,.95)!important;color:#ffd47a!important;transform:translateY(-1px);}
+  .site-return-pill:focus-visible{outline:2px solid #ffd47a;outline-offset:2px;}
+  @media (max-width:640px){.site-return-pill{left:10px!important;bottom:10px!important;padding:8px 12px!important;font-size:11px!important;}}
+</style>
+<a class="site-return-pill" id="site-return-pill" href="../../projects.html">← 范连璟 · 项目</a>
+<!-- site-return-pill:end -->
+</body>
+</html>

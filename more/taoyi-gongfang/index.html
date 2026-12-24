@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>陶艺工坊 · 从矿到窑</title>
+<meta name="description" content="十六道工序的陶瓷工艺模拟：采矿、淘洗、陈腐、炼泥、拉坯、修坯、阴干、刻花彩绘、施釉、装窑、烧成、开窑、品评、陈列。">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Cpath d='M8 23L16 8l8 15' fill='none' stroke='%23e6b566' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%23e6b566'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="chop">陶艺工坊</div>
+    <div class="sub">从 矿 到 窑 · 十 六 道 工 序</div>
+  </div>
+  <div class="top-right">
+    <div class="date-badge" id="dateBadge">2026-11-26 · 第 1 天</div>
+    <button class="icon-btn" id="btnTeach" title="陶艺学堂 · 资料查询">学</button>
+    <button class="icon-btn" id="btnArchive" title="工艺档案">册</button>
+    <button class="icon-btn" id="btnSound" title="音效">铃</button>
+    <button class="icon-btn" id="btnRestart" title="重新开始">重</button>
+  </div>
+</header>
+
+<nav class="steps" id="steps"></nav>
+
+<main class="stage">
+  <section class="scene-col">
+    <div class="scene-head">
+      <div class="no" id="stepNo">第 1 / 16 步</div>
+      <h1 id="stepTitle">上山采泥</h1>
+      <p id="stepSub"></p>
+    </div>
+    <div class="scene-body" id="sceneBody"></div>
+    <div class="log-strip">
+      <div class="log-title">工 艺 手 记</div>
+      <div id="log"></div>
+    </div>
+  </section>
+
+  <aside class="console">
+    <div class="console-head"><span>操 作 台</span><em>参数由你定，后果也由你担</em></div>
+    <div class="panel" id="panel"></div>
+    <div class="metrics" id="metrics"></div>
+    <button class="primary big" id="nextBtn">确认 · 进入下一步</button>
+  </aside>
+</main>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">档案</h3>
+      <button class="icon-btn" id="modalClose">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/teach.js"></script>
+<script src="js/vessel.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/steps.js"></script>
+
+<style id="site-return-pill-style">
+/* 散作 · 返回胶囊（每个迁移入口注入；不参与原页面样式） */
+a.site-return-pill{position:fixed !important;left:14px !important;bottom:14px !important;z-index:2147483647 !important;display:inline-flex !important;align-items:center;gap:5px;padding:8px 13px !important;border-radius:999px !important;background:rgba(15,17,22,.84) !important;color:#f3ead8 !important;font:500 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif !important;letter-spacing:.02em;text-decoration:none !important;border:1px solid rgba(255,255,255,.22) !important;box-shadow:0 6px 20px rgba(0,0,0,.32) !important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:.94;transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+a.site-return-pill:hover{opacity:1 !important;transform:translateY(-1px);color:#fff !important;text-decoration:none !important}
+@media (max-width:640px){a.site-return-pill{left:10px !important;bottom:10px !important;padding:7px 11px !important;font-size:11px !important}}
+@media print{a.site-return-pill{display:none !important}}
+</style>
+<a class="site-return-pill" href="../../more.html" aria-label="返回范连璟的散作" title="返回 · 范连璟 · 散作">← 范连璟 · 散作</a>
+</body>
+</html>

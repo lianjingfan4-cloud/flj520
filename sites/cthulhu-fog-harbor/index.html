@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雾港低语 · Whispers of Mist Harbor</title>
+<link rel="stylesheet" href="css/style.css">
+<!-- deploy-static-a: inline favicon (avoids /favicon.ico 404) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307080a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23cfe3ef' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%238fb0c9'/%3E%3C/svg%3E">
+</head>
+<body>
+  <!-- ===================== 标题画面 ===================== -->
+  <div id="title" class="screen">
+    <div class="title-fog"></div>
+    <svg id="title-svg" viewBox="0 0 900 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <div class="title-card">
+      <h1 class="title-word" data-text="雾港低语">雾港低语</h1>
+      <p class="title-sub">WHISPERS OF MIST HARBOR · 克苏鲁风格冒险解谜</p>
+      <p class="title-flavor">「潮声起时，独眼向西睁。」<br>1931 年 · 阿卡姆之东 · 雾港镇</p>
+      <div class="title-btns">
+        <button id="btn-start" class="btn btn-gold">▶ 开始调查</button>
+        <button id="btn-continue" class="btn btn-ghost" style="display:none">◈ 继续调查</button>
+      </div>
+      <p class="title-tip">纯本地单文件游戏 · 无网络 · 无依赖 · 双击即玩 · 全程 SVG/WebAudio 程序化生成</p>
+    </div>
+  </div>
+
+  <!-- ===================== 游戏画面 ===================== -->
+  <div id="game" class="screen" style="display:none">
+    <div id="hud">
+      <div class="hud-left">
+        <span id="hud-room" class="hud-room">—</span>
+        <span id="hud-chapter" class="hud-sub">第一章 · 抵达</span>
+      </div>
+      <div class="hud-right">
+        <span class="sanity-label">理智</span>
+        <div class="sanity-bar"><div id="sanity-fill"></div></div>
+        <span id="sanity-num">100</span>
+        <div class="hud-btns">
+          <button id="btn-map" class="btn-mini" title="地图 (M)">🧭</button>
+          <button id="btn-hint" class="btn-mini" title="提示 (H)">🕯</button>
+          <button id="btn-save" class="btn-mini" title="手动保存 (S)">💾</button>
+          <button id="btn-quit" class="btn-mini" title="回到标题">⏸</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="stage">
+      <div id="scene"></div>
+      <div id="fog-layer"></div>
+    </div>
+
+    <div id="panel">
+      <div id="narration"></div>
+      <div id="hotspots"></div>
+    </div>
+
+    <div id="inventory-bar">
+      <span class="inv-label">随身物</span>
+      <div id="inventory"></div>
+    </div>
+  </div>
+
+  <!-- ===================== 地图覆盖层 ===================== -->
+  <div id="map-pop" class="overlay" style="display:none">
+    <div class="overlay-inner">
+      <h2>雾港镇 · 手绘地图</h2>
+      <svg id="map-svg" viewBox="0 0 720 460"></svg>
+      <p class="overlay-meta">点击可前往的地点；灰暗的地点尚未解锁。</p>
+      <button class="btn btn-ghost" data-close="map-pop">关闭 (M)</button>
+    </div>
+  </div>
+
+  <!-- ===================== 物品查看 ===================== -->
+  <div id="item-pop" class="overlay" style="display:none">
+    <div class="overlay-inner">
+      <h2 id="item-pop-title"></h2>
+      <div id="item-pop-art"></div>
+      <p id="item-pop-desc" class="item-desc"></p>
+      <button class="btn btn-gold" id="item-pop-use">用</button>
+      <button class="btn btn-ghost" data-close="item-pop">放回</button>
+    </div>
+  </div>
+
+  <!-- ===================== 结局画面 ===================== -->
+  <div id="ending" class="screen" style="display:none">
+    <div class="ending-fog"></div>
+    <div class="title-card">
+      <p id="ending-tag" class="ending-tag">结 局</p>
+      <h1 id="ending-title" class="ending-title">—</h1>
+      <p id="ending-text" class="ending-text">—</p>
+      <div class="title-btns">
+        <button id="btn-replay" class="btn btn-gold">⟲ 重新调查</button>
+        <button id="btn-title" class="btn btn-ghost">回到标题</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/game.js"></script>
+
+<!-- deploy-static-a: return pill -->
+<style id="site-return-pill-style">
+  .site-return-pill {
+    position: fixed !important; left: 14px !important; bottom: 14px !important;
+    top: auto !important; right: auto !important;
+    z-index: 2147483647 !important;
+    box-sizing: border-box !important; display: inline-flex !important;
+    align-items: center !important; justify-content: center !important;
+    width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important;
+    max-width: calc(100vw - 28px) !important; margin: 0 !important;
+    padding: 8px 14px !important;
+    border: 1px solid rgba(255, 255, 255, .26) !important;
+    border-radius: 999px !important;
+    background: rgba(9, 12, 18, .82) !important;
+    color: #f3f6fa !important; -webkit-text-fill-color: currentColor !important;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "JetBrains Mono", ui-monospace, monospace !important;
+    font-size: 12px !important; font-weight: 500 !important; line-height: 1.3 !important;
+    letter-spacing: .06em !important; text-align: left !important;
+    text-decoration: none !important; text-transform: none !important; text-indent: 0 !important;
+    text-shadow: none !important; white-space: nowrap !important;
+    opacity: 1 !important; visibility: visible !important; overflow: visible !important;
+    transform: none !important; filter: none !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(125%) !important;
+    backdrop-filter: blur(12px) saturate(125%) !important;
+    pointer-events: auto !important; cursor: pointer !important;
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .site-return-pill:hover {
+    background: rgba(20, 27, 38, .94) !important;
+    border-color: rgba(255, 255, 255, .48) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+  }
+  .site-return-pill:focus-visible {
+    outline: 2px solid #a9c7df !important;
+    outline-offset: 3px !important;
+  }
+  @media (max-width: 640px) {
+    .site-return-pill {
+      left: 10px !important; bottom: 10px !important;
+      max-width: calc(100vw - 20px) !important;
+      padding: 6px 11px !important; font-size: 11px !important;
+    }
+  }
+  @media print { .site-return-pill { display: none !important; } }
+</style>
+<a class="site-return-pill" href="../../projects.html" aria-label="返回范连璟的项目档案">← 范连璟 · 项目</a>
+</body>
+</html>

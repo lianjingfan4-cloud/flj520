@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🌴 丛林跑酷</title>
+    <style>
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%; height: 100%;
+            overflow: hidden;
+            background: #0a1628;
+            font-family: 'ZCOOL KuaiLe', sans-serif;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        canvas { display: block; width: 100vw; height: 100vh; }
+
+        /* ===== UI ===== */
+        #uiLayer { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+
+        /* HUD */
+        .hud {
+            position: absolute; top: 12px; left: 12px; right: 12px;
+            display: flex; gap: 8px; pointer-events: none; flex-wrap: wrap; align-items: center;
+        }
+        .hud-pill {
+            background: rgba(0,0,0,0.45); backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 30px;
+            padding: 5px 14px; display: flex; align-items: center; gap: 5px;
+            color: #fff; font-size: 14px; white-space: nowrap;
+        }
+        .hud-pill .icon { font-size: 16px; }
+        .hud-pill .val { font-weight: bold; min-width: 24px; }
+        .hp-track { width: 70px; height: 7px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
+        .hp-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #ff4757, #ff6b81); transition: width 0.3s; }
+        .jump-dots { display: flex; gap: 3px; }
+        .jump-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            border: 1.5px solid rgba(255,255,255,0.5); transition: background 0.15s;
+        }
+        .jump-dot.filled { background: #2ecc71; border-color: #2ecc71; }
+
+        /* 设置齿轮按钮 */
+        .gear-btn {
+            background: rgba(0,0,0,0.45); backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 50%;
+            width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+            color: #aaa; font-size: 18px; cursor: pointer; pointer-events: auto; transition: all 0.2s;
+        }
+        .gear-btn:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+
+        /* 弹窗 */
+        .modal-overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            pointer-events: auto; overflow-y: auto; padding: 20px 0;
+        }
+        .modal-overlay.hidden { display: none; }
+        .modal-box {
+            background: linear-gradient(180deg, #1a2744 0%, #0f1b30 100%);
+            border: 2px solid rgba(255,255,255,0.1); border-radius: 24px;
+            padding: 32px 36px; text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5); max-width: 380px; width: 92%;
+        }
+        .modal-box h1 {
+            font-size: 32px;
+            background: linear-gradient(135deg, #2ecc71, #a3e635);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin-bottom: 4px;
+        }
+        .modal-box h2 { font-size: 28px; color: #ff6b81; margin-bottom: 4px; }
+        .modal-box .sub { color: #8899aa; font-size: 14px; margin-bottom: 14px; }
+        .modal-box .stats { color: #aabbcc; font-size: 15px; margin-bottom: 16px; line-height: 1.8; }
+
+        .btn {
+            display: inline-block; padding: 12px 36px; border: none; border-radius: 50px;
+            font-family: 'ZCOOL KuaiLe', sans-serif; font-size: 18px; color: #fff;
+            cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; letter-spacing: 2px;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn:active { transform: translateY(0); }
+        .btn-green { background: linear-gradient(135deg, #2ecc71, #27ae60); box-shadow: 0 4px 20px rgba(46,204,113,0.4); }
+        .btn-amber { background: linear-gradient(135deg, #f39c12, #e67e22); box-shadow: 0 4px 20px rgba(243,156,18,0.4); }
+
+        .controls-hint { color: #667788; font-size: 12px; margin-top: 12px; line-height: 1.6; }
+
+        /* ===== 设置面板 ===== */
+        .settings-panel {
+            background: rgba(15,27,48,0.96); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px; padding: 18px 22px; margin-top: 16px; text-align: left;
+        }
+        .settings-panel h3 {
+            color: #8899aa; font-size: 13px; margin-bottom: 12px; text-align: center;
+            letter-spacing: 3px; display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .setting-row {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+        }
+        .setting-row:last-child { margin-bottom: 0; }
+        .setting-label {
+            color: #aabbcc; font-size: 13px; min-width: 72px; flex-shrink: 0;
+        }
+        .setting-slider {
+            flex: 1; -webkit-appearance: none; appearance: none;
+            height: 6px; border-radius: 3px;
+            background: rgba(255,255,255,0.1); outline: none;
+        }
+        .setting-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            cursor: pointer; box-shadow: 0 2px 6px rgba(46,204,113,0.4);
+        }
+        .setting-slider::-moz-range-thumb {
+            width: 18px; height: 18px; border-radius: 50%; border: none;
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            cursor: pointer;
+        }
+        .setting-val {
+            color: #2ecc71; font-size: 14px; min-width: 40px; text-align: right; font-weight: bold;
+        }
+        .setting-hint {
+            color: #556677; font-size: 10px; margin-top: -6px; margin-bottom: 8px; padding-left: 82px;
+        }
+
+        /* 浮动设置面板 */
+        .float-settings {
+            position: absolute; top: 52px; right: 12px;
+            pointer-events: auto; z-index: 50;
+            animation: fadeSlideIn 0.25s ease-out;
+            max-width: 320px; width: calc(100vw - 24px);
+        }
+        .float-settings.hidden { display: none; }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 移动端按钮 */
+        .touch-controls {
+            position: absolute; bottom: 20px; left: 0; right: 0;
+            display: flex; justify-content: space-between; padding: 0 16px; pointer-events: auto;
+        }
+        .touch-btn {
+            width: 64px; height: 64px; border-radius: 50%;
+            background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.15);
+            color: rgba(255,255,255,0.6); font-size: 24px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; backdrop-filter: blur(4px); -webkit-tap-highlight-color: transparent;
+        }
+        .touch-btn:active { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.35); }
+        .touch-side { display: flex; gap: 10px; }
+    </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" media="print" onload="this.media='all'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Cpath d='M8 23L16 8l8 15' fill='none' stroke='%23e6b566' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%23e6b566'/%3E%3C/svg%3E">
+</head>
+<body>
+    <canvas id="c"></canvas>
+
+    <div id="uiLayer">
+        <!-- HUD -->
+        <div class="hud" id="hud" style="display:none">
+            <div class="hud-pill">
+                <span class="icon">🏃</span>
+                <span class="val" id="distText">0</span><span style="font-size:10px;color:#8899aa">m</span>
+            </div>
+            <div class="hud-pill">
+                <span class="icon">⭐</span>
+                <span class="val" id="coinText">0</span>
+            </div>
+            <div class="hud-pill">
+                <span class="icon">❤️</span>
+                <div class="hp-track"><div class="hp-fill" id="hpFill" style="width:100%"></div></div>
+            </div>
+            <div class="hud-pill" id="jumpPill" style="display:none">
+                <span class="icon">🦘</span>
+                <div class="jump-dots" id="jumpDots"></div>
+            </div>
+            <div class="hud-pill" style="margin-left:auto">
+                <span class="icon">🏆</span>
+                <span class="val" id="bestText">0</span><span style="font-size:10px;color:#8899aa">m</span>
+            </div>
+            <div class="gear-btn" onclick="toggleFloatSettings()" title="设置">⚙</div>
+        </div>
+
+        <!-- 游戏中浮动设置 -->
+        <div class="float-settings hidden" id="floatSettings">
+            <div class="settings-panel" id="floatSettingsInner"></div>
+        </div>
+
+        <!-- 开始弹窗 -->
+        <div class="modal-overlay" id="startModal">
+            <div class="modal-box">
+                <div style="font-size:48px;margin-bottom:6px">🌴</div>
+                <h1>丛林跑酷</h1>
+                <div class="sub">穿越危险丛林 · 躲避蛇蝎毒虫</div>
+                <div style="font-size:26px;margin-bottom:12px">🐍🦇🕷️🌿</div>
+
+                <!-- 设置面板 -->
+                <div class="settings-panel" id="startSettings"></div>
+
+                <div style="margin-top:18px">
+                    <button class="btn btn-green" onclick="startGame()">开始冒险</button>
+                </div>
+                <div class="controls-hint">
+                    ⬅️➡️ / AD 移动 · ⬆️/W/空格 跳跃<br>
+                    手机：左侧←→移动 右侧🔼跳跃
+                </div>
+            </div>
+        </div>
+
+        <!-- 死亡弹窗 -->
+        <div class="modal-overlay hidden" id="deathModal">
+            <div class="modal-box">
+                <div style="font-size:48px;margin-bottom:6px">💀</div>
+                <h2 id="deathTitle">探险结束</h2>
+                <div class="sub" id="deathSub">被丛林吞噬了...</div>
+                <div class="stats" id="deathStats"></div>
+
+                <div class="settings-panel" id="deathSettings"></div>
+
+                <div style="margin-top:16px">
+                    <button class="btn btn-amber" onclick="startGame()">再来一次</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 移动端控制 -->
+        <div class="touch-controls" id="touchControls" style="display:none">
+            <div class="touch-side">
+                <button class="touch-btn" id="btnLeft">◀</button>
+                <button class="touch-btn" id="btnRight">▶</button>
+            </div>
+            <div class="touch-side">
+                <button class="touch-btn" id="btnJump">▲</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// ================================================================
+//  🌴 丛林跑酷 — Jungle Runner
+// ================================================================
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+// ===== 屏幕 =====
+let W, H, dpr;
+function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resize();
+window.addEventListener('resize', resize);
+
+const isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+if (isMobile) document.getElementById('touchControls').style.display = 'flex';
+
+// ================================================================
+//  ⚙️ 设置系统  —— 基准值 = 1.0
+// ================================================================
+const SETTINGS_DEF = [
+    { key: 'speedMul',   label: '背景速度',  icon: '💨', min: 0.2, max: 3,  step: 0.1, default: 1,  unit: 'x', hint: '场景滚动快慢，越大跑得越快' },
+    { key: 'jumpMul',    label: '弹跳力',    icon: '⬆️', min: 0.3, max: 3,  step: 0.1, default: 1,  unit: 'x', hint: '只影响跳多高，不影响快慢' },
+    { key: 'gravityMul', label: '重力',      icon: '🌍', min: 0.2, max: 3,  step: 0.1, default: 1,  unit: 'x', hint: '影响起跳/滞空/下落速度，调小=月球漫步' },
+    { key: 'maxJumps',   label: '连跳次数',  icon: '🦘', min: 1,   max: 5,  step: 1,   default: 1,  unit: '次', hint: '落地前可跳跃的总次数' },
+];
+
+let settings = {};
+SETTINGS_DEF.forEach(s => settings[s.key] = s.default);
+
+// 读取存储
+try {
+    const saved = JSON.parse(localStorage.getItem('jungleSettings'));
+    if (saved) SETTINGS_DEF.forEach(s => { if (saved[s.key] != null) settings[s.key] = saved[s.key]; });
+} catch(e) {}
+
+function saveSettings() {
+    localStorage.setItem('jungleSettings', JSON.stringify(settings));
+}
+
+// 渲染设置面板到目标容器
+function renderSettingsPanel(container) {
+    container.innerHTML = `
+        <h3>⚙ 参数调节</h3>
+        ${SETTINGS_DEF.map(s => `
+            <div class="setting-row">
+                <span class="setting-label">${s.icon} ${s.label}</span>
+                <input type="range" class="setting-slider" data-key="${s.key}"
+                    min="${s.min}" max="${s.max}" step="${s.step}" value="${settings[s.key]}">
+                <span class="setting-val" id="sv_${container.id}_${s.key}">${fmtVal(s, settings[s.key])}</span>
+            </div>
+            <div class="setting-hint">${s.hint}（基准=1）</div>
+        `).join('')}
+    `;
+    container.querySelectorAll('.setting-slider').forEach(slider => {
+        slider.addEventListener('input', () => {
+            const key = slider.dataset.key;
+            const def = SETTINGS_DEF.find(s => s.key === key);
+            settings[key] = parseFloat(slider.value);
+            saveSettings();
+            syncAllSettingsUI();
+        });
+    });
+}
+
+function fmtVal(def, val) {
+    if (def.step >= 1) return val + def.unit;
+    return val.toFixed(1) + def.unit;
+}
+
+// 同步所有面板显示
+function syncAllSettingsUI() {
+    ['startSettings', 'deathSettings', 'floatSettingsInner'].forEach(cid => {
+        const container = document.getElementById(cid);
+        if (!container) return;
+        SETTINGS_DEF.forEach(s => {
+            const valEl = document.getElementById(`sv_${cid}_${s.key}`);
+            if (valEl) valEl.textContent = fmtVal(s, settings[s.key]);
+            const slider = container.querySelector(`[data-key="${s.key}"]`);
+            if (slider) slider.value = settings[s.key];
+        });
+    });
+}
+
+// 初始渲染
+renderSettingsPanel(document.getElementById('startSettings'));
+renderSettingsPanel(document.getElementById('deathSettings'));
+renderSettingsPanel(document.getElementById('floatSettingsInner'));
+
+// 浮动设置切换
+function toggleFloatSettings() {
+    const el = document.getElementById('floatSettings');
+    el.classList.toggle('hidden');
+    if (!el.classList.contains('hidden')) {
+        syncAllSettingsUI();
+        // 暂停游戏
+        if (game.state === 'playing') game.state = 'paused';
+    } else {
+        if (game.state === 'paused') game.state = 'playing';
+    }
+}
+
+// 点击其他地方关闭浮动设置
+document.addEventListener('pointerdown', e => {
+    const panel = document.getElementById('floatSettings');
+    const gearBtn = document.querySelector('.gear-btn');
+    if (!panel.classList.contains('hidden') && !panel.contains(e.target) && !gearBtn.contains(e.target)) {
+        panel.classList.add('hidden');
+        if (game.state === 'paused') game.state = 'playing';
+    }
+});
+
+// ================================================================
+//  基准物理常量（当 multiplier = 1 时的值）
+// ================================================================
+const BASE_GRAVITY = 0.55;
+const BASE_JUMP_FORCE = -11.5;
+const BASE_SCROLL_SPEED = 2.8;
+const PLAYER_W = 28;
+const PLAYER_H = 38;
+const RUN_SPEED = 4.5;
+const GROUND_Y_RATIO = 0.88;
+
+const LEAF_COLORS = ['#1a472a','#2d6b3f','#1e5631','#3a7d44','#4a8b5c'];
+const VINE_COLOR = '#2d5a1e';
+
+// ================================================================
+//  游戏状态
+// ================================================================
+let game = {};
+let keys = {};
+let best = parseInt(localStorage.getItem('jungleBest') || '0');
+document.getElementById('bestText').textContent = best;
+
+function initGame() {
+    const groundY = H * GROUND_Y_RATIO;
+    game = {
+        state: 'playing',
+        frame: 0,
+        scrollX: 0,
+        scrollSpeed: BASE_SCROLL_SPEED * settings.speedMul,
+        distance: 0,
+        coins: 0,
+
+        player: {
+            x: W * 0.2,
+            y: groundY - PLAYER_H,
+            vy: 0,
+            onGround: true,
+            hp: 3,
+            maxHp: 3,
+            invincible: 0,
+            facing: 1,
+            runFrame: 0,
+            jumpSquash: 0,
+            jumpsLeft: settings.maxJumps,  // 剩余可跳次数
+        },
+
+        platforms: [],
+        enemies: [],
+        collectibles: [],
+        particles: [],
+        bgTrees: [],
+        bgClouds: [],
+        vines: [],
+
+        groundY,
+        lastPlatformX: W * 0.6,
+        difficulty: 1,
+        spawnTimer: 0,
+        shakeTimer: 0,
+        shakeIntensity: 0,
+    };
+
+    generateInitialPlatforms();
+    generateBgElements();
+    buildJumpDots();
+}
+
+// ===== 跳跃指示点 =====
+function buildJumpDots() {
+    const n = Math.round(settings.maxJumps);
+    const pill = document.getElementById('jumpPill');
+    const dotsEl = document.getElementById('jumpDots');
+    if (n <= 1) { pill.style.display = 'none'; return; }
+    pill.style.display = 'flex';
+    dotsEl.innerHTML = '';
+    for (let i = 0; i < n; i++) {
+        const d = document.createElement('div');
+        d.className = 'jump-dot filled';
+        dotsEl.appendChild(d);
+    }
+}
+
+function updateJumpDots() {
+    const dots = document.querySelectorAll('#jumpDots .jump-dot');
+    const left = game.player.jumpsLeft;
+    dots.forEach((d, i) => {
+        d.classList.toggle('filled', i < left);
+    });
+}
+
+// ===== 平台生成 =====
+function generateInitialPlatforms() {
+    const g = game;
+    g.platforms.push({ x: -100, y: g.groundY, w: W * 0.7, type: 'ground', grass: true });
+    let px = W * 0.55;
+    for (let i = 0; i < 12; i++) px = spawnPlatform(px);
+}
+
+function spawnPlatform(afterX) {
+    const g = game;
+    const gapMin = 60 + g.difficulty * 5;
+    const gapMax = 130 + g.difficulty * 10;
+    const gap = gapMin + Math.random() * (gapMax - gapMin);
+    const w = 80 + Math.random() * 120;
+    const minY = H * 0.35;
+    let y;
+    if (Math.random() < 0.35) y = minY + Math.random() * (H * 0.25);
+    else if (Math.random() < 0.6) y = H * 0.5 + Math.random() * (H * 0.2);
+    else y = g.groundY - Math.random() * 30;
+
+    const x = afterX + gap;
+    const type = Math.random() < 0.12 ? 'log' : (Math.random() < 0.15 ? 'stone' : 'ground');
+    g.platforms.push({ x, y, w, type, grass: type === 'ground' });
+
+    if (Math.random() < 0.5) {
+        const n = 1 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < n; i++) {
+            g.collectibles.push({
+                x: x + 15 + i * 22, y: y - 30 - Math.random() * 20,
+                type: 'coin', collected: false, bobPhase: Math.random() * Math.PI * 2,
+            });
+        }
+    }
+
+    if (Math.random() < 0.3 + g.difficulty * 0.05 && w > 90) spawnEnemy(x + 20, y, w - 40);
+
+    if (Math.random() < 0.2 && y < g.groundY - 80) {
+        g.vines.push({ x: x + w * 0.5, topY: 0, botY: y, swing: Math.random() * Math.PI * 2 });
+    }
+
+    g.lastPlatformX = x + w;
+    return x + w;
+}
+
+// ===== 敌人 =====
+function spawnEnemy(x, platformY, patrolW) {
+    const g = game;
+    const types = ['snake','spider','bat','scorpion'];
+    const weights = [0.35,0.25,0.25,0.15];
+    let r = Math.random(), acc = 0, type = 'snake';
+    for (let i = 0; i < types.length; i++) { acc += weights[i]; if (r < acc) { type = types[i]; break; } }
+    const enemy = {
+        type, x: x + patrolW * 0.5, y: platformY,
+        startX: x, patrolW, speed: 0.8 + Math.random() * 0.6,
+        dir: Math.random() > 0.5 ? 1 : -1, frame: Math.random() * 100, alive: true,
+    };
+    if (type === 'bat') { enemy.y = platformY - 50 - Math.random() * 40; enemy.baseY = enemy.y; }
+    if (type === 'snake') { enemy.y = platformY - 14; enemy.speed *= 0.7; }
+    if (type === 'spider') { enemy.y = platformY - 18; }
+    if (type === 'scorpion') { enemy.y = platformY - 14; enemy.speed *= 0.9; }
+    g.enemies.push(enemy);
+}
+
+// ===== 背景元素 =====
+function generateBgElements() {
+    const g = game;
+    for (let i = 0; i < 30; i++) {
+        g.bgTrees.push({
+            x: Math.random() * W * 3,
+            layer: Math.floor(Math.random() * 3),
+            height: 100 + Math.random() * 200,
+            width: 30 + Math.random() * 40,
+            colorIdx: Math.floor(Math.random() * LEAF_COLORS.length),
+        });
+    }
+    for (let i = 0; i < 6; i++) {
+        g.bgClouds.push({
+            x: Math.random() * W * 2, y: 20 + Math.random() * H * 0.2,
+            w: 60 + Math.random() * 100, speed: 0.2 + Math.random() * 0.3,
+        });
+    }
+}
+
+// ===== 输入 =====
+document.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+});
+document.addEventListener('keyup', e => keys[e.code] = false);
+
+const touchState = { left: false, right: false, jump: false };
+function setupTouch(id, key) {
+    const el = document.getElementById(id);
+    el.addEventListener('touchstart', e => { e.preventDefault(); touchState[key] = true; }, { passive: false });
+    el.addEventListener('touchend', () => touchState[key] = false);
+    el.addEventListener('touchcancel', () => touchState[key] = false);
+    el.addEventListener('mousedown', () => touchState[key] = true);
+    el.addEventListener('mouseup', () => touchState[key] = false);
+    el.addEventListener('mouseleave', () => touchState[key] = false);
+}
+setupTouch('btnLeft','left'); setupTouch('btnRight','right'); setupTouch('btnJump','jump');
+
+function inputLeft()  { return keys['ArrowLeft']  || keys['KeyA'] || touchState.left; }
+function inputRight() { return keys['ArrowRight'] || keys['KeyD'] || touchState.right; }
+function inputJump()  { return keys['ArrowUp']    || keys['KeyW'] || keys['Space'] || touchState.jump; }
+
+// 跳跃键需要"按下沿"检测防止按住连跳
+let jumpPressed = false;
+let jumpTriggered = false;
+
+// ================================================================
+//  主更新
+// ================================================================
+function update() {
+    const g = game;
+    if (g.state !== 'playing') return;
+    g.frame++;
+
+    // 实时乘数
+    // 物理说明：
+    //   重力 = 控制整个跳跃过程的快慢（低重力 = 月球漫步，上升慢、滞空久、下落慢）
+    //   弹跳力 = 控制跳多高（腿部力量）
+    // 实现：初速度 ∝ jumpMul × √gravityMul，这样：
+    //   - 跳跃高度 = v₀²/(2g) ∝ jumpMul²（只受弹跳力影响，与重力无关）
+    //   - 滞空时间 = 2v₀/g  ∝ 1/√gravityMul（只受重力影响，低重力 = 更长滞空）
+    const gravityNow   = BASE_GRAVITY * settings.gravityMul;
+    const jumpForceNow = BASE_JUMP_FORCE * settings.jumpMul * Math.sqrt(settings.gravityMul);
+    const maxJumpsNow  = Math.round(settings.maxJumps);
+
+    g.difficulty = 1 + g.distance / 800;
+    g.scrollSpeed = (BASE_SCROLL_SPEED + g.difficulty * 0.3) * settings.speedMul;
+
+    const p = g.player;
+
+    // 水平移动
+    // 不按键时：人物与背景保持相对静止（用滚动速度反向抵消）
+    // 按左右键时：在此基础上额外移动
+    let moveX = -g.scrollSpeed;  // 默认抵消滚动，保持相对静止
+    let isMoving = false;
+    if (inputLeft())  { moveX = -g.scrollSpeed - RUN_SPEED; p.facing = -1; isMoving = true; }
+    if (inputRight()) { moveX = -g.scrollSpeed + RUN_SPEED; p.facing = 1;  isMoving = true; }
+    p.x += moveX;
+    if (p.x < 30) p.x = 30;
+    if (p.x > W * 0.75) p.x = W * 0.75;
+
+    if (isMoving && p.onGround) p.runFrame += 0.25;
+    else if (p.onGround) p.runFrame = 0;
+
+    // 跳跃 — 按下沿触发（防按住连跳）
+    const jumpInput = inputJump();
+    if (jumpInput && !jumpPressed) {
+        jumpTriggered = true;
+    }
+    jumpPressed = jumpInput;
+
+    if (jumpTriggered) {
+        jumpTriggered = false;
+        if (p.jumpsLeft > 0) {
+            p.vy = jumpForceNow;
+            p.onGround = false;
+            p.jumpsLeft--;
+            p.jumpSquash = -0.3;
+            spawnDust(p.x + PLAYER_W / 2, p.y + PLAYER_H, 4);
+            // 空中二段跳粒子
+            if (p.jumpsLeft < maxJumpsNow - 1) {
+                spawnSparkle(p.x + PLAYER_W / 2, p.y + PLAYER_H, '#2ecc71', 6);
+            }
+        }
+    }
+
+    // 重力
+    p.vy += gravityNow;
+    p.y += p.vy;
+    p.jumpSquash *= 0.85;
+
+    // 平台碰撞
+    p.onGround = false;
+    for (const plat of g.platforms) {
+        const px = plat.x - g.scrollX;
+        if (p.x + PLAYER_W > px && p.x < px + plat.w) {
+            if (p.vy >= 0 && p.y + PLAYER_H >= plat.y && p.y + PLAYER_H <= plat.y + 18 + p.vy) {
+                p.y = plat.y - PLAYER_H;
+                p.vy = 0;
+                p.onGround = true;
+                p.jumpsLeft = maxJumpsNow; // 落地重置跳跃次数
+                if (Math.abs(p.jumpSquash) < 0.01) p.jumpSquash = 0.2;
+            }
+        }
+    }
+
+    // 掉落
+    if (p.y > H + 50) { die('坠入深渊'); return; }
+
+    if (p.invincible > 0) p.invincible--;
+
+    // 滚动
+    g.scrollX += g.scrollSpeed;
+    g.distance = Math.floor(g.scrollX / 20);
+
+    // 生成平台
+    while (g.lastPlatformX - g.scrollX < W + 300) spawnPlatform(g.lastPlatformX);
+
+    // 清理
+    g.platforms = g.platforms.filter(pl => pl.x + pl.w - g.scrollX > -200);
+    g.enemies = g.enemies.filter(en => en.x - g.scrollX > -200 && en.alive);
+    g.collectibles = g.collectibles.filter(co => co.x - g.scrollX > -100 && !co.collected);
+    g.vines = g.vines.filter(v => v.x - g.scrollX > -50);
+
+    // 敌人
+    g.enemies.forEach(en => {
+        en.frame++;
+        const ex = en.x - g.scrollX;
+        if (en.type === 'bat') {
+            en.y = en.baseY + Math.sin(en.frame * 0.04) * 25;
+            en.x += en.dir * en.speed;
+            if (en.x > en.startX + en.patrolW) en.dir = -1;
+            if (en.x < en.startX) en.dir = 1;
+        } else {
+            en.x += en.dir * en.speed;
+            if (en.x > en.startX + en.patrolW) en.dir = -1;
+            if (en.x < en.startX) en.dir = 1;
+        }
+        if (p.invincible <= 0) {
+            const ew = en.type === 'snake' ? 30 : 22;
+            const eh = en.type === 'bat' ? 20 : 16;
+            const ey = en.type === 'bat' ? en.y - 10 : en.y - eh;
+            if (p.x + PLAYER_W > ex - ew/2 && p.x < ex + ew/2 &&
+                p.y + PLAYER_H > ey && p.y < ey + eh + 6) hitPlayer(en);
+        }
+    });
+
+    // 收集
+    g.collectibles.forEach(co => {
+        if (co.collected) return;
+        const cx = co.x - g.scrollX;
+        const cy = co.y + Math.sin(g.frame * 0.06 + co.bobPhase) * 5;
+        co._screenY = cy;
+        if (p.x + PLAYER_W > cx - 12 && p.x < cx + 12 &&
+            p.y + PLAYER_H > cy - 12 && p.y < cy + 12) {
+            co.collected = true; g.coins++;
+            spawnSparkle(cx, cy, '#ffd700', 6);
+        }
+    });
+
+    // 粒子
+    g.particles = g.particles.filter(pt => {
+        pt.x += pt.vx; pt.y += pt.vy; pt.vy += pt.gravity || 0; pt.life--;
+        return pt.life > 0;
+    });
+
+    if (g.shakeTimer > 0) g.shakeTimer--;
+
+    g.bgClouds.forEach(cl => {
+        cl.x -= cl.speed;
+        if (cl.x + cl.w < -g.scrollX * 0.05) cl.x += W * 2 + cl.w;
+    });
+
+    updateHUD();
+    updateJumpDots();
+}
+
+function hitPlayer(enemy) {
+    const p = game.player;
+    p.hp--;
+    p.invincible = 90;
+    p.vy = -6;
+    game.shakeTimer = 12;
+    game.shakeIntensity = 6;
+    spawnSparkle(p.x + PLAYER_W/2, p.y + PLAYER_H/2, '#ff4757', 10);
+    if (p.hp <= 0) {
+        const names = { snake:'毒蛇', spider:'蜘蛛', bat:'蝙蝠', scorpion:'蝎子' };
+        die(`被${names[enemy.type]||'丛林生物'}击倒`);
+    }
+}
+
+function die(reason) {
+    game.state = 'dead';
+    if (game.distance > best) {
+        best = game.distance;
+        localStorage.setItem('jungleBest', best);
+        document.getElementById('bestText').textContent = best;
+    }
+    document.getElementById('deathSub').textContent = reason;
+    document.getElementById('deathStats').innerHTML =
+        `🏃 距离: <b>${game.distance}m</b><br>⭐ 金币: <b>${game.coins}</b><br>🏆 最佳: <b>${best}m</b>`;
+    renderSettingsPanel(document.getElementById('deathSettings'));
+    document.getElementById('deathModal').classList.remove('hidden');
+}
+
+function spawnDust(x, y, count) {
+    for (let i = 0; i < count; i++) {
+        game.particles.push({
+            x, y: y - 2, vx: (Math.random()-0.5)*3, vy: -Math.random()*2,
+            life: 15+Math.random()*10, maxLife: 25, size: 3+Math.random()*3,
+            color: '#8B7355', gravity: 0.08,
+        });
+    }
+}
+
+function spawnSparkle(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+        const a = Math.PI*2/count*i;
+        game.particles.push({
+            x, y, vx: Math.cos(a)*(2+Math.random()*2), vy: Math.sin(a)*(2+Math.random()*2),
+            life: 20+Math.random()*15, maxLife: 35, size: 2+Math.random()*3, color, gravity: 0,
+        });
+    }
+}
+
+function updateHUD() {
+    document.getElementById('distText').textContent = game.distance;
+    document.getElementById('coinText').textContent = game.coins;
+    document.getElementById('hpFill').style.width = (game.player.hp / game.player.maxHp * 100) + '%';
+}
+
+// ================================================================
+//  渲染
+// ================================================================
+function render() {
+    const g = game;
+    ctx.save();
+    let sx = 0, sy = 0;
+    if (g.shakeTimer > 0) {
+        sx = (Math.random()-0.5)*g.shakeIntensity*(g.shakeTimer/12);
+        sy = (Math.random()-0.5)*g.shakeIntensity*(g.shakeTimer/12);
+        ctx.translate(sx, sy);
+    }
+
+    // 天空
+    const skyGrad = ctx.createLinearGradient(0,0,0,H);
+    skyGrad.addColorStop(0,'#0b1929'); skyGrad.addColorStop(0.4,'#132b47');
+    skyGrad.addColorStop(0.75,'#1a4a3a'); skyGrad.addColorStop(1,'#0d2618');
+    ctx.fillStyle = skyGrad; ctx.fillRect(-10,-10,W+20,H+20);
+
+    // 星星
+    ctx.fillStyle = 'rgba(255,255,220,0.5)';
+    for (let i = 0; i < 40; i++) {
+        const stx = ((i*173.7+g.scrollX*0.02)%(W+100))-50;
+        const sty = (i*97.3)%(H*0.4);
+        ctx.globalAlpha = (0.3+0.7*Math.abs(Math.sin(g.frame*0.015+i*2.3)))*0.6;
+        ctx.beginPath(); ctx.arc(stx,sty,1.2,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 月亮
+    const moonX = W*0.8 - g.scrollX*0.01%40;
+    ctx.fillStyle = 'rgba(255,250,220,0.08)';
+    ctx.beginPath(); ctx.arc(moonX,H*0.1,50,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,252,235,0.15)';
+    ctx.beginPath(); ctx.arc(moonX,H*0.1,32,0,Math.PI*2); ctx.fill();
+
+    drawMountains(0.08,H*0.35,'#0d1f15',0.5);
+    drawMountains(0.15,H*0.45,'#122a1a',0.6);
+
+    ctx.globalAlpha = 0.1;
+    g.bgClouds.forEach(cl => { ctx.fillStyle='#3a5a4a'; drawCloud(cl.x-g.scrollX*0.05,cl.y,cl.w); });
+    ctx.globalAlpha = 1;
+
+    g.bgTrees.forEach(tree => {
+        const px = [0.15,0.3,0.5][tree.layer];
+        ctx.globalAlpha = [0.25,0.4,0.55][tree.layer];
+        const tx = ((tree.x-g.scrollX*px)%(W*2.5)+W*2.5)%(W*2.5)-W*0.3;
+        drawTree(tx,g.groundY,tree.height,tree.width,LEAF_COLORS[tree.colorIdx]);
+    });
+    ctx.globalAlpha = 1;
+
+    // 藤蔓
+    g.vines.forEach(v => {
+        const vx = v.x-g.scrollX; v.swing += 0.015;
+        ctx.strokeStyle=VINE_COLOR; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.moveTo(vx,v.topY);
+        ctx.quadraticCurveTo(vx+Math.sin(v.swing)*8,(v.topY+v.botY)/2,vx,v.botY); ctx.stroke();
+        for (let ly=v.topY+40; ly<v.botY; ly+=35) {
+            ctx.fillStyle='#3a7d44'; ctx.beginPath();
+            ctx.ellipse(vx+Math.sin(v.swing+ly*0.02)*5+6,ly,8,4,0.5,0,Math.PI*2); ctx.fill();
+        }
+    });
+
+    // 平台
+    g.platforms.forEach(pl => {
+        const px = pl.x-g.scrollX;
+        if (px > W+50 || px+pl.w < -50) return;
+        drawPlatform(px,pl.y,pl.w,pl.type,pl.grass);
+    });
+
+    // 收集物
+    g.collectibles.forEach(co => {
+        if (co.collected) return;
+        drawCoin(co.x-g.scrollX, co._screenY||co.y, g.frame);
+    });
+
+    // 敌人
+    g.enemies.forEach(en => {
+        if (!en.alive) return;
+        const ex = en.x-g.scrollX;
+        if (ex > W+50 || ex < -50) return;
+        drawEnemy(en,ex,g.frame);
+    });
+
+    // 玩家
+    drawPlayer(g.player, g.frame);
+
+    // 粒子
+    g.particles.forEach(pt => {
+        ctx.globalAlpha = pt.life/pt.maxLife;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath(); ctx.arc(pt.x,pt.y,pt.size*(pt.life/pt.maxLife),0,Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    drawForegroundLeaves(g.scrollX, g.frame);
+
+    // 暗角
+    const vig = ctx.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,H*0.9);
+    vig.addColorStop(0,'rgba(0,0,0,0)'); vig.addColorStop(1,'rgba(0,0,0,0.4)');
+    ctx.fillStyle = vig; ctx.fillRect(0,0,W,H);
+
+    // 暂停覆盖
+    if (g.state === 'paused') {
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.fillRect(0,0,W,H);
+        ctx.fillStyle = '#fff'; ctx.font = '28px ZCOOL KuaiLe';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('⏸ 已暂停 — 调整设置中', W/2, H/2);
+    }
+
+    ctx.restore();
+}
+
+// ===== 绘制辅助 =====
+function drawMountains(parallax, baseY, color, alpha) {
+    ctx.globalAlpha = alpha; ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(-10,H);
+    for (let x=-10; x<=W+10; x+=6) {
+        const s = x + game.scrollX*parallax;
+        ctx.lineTo(x, baseY+Math.sin(s*0.004)*50+Math.sin(s*0.009)*30+Math.sin(s*0.0015)*70);
+    }
+    ctx.lineTo(W+10,H); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+}
+function drawCloud(x,y,w) {
+    ctx.beginPath(); ctx.arc(x,y,w*0.25,0,Math.PI*2);
+    ctx.arc(x+w*0.25,y-w*0.1,w*0.3,0,Math.PI*2); ctx.arc(x+w*0.55,y,w*0.25,0,Math.PI*2); ctx.fill();
+}
+function drawTree(x,gy,h,w,lc) {
+    ctx.fillStyle='#3a2a1a'; ctx.fillRect(x-w*0.12,gy-h*0.5,w*0.24,h*0.5);
+    ctx.fillStyle=lc;
+    ctx.beginPath(); ctx.arc(x,gy-h*0.55,w*0.7,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x-w*0.3,gy-h*0.45,w*0.5,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x+w*0.3,gy-h*0.48,w*0.5,0,Math.PI*2); ctx.fill();
+}
+
+function drawPlatform(x,y,w,type,hasGrass) {
+    const h=16;
+    if (type==='log') {
+        ctx.fillStyle='#5a3a1a'; roundRect(x,y,w,h,6);
+        ctx.fillStyle='#4a2a10'; ctx.fillRect(x+8,y+3,w-16,2); ctx.fillRect(x+8,y+8,w-16,2);
+        ctx.fillStyle='#6a4a2a';
+        ctx.beginPath(); ctx.arc(x+6,y+h/2,6,0,Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x+w-6,y+h/2,6,0,Math.PI*2); ctx.fill();
+    } else if (type==='stone') {
+        ctx.fillStyle='#4a4a4a'; roundRect(x,y,w,h+4,5);
+        ctx.fillStyle='#5a5a5a'; roundRect(x+2,y+1,w-4,h,4);
+        ctx.fillStyle='#3a6a3a'; ctx.fillRect(x+10,y,15,3); ctx.fillRect(x+w-30,y,20,3);
+    } else {
+        ctx.fillStyle='#5a3a20'; roundRect(x,y+5,w,h+6,4);
+        ctx.fillStyle='#7a5a30'; roundRect(x,y+3,w,h,5);
+        if (hasGrass) {
+            ctx.fillStyle='#3a8a3a'; roundRect(x-2,y-2,w+4,8,4);
+            ctx.fillStyle='#4a9a4a'; roundRect(x,y-1,w,5,3);
+            ctx.strokeStyle='#5aaa5a'; ctx.lineWidth=1.5;
+            for (let gx=x+8; gx<x+w-8; gx+=12+Math.random()*8) {
+                const gh=5+Math.random()*6;
+                ctx.beginPath(); ctx.moveTo(gx,y-2);
+                ctx.quadraticCurveTo(gx+3,y-gh-2,gx+1,y-gh-4); ctx.stroke();
+            }
+        }
+    }
+}
+
+function drawCoin(x,y,frame) {
+    const pu=1+Math.sin(frame*0.08)*0.1;
+    ctx.fillStyle='rgba(255,215,0,0.15)'; ctx.beginPath(); ctx.arc(x,y,14*pu,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#ffd700'; ctx.beginPath();
+    const r=8*pu;
+    for (let i=0;i<5;i++) {
+        const a=-Math.PI/2+(Math.PI*2/5)*i, ai=a+Math.PI/5;
+        ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);
+        ctx.lineTo(x+Math.cos(ai)*r*0.45,y+Math.sin(ai)*r*0.45);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(x-2,y-2,3,0,Math.PI*2); ctx.fill();
+}
+
+function drawEnemy(en,ex,frame) {
+    const bob=Math.sin(frame*0.08+en.frame*0.1)*2;
+    ctx.save(); ctx.translate(ex,en.y+bob);
+    if (en.type==='snake') {
+        ctx.scale(en.dir,1);
+        ctx.strokeStyle='#2d8a3e'; ctx.lineWidth=6; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(-15,-2);
+        for (let sx=-15;sx<=15;sx+=2) ctx.lineTo(sx,-2+Math.sin((sx+frame*3)*0.15)*4);
+        ctx.stroke();
+        ctx.fillStyle='#1a6a2a'; ctx.beginPath(); ctx.arc(15,-3,5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#ff0'; ctx.beginPath(); ctx.arc(17,-5,1.8,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(17.5,-5,0.8,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle='#ff3333'; ctx.lineWidth=1.2;
+        if (Math.sin(frame*0.15)>0.3) {
+            ctx.beginPath(); ctx.moveTo(20,-3); ctx.lineTo(24,-4);
+            ctx.moveTo(22,-3.5); ctx.lineTo(24,-2); ctx.stroke();
+        }
+    } else if (en.type==='spider') {
+        ctx.fillStyle='#2a2a2a'; ctx.beginPath(); ctx.ellipse(0,-8,8,6,0,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#1a1a1a'; ctx.beginPath(); ctx.arc(0,-14,5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#cc0000'; ctx.beginPath(); ctx.arc(0,-6,2,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle='#333'; ctx.lineWidth=1.5;
+        for (let i=-1;i<=1;i+=2) for (let j=0;j<4;j++) {
+            const lm=Math.sin(frame*0.12+j)*3;
+            ctx.beginPath(); ctx.moveTo(i*5,-8);
+            ctx.lineTo(i*(12+j*2),-14+j*3+lm); ctx.lineTo(i*(14+j*2),-6+j*3+lm); ctx.stroke();
+        }
+        ctx.fillStyle='#ff0000';
+        ctx.beginPath(); ctx.arc(-2,-16,1.5,0,Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(2,-16,1.5,0,Math.PI*2); ctx.fill();
+    } else if (en.type==='bat') {
+        const wa=Math.sin(frame*0.2)*0.6;
+        ctx.fillStyle='#3a2a3a'; ctx.beginPath(); ctx.ellipse(0,0,7,9,0,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#4a3a4a';
+        ctx.save(); ctx.rotate(wa);
+        ctx.beginPath(); ctx.moveTo(0,-2); ctx.quadraticCurveTo(-20,-15,-22,0);
+        ctx.quadraticCurveTo(-15,-3,0,2); ctx.fill(); ctx.restore();
+        ctx.save(); ctx.rotate(-wa);
+        ctx.beginPath(); ctx.moveTo(0,-2); ctx.quadraticCurveTo(20,-15,22,0);
+        ctx.quadraticCurveTo(15,-3,0,2); ctx.fill(); ctx.restore();
+        ctx.fillStyle='#ff4444';
+        ctx.beginPath(); ctx.arc(-3,-3,2,0,Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(3,-3,2,0,Math.PI*2); ctx.fill();
+    } else if (en.type==='scorpion') {
+        ctx.scale(en.dir,1);
+        ctx.fillStyle='#8a4a1a'; ctx.beginPath(); ctx.ellipse(0,-6,10,6,0,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle='#9a5a2a'; ctx.lineWidth=3; ctx.lineCap='round';
+        const tc=Math.sin(frame*0.06)*0.3;
+        ctx.beginPath(); ctx.moveTo(-8,-8); ctx.quadraticCurveTo(-16,-20+tc*10,-12,-28); ctx.stroke();
+        ctx.fillStyle='#ff3333'; ctx.beginPath(); ctx.arc(-11,-30,2.5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#7a3a0a';
+        ctx.beginPath(); ctx.arc(12,-10,4,0,Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(12,-3,4,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle='#6a3a10'; ctx.lineWidth=1.5;
+        for (let i=0;i<4;i++) {
+            const lx=-5+i*4;
+            ctx.beginPath(); ctx.moveTo(lx,-2); ctx.lineTo(lx+5,2+Math.sin(frame*0.15+i)*2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(lx,-2); ctx.lineTo(lx-5,2+Math.sin(frame*0.15+i+1)*2); ctx.stroke();
+        }
+    }
+    ctx.restore();
+}
+
+function drawPlayer(p,frame) {
+    if (p.invincible>0 && Math.floor(frame/4)%2===0) return;
+    ctx.save();
+    ctx.translate(p.x+PLAYER_W/2, p.y+PLAYER_H);
+    const sqX=1+p.jumpSquash*0.3, sqY=1-p.jumpSquash*0.3;
+    ctx.scale(p.facing*sqX, sqY);
+
+    // 影子
+    ctx.fillStyle='rgba(0,0,0,0.2)'; ctx.beginPath();
+    ctx.ellipse(0,0,12,4,0,0,Math.PI*2); ctx.fill();
+
+    // 身体
+    const bg=ctx.createLinearGradient(-10,-PLAYER_H,10,0);
+    bg.addColorStop(0,'#4a90d9'); bg.addColorStop(1,'#357abd');
+    ctx.fillStyle=bg; roundRectPath(-10,-PLAYER_H+8,20,24,5); ctx.fill();
+
+    // 腿
+    const la=p.onGround?Math.sin(p.runFrame*0.8)*0.5:0.3;
+    ctx.fillStyle='#2a5a8a';
+    ctx.save(); ctx.translate(-5,-7); ctx.rotate(la); ctx.fillRect(-3,0,6,12); ctx.restore();
+    ctx.save(); ctx.translate(5,-7); ctx.rotate(-la); ctx.fillRect(-3,0,6,12); ctx.restore();
+
+    // 鞋子
+    ctx.fillStyle='#5a3a1a';
+    const sL=Math.sin(p.runFrame*0.8)*4, sR=Math.sin(p.runFrame*0.8+Math.PI)*4;
+    if (p.onGround) {
+        roundRectPath(-9+sL,-2,8,4,2); ctx.fill();
+        roundRectPath(1+sR,-2,8,4,2); ctx.fill();
+    } else {
+        roundRectPath(-8,-3,7,4,2); ctx.fill();
+        roundRectPath(1,-1,7,4,2); ctx.fill();
+    }
+
+    // 头
+    ctx.fillStyle='#f5c6a0'; ctx.beginPath(); ctx.arc(0,-PLAYER_H+4,10,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#3a2a1a'; ctx.beginPath(); ctx.arc(0,-PLAYER_H+1,10,Math.PI,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(5,-PLAYER_H+2,6,4,0.3,0,Math.PI); ctx.fill();
+
+    // 帽子
+    ctx.fillStyle='#6a8a3a'; ctx.beginPath(); ctx.ellipse(0,-PLAYER_H-2,13,3,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#5a7a2a'; roundRectPath(-7,-PLAYER_H-8,14,8,4); ctx.fill();
+
+    // 眼
+    ctx.fillStyle='#fff';
+    ctx.beginPath(); ctx.arc(-3,-PLAYER_H+4,3,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(4,-PLAYER_H+4,3,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#222';
+    const lk=p.facing>0?1:-1;
+    ctx.beginPath(); ctx.arc(-3+lk,-PLAYER_H+4.5,1.5,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(4+lk,-PLAYER_H+4.5,1.5,0,Math.PI*2); ctx.fill();
+
+    // 嘴
+    ctx.strokeStyle='#c4956a'; ctx.lineWidth=1.2; ctx.beginPath();
+    if (!p.onGround) ctx.arc(1,-PLAYER_H+9,2,0,Math.PI*2);
+    else ctx.arc(1,-PLAYER_H+8,3,0.1,Math.PI-0.1);
+    ctx.stroke();
+
+    // 手臂
+    ctx.fillStyle='#f5c6a0';
+    const aa=p.onGround?Math.sin(p.runFrame*0.8+Math.PI)*0.5:-0.5;
+    ctx.save(); ctx.translate(-10,-PLAYER_H+14); ctx.rotate(aa-0.2); ctx.fillRect(-2,0,4,14); ctx.restore();
+    ctx.save(); ctx.translate(10,-PLAYER_H+14); ctx.rotate(-aa+0.2); ctx.fillRect(-2,0,4,14); ctx.restore();
+
+    ctx.restore();
+}
+
+function drawForegroundLeaves(scrollX,frame) {
+    ctx.globalAlpha=0.3;
+    for (let i=0;i<8;i++) {
+        const lx=((i*197-scrollX*0.6)%(W+200))-50;
+        const sw=Math.sin(frame*0.02+i*1.3)*10;
+        ctx.fillStyle=LEAF_COLORS[i%LEAF_COLORS.length];
+        ctx.beginPath(); ctx.moveTo(lx,0);
+        ctx.quadraticCurveTo(lx+sw+15,30,lx+5,55+i*3);
+        ctx.quadraticCurveTo(lx+sw-10,30,lx,0); ctx.fill();
+    }
+    for (let i=0;i<4;i++) {
+        const lx=((i*311-scrollX*0.8)%(W+300))-80;
+        const sw=Math.sin(frame*0.018+i*2.1)*8;
+        ctx.fillStyle=LEAF_COLORS[(i+2)%LEAF_COLORS.length];
+        const by=H-10; ctx.beginPath(); ctx.moveTo(lx,by);
+        ctx.quadraticCurveTo(lx+sw+20,by-40,lx+10,by-70);
+        ctx.quadraticCurveTo(lx+sw-15,by-35,lx,by); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+}
+
+function roundRect(x,y,w,h,r) {
+    ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+    ctx.arcTo(x+w,y,x+w,y+r,r); ctx.lineTo(x+w,y+h-r);
+    ctx.arcTo(x+w,y+h,x+w-r,y+h,r); ctx.lineTo(x+r,y+h);
+    ctx.arcTo(x,y+h,x,y+h-r,r); ctx.lineTo(x,y+r);
+    ctx.arcTo(x,y,x+r,y,r); ctx.closePath(); ctx.fill();
+}
+function roundRectPath(x,y,w,h,r) {
+    ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+    ctx.arcTo(x+w,y,x+w,y+r,r); ctx.lineTo(x+w,y+h-r);
+    ctx.arcTo(x+w,y+h,x+w-r,y+h,r); ctx.lineTo(x+r,y+h);
+    ctx.arcTo(x,y+h,x,y+h-r,r); ctx.lineTo(x,y+r);
+    ctx.arcTo(x,y,x+r,y,r); ctx.closePath();
+}
+
+// ===== 游戏控制 =====
+function startGame() {
+    document.getElementById('startModal').classList.add('hidden');
+    document.getElementById('deathModal').classList.add('hidden');
+    document.getElementById('floatSettings').classList.add('hidden');
+    document.getElementById('hud').style.display = 'flex';
+    syncAllSettingsUI();
+    initGame();
+}
+
+function loop() {
+    update();
+    render();
+    requestAnimationFrame(loop);
+}
+
+initGame();
+game.state = 'menu';
+loop();
+
+</script>
+</body>
+</html>

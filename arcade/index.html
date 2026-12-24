@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080a">
+<title>游戏馆 · 一百款小游戏，打开即玩 · 范连璟</title>
+<meta name="description" content="范连璟的线上游戏馆：迷你游戏博物馆 51 款 + 鲸鱼游戏集 49 款，共 100 款纯前端小游戏，打开即玩，无需安装。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307080a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23cfe3ef' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%238fb0c9'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #07080a;
+  --fg: #eef2f5;
+  --fg-dim: rgba(238, 242, 245, .66);
+  --fg-faint: rgba(238, 242, 245, .4);
+  --line: rgba(238, 242, 245, .13);
+  --line-strong: rgba(238, 242, 245, .26);
+  --steel: #8fb0c9;
+  --steel-bright: #cfe3ef;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --font-en: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, ui-monospace, monospace;
+  --font-sans: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --pad: clamp(18px, 4vw, 40px);
+  --maxw: 1180px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(1100px 720px at 84% -10%, rgba(95, 127, 159, .3), transparent 62%),
+    radial-gradient(900px 620px at -8% 104%, rgba(143, 176, 201, .13), transparent 60%),
+    linear-gradient(180deg, #07080a 0%, #080a0d 55%, #060709 100%);
+  background-color: var(--bg);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(238, 242, 245, .036) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(238, 242, 245, .036) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .95) 0%, rgba(0, 0, 0, .5) 55%, transparent 88%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .95) 0%, rgba(0, 0, 0, .5) 55%, transparent 88%);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .32;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+::selection { background: var(--steel); color: #07080a; }
+a { -webkit-tap-highlight-color: transparent; }
+.skip {
+  position: absolute; left: -9999px; top: 12px; z-index: 3000;
+  padding: 10px 14px; background: var(--fg); color: var(--bg);
+  font-family: var(--font-mono); font-size: 11px; text-decoration: none;
+}
+.skip:focus { left: 16px; }
+.top {
+  position: relative; z-index: 2;
+  max-width: var(--maxw); margin: 0 auto;
+  padding: 22px var(--pad);
+  display: flex; align-items: center; gap: 16px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; min-width: 0; }
+.brand-mark {
+  flex: 0 0 auto; width: 27px; height: 27px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-serif); font-size: 13px; line-height: 1;
+  color: var(--steel-bright);
+  background: rgba(255, 255, 255, .02);
+}
+.brand-name { font-family: var(--font-serif); font-size: 14px; letter-spacing: .14em; white-space: nowrap; }
+.brand-slash { color: var(--fg-faint); font-family: var(--font-mono); font-size: 11px; }
+.brand-sub { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .22em; color: var(--fg-dim); white-space: nowrap; }
+.top-nav { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+.top-nav a {
+  display: inline-block; padding: 8px 10px;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em;
+  color: var(--fg-dim); text-decoration: none;
+  border: 1px solid transparent;
+  transition: color .25s ease, border-color .25s ease, background-color .25s ease;
+}
+.top-nav a:hover { color: var(--steel-bright); border-color: var(--line); background: rgba(255, 255, 255, .035); }
+.top-nav a:focus-visible { outline: 2px solid var(--steel); outline-offset: 2px; }
+.wrap {
+  position: relative; z-index: 2;
+  max-width: var(--maxw); margin: 0 auto;
+  padding: clamp(40px, 6vw, 76px) var(--pad) 0;
+}
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(24px, 4vw, 56px); align-items: end;
+}
+.hero-copy { min-width: 0; animation: rise .85s var(--ease-out) both; }
+.kicker {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .24em;
+  color: var(--steel-bright); text-transform: uppercase;
+}
+.kicker::before { content: ""; width: 34px; height: 1px; background: linear-gradient(90deg, var(--steel), transparent); flex: 0 0 auto; }
+h1 {
+  margin: 18px 0 0;
+  font-family: var(--font-serif); font-weight: 600;
+  font-size: clamp(38px, 7.2vw, 84px); line-height: 1.14; letter-spacing: .01em;
+  color: var(--fg);
+}
+h1 em {
+  font-style: normal;
+  color: var(--steel-bright);
+  background: linear-gradient(180deg, transparent 78%, rgba(143, 176, 201, .36) 0);
+  padding: 0 .04em;
+}
+.lede {
+  max-width: 36em; margin: 24px 0 0;
+  font-family: var(--font-serif); font-size: clamp(14px, 1.3vw, 15.5px); line-height: 2.05;
+  color: var(--fg-dim);
+}
+.lede b { color: var(--fg); font-weight: 600; }
+.stats { display: flex; flex-wrap: wrap; gap: 16px clamp(22px, 3.4vw, 42px); margin: 30px 0 0; padding: 0; list-style: none; }
+.stats li { display: flex; flex-direction: column; gap: 3px; }
+.stats b {
+  font-family: var(--font-en); font-style: italic; font-weight: 400;
+  font-size: clamp(26px, 2.7vw, 34px); line-height: 1; letter-spacing: -.01em;
+  color: var(--fg);
+}
+.stats span { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .2em; color: var(--fg-faint); }
+.hero-side { text-align: right; padding-bottom: 4px; animation: rise 1s .08s var(--ease-out) both; }
+.hero-big {
+  display: block;
+  font-family: var(--font-en); font-style: italic; font-weight: 400;
+  font-size: clamp(100px, 13vw, 184px); line-height: .76; letter-spacing: -.055em;
+  color: var(--steel-bright); opacity: .9;
+}
+.hero-cap { display: block; margin-top: 16px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .24em; color: var(--fg-faint); }
+.hero-rule { width: 54px; height: 1px; background: var(--line-strong); margin: 15px 0 0 auto; }
+.halls { margin-top: clamp(48px, 7vw, 82px); animation: rise .95s .16s var(--ease-out) both; }
+.halls-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  padding-bottom: 14px; border-bottom: 1px solid var(--line);
+}
+.halls-head h2 { margin: 0; font-family: var(--font-serif); font-weight: 600; font-size: clamp(18px, 1.8vw, 22px); letter-spacing: .12em; }
+.halls-head span { font-family: var(--font-mono); font-size: 9px; letter-spacing: .18em; color: var(--fg-faint); }
+.hall-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+.hall {
+  --h-accent: #cfe3ef;
+  --h-glow: rgba(207, 227, 239, .2);
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column;
+  min-height: 442px; padding: 24px 26px 22px;
+  border: 1px solid var(--line); border-radius: 2px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, .06) 0%, rgba(255, 255, 255, .02) 44%, rgba(255, 255, 255, .036) 100%);
+  color: inherit; text-decoration: none;
+  transition: transform .5s var(--ease-out), border-color .35s ease, box-shadow .5s var(--ease-out);
+}
+.hall--museum { --h-accent: #e6c38c; --h-glow: rgba(230, 195, 140, .24); }
+.hall--whale { --h-accent: #9ccbe6; --h-glow: rgba(156, 203, 230, .24); }
+.hall::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; z-index: 2;
+  background: linear-gradient(90deg, var(--h-accent), rgba(255, 255, 255, 0) 72%);
+}
+.hall::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  top: -170px; right: -130px; width: 390px; height: 390px; border-radius: 50%;
+  background: radial-gradient(circle, var(--h-glow) 0%, transparent 68%);
+  opacity: .68; transition: opacity .5s ease;
+}
+.hall:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--h-accent) 55%, transparent);
+  box-shadow: 0 30px 64px -40px rgba(0, 0, 0, .96), inset 0 0 0 1px color-mix(in srgb, var(--h-accent) 12%, transparent);
+}
+.hall:hover::after { opacity: 1; }
+.hall:focus-visible { outline: 2px solid var(--h-accent); outline-offset: 4px; }
+.hall > :not(.hall-ghost) { position: relative; z-index: 1; }
+.hall-ghost {
+  position: absolute; z-index: 0; right: -6px; bottom: -42px;
+  font-family: var(--font-en); font-size: clamp(150px, 17vw, 196px); line-height: 1;
+  letter-spacing: -.06em; color: var(--h-accent); opacity: .06;
+  pointer-events: none; user-select: none;
+}
+.hall-top { display: flex; align-items: center; gap: 12px; }
+.hall-no { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .18em; color: var(--h-accent); }
+.hall-tag { font-family: var(--font-mono); font-size: 9px; letter-spacing: .22em; color: var(--fg-faint); }
+.hall-arrow {
+  margin-left: auto; flex: 0 0 auto; width: 30px; height: 30px;
+  display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%;
+  font-family: var(--font-sans); font-size: 14px; line-height: 1; color: var(--fg-dim);
+  transition: background-color .3s ease, color .3s ease, border-color .3s ease, transform .4s var(--ease-out);
+}
+.hall:hover .hall-arrow { background: var(--h-accent); color: #0a0b0e; border-color: var(--h-accent); transform: translate(2px, -2px); }
+.hall-main { margin-top: 26px; flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+.hall-icon {
+  width: 62px; height: 62px; display: grid; place-items: center;
+  font-size: 31px; line-height: 1;
+  border: 1px solid var(--line-strong); border-radius: 2px;
+  background: rgba(0, 0, 0, .28);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04), 0 0 32px -12px var(--h-accent);
+  margin-bottom: 20px;
+}
+.hall-title {
+  margin: 0; font-family: var(--font-serif); font-weight: 600;
+  font-size: clamp(28px, 3vw, 38px); line-height: 1.18; letter-spacing: .04em;
+}
+.hall-en { margin: 7px 0 0; font-family: var(--font-en); font-style: italic; font-size: 14.5px; letter-spacing: .02em; color: var(--h-accent); opacity: .86; }
+.hall-desc { margin: 13px 0 0; max-width: 27em; font-family: var(--font-serif); font-size: 13.5px; line-height: 1.95; color: var(--fg-dim); }
+.hall-cats { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 17px 0 0; padding: 0; }
+.hall-cats li {
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .04em;
+  padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg-faint);
+  white-space: nowrap;
+}
+.hall-cats i { font-style: normal; opacity: .55; margin-left: 2px; }
+.hall-foot {
+  margin-top: 24px; padding-top: 15px; border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.hall-count { font-family: var(--font-serif); font-size: 13px; letter-spacing: .08em; color: var(--fg-dim); display: inline-flex; align-items: baseline; gap: 5px; }
+.hall-count b { font-family: var(--font-en); font-style: italic; font-weight: 400; font-size: 36px; line-height: .9; color: var(--h-accent); }
+.hall-cta { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em; color: var(--fg); }
+.hall-cta span { display: inline-block; transition: transform .35s var(--ease-out); }
+.hall:hover .hall-cta span { transform: translateX(4px); }
+.notes {
+  margin-top: clamp(40px, 5vw, 62px);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  animation: rise .95s .24s var(--ease-out) both;
+}
+.note { padding: 20px 22px 0 0; }
+.note + .note { padding-left: 22px; border-left: 1px solid var(--line); }
+.n-k { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .22em; color: var(--steel); }
+.note p { margin: 9px 0 0; font-family: var(--font-serif); font-size: 12.5px; line-height: 1.9; color: var(--fg-dim); }
+.foot { position: relative; z-index: 2; margin-top: 52px; padding-bottom: 86px; }
+.foot-in {
+  max-width: var(--maxw); margin: 0 auto; padding: 18px var(--pad) 0;
+  border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: .14em; color: var(--fg-faint);
+}
+.foot-links { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.foot-links a { color: var(--fg-dim); text-decoration: none; transition: color .25s ease; }
+.foot-links a:hover { color: var(--steel-bright); }
+.foot-links span { opacity: .4; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (max-width: 980px) {
+  .hero-side { display: none; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 840px) {
+  .hall-grid { grid-template-columns: minmax(0, 1fr); }
+  .hall { min-height: 0; }
+  .notes { grid-template-columns: minmax(0, 1fr); }
+  .note { padding: 16px 0 0; }
+  .note + .note { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); margin-top: 16px; }
+}
+@media (max-width: 600px) {
+  .top { padding-top: 16px; padding-bottom: 14px; gap: 8px; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 25px; height: 25px; }
+  .brand-sub { display: none; }
+  .brand-slash { display: none; }
+  .top-nav { gap: 0; }
+  .top-nav a { padding: 7px 7px; font-size: 9px; letter-spacing: .08em; }
+  .wrap { padding-top: 36px; }
+  .kicker { font-size: 9px; letter-spacing: .18em; gap: 9px; }
+  .kicker::before { width: 24px; }
+  h1 { margin-top: 15px; }
+  .lede { margin-top: 18px; font-size: 13.5px; line-height: 1.95; }
+  .stats { margin-top: 24px; gap: 12px 22px; }
+  .stats b { font-size: 25px; }
+  .stats span { font-size: 8px; letter-spacing: .14em; }
+  .halls { margin-top: 44px; }
+  .halls-head span { display: none; }
+  .hall-grid { gap: 12px; margin-top: 14px; }
+  .hall { padding: 20px 18px 18px; }
+  .hall-main { margin-top: 20px; }
+  .hall-icon { width: 54px; height: 54px; font-size: 27px; margin-bottom: 16px; }
+  .hall-title { font-size: 29px; }
+  .hall-en { font-size: 13px; }
+  .hall-desc { font-size: 13px; line-height: 1.9; margin-top: 11px; }
+  .hall-cats { gap: 5px; margin-top: 14px; }
+  .hall-cats li { font-size: 8.5px; padding: 2px 7px; }
+  .hall-foot { margin-top: 20px; padding-top: 13px; }
+  .hall-count b { font-size: 31px; }
+  .hall-cta { font-size: 9px; letter-spacing: .08em; }
+  .hall-ghost { font-size: 118px; bottom: -18px; right: -4px; }
+  .notes { margin-top: 38px; }
+  .note p { font-size: 12px; }
+  .foot { margin-top: 38px; padding-bottom: 78px; }
+  .foot-in { font-size: 8px; letter-spacing: .1em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .hall:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#halls">跳到游戏馆</a>
+
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="范连璟 · 回到首页">
+    <span class="brand-mark" aria-hidden="true">范</span>
+    <span class="brand-name">范连璟</span>
+    <span class="brand-slash" aria-hidden="true">/</span>
+    <span class="brand-sub">ARCADE</span>
+  </a>
+  <nav class="top-nav" aria-label="站内导航">
+    <a href="../works.html">拾趣</a>
+    <a href="../projects.html">项目档案</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="arcade-title">
+    <div class="hero-copy">
+      <p class="kicker">PLAYABLE ARCHIVE · 100 GAMES</p>
+      <h1 id="arcade-title">一百款小游戏，<br><em>装进浏览器</em>。</h1>
+      <p class="lede">两座纯前端游戏馆：<b>迷你游戏博物馆</b>收藏 51 款，<b>鲸鱼游戏集</b>住着 49 款。从贪吃蛇、纸牌接龙到塔防与文字冒险，全部在浏览器本地运行——不用安装、不用登录，也没有后端。</p>
+      <ul class="stats" aria-label="游戏馆数据">
+        <li><b>02</b><span>座游戏馆</span></li>
+        <li><b>100</b><span>款小游戏</span></li>
+        <li><b>0</b><span>次安装</span></li>
+        <li><b>0</b><span>个后端</span></li>
+      </ul>
+    </div>
+    <div class="hero-side" aria-hidden="true">
+      <span class="hero-big">100</span>
+      <div class="hero-rule"></div>
+      <span class="hero-cap">GAMES · READY TO PLAY</span>
+    </div>
+  </section>
+
+  <section class="halls" id="halls" aria-labelledby="halls-title">
+    <div class="halls-head">
+      <h2 id="halls-title">两座游戏馆</h2>
+      <span>点击卡片 · 直接开玩</span>
+    </div>
+    <div class="hall-grid">
+      <a class="hall hall--museum" href="museum/index.html" aria-label="进入迷你游戏博物馆，51 款游戏">
+        <div class="hall-top">
+          <span class="hall-no">01</span>
+          <span class="hall-tag">MINI GAME MUSEUM</span>
+          <span class="hall-arrow" aria-hidden="true">↗</span>
+        </div>
+        <div class="hall-main">
+          <div class="hall-icon" aria-hidden="true">🕹️</div>
+          <h3 class="hall-title">迷你游戏博物馆</h3>
+          <p class="hall-en">Mini Game Museum</p>
+          <p class="hall-desc">从贪吃蛇、俄罗斯方块、扫雷到塔防、文字冒险与音乐节奏——五十一款小游戏，像一间永不打烊的街机厅。</p>
+          <ul class="hall-cats" aria-label="玩法分类">
+            <li>街机<i>16</i></li><li>益智<i>15</i></li><li>棋牌<i>7</i></li><li>策略<i>4</i></li><li>休闲<i>3</i></li><li>模拟<i>3</i></li><li>音乐<i>2</i></li><li>文字<i>1</i></li>
+          </ul>
+        </div>
+        <div class="hall-foot">
+          <span class="hall-count"><b>51</b> 款游戏</span>
+          <span class="hall-cta">进入游戏馆 <span aria-hidden="true">→</span></span>
+        </div>
+        <span class="hall-ghost" aria-hidden="true">51</span>
+      </a>
+
+      <a class="hall hall--whale" href="whale/index.html" aria-label="进入鲸鱼游戏集，49 款游戏">
+        <div class="hall-top">
+          <span class="hall-no">02</span>
+          <span class="hall-tag">WHALE GAMES</span>
+          <span class="hall-arrow" aria-hidden="true">↗</span>
+        </div>
+        <div class="hall-main">
+          <div class="hall-icon" aria-hidden="true">🐋</div>
+          <h3 class="hall-title">鲸鱼游戏集</h3>
+          <p class="hall-en">Whale Games</p>
+          <p class="hall-desc">扫雷、数独、纸牌接龙、贪吃蛇对战、弹幕与塔防——四十九款轻巧的纯前端游戏，安静地游在浏览器里。</p>
+          <ul class="hall-cats" aria-label="玩法分类">
+            <li>益智<i>18</i></li><li>街机<i>14</i></li><li>棋类<i>6</i></li><li>休闲<i>5</i></li><li>经典<i>2</i></li><li>卡牌<i>2</i></li><li>策略<i>1</i></li><li>模拟<i>1</i></li>
+          </ul>
+        </div>
+        <div class="hall-foot">
+          <span class="hall-count"><b>49</b> 款游戏</span>
+          <span class="hall-cta">进入游戏馆 <span aria-hidden="true">→</span></span>
+        </div>
+        <span class="hall-ghost" aria-hidden="true">49</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="notes" aria-label="游玩说明">
+    <div class="note">
+      <span class="n-k">01 / INSTANT</span>
+      <p>点开即玩。无需安装、注册或登录。</p>
+    </div>
+    <div class="note">
+      <span class="n-k">02 / LOCAL</span>
+      <p>进度与最高分保存在你自己的浏览器里，不会上传。</p>
+    </div>
+    <div class="note">
+      <span class="n-k">03 / SELF-CONTAINED</span>
+      <p>页面、脚本与素材都在站内，不依赖任何外部服务。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span>范连璟 · 线上游戏馆</span>
+    <span class="foot-links">
+      <a href="../projects.html">项目档案</a><span>·</span>
+      <a href="../works.html">拾趣</a><span>·</span>
+      <a href="../index.html">回到首页</a>
+    </span>
+  </div>
+</footer>
+
+<!-- deploy-static-a: return pill -->
+<style id="site-return-pill-style">
+  .site-return-pill {
+    position: fixed !important; left: 14px !important; bottom: 14px !important;
+    top: auto !important; right: auto !important;
+    z-index: 2147483647 !important;
+    box-sizing: border-box !important; display: inline-flex !important;
+    align-items: center !important; justify-content: center !important;
+    width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important;
+    max-width: calc(100vw - 28px) !important; margin: 0 !important;
+    padding: 8px 14px !important;
+    border: 1px solid rgba(255, 255, 255, .26) !important;
+    border-radius: 999px !important;
+    background: rgba(9, 12, 18, .82) !important;
+    color: #f3f6fa !important; -webkit-text-fill-color: currentColor !important;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "JetBrains Mono", ui-monospace, monospace !important;
+    font-size: 12px !important; font-weight: 500 !important; line-height: 1.3 !important;
+    letter-spacing: .06em !important; text-align: left !important;
+    text-decoration: none !important; text-transform: none !important; text-indent: 0 !important;
+    text-shadow: none !important; white-space: nowrap !important;
+    opacity: 1 !important; visibility: visible !important; overflow: visible !important;
+    transform: none !important; filter: none !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(125%) !important;
+    backdrop-filter: blur(12px) saturate(125%) !important;
+    pointer-events: auto !important; cursor: pointer !important;
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .site-return-pill:hover {
+    background: rgba(20, 27, 38, .94) !important;
+    border-color: rgba(255, 255, 255, .48) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+  }
+  .site-return-pill:focus-visible {
+    outline: 2px solid #a9c7df !important;
+    outline-offset: 3px !important;
+  }
+  @media (max-width: 640px) {
+    .site-return-pill {
+      left: 10px !important; bottom: 10px !important;
+      max-width: calc(100vw - 20px) !important;
+      padding: 6px 11px !important; font-size: 11px !important;
+    }
+  }
+  @media print { .site-return-pill { display: none !important; } }
+</style>
+<a class="site-return-pill" href="../projects.html" aria-label="返回范连璟的项目档案">← 范连璟 · 项目</a>
+</body>
+</html>

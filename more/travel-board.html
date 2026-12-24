@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-moss-artifact-mode="interactive-web" data-moss-visual-baseline="editorial-impact" data-moss-render-seed="64c794216adfc597">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Travel Copilot 智能旅行规划助手 · 行业市场调研决策看板</title>
+<meta name="description" content="AI 行程规划助手市场现有规模与未来潜力（2026–2030）行业研究报告，含决策看板、三情景测算、TAM/SAM/SOM、细分优先级评分与完整证据链。研究执行时点 2026-11-03。">
+<style>
+:root{
+--moss-color-primary:#0F1419;
+--moss-color-secondary:#242D38;
+--moss-color-accent:#00D9FF;
+--moss-color-surface:#FFFDF8;
+--moss-color-text:#10131A;
+--moss-font-display:Georgia, "Songti SC", "STSong", serif;
+--moss-font-body:"Aptos", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+--moss-type-ratio:1.250;
+--moss-space-unit:8px;
+--moss-radius:4px;
+--moss-shadow:0 22px 70px rgba(23, 33, 61, 0.18);
+--moss-motion-duration:520ms;
+--moss-motion-easing:cubic-bezier(0.22, 1, 0.36, 1);
+--moss-tone:consulting-dark-dashboard;
+--moss-density:dense;
+--space-xxs:2px;--space-xs:4px;--space-s:16px;--space-m:24px;--space-l:32px;
+--text-body:calc(1rem);--text-sm:calc(1rem / 1.250);--text-h3:calc(1rem * 1.250);
+}
+
+.lnc{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.dot{stroke:var(--bg);stroke-width:1.5}
+.b1{fill:var(--acc)}.b2{fill:var(--p1)}
+.f1{fill:rgba(0,217,255,.5);stroke:var(--acc);stroke-width:1}
+.f2{fill:rgba(0,230,118,.45);stroke:var(--green);stroke-width:1}
+.f3{fill:rgba(255,171,64,.5);stroke:var(--p1);stroke-width:1}
+.s1{fill:var(--p1);stroke:var(--p1)}
+.s2{fill:rgba(147,162,180,.4);stroke:var(--tx2)}
+.qq{fill:rgba(255,82,82,.05)}.qr{fill:rgba(255,171,64,.05)}
+.qy{fill:rgba(105,240,174,.05)}.qb{fill:rgba(107,119,133,.06)}
+.ax{stroke:rgba(255,255,255,.22);stroke-width:1}
+.blab{fill:var(--tx);font-size:11.5px;font-family:var(--moss-font-body);pointer-events:none}
+.bub{cursor:pointer;outline:none}.bub:focus circle{stroke-width:3.6}
+.bub.sel circle{stroke-width:4;fill-opacity:.4}
+.off{display:none}
+table.dt tr[data-r].off{display:none}
+.tstat{font-size:12px;color:var(--tx2)}
+.reftxt{fill:var(--tx2);font-size:11px}
+.sen td{text-align:center;font-variant-numeric:tabular-nums}
+.jback{color:var(--acc)}
+.chart h5{margin:0 0 8px;font-family:var(--moss-font-body);font-size:13px;color:var(--tx)}
+.chart .src{font-size:11.5px;color:var(--tertiary);margin-top:8px;font-family:var(--moss-font-body)}
+
+
+:root{
+--bg:#0F1419;--bg2:#1A2332;--card:#242D38;--cardH:#2D3A4A;--tx:#EDF2F7;--tx2:#93A2B4;--tertiary:#6B7785;
+--acc:#00D9FF;--green:#00E676;--p0:#FF5252;--p1:#FFAB40;--p2:#69F0AE;--purple:#E040FB;--yellow:#FFEA00;
+--line:rgba(255,255,255,.10);}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(158deg,#0F1419 0%,#141D28 52%,#1A2332 100%);color:var(--tx);
+font-family:var(--moss-font-body);line-height:1.72;font-size:16px}
+h1,h2,h3,h4{font-family:var(--moss-font-display);line-height:1.22;margin:0}
+.wrap{max-width:1400px;margin:0 auto;padding:24px 22px 120px}
+.hdr{border:1px solid var(--line);border-radius:var(--moss-radius);background:rgba(26,35,50,.72);
+padding:34px 32px;backdrop-filter:blur(6px);margin-bottom:var(--space-l)}
+.kicker{color:var(--acc);letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-family:var(--moss-font-body)}
+.hdr h1{font-size:2.45rem;margin:14px 0 6px;background:linear-gradient(96deg,var(--acc),var(--green));
+-webkit-background-clip:text;background-clip:text;color:transparent}
+.hdr .thin{-webkit-text-fill-color:var(--tx);color:var(--tx);font-size:1.65rem;font-weight:400;opacity:.86}
+.metas{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:18px;font-size:12.5px;color:var(--tx2)}
+.metas span{display:flex;gap:7px}
+.metas b{color:var(--tx);font-weight:600}
+.gapnote{margin-top:20px;border-left:3px solid var(--p1);background:rgba(255,171,64,.07);
+padding:14px 18px;border-radius:0 var(--moss-radius) var(--moss-radius) 0;font-size:13.5px}
+.gapnote b{color:var(--p1)}
+.gapnote ul{margin:8px 0 0;padding-left:20px}
+.gapnote li{margin:5px 0}
+nav.toc{position:sticky;top:0;z-index:30;display:flex;gap:6px;overflow-x:auto;padding:10px 0;
+background:rgba(15,20,25,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-bottom:4px}
+nav.toc a{white-space:nowrap;color:var(--tx2);text-decoration:none;font-size:12.5px;padding:7px 13px;
+border:1px solid var(--line);border-radius:999px}
+nav.toc a:hover,nav.toc a:focus{color:var(--bg);background:var(--acc);border-color:var(--acc);outline:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--moss-radius);
+padding:var(--space-l);margin-bottom:var(--space-l);box-shadow:var(--moss-shadow);scroll-margin-top:64px}
+h2{font-size:1.72rem;color:var(--acc);padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:22px}
+h2 .who{font-size:.55em;color:var(--tx2);font-weight:400;margin-left:12px}
+h3{font-size:1.18rem;margin:30px 0 10px;color:var(--tx)}
+h4{font-size:1.02rem;margin:18px 0 8px;color:var(--acc)}
+p{margin:10px 0}
+.lead{color:var(--tx);font-size:15px;background:rgba(0,217,255,.05);border-left:2px solid var(--acc);
+padding:11px 16px;border-radius:0 var(--moss-radius) var(--moss-radius) 0}
+.after{color:var(--tx);border-left:2px solid var(--green);padding:11px 16px;background:rgba(0,230,118,.05);
+border-radius:0 var(--moss-radius) var(--moss-radius) 0}
+.caveat{color:var(--tx2);border-left:2px solid var(--p1);padding:11px 16px;background:rgba(255,171,64,.05);
+border-radius:0 var(--moss-radius) var(--moss-radius) 0;font-size:14px}
+.tblwrap{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:660px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:rgba(0,217,255,.08);color:var(--tx);font-weight:600;white-space:nowrap;font-family:var(--moss-font-body)}
+tbody tr:hover{background:var(--cardH)}
+table.hl tbody tr:hover{background:rgba(0,217,255,.06)}
+.money tbody tr:nth-child(5){opacity:.62}
+caption{caption-side:top;text-align:left;color:var(--tx2);font-size:12px;padding:6px 0;font-family:var(--moss-font-body)}
+.dt{margin-top:10px}
+.evb{display:inline-block;font-family:var(--moss-font-body);font-size:10.5px;line-height:1.5;letter-spacing:.04em;
+color:var(--acc);border:1px solid rgba(0,217,255,.42);border-radius:var(--moss-radius);padding:0 5px;margin:0 2px;
+text-decoration:none;white-space:nowrap;vertical-align:baseline;background:rgba(0,217,255,.07)}
+.evb:hover,.evb:focus{background:var(--acc);color:var(--bg);outline:2px solid var(--acc);outline-offset:1px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-m);margin:8px 0 6px}
+.kpi{border:1px solid var(--line);border-radius:var(--moss-radius);padding:16px 18px;background:var(--bg2)}
+.kpi.warn{border-color:rgba(255,171,64,.5);background:rgba(255,171,64,.06)}
+.kl{font-size:11.5px;color:var(--tx2);letter-spacing:.05em;text-transform:uppercase;font-family:var(--moss-font-body)}
+.kv{font-size:2.05rem;font-weight:700;color:var(--acc);font-family:var(--moss-font-display);line-height:1.15;margin-top:5px}
+.kv.sm{font-size:1.22rem}
+.ku{font-size:.85rem;margin-left:6px;color:var(--tx2);font-weight:400}
+.kf{font-size:12.5px;color:var(--tx2);margin-top:8px;line-height:1.62}
+.core{display:grid;grid-template-columns:1.35fr 1fr;gap:var(--space-m);margin-top:var(--space-m)}
+.core-j{background:var(--moss-color-surface);color:var(--moss-color-text);padding:20px 22px;border-radius:var(--moss-radius);
+font-size:15.5px}
+.core-j b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6A5B3E;font-family:var(--moss-font-body);margin-bottom:8px}
+.core-s{background:var(--bg2);border:1px solid var(--line);padding:20px 22px;border-radius:var(--moss-radius);font-size:14px}
+.core-s b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx2);font-family:var(--moss-font-body);margin-bottom:8px}
+.lv{display:inline-block;background:var(--yellow);color:var(--bg);font-weight:700;padding:2px 10px;border-radius:var(--moss-radius);font-family:var(--moss-font-body)}
+.tag{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:var(--moss-radius);font-family:var(--moss-font-body);white-space:nowrap}
+.t1{background:rgba(255,82,82,.16);color:var(--p0);border:1px solid rgba(255,82,82,.5)}
+.t2{background:rgba(255,171,64,.14);color:var(--p1);border:1px solid rgba(255,171,64,.45)}
+.t3{background:rgba(105,240,174,.12);color:var(--p2);border:1px solid rgba(105,240,174,.4)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-l)}
+ol.act,ul.trk{padding-left:20px;margin:8px 0}
+ol.act li,ul.trk li{margin:11px 0;font-size:13.5px}
+.why{display:block;color:var(--tx2);font-size:12.5px;margin-top:4px;border-left:2px solid var(--line);padding-left:10px}
+.tree{font-family:var(--moss-font-body);font-size:13px;margin:12px 0}
+.br{background:rgba(0,217,255,.1);border:1px solid rgba(0,217,255,.4);padding:11px 15px;border-radius:var(--moss-radius);margin-bottom:9px}
+.bl{border-left:2px solid var(--acc);padding:7px 0 7px 15px;margin:7px 0 7px 8px;color:var(--tx2)}
+.bl b{color:var(--tx)}
+.layers{display:grid;gap:var(--space-m)}
+.lay{border:1px solid var(--line);border-left:3px solid var(--purple);border-radius:var(--moss-radius);padding:14px 18px;background:var(--bg2)}
+.lay:nth-child(2){border-left-color:var(--acc)}
+.lay:nth-child(3){border-left-color:var(--green)}
+.layh{display:flex;align-items:baseline;gap:12px;font-family:var(--moss-font-display);font-size:1.05rem}
+.ln{font-family:var(--moss-font-body);font-size:11px;background:var(--purple);color:var(--bg);padding:1px 8px;border-radius:var(--moss-radius);font-weight:700}
+.lay:nth-child(2) .ln{background:var(--acc)}.lay:nth-child(3) .ln{background:var(--green)}
+.layn,.pn{font-size:13px;color:var(--tx2)}
+.layn{margin-top:8px;color:var(--tx)}
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-m);margin:12px 0}
+.path{border:1px solid var(--line);border-top:3px solid var(--p0);border-radius:var(--moss-radius);padding:14px 16px;background:var(--bg2);font-size:13px}
+.path.p2{border-top-color:var(--green)}.path.p3{border-top-color:var(--p1)}
+.path h4{margin-top:0}
+.risks{display:grid;gap:10px}
+.risk{border-left:3px solid var(--tx2);padding:10px 15px;background:var(--bg2);border-radius:0 var(--moss-radius) var(--moss-radius) 0;font-size:13.5px}
+.risk.r0{border-left-color:var(--p0)}.risk.r1{border-left-color:var(--p1)}.risk.r2{border-left-color:var(--p2)}
+ol.concl{padding-left:22px}
+ol.concl li{margin:15px 0;font-size:14.5px;padding-left:6px;border-left:2px solid var(--line)}
+.formula{background:var(--bg2);border:1px dashed var(--line);border-radius:var(--moss-radius);padding:14px 18px;font-family:var(--moss-font-body);font-size:13px}
+.fr{display:flex;flex-wrap:wrap;gap:10px;margin:7px 0}
+.fk{color:var(--bg);background:var(--acc);padding:1px 9px;border-radius:var(--moss-radius);font-size:11px;font-weight:700;white-space:nowrap}
+.lim{font-size:13.5px;color:var(--tx2)}
+.lim li{margin:9px 0}
+.disc{font-size:12.5px;color:var(--tertiary);border-top:1px solid var(--line);padding-top:14px}
+.chart{margin:16px 0;background:var(--bg2);border:1px solid var(--line);border-radius:var(--moss-radius);padding:14px}
+.chart svg{width:100%;height:auto;display:block}
+.grid{stroke:rgba(255,255,255,.07);stroke-width:1}
+.ref{stroke:var(--tx2);stroke-width:1;stroke-dasharray:4 4}
+.reftxt{fill:var(--tx2);font-size:11px;font-family:var(--moss-font-body)}
+.axis{fill:var(--tx2);font-size:11px;font-family:var(--moss-font-body)}
+.val{fill:var(--tx);font-size:11.5px;font-family:var(--moss-font-body)}
+.axl{fill:var(--tx2);font-size:12px;font-family:var(--moss-font-body)}
+.ax{stroke:rgba(255,255,255,.2);stroke-width:1}
+.qq{fill:rgba(255,82,82,.05)}.qr{fill:rgba(255,171,64,.05)}.qy{fill:rgba(105,240,174,.05)}.qb{fill:rgba(107,119,133,.06)}
+.ln{fill:none;stroke-width:2.6}
+.dot{cursor:pointer;stroke:var(--bg);stroke-width:1.5;opacity:.95}
+.dot.off,.ln.off{display:none}
+.b1{fill:var(--acc)}.b2{fill:var(--p1)}
+.f1{fill:rgba(0,217,255,.55);stroke:var(--acc)}.f2{fill:rgba(0,230,118,.5);stroke:var(--green)}.f3{fill:rgba(255,171,64,.5);stroke:var(--p1)}
+.s1{fill:var(--p1)}.s2{fill:rgba(147,162,180,.55);stroke:var(--tx2)}
+.bub{cursor:pointer;outline:none}
+.bub:focus circle{stroke-width:3.6}
+.bub text.bl{fill:var(--tx);font-size:11.5px;font-family:var(--moss-font-body);pointer-events:none}
+.qlegend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:var(--tx2);margin:8px 0}
+.qlegend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
+.bubdetail{border:1px solid var(--line);border-radius:var(--moss-radius);padding:14px 18px;background:var(--bg2);margin-top:8px;font-size:13.5px}
+.bd-h{color:var(--acc);font-weight:600;margin-bottom:6px;font-family:var(--moss-font-body)}
+.bd-b{color:var(--tx2)}
+.tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--acc);border-radius:var(--moss-radius);
+padding:7px 11px;font-size:12.5px;color:var(--tx);opacity:0;transition:opacity 160ms linear;z-index:60;max-width:260px;font-family:var(--moss-font-body)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.lg,.btn{background:transparent;border:1px solid var(--line);color:var(--tx2);border-radius:999px;padding:4px 13px;
+font-size:12px;cursor:pointer;font-family:var(--moss-font-body)}
+.lg[aria-pressed="true"]{color:var(--tx);border-color:var(--acc)}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.lg[aria-pressed="false"]{opacity:.42;text-decoration:line-through}
+.btn:hover,.btn:focus{background:var(--acc);color:var(--bg);outline:none}
+#guide line{stroke:var(--tx2);stroke-dasharray:3 3}
+.sen{width:100%;border-collapse:collapse;font-family:var(--moss-font-body);font-size:13px}
+.sen th,.sen td{border:1px solid var(--line);padding:9px;text-align:center}
+.sen td{cursor:default;transition:outline 160ms linear}
+.sen td.hi{outline:2px solid var(--acc);outline-offset:-2px;font-weight:700}
+.evc{border:1px solid var(--line);border-radius:var(--moss-radius);background:var(--bg2);padding:15px 18px;margin:11px 0;scroll-margin-top:76px}
+.evch{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline}
+.evid{font-family:var(--moss-font-body);font-weight:700;color:var(--bg);background:var(--acc);padding:1px 9px;border-radius:var(--moss-radius);font-size:12px}
+.evch b{font-size:14px}
+.badge{font-size:10.5px;padding:2px 8px;border-radius:var(--moss-radius);border:1px solid var(--line);color:var(--tx2);white-space:nowrap}
+.b-official{color:var(--green);border-color:rgba(0,230,118,.45)}
+.b-policy{color:var(--acc);border-color:rgba(0,217,255,.45)}
+.b-media{color:var(--p1);border-color:rgba(255,171,64,.4)}
+.evmeta{font-size:12px;color:var(--tx2);margin-top:7px;line-height:1.75}
+.backs{margin-top:7px;font-size:12px}
+.backs a{color:var(--acc);text-decoration:none;margin-right:9px;font-family:var(--moss-font-body)}
+.backs a:hover,.backs a:focus{text-decoration:underline}
+.evurl{display:inline-block;margin-top:6px;font-size:12px;color:var(--tx2);text-decoration:underline;word-break:break-all}
+.evurl:hover{color:var(--acc)}
+footer{text-align:center;color:var(--tertiary);font-size:12px;padding:26px 0 0}
+@media (prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+*{transition:none!important;animation:none!important}}
+@media (max-width:1200px){
+.kpis{grid-template-columns:repeat(2,1fr)}.core{grid-template-columns:1fr}.paths{grid-template-columns:1fr}
+.two{grid-template-columns:1fr}}
+@media (max-width:768px){
+body{font-size:15px}
+.wrap{padding:14px 12px 70px}
+.hdr{padding:22px 18px}.hdr h1{font-size:1.72rem}.hdr .thin{font-size:1.2rem}
+.card{padding:var(--space-s)}
+h2{font-size:1.35rem}
+.kpis{grid-template-columns:1fr}
+table{font-size:12.5px}
+nav.toc a{font-size:11.5px;padding:6px 10px}}
+
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Cpath d='M8 23L16 8l8 15' fill='none' stroke='%23e6b566' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%23e6b566'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="报告目录"><a href="#top">封面与口径说明</a><a href="#s0">研究收束区</a><a href="#s1">决策看板</a><a href="#s2">第一篇 现有规模</a><a href="#s3">第二篇 未来潜力</a><a href="#s4">Part7 企业战略</a><a href="#s5">Part8 结论与建议</a><a href="#s6">Part9 证据链</a></nav>
+
+<div class="hdr" id="top">
+ <div class="kicker">市场洞察专家 · 行业研究与决策支持 ｜ 校园创业项目调研交付</div>
+ <h1>AI Travel Copilot 智能旅行规划助手<br><span class="thin">行业市场调研报告</span></h1>
+ <div class="metas">
+  <span><b>报告日期</b>2026 年 11 月</span>
+  <span><b>研究执行时点</b>2026-11-03（Asia/Shanghai）</span>
+  <span><b>研究视角</b>企业战略（要不要做、怎么切入）</span>
+  <span><b>研究深度</b>第三类 · 完整专题研究</span>
+  <span><b>地域口径</b>中国大陆为主，全球作对标</span>
+  <span><b>预测区间</b>2026–2030（三情景）</span>
+  <span><b>分工</b>第一篇＝同学A 现有规模 ｜ 第二篇＝同学B 未来潜力</span>
+  <span><b>版本</b>v1.0</span>
+ </div>
+ <div class="gapnote">
+  <b>数据源状态与缺口（必读）</b>
+  <ul>
+   <li>MOSS MCP（结构化产业链节点、企业级投融资/招聘/专利/营收行业信号、区域产业与政策方向）<b>本次未接入</b>，按已批准的公开数据路径执行。受影响维度：产业链价值分布的企业样本支撑、融资事件的交叉验证、区域产业承接信号。上述维度以官方统计、行业协会、研究机构报告、上市公司与平台公开披露、权威媒体替代，并在正文逐条标注可信度。</li>
+   <li>本报告<b>不提供</b>单家企业尽调、客户名单、成交概率排序或投资标的审批；这些属于其他专家范畴。</li>
+   <li>正文中 <a class="evb" id="c-e001-1" href="#E-001" title="E-001 ｜ 点击定位到证据链">E-001</a> 形式的编号为可点击证据徽章，页尾证据链提供原始网址、统计期、发布日期、口径与单位。</li>
+  </ul>
+ </div>
+</div>
+
+<section class="card" id="s0">
+<h2>〇、研究收束区：结论是如何从证据收束而来的</h2>
+
+<h3>0.1 研究范围与问题树</h3>
+<p>本轮纳入：以生成式 AI 把「目的地＋天数＋预算＋偏好」转为按天个性化行程、并支持自然语言迭代修改的软件产品，含独立 AI 行程工具、OTA 与旅行平台内置 AI 行程能力、通用大模型与内容平台衍生的旅行智能体三类。排除：纯机酒预订交易、无 AI 行程生成的 UGC 攻略社区、B 端航司与酒店收益管理、纯导览讲解。</p>
+<div class="tree">
+<div class="br"><b>决策问题：校园/初创团队是否进入 AI 行程规划，以及先切哪个细分、怎么切</b></div>
+<div class="bl">第一篇（同学A）现有规模｜1.1 行业定义与边界 → 1.2 上游大盘现状 → 1.3 在线化与智能化渗透 → 1.4 直接市场规模与变现 → 1.5 需求强度与现有替代方案 → 1.6 竞争格局分层 → 1.7 价值链与钱在哪一环</div>
+<div class="bl">第二篇（同学B）未来潜力｜2.1 驱动变量与传导机制 → 2.2 2026–2030 三情景测算 → 2.3 技术产品演进与壁垒 → 2.4 产业链价值迁移 → 2.5 细分机会优先级 → 2.6 约束、停止信号与待验证事项</div>
+<div class="bl">共用｜Part 7 企业战略视角 · Part 8 结论与行动建议 · Part 9 证据链与方法</div>
+</div>
+
+<h3>0.2 检索主题与证据覆盖地图</h3>
+<p class="lead">本轮实际检索并采用的主题维度与核心来源如下。覆盖状态反映「是否拿到可标注口径的一手来源」，不代表结论强度。</p>
+<div class="tblwrap"><table>
+<thead><tr><th>主题维度</th><th>采用的核心来源类型</th><th>代表来源</th><th>数据时点</th><th>覆盖状态</th></tr></thead>
+<tbody>
+<tr><td>上游旅游大盘</td><td>官方统计</td><td>文化和旅游部出游抽样调查；2025 国民经济统计公报</td><td>2026-10-26 发布的前三季度；2025 全年</td><td>已覆盖，双源交叉</td></tr>
+<tr><td>在线化与用户渗透</td><td>官方机构统计＋第三方监测</td><td>CNNIC 第 57 次报告、生成式 AI 应用报告；QuestMobile；艾瑞；券商研报</td><td>截至 2025-12、2026H1、2026-06/07</td><td>已覆盖，但 OTA 交易额两口径冲突未解</td></tr>
+<tr><td>直接市场规模</td><td>第三方付费研究机构</td><td>QYResearch/WiseGuy、Trendx、MRFR、Precedence、GGI、TBRC、IIM</td><td>2024–2026 基年各异</td><td>口径互不相通，无权威中国数字</td></tr>
+<tr><td>竞争格局</td><td>公司披露＋行业媒体</td><td>各平台官方发布、Expedia 收购 Layla、圆周旅迹等</td><td>2023-07 至 2026-08</td><td>已覆盖分层，缺独立产品的中国绝对用户量</td></tr>
+<tr><td>政策与规划</td><td>国家政策文件</td><td>《旅游强国建设"十五五"规划》、9 部门入境消费措施、"人工智能+"行动意见、无障碍旅游国标</td><td>2025-08 至 2026-08</td><td>已覆盖，一手原文</td></tr>
+<tr><td>产业链价值分布</td><td>券商＋从业访谈转述</td><td>酒店/机票/定制游佣金率与毛利</td><td>2025–2026</td><td>部分覆盖，MOSS 缺口影响企业样本支撑</td></tr>
+<tr><td>资本与经营信号</td><td>行业媒体二手转述</td><td>Skift 季度融资统计、Booking/Expedia 动作</td><td>2025Q1–2026Q3</td><td>仅公开报道口径，未回溯原始公告</td></tr>
+<tr><td>细分赛道需求强度</td><td>机构预测＋平台自披露混合</td><td>亲子、银发、研学、商旅、出境</td><td>2024–2026</td><td>混合口径，分项对待，不可相加</td></tr>
+</tbody></table></div>
+
+<h3>0.3 口径冲突、缺口与如何处置</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>冲突或缺口</th><th>各方数值</th><th>差异来源</th><th>本轮处置</th></tr></thead>
+<tbody>
+<tr><td>中国在线旅游交易规模</td><td>艾瑞口径 2025 约 2.23 万亿元 <a class="evb" id="c-e009-1" href="#E-009" title="E-009 ｜ 点击定位到证据链">E-009</a>；券商狭义口径 2023 约 1.1 万亿元 <a class="evb" id="c-e010-1" href="#E-010" title="E-010 ｜ 点击定位到证据链">E-010</a></td><td>纳入品类不同（是否含度假、门票、交通），年份不同</td><td>并列区间表述，<b>不取平均</b>；只用于渗透率量级判断</td></tr>
+<tr><td>AI 旅行/AI 行程规划市场规模</td><td>窄口径 2035 约 50 亿美元 <a class="evb" id="c-e032-1" href="#E-032" title="E-032 ｜ 点击定位到证据链">E-032</a>；宽口径 2035 约 183.9 亿美元；同名"AI in Travel"出现 121.1 亿与 7105.7 亿两种版本</td><td>是否把客服 chatbot、动态定价、酒店 B 端软件计入；按厂商收入还是交易额；转载错译</td><td>只作区间参照，<b>不作为本报告 TAM</b>；TAM 改为自下而上自建并公开全部假设</td></tr>
+<tr><td>中国"AI 行程规划工具"自身规模</td><td>无官方统计；IIM 称 2026 中国约 27.2 亿元 <a class="evb" id="c-e033-1" href="#E-033" title="E-033 ｜ 点击定位到证据链">E-033</a></td><td>是否把 OTA 内置助手的间接带动价值计入</td><td>本模型 2026 基准 46 亿元与 IIM 27.2 亿元并列，标为估算下界与口径上界</td></tr>
+<tr><td>商旅支出增速</td><td>GBTA 2026-08：中国 +5.9% <a class="evb" id="c-e027-1" href="#E-027" title="E-027 ｜ 点击定位到证据链">E-027</a>；携程商旅白皮书引 GBTA：+9.3%</td><td>引用版本与基年不同</td><td>标注冲突，不合并</td></tr>
+<tr><td>OTA App 规模</td><td>2026-07 全景去重：携程 1.31 亿 <a class="evb" id="c-e011-1" href="#E-011" title="E-011 ｜ 点击定位到证据链">E-011</a>；2026-06 独立设备：携程 1.16 亿、同比 −14.6% <a class="evb" id="c-e012-1" href="#E-012" title="E-012 ｜ 点击定位到证据链">E-012</a></td><td>全景去重含小程序，独立设备不含</td><td>两口径分别标注，<b>不使用"携程系 GMV 50–70%"份额结论</b></td></tr>
+<tr><td>自由行/散客占比</td><td>79.7%（2024，官方报告）<a class="evb" id="c-e013-1" href="#E-013" title="E-013 ｜ 点击定位到证据链">E-013</a>；约 82%（2025 媒体转述）</td><td>统计期与样本不同</td><td>取 79.7% 作引用值，82% 仅作方向佐证</td></tr>
+<tr><td>2026 全年大盘</td><td>仅有前三季已发布值 <a class="evb" id="c-e002-1" href="#E-002" title="E-002 ｜ 点击定位到证据链">E-002</a></td><td>统计尚未结束</td><td>现状一律写"2026 年前三季度"，不伪装成全年</td></tr>
+<tr><td>独立 AI 行程工具中国用户量</td><td>缺失</td><td>无公开披露</td><td>标为待验证，不以榜单名次替代绝对规模</td></tr>
+<tr><td>已剔除的低质量来源</td><td>艺恩"AI 旅游智能体 62 亿元"、"2026 全球 478 亿美元"、TBRC 误译版、多个文库"研究报告"</td><td>同文数字自相矛盾或无法回溯机构</td><td>全部不采用，清单见 <a class="evb" id="c-e037-1" href="#E-037" title="E-037 ｜ 点击定位到证据链">E-037</a></td></tr>
+</tbody></table></div>
+
+<h3>0.4 事实 → 推断 → 条件性结论的收束关系</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>已核验事实</th><th>推断（含机制）</th><th>条件性结论</th><th>可推翻它的反证</th></tr></thead>
+<tbody>
+<tr><td>2026 前三季度人次 +6.2%、花费 +2.2%，人均花费由 1024 元降至 966 元再至 933 元 <a class="evb" id="c-e002-2" href="#E-002" title="E-002 ｜ 点击定位到证据链">E-002</a><a class="evb" id="c-e007-1" href="#E-007" title="E-007 ｜ 点击定位到证据链">E-007</a></td><td>消费意愿转向"多趟短程低价"，单次交易金额收缩，佣金基数走弱</td><td>以交易分成为主变现的模式，收入弹性低于行业增速</td><td>若 2026 四季度旺季使全年花费增速回到人次增速以上</td></tr>
+<tr><td>《旅游强国建设"十五五"规划》2030 目标人次 83 亿、花费 7.7 万亿元 <a class="evb" id="c-e008-1" href="#E-008" title="E-008 ｜ 点击定位到证据链">E-008</a></td><td>目标隐含人次 CAGR 4.94% 高于花费 4.10%，即政策基线本身内含客单价下滑</td><td>基准情景采用目标隐含增速是保守可辩护选择</td><td>若"十五五"中期评估调高消费目标或出台提价型政策</td></tr>
+<tr><td>在线旅行预订用户 5.15 亿、同比 −6.0%；生成式 AI 用户 6.02 亿→超 7 亿 <a class="evb" id="c-e004-1" href="#E-004" title="E-004 ｜ 点击定位到证据链">E-004</a><a class="evb" id="c-e005-1" href="#E-005" title="E-005 ｜ 点击定位到证据链">E-005</a></td><td>决策入口从"打开 OTA 搜索框"迁移到"打开对话框"</td><td>新工具存在入口红利窗口</td><td>若该下降主要由 CNNIC 口径调整造成（同页出现 2024 年 5.48 亿/49.5% 与 2025 年 5.15 亿/45.8% 的回调）</td></tr>
+<tr><td>头部 OTA 的 AI 行程功能全部免费且已接入交易闭环 <a class="evb" id="c-e015-1" href="#E-015" title="E-015 ｜ 点击定位到证据链">E-015</a><a class="evb" id="c-e017-1" href="#E-017" title="E-017 ｜ 点击定位到证据链">E-017</a></td><td>平台把规划当转化漏斗，不愿承担佣金冲突去中立排他</td><td>"生成行程"不构成壁垒，中立性才构成</td><td>若 OTA 把中立排序与多约束重排也免费化并开放接口</td></tr>
+<tr><td>Layla 被 Expedia 全资收购、Booking 投 1 亿美元做 Vayo 且免费无变现 <a class="evb" id="c-e016-1" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a><a class="evb" id="c-e030-1" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a></td><td>独立 C 端规划器的退出路径被平台并购吸收，而非独立长成订阅生意</td><td>订阅应作补充，收入模型必须锚在可结算的导流分佣</td><td>若出现强刚需人群（无障碍、亲子多约束）愿付溢价并验证留存</td></tr>
+<tr><td>55% 美国 AI 旅行用户遇过推荐错误、仅 8% 放心让 AI 下单、经 AI 渠道预订间夜不足 1% <a class="evb" id="c-e031-1" href="#E-031" title="E-031 ｜ 点击定位到证据链">E-031</a></td><td>可信度而非生成能力构成转化瓶颈</td><td>冲突检测、推荐标注、可溯源是主功能而非附加项</td><td>中国用户对新工具容忍度更高，但缺本土同口径调查，暂不能反向断言</td></tr>
+<tr><td>Q1 2026 全球旅行科技融资约 10 亿美元/44 轮为近两年最低，且几乎全为 B2B <a class="evb" id="c-e030-2" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a></td><td>资本已对 C 端规划器独立变现故事定价为否</td><td>资金与精力应投供给侧接口与垂直数据，而非通用规划体验</td><td>公开转述链未经回溯；若下半年出现中国 C 端大额融资则需修正</td></tr>
+<tr><td>地图商用授权 5 万元/年、基础配额降至 30 万次/日 <a class="evb" id="c-e022-1" href="#E-022" title="E-022 ｜ 点击定位到证据链">E-022</a></td><td>实时重排频次受配额封顶约束，数据成本转为刚性预算</td><td>产品必须在调用密度与体验间设计节流，成本模型不能按"免费 API"假设</td><td>技术社区横评未经官网复核；若厂商对 AI 应用另有优惠则修正</td></tr>
+<tr><td>飞猪 FlyAI 向外部 AI 开放商品链接与推广者分佣（酒店、度假参与，交通暂不）<a class="evb" id="c-e023-1" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a></td><td>平台开始承认外部中立入口的导流价值并给出结算通道</td><td>本报告最关键的可验证假设：导流分佣资格能否稳定取得</td><td>若该计划下线、仅限战略伙伴，或交通长期不开放致佣金池大幅缩水</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="card" id="s1">
+<h2>一、决策看板</h2>
+<p class="lead">以下四模块全部来自上方已完成的研究与计算，无模板示例值。数据不足处宁可删字段，不做补齐。</p>
+
+<h3>1.1 战场仪表盘</h3>
+<div class="kpis">
+ <div class="kpi"><div class="kl">行业阶段判断</div><div class="kv sm">导入期后段 → 成长期前段</div><div class="kf">"生成行程"已全面落地并被免费化，多约束实时重排与外部结算通道刚出现<br><a class="evb" id="c-e015-2" href="#E-015" title="E-015 ｜ 点击定位到证据链">E-015</a><a class="evb" id="c-e023-2" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a></div></div>
+ <div class="kpi"><div class="kl">上游盘（最新已发布）</div><div class="kv">53.07<span class="ku">亿人次</span></div><div class="kf">2026 年前三季度，同比 +6.2%；总花费 4.95 万亿元 +2.2%<br><a class="evb" id="c-e002-3" href="#E-002" title="E-002 ｜ 点击定位到证据链">E-002</a></div></div>
+ <div class="kpi"><div class="kl">直接市场 TAM（中国，2030 基准）</div><div class="kv">148<span class="ku">亿元</span></div><div class="kf">规划入口层可货币化收入池（订阅＋导流分佣），本模型自建估算，非官方口径<br><a class="evb" id="c-e004-2" href="#E-004" title="E-004 ｜ 点击定位到证据链">E-004</a><a class="evb" id="c-e008-2" href="#E-008" title="E-008 ｜ 点击定位到证据链">E-008</a></div></div>
+ <div class="kpi"><div class="kl">中立第三方 SAM</div><div class="kv">37<span class="ku">亿元</span></div><div class="kf">基准情景下不自营交易、靠中立性与垂直数据可守的池<br><a class="evb" id="c-e016-2" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a><a class="evb" id="c-e023-3" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a></div></div>
+ <div class="kpi"><div class="kl">决策窗口期</div><div class="kv sm">2026–2028，约 24 个月</div><div class="kf">平台中立导流通道刚开、巨头尚未把多约束重排做成默认免费；2027 年智能体普及率政策目标 &gt;70% 后格局将重画<br><a class="evb" id="c-e036-1" href="#E-036" title="E-036 ｜ 点击定位到证据链">E-036</a></div></div>
+ <div class="kpi warn"><div class="kl">收入结构警示</div><div class="kv sm">订阅仅占 1.2%</div><div class="kf">基准情景 TAM 中，交易分佣 146.1 亿元对订阅 1.8 亿元。付费意愿不是这个生意的关键变量<br><a class="evb" id="c-e018-1" href="#E-018" title="E-018 ｜ 点击定位到证据链">E-018</a><a class="evb" id="c-e019-1" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a></div></div>
+</div>
+<div class="core">
+ <div class="core-j"><b>一句话核心判断</b>：需求真实且入口正在迁移，但"会生成行程"本身已经不值钱；这件事能否成立，取决于你能否在巨头把规划免费化的同时，守住<b>中立多约束重排</b>这块他们不愿做的地，并把收入锚在<b>可结算的平台导流分佣</b>上，而不是锚在用户月费上。</div>
+ <div class="core-s"><b>综合等级</b>：<span class="lv">条件性进入（B 级）</span>——不建议以通用 C 端行程规划器进入；建议以<b>单一多约束人群</b>切入并把被并购作为预设退出路径。评分依据见 3.6 细分加权矩阵（权重、维度与证据均已列明），本轮不对"行业整体"赋单一分数。</div>
+</div>
+
+<h3>1.2 钱在哪里</h3>
+<div class="tblwrap"><table class="money">
+<thead><tr><th>价值池</th><th>2030 规模（中国）</th><th>口径</th><th>谁在赚</th><th>新进入者可得性</th></tr></thead>
+<tbody>
+<tr><td>住宿＋门票＋机票的交易分佣（规划入口层）</td><td>佣金池 146.1 亿元（基准）</td><td>归因 GMV 7304 亿元 × 净变现率 2%</td><td>OTA 自营留存为主，外部入口按联盟分成 <a class="evb" id="c-e019-2" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a><a class="evb" id="c-e023-4" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a></td><td><span class="tag t1">中等</span> 需取得结算资格，议价力弱</td></tr>
+<tr><td>C 端订阅</td><td>1.8 亿元（基准）</td><td>付费率 1.5% × 90 元/年</td><td>Layla 49.99 美元/年、Roamly 328 元/年；国内圆周旅迹选择全免费 <a class="evb" id="c-e016-3" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a></td><td><span class="tag t3">低</span> 被免费功能与豆包抽佣双向挤压</td></tr>
+<tr><td>为目的地机构/旅行社供引擎（B2B/B2G）</td><td>无中国公开规模</td><td>GuideGeek 对 DMO 收费模式 <a class="evb" id="c-e016-4" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a></td><td>目的地营销组织预算、旅行社交付降本</td><td><span class="tag t2">中高</span> 与融资流向一致 <a class="evb" id="c-e030-3" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a></td></tr>
+<tr><td>多语种入境游客服务</td><td>2025 入境花费 1311 亿美元 <a class="evb" id="c-e006-1" href="#E-006" title="E-006 ｜ 点击定位到证据链">E-006</a>；政策明确鼓励多语种与个人智能设备 <a class="evb" id="c-e025-1" href="#E-025" title="E-025 ｜ 点击定位到证据链">E-025</a></td><td>入境旅游消费，非工具收入</td><td>目前无人系统承接 POI 级解释</td><td><span class="tag t1">结构性空白</span></td></tr>
+<tr><td>上游旅游消费（对照用，不可当本行业规模）</td><td>2030 目标 7.7 万亿元 <a class="evb" id="c-e008-3" href="#E-008" title="E-008 ｜ 点击定位到证据链">E-008</a></td><td>居民出游总花费</td><td>食住行游购娱</td><td><span class="tag t3">不直接可得</span></td></tr>
+</tbody></table></div>
+<p class="after">把"7.7 万亿元"当市场规模是本项目最容易犯、也最致命的错误：它是被带动的上游消费，本工具在其中可分的只是<b>入口层分成</b>与<b>订阅</b>两块，基准情景合计约 148 亿元，占上游盘约 0.19%。这就是这门生意的真实尺寸。</p>
+
+<h3>1.3 仗怎么打（市场吸引力 × 竞争优势）</h3>
+<p class="lead">下图横轴为变现能力、纵轴为巨头挤压安全度（即"平台是否与你冲突"），气泡大小为需求强度。需求强度全部落在 4–5 分、几乎无区分度——<b>"有没有人要"不是筛选项，真正拉开差距的是后两项</b>。可点击气泡查看依据。</p>
+<div class="chart" id="chq"><h5>细分机会 2×2 象限（点击或用 Tab+Enter 选择气泡）</h5><svg viewBox="0 0 900 520" role="img" aria-label="细分机会二维象限气泡图，横轴变现能力纵轴挤压安全度"><rect class="qq" x="489.111" y="30" width="328.889" height="191.111"/><rect class="qr" x="489.111" y="221.111" width="328.889" height="238.889"/><rect class="qy" x="78" y="221.111" width="411.111" height="238.889"/><rect class="qb" x="78" y="30" width="411.111" height="191.111"/><line x1="489.111" y1="30" x2="489.111" y2="460" class="ax"/><line x1="78" y1="221.111" x2="818" y2="221.111" class="ax"/><text x="160.222" y="480" class="axis" text-anchor="middle">1</text><text x="68" y="416.222" class="axis" text-anchor="end">1</text><text x="324.667" y="480" class="axis" text-anchor="middle">2</text><text x="68" y="320.667" class="axis" text-anchor="end">2</text><text x="489.111" y="480" class="axis" text-anchor="middle">3</text><text x="68" y="225.111" class="axis" text-anchor="end">3</text><text x="653.556" y="480" class="axis" text-anchor="middle">4</text><text x="68" y="129.556" class="axis" text-anchor="end">4</text><text x="818" y="480" class="axis" text-anchor="middle">5</text><text x="68" y="34" class="axis" text-anchor="end">5</text><text x="448" y="510" class="axl" text-anchor="middle">变现能力 →</text><text x="16" y="245" class="axl" transform="rotate(-90 16 245)" text-anchor="middle">巨头挤压安全度 →</text><g class="bub" tabindex="0" role="button" aria-label="银发/适老化 加权 4.00 分"data-i="0" data-n="银发/适老化" data-sc="4.00" data-dim="5｜3｜4｜3｜5" data-q="Ⅰ" data-ev="E-028;E-029" data-why="同程小程序46岁以上占36.1%（2026Q1）；携程老友会会员与GMV增超70%（2025Q3）；工作日出行高于双休38%；《无障碍旅游服务规范》2026-08-01实施；十五五专栏8适老化"><circle cx="653.556" cy="221.111" r="21" fill="var(--p0)" fill-opacity="0.24" stroke="var(--p0)" stroke-width="2"/><text class="blab" x="653.556" y="193.111" text-anchor="middle">银发/适老化</text></g><g class="bub" tabindex="0" role="button" aria-label="亲子/家庭 加权 4.00 分"data-i="1" data-n="亲子/家庭" data-sc="4.00" data-dim="5｜4｜4｜2｜5" data-q="Ⅱ" data-ev="E-028;E-024" data-why="2026暑期亲子度假订单+21%、亲子门票占亲子订单50%；2024在线亲子游746.2亿元、4100万人次、人均1820元；春秋假已15省全省推行"><circle cx="653.556" cy="316.667" r="21" fill="var(--p1)" fill-opacity="0.24" stroke="var(--p1)" stroke-width="2"/><text class="blab" x="653.556" y="288.667" text-anchor="middle">亲子/家庭</text></g><g class="bub" tabindex="0" role="button" aria-label="出境自由行 + 入境 ChinaTravel 加权 3.95 分"data-i="2" data-n="出境自由行 + 入境 ChinaTravel" data-sc="3.95" data-dim="4｜4｜4｜3｜5" data-q="Ⅰ" data-ev="E-006;E-025;E-026" data-why="2025入境外国游客3517万（+30.5%）、免签占2026Q1入境77.9%；巴西对华免签后48小时线路预订+320%；多语种POI信息真空"><circle cx="653.556" cy="221.111" r="18.4" fill="var(--p0)" fill-opacity="0.24" stroke="var(--p0)" stroke-width="2"/><text class="blab" x="653.556" y="195.711" text-anchor="middle">出境自由行</text></g><g class="bub" tabindex="0" role="button" aria-label="无障碍出行 加权 3.75 分"data-i="3" data-n="无障碍出行" data-sc="3.75" data-dim="4｜2｜3｜5｜5" data-q="Ⅲ" data-ev="E-029;E-030;E-008" data-why="首个无障碍旅游国标实施；十五五要求地图完善无障碍路线与标识；Wheel the World 1100万美元A轮；无中国市场规模数据"><circle cx="489.111" cy="30" r="18.4" fill="var(--p2)" fill-opacity="0.24" stroke="var(--p2)" stroke-width="2"/><text class="blab" x="489.111" y="4.6" text-anchor="middle">无障碍出行</text></g><g class="bub" tabindex="0" role="button" aria-label="研学 加权 3.35 分"data-i="4" data-n="研学" data-sc="3.35" data-dim="4｜3｜2｜3｜5" data-q="Ⅲ" data-ev="E-028;E-036" data-why="2026预计2422亿元（+13.6%，机构预测）；教育部推行每周至少半天校外实践；供给端亏损（世纪明德2026H1营收470.72万元）"><circle cx="324.667" cy="221.111" r="18.4" fill="var(--p2)" fill-opacity="0.24" stroke="var(--p2)" stroke-width="2"/><text class="blab" x="324.667" y="195.711" text-anchor="middle">研学</text></g><g class="bub" tabindex="0" role="button" aria-label="多人协作（朋友/团建） 加权 3.30 分"data-i="5" data-n="多人协作（朋友/团建）" data-sc="3.30" data-dim="4｜4｜3｜3｜2" data-q="Ⅲ" data-ev="E-030;E-016" data-why="Booking Connected Trip 增速约为整体3倍、占总交易低双位数%；Vayo瞄准“为他人规划”的5%旅行者（占支出约30%）"><circle cx="489.111" cy="221.111" r="18.4" fill="var(--p2)" fill-opacity="0.24" stroke="var(--p2)" stroke-width="2"/><text class="blab" x="489.111" y="195.711" text-anchor="middle">多人协作</text></g><g class="bub" tabindex="0" role="button" aria-label="商务差旅 加权 3.25 分"data-i="6" data-n="商务差旅" data-sc="3.25" data-dim="4｜2｜5｜2｜3" data-q="Ⅱ" data-ev="E-027;E-030" data-why="GBTA：中国2026商旅支出4037亿美元（+5.9%）；59%企业拟集成AI；差标合规使C端中立工具难切入"><circle cx="818" cy="316.667" r="18.4" fill="var(--p1)" fill-opacity="0.24" stroke="var(--p1)" stroke-width="2"/><text class="blab" x="818" y="291.267" text-anchor="middle">商务差旅</text></g><g class="bub" tabindex="0" role="button" aria-label="背包/穷游学生 加权 2.75 分"data-i="7" data-n="背包/穷游学生" data-sc="2.75" data-dim="4｜5｜1｜2｜1" data-q="Ⅳ" data-ev="E-012" data-why="18-30岁穷游TGI 122.7；两步路户外助手用户+45.4%；付费能力最弱，与依赖交易分成的模式冲突"><circle cx="160.222" cy="316.667" r="18.4" fill="var(--tertiary)" fill-opacity="0.24" stroke="var(--tertiary)" stroke-width="2"/><text class="blab" x="160.222" y="291.267" text-anchor="middle">背包/穷游学生</text></g></svg></div>
+<div class="qlegend"><span><i style="background:var(--p0)"></i>Ⅰ 高价值且相对安全（优先）</span><span><i style="background:var(--p1)"></i>Ⅱ 高价值但被挤压（靠中立性防守）</span><span><i style="background:var(--p2)"></i>Ⅲ 低价值但安全（政策卡位）</span><span><i style="background:var(--tertiary)"></i>Ⅳ 回避</span></div>
+<div class="bubdetail" id="bubdetail" aria-live="polite"><div class="bd-h">选择一个气泡查看该细分的证据、评分与判断边界</div><div class="bd-b">此处将显示：加权得分、五维分值、支撑证据编号与选择理由。键盘可用 Tab 聚焦、Enter 或空格选择。</div></div>
+
+<h3>1.4 现在做什么</h3>
+<div class="two">
+<div>
+<h4>验证动作（检验关键假设，非承诺执行结果）</h4>
+<ol class="act">
+<li><b>验证导流分佣资格</b>：申请并跑通至少 1 家平台联盟/分佣通道（如 FlyAI 推广者分佣），实测酒店与度假品类的可结算比例、核销周期与退改扣减。<br><span class="why">成立条件：单笔任务实收 ≥ 归因 GMV 的 1.5%。停止信号：连续两季 &lt; 0.8%，或交通品类长期不开放。</span><a class="evb" id="c-e023-5" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a><a class="evb" id="c-e019-3" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a></li>
+<li><b>验证规划替代率</b>：在 2 个目标社群做 60 人对照实验，测"愿意让 AI 出整套行程并据此预订"的比例，以及一次会话内的修改轮次。<br><span class="why">成立条件：≥ 40% 参与者最终采用生成行程。停止信号：修改轮次 &gt; 8 轮仍不满意（说明约束求解质量不足）。</span><a class="evb" id="c-e012-2" href="#E-012" title="E-012 ｜ 点击定位到证据链">E-012</a></li>
+<li><b>验证中立性价值</b>：对同一行程给出"含佣金偏好排序"与"中立排序"两版，测用户是否能感知差异并愿为此留存。<br><span class="why">成立条件：中立版次周留存显著更高。停止信号：用户无法感知差异，则壁垒不成立。</span><a class="evb" id="c-e016-5" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a></li>
+<li><b>验证成本可行性</b>：实测单个任务地图与 LBS 调用成本、模型 token 成本，比对 5 万元/年授权与 30 万次/日配额下的可承载任务数。<br><span class="why">成立条件：单任务边际成本 &lt; 单任务预期佣金 110 元的 10%。停止信号：配额封顶迫使体验降级到不可用。</span><a class="evb" id="c-e022-2" href="#E-022" title="E-022 ｜ 点击定位到证据链">E-022</a><a class="evb" id="c-e021-1" href="#E-021" title="E-021 ｜ 点击定位到证据链">E-021</a></li>
+</ol>
+</div>
+<div>
+<h4>持续追踪（触发或停止信号）</h4>
+<ul class="trk">
+<li>文旅部季度出游人次与花费增速——<b>花费增速是否持续低于人次增速</b>（当前 2.2% vs 6.2%）<a class="evb" id="c-e002-4" href="#E-002" title="E-002 ｜ 点击定位到证据链">E-002</a></li>
+<li>CNNIC 下一期"在线旅行预订"用户数——若回升至 5.4 亿以上，则入口迁移假设需重估<a class="evb" id="c-e004-3" href="#E-004" title="E-004 ｜ 点击定位到证据链">E-004</a></li>
+<li>携程/飞猪/同程/美团是否把<b>多约束自然语言重排</b>设为默认免费且开放 MCP；豆包抽佣是否扩展至度假品类<a class="evb" id="c-e018-2" href="#E-018" title="E-018 ｜ 点击定位到证据链">E-018</a><a class="evb" id="c-e023-6" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a></li>
+<li>"十五五"智慧旅游提升行动的落地细则与地方专项（可获取高质量旅游数据集与共建机会）<a class="evb" id="c-e008-4" href="#E-008" title="E-008 ｜ 点击定位到证据链">E-008</a></li>
+<li>春秋假推行省份数（当前 15 省）与研学、亲子订单增速<a class="evb" id="c-e024-1" href="#E-024" title="E-024 ｜ 点击定位到证据链">E-024</a><a class="evb" id="c-e028-1" href="#E-028" title="E-028 ｜ 点击定位到证据链">E-028</a></li>
+<li>旅行科技融资结构——中国是否出现 C 端规划工具的可验证融资<a class="evb" id="c-e030-4" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a><a class="evb" id="c-e035-1" href="#E-035" title="E-035 ｜ 点击定位到证据链">E-035</a></li>
+<li>AI 生成内容标识与"清朗"专项执法口径（合规成本项）</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="card" id="s2">
+<h2>二、第一篇 市场现有规模<span class="who">（同学A 分工）</span></h2>
+<p class="lead">这一篇回答三个问题：这个市场到底属于哪一层、现在有多大、钱被谁赚走。结论先行——<b>直接市场没有权威公开规模数字，这是可交付结论而非研究缺口</b>；任何把"7.7 万亿元"或"百亿级 AI 旅游助手市场"直接抄来的做法都经不起追问。</p>
+
+<h3>2.1 行业定义与边界</h3>
+<p>AI Travel Copilot 在分类上跨三个口径：从产业归属看是<b>在线旅游服务的上游决策环节</b>，从技术归属看是<b>消费级 AI Agent 的一个垂直应用</b>，从收入归属看是<b>流量/导流媒介生意</b>。三种归属对应三套数字，混用是市面报告失真的根源。本轮采用"收入归属"定义市场边界，即：凡是以"生成并迭代个性化行程"为主要价值交付、并以订阅或导流分成取得收入的产品，纳入统计对象。</p>
+<div class="tblwrap"><table>
+<thead><tr><th>处理</th><th>类别</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td>纳入</td><td>独立 AI 行程工具、OTA/旅行平台内置 AI 行程能力、通用大模型与内容平台衍生的旅行智能体</td><td>同一用户任务的三种供给形态，直接互相替代</td></tr>
+<tr><td>排除</td><td>纯机票酒店预订交易</td><td>交易撮合不是行程规划，价值来源不同</td></tr>
+<tr><td>排除</td><td>无 AI 行程生成的 UGC 攻略社区、纯导览讲解、B 端航司酒店收益管理</td><td>前者是替代方案而非本产品，后者为 B 端软件口径</td></tr>
+</tbody></table></div>
+<p class="after"><b>这意味着什么</b>：竞品清单必须同时包含"不和你竞争却被你替代的东西"（小红书攻略、Excel、微信群、定制师）与"看似同类但不该同类比较的东西"（OTA 内置免费功能）。1.5 与 1.6 分别处理。</p>
+
+<h3>2.2 上游大盘：最新已发布数字与正在发生的增速换挡</h3>
+<p class="lead">截至 2026-11-03，文旅部最新已发布为 2026 年前三季度（2026-10-26 发布），最近完整年度为 2025 年（2026-01-26 发布）。</p>
+<div class="tblwrap"><table class="hl">
+<thead><tr><th>指标</th><th>2024（反推）</th><th>2025 全年</th><th>2026 前三季度</th><th>口径与单位</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>国内居民出游人次</td><td>56.15 亿</td><td><b>65.22 亿</b>（+16.2%）</td><td><b>53.07 亿</b>（+6.2%）</td><td>出游抽样调查；人次＝单个自然人一次出游行为</td><td><a class="evb" id="c-e001-2" href="#E-001" title="E-001 ｜ 点击定位到证据链">E-001</a><a class="evb" id="c-e002-5" href="#E-002" title="E-002 ｜ 点击定位到证据链">E-002</a><a class="evb" id="c-e003-1" href="#E-003" title="E-003 ｜ 点击定位到证据链">E-003</a></td></tr>
+<tr><td>国内居民出游花费</td><td>5.75 万亿元</td><td><b>6.30 万亿元</b>（+9.5%）</td><td><b>4.95 万亿元</b>（+2.2%）</td><td>同上；万亿元人民币</td><td><a class="evb" id="c-e001-3" href="#E-001" title="E-001 ｜ 点击定位到证据链">E-001</a><a class="evb" id="c-e002-6" href="#E-002" title="E-002 ｜ 点击定位到证据链">E-002</a></td></tr>
+<tr><td>人均每人次花费</td><td>约 1024 元</td><td>966.26 元（−5.56%，公布值）</td><td>约 933 元（−3.7%）</td><td>本模型按公布总量重算，与 2025 公布值差 0.3 元</td><td><a class="evb" id="c-e007-2" href="#E-007" title="E-007 ｜ 点击定位到证据链">E-007</a></td></tr>
+<tr><td>入境游客 / 花费</td><td>—</td><td>15450 万人次（+17.1%）／1311 亿美元（+39.2%）</td><td>2026Q1 入境外国人 2133.3 万（+22.3%），免签占 77.9%</td><td>国家统计公报与移民局口径；亿美元</td><td><a class="evb" id="c-e006-2" href="#E-006" title="E-006 ｜ 点击定位到证据链">E-006</a><a class="evb" id="c-e026-1" href="#E-026" title="E-026 ｜ 点击定位到证据链">E-026</a></td></tr>
+<tr><td>全球对照</td><td>—</td><td>159.0 亿人次（+6.6%）／6.90 万亿美元（+4.2%）</td><td>UN Tourism 预测 2026 国际游客 +3%~4%（机构预测）</td><td>世界旅游经济趋势报告；全球</td><td><a class="evb" id="c-e034-1" href="#E-034" title="E-034 ｜ 点击定位到证据链">E-034</a></td></tr>
+</tbody></table></div>
+<div class="chart" id="chb"><h5>量增价缓：出游人次增速与出游花费增速的剪刀差</h5><svg viewBox="0 0 900 300" role="img" aria-label="人次增速与花费增速对比柱状图，显示量增价缓"><line x1="56" y1="256" x2="880" y2="256" class="grid"/><text x="48" y="260" class="axis" text-anchor="end">0%</text><line x1="56" y1="200.444" x2="880" y2="200.444" class="grid"/><text x="48" y="204.444" class="axis" text-anchor="end">5%</text><line x1="56" y1="144.889" x2="880" y2="144.889" class="grid"/><text x="48" y="148.889" class="axis" text-anchor="end">10%</text><line x1="56" y1="89.3333" x2="880" y2="89.3333" class="grid"/><text x="48" y="93.3333" class="axis" text-anchor="end">15%</text><line x1="56" y1="33.7778" x2="880" y2="33.7778" class="grid"/><text x="48" y="37.7778" class="axis" text-anchor="end">20%</text><rect class="b1" x="167.333" y="76" width="22" height="180" data-lab="2025 全年 人次" data-v="16.2"/><text x="178.333" y="69" class="val" text-anchor="middle">16.2</text><rect class="b2" x="197.333" y="150.444" width="22" height="105.556" data-lab="2025 全年 花费" data-v="9.5"/><text x="208.333" y="143.444" class="val" text-anchor="middle">9.5</text><text x="193.333" y="278" class="axis" text-anchor="middle">2025 全年</text><rect class="b1" x="442" y="189.333" width="22" height="66.6667" data-lab="2026 Q1 人次" data-v="6.0"/><text x="453" y="182.333" class="val" text-anchor="middle">6.0</text><rect class="b2" x="472" y="223.778" width="22" height="32.2222" data-lab="2026 Q1 花费" data-v="2.9"/><text x="483" y="216.778" class="val" text-anchor="middle">2.9</text><text x="468" y="278" class="axis" text-anchor="middle">2026 Q1</text><rect class="b1" x="716.667" y="187.111" width="22" height="68.8889" data-lab="2026 前三季度 人次" data-v="6.2"/><text x="727.667" y="180.111" class="val" text-anchor="middle">6.2</text><rect class="b2" x="746.667" y="231.556" width="22" height="24.4444" data-lab="2026 前三季度 花费" data-v="2.2"/><text x="757.667" y="224.556" class="val" text-anchor="middle">2.2</text><text x="742.667" y="278" class="axis" text-anchor="middle">2026 前三季度</text><text x="450" y="292" class="axis" text-anchor="middle">人均每人次花费变动 = 花费增速 − 人次增速</text></svg><div class="src">来源：文化和旅游部 E-001、E-002；人均每人次花费由总量重算，与 2025 年公布值 966.26 元差 0.3 元。</div><table class="dt"><caption>数据表回退：增速剪刀差（同比）</caption><tr><th>统计期</th><th>出游人次增速</th><th>出游花费增速</th><th>隐含人均变动</th></tr><tr><td>2025 全年</td><td>+16.2%</td><td>+9.5%</td><td>-5.56%（公布值）</td></tr><tr><td>2026 一季度</td><td>+6.0%</td><td>+2.9%</td><td>-2.9%</td></tr><tr><td>2026 前三季度</td><td>+6.2%</td><td>+2.2%</td><td>-3.7%</td></tr></table></div>
+<p class="after"><b>洞察（推断，中高置信）</b>：行业正在经历<b>增速换挡而非景气下行</b>。机制是消费单元变小、频次变高——人均年出游超 4 次、近八成游客到访 2–3 座城市、"多趟短程＋就近"成为主流，于是人次继续增长而单次金额收缩。<a class="evb" id="c-e014-1" href="#E-014" title="E-014 ｜ 点击定位到证据链">E-014</a> 对你们项目的含义是极其直接的：<b>单次行程的交易金额基数在缩小，任何按交易额分成的收入模型，其单位价值都在被稀释</b>；但规划行为的<b>发生次数</b>在增加，工具的效率价值上升、交易价值下降。这一组反向关系，是本报告对"未来潜力"判断的地基。</p>
+<p class="caveat"><b>反证与限制</b>：若 2026 年四季度旺季数据使全年花费增速回到人次增速之上，则换挡判断需修正。截至研究执行日，四季度数据尚未发布，本判断按已发布口径成立。</p>
+
+<h3>2.3 在线化与智能化渗透</h3>
+<p class="lead">从大盘走到本工具，中间要过两道渗透：先是"在线化"，再是"把规划交给 AI"。</p>
+<div class="tblwrap"><table>
+<thead><tr><th>层</th><th>指标</th><th>数值</th><th>统计期</th><th>口径与单位</th><th>来源类型</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td rowspan="4">在线化</td><td>在线旅行预订用户</td><td>5.15 亿（占网民 45.8%）</td><td>截至 2025-12，发布 2026-02</td><td>网民抽样；过去半年使用过</td><td>官方机构</td><td><a class="evb" id="c-e004-4" href="#E-004" title="E-004 ｜ 点击定位到证据链">E-004</a></td></tr>
+<tr><td>在线旅行预订用户（上一期对照）</td><td>5.48 亿（49.5%）</td><td>截至 2024-12</td><td>同上</td><td>官方机构</td><td><a class="evb" id="c-e004-5" href="#E-004" title="E-004 ｜ 点击定位到证据链">E-004</a></td></tr>
+<tr><td>在线旅游交易额</td><td>约 2.23 万亿元（+16.8%，渗透率约 70%）／狭义口径 2023 约 1.1 万亿元</td><td>2025／2023</td><td>GMV，两机构边界不同</td><td>第三方＋券商</td><td><a class="evb" id="c-e009-2" href="#E-009" title="E-009 ｜ 点击定位到证据链">E-009</a><a class="evb" id="c-e010-2" href="#E-010" title="E-010 ｜ 点击定位到证据链">E-010</a></td></tr>
+<tr><td>分项线上化率</td><td>住宿 30–40%、交通约 54%、跟团约 30%</td><td>2023</td><td>在线化比例</td><td>券商研报</td><td><a class="evb" id="c-e010-3" href="#E-010" title="E-010 ｜ 点击定位到证据链">E-010</a></td></tr>
+<tr><td rowspan="3">智能化</td><td>生成式 AI 用户</td><td>6.02 亿（42.8%）→ 超 7 亿（普及率超 50%）</td><td>2025-12／2026H1</td><td>使用过生成式 AI</td><td>官方机构</td><td><a class="evb" id="c-e004-6" href="#E-004" title="E-004 ｜ 点击定位到证据链">E-004</a><a class="evb" id="c-e005-2" href="#E-005" title="E-005 ｜ 点击定位到证据链">E-005</a></td></tr>
+<tr><td>旅游攻略类 App 用户规模</td><td>同比 +14.1%；"AI 旅游攻略"内容互动量五一前后峰值近 40 万次</td><td>2026-07／2026-05</td><td>App 用户与内容互动</td><td>第三方监测转述</td><td><a class="evb" id="c-e012-3" href="#E-012" title="E-012 ｜ 点击定位到证据链">E-012</a></td></tr>
+<tr><td>自由行占比</td><td>79.7%</td><td>2024（报告 2025-12 发布）</td><td>国内出游方式结构</td><td>研究机构报告</td><td><a class="evb" id="c-e013-2" href="#E-013" title="E-013 ｜ 点击定位到证据链">E-013</a></td></tr>
+</tbody></table></div>
+<p class="after"><b>洞察（证据化推断）</b>：把三道渗透相乘，才是本工具的真实可触达面。中国在线旅行预订用户 5.15 亿 <a class="evb" id="c-e004-7" href="#E-004" title="E-004 ｜ 点击定位到证据链">E-004</a> 并不等于"会用 AI 做整套行程的人"——中间还差"多日行程""愿意交棒 AI""工具独立于 OTA 使用"三道折损。3.2 的情景模型就是按这三道折损逐层相乘构建的，而不是从任何总额外推。</p>
+<p class="caveat"><b>限制</b>：2024-12 的 5.48 亿/49.5% 与 2025-12 的 5.15 亿/45.8% 出现回调，CNNIC 未说明口径是否调整。<b>本报告把 −6.0% 作为"入口迁移"的方向性证据使用，不作为需求萎缩的证据</b>；这是本处已知的最脆弱推断之一。</p>
+
+<h3>2.4 直接市场：没有权威数字，以及为什么不该编一个</h3>
+<p class="lead">检索结果：中国<b>不存在</b>官方或权威第三方对"AI 行程规划工具"自身规模的统计。全球仅有若干付费研究机构的估算，且同名不同边界。</p>
+<div class="chart" id="chsc"><h5>各机构"AI 旅行/AI 行程"市场规模口径对照（远期值，亿美元）</h5><svg viewBox="0 0 900 250" role="img" aria-label="各机构 AI 旅行市场规模口径对照条形图"><text x="0" y="36" class="axis">本模型 中国规划入口层 TAM 2030</text><rect class="f1" x="300" y="24" width="57.9663" height="18"/><text x="367.966" y="38" class="val">$20.5 亿 ｜ 中国·规划层·本报告自建</text><text x="0" y="80" class="axis">TBRC 全球 AI in Travel 2030</text><rect class="s2" x="300" y="68" width="342.425" height="18"/><text x="652.425" y="82" class="val">$121.1 亿 ｜ 全球·含B端软件·厂商收入口径</text><text x="0" y="124" class="axis">MRFR 全球生成式AI in Travel 2035</text><rect class="s2" x="300" y="112" width="520" height="18"/><text x="830" y="126" class="val">$183.9 亿 ｜ 全球·含营销/客服/酒店端</text><text x="0" y="168" class="axis">Trendx 全球 AI Travel Planning 2034</text><rect class="s2" x="300" y="156" width="214.617" height="18"/><text x="524.617" y="170" class="val">$75.9 亿 ｜ 全球·含chatbot与定价预测</text><text x="0" y="212" class="axis">QYResearch 全球 AI Trip Planner Tool 2035</text><rect class="s2" x="300" y="200" width="141.381" height="18"/><text x="451.381" y="214" class="val">$50.0 亿 ｜ 全球·最窄·纯行程规划工具</text></svg><div class="src">来源：E-032、E-033；TBRC 见 E-032 备注。<b>同名不同边界，数值不可比、不可平均</b>；最下方为本报告自建模型（E-001/E-002/E-004/E-005/E-008/E-019 输入）。</div></div>
+<div class="tblwrap"><table>
+<thead><tr><th>机构 / 报告名</th><th>口径边界</th><th>基年值</th><th>远期值与 CAGR</th><th>可信度与矛盾点</th></tr></thead>
+<tbody>
+<tr><td>QYResearch / WiseGuy《AI Trip Planner Tool》</td><td>最窄：纯行程规划工具</td><td>2024 13.0 亿美元</td><td>2035 50 亿美元，CAGR 约 13.1%</td><td>中低。边界最接近本产品，但基年定义与厂商收入口径不明</td></tr>
+<tr><td>Trendx《AI Travel Planning》</td><td>含规划、定价预测、企业合规、chatbot、推荐</td><td>2025 8.52 亿美元</td><td>2034 75.86 亿美元，CAGR 27.5%</td><td>低。<b>口径更宽反而基数更小</b>，内部不自洽</td></tr>
+<tr><td>MRFR / Precedence / GGI《Generative AI in Travel》</td><td>生成式 AI 在旅游全链路（含营销、客服、酒店端）</td><td>2025 8.45–26.95 亿美元</td><td>2035 49.4–183.9 亿美元，CAGR 18.6–19.3%</td><td>低。同名报告基数相差 2.5 倍，说明模型假设主导结果</td></tr>
+<tr><td>TBRC《AI in Travel》</td><td>软件＋服务，厂商出厂价口径</td><td>2025 43.7 亿美元</td><td>2030 121.1 亿美元，CAGR 22.5%</td><td>中。被中文转载为"7105.7 亿元"，与原版差约 40 倍 <a class="evb" id="c-e037-2" href="#E-037" title="E-037 ｜ 点击定位到证据链">E-037</a></td></tr>
+<tr><td>IIM《AI 旅游助手》</td><td>未披露是否含 OTA 内置助手间接价值</td><td>2025 72 亿元→2026 85 亿元，中国约 27.2 亿元</td><td>约 22%；称免费增值年订阅转化 12–18%</td><td>低。转化率数字为单方口径，本报告<b>仅作上限</b> <a class="evb" id="c-e033-2" href="#E-033" title="E-033 ｜ 点击定位到证据链">E-033</a></td></tr>
+</tbody></table></div>
+<p class="after"><b>洞察（事实层结论）</b>：这些数字的共同问题不是"不准"，而是<b>不可比</b>。CAGR 从 13% 铺到 27%，跨度说明结果由假设生成而非由观测生成。正确做法有三条：不取平均、不择好看的那个、不用它当 TAM。本报告据此改为<b>自下而上自建模型</b>（见 3.2–3.4），把每一个假设写在桌面上供人质疑，并把它与 TBRC 全球口径做量级校验（本模型中国规划入口层 ≈ TBRC 全球 17%，作为"其中一个细分"自洽）。</p>
+
+<h3>2.5 需求强度与现有替代方案</h3>
+<p class="lead">判断"要不要做"，不能只看有没有人用 AI，而要看用户现在<b>如何凑合</b>。</p>
+<div class="tblwrap"><table>
+<thead><tr><th>现有替代方案</th><th>可核验证据</th><th>它解决到什么程度</th><th>留下的缺口</th></tr></thead>
+<tbody>
+<tr><td>小红书/抖音/马蜂窝长文攻略＋Excel</td><td>旅游攻略类 App 用户 +14.1%（2026-07）<a class="evb" id="c-e012-4" href="#E-012" title="E-012 ｜ 点击定位到证据链">E-012</a>；约 67% 游客找旅行社前已自行排行程（转述）<a class="evb" id="c-e020-1" href="#E-020" title="E-020 ｜ 点击定位到证据链">E-020</a></td><td>信息获取充分，碎片化</td><td>不成结构：无法按预算/体力/时间约束装配，无法即时改</td></tr>
+<tr><td>内容平台流量塌陷</td><td>马蜂窝 2025 MAU 283 万（−38.0%）<a class="evb" id="c-e012-5" href="#E-012" title="E-012 ｜ 点击定位到证据链">E-012</a>；DeepSeek 在目的地攻略问题中引用马蜂窝信源率 24.7%</td><td>—</td><td><b>机制性证据：对话框正在截留攻略长文的流量</b>，供给侧出现真空</td></tr>
+<tr><td>OTA App 搜索＋比价</td><td>头部四家全景去重合计 4.45 亿 <a class="evb" id="c-e011-2" href="#E-011" title="E-011 ｜ 点击定位到证据链">E-011</a>；样本内 CR3 = 91.0%，携程系（携程＋去哪儿）43.6%</td><td>交易解决得好</td><td>排他与推荐受佣金影响，用户不信任中立性</td></tr>
+<tr><td>旅行社/定制师</td><td>持证旅行社 38943 家（2019）→ 70354 家（2025）<a class="evb" id="c-e020-2" href="#E-020" title="E-020 ｜ 点击定位到证据链">E-020</a>；携程私家团与定制同比 +近 20%、人均消费 +80%（截至 2026-04）<a class="evb" id="c-e028-2" href="#E-028" title="E-028 ｜ 点击定位到证据链">E-028</a>；出境私人定制均价约 3.6 万元 <a class="evb" id="c-e019-4" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a></td><td>多约束协调解决得好</td><td>贵、慢、不可规模化；恰好是 AI 的射程</td></tr>
+<tr><td>通用大模型直接问</td><td>生成式 AI 用户超 7 亿（2026H1）<a class="evb" id="c-e005-3" href="#E-005" title="E-005 ｜ 点击定位到证据链">E-005</a>；豆包订阅 68/200/500 元/月并对跳转订单抽佣 <a class="evb" id="c-e018-3" href="#E-018" title="E-018 ｜ 点击定位到证据链">E-018</a></td><td>文本行程很便宜</td><td>无地图路线闭环、无实时数据、无冲突检测、无预算装配与版本管理</td></tr>
+</tbody></table></div>
+<p class="after"><b>洞察（推断，中置信）</b>：需求被证实"手动且痛苦"，但<b>痛点已被大量免费方案部分满足</b>。因此"能生成一份漂亮行程"不构成进入理由。真正尚未被满足的是三件具体的事：<b>多约束的可执行装配</b>（预算＋体力＋闭馆＋天气同时满足）、<b>即时重排</b>（一句"不想早起"改全套）、<b>中立可信的取舍</b>（不靠佣金排序）。这三件恰好是你 MVP 列表里的第 4、5、3、9 项，而不是第 2 项。</p>
+
+<h3>2.6 竞争格局：三层结构与它们各自的利益冲突</h3>
+<div class="layers">
+<div class="lay"><div class="layh"><span class="ln">层1</span>独立 AI 行程规划产品</div>
+<div class="tblwrap"><table>
+<thead><tr><th>产品</th><th>主体/地区</th><th>上线</th><th>定价</th><th>已知规模或动作</th></tr></thead>
+<tbody>
+<tr><td>Layla</td><td>Beautiful Destinations Booking GmbH</td><td>2023</td><td>免费＋9.99 美元/月＋49.99 美元/年</td><td>超 500 万用户、超 200 万行程（2026-03）；<b>2026-07-31 被 Expedia 全资收购</b> <a class="evb" id="c-e016-6" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a></td></tr>
+<tr><td>Mindtrip</td><td>美国</td><td>2024</td><td>免费</td><td>2026-05 与 Sabre、PayPal 完成智能体机票预订 <a class="evb" id="c-e016-7" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a></td></tr>
+<tr><td>Wonderplan</td><td>—</td><td>—</td><td>免费</td><td>变现靠 Viator/Kayak/Klook 联盟佣金 <a class="evb" id="c-e016-8" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a></td></tr>
+<tr><td>圆周旅迹 Pi Travel</td><td>超超世世科技（上海）</td><td>—</td><td><b>全免费、无广告、无会员</b></td><td>解析小红书与公众号攻略、多人协作、地图路线；App Store 旅游榜第 46 <a class="evb" id="c-e016-9" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a></td></tr>
+<tr><td>GuideGeek</td><td>Matador Network</td><td>2023</td><td>对 C 端免费，<b>向目的地机构收费</b></td><td>走 WhatsApp/Instagram 分发 <a class="evb" id="c-e016-10" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a></td></tr>
+<tr><td>Roamly</td><td>Appiverse</td><td>—</td><td>免费＋Pro（38 元/周、328 元/年）</td><td>情侣场景与社媒导入 <a class="evb" id="c-e016-11" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a></td></tr>
+</tbody></table></div>
+<p class="layn">注：Stippl、Roam Around、TripHobo 确认存在但无规模披露；<b>"3planner.ai""Worldia""703 旅行""十一出行""妙途"经核实未能确认真实存在，不列入</b>。</p></div>
+
+<div class="lay"><div class="layh"><span class="ln">层2</span>OTA 与旅行平台内置 AI（全部免费）</div>
+<div class="tblwrap"><table>
+<thead><tr><th>平台</th><th>产品与时间线</th><th>变现逻辑</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>携程</td><td>问道垂类大模型 2023-07 → Trip.Planner 2026-03 实现"三问出行程"；程星途面向商旅</td><td>规划是转化漏斗，不单独收费</td><td><a class="evb" id="c-e015-3" href="#E-015" title="E-015 ｜ 点击定位到证据链">E-015</a></td></tr>
+<tr><td>同程旅行</td><td>程心 AI 2025-03 接入 DeepSeek（210 万内测）→ 国际版 DeepTrip 2.0（2026-04，17 语种）；截至 2025 年底近千万用户</td><td>交易＋广告，出海单独立项</td><td><a class="evb" id="c-e015-4" href="#E-015" title="E-015 ｜ 点击定位到证据链">E-015</a></td></tr>
+<tr><td>飞猪</td><td>问一问 2025-04 → 飞猪帮帮 2026-08（称结果可用率 +70%）；FlyAI Skill 向外部 AI 开放链接与推广者分佣</td><td><b>唯一把"外部入口分佣"做成制度的一方</b></td><td><a class="evb" id="c-e015-5" href="#E-015" title="E-015 ｜ 点击定位到证据链">E-015</a><a class="evb" id="c-e023-7" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a></td></tr>
+<tr><td>去哪儿</td><td>AI 工具箱 2025-09；"小驼"日均 7 万用户</td><td>比价与交易</td><td><a class="evb" id="c-e015-6" href="#E-015" title="E-015 ｜ 点击定位到证据链">E-015</a></td></tr>
+<tr><td>马蜂窝 / 途牛 / 美团</td><td>AI 小蚂与 AI 路书 2025-04；途牛小牛 2025-04；美团小团 2.0（2026-07，行动代理）</td><td>内容与本地生活闭环</td><td><a class="evb" id="c-e015-7" href="#E-015" title="E-015 ｜ 点击定位到证据链">E-015</a></td></tr>
+<tr><td>全球</td><td>Booking.com AI Trip Planner（2023 美国 beta→2024-10 扩英澳新马，成交走自身 checkout）；Expedia 2025-10 入 ChatGPT 并于 2026 收购 Layla；Google AI Mode 2026-08 起美国酒店可订</td><td>平台闭环，不给外部留结算通道</td><td><a class="evb" id="c-e017-2" href="#E-017" title="E-017 ｜ 点击定位到证据链">E-017</a></td></tr>
+</tbody></table></div>
+<p class="layn"><b>这一层的利益冲突是本报告最重要的结构性发现</b>：OTA 靠酒店佣金 8–15%、机票佣金低 3–5% 赚钱 <a class="evb" id="c-e019-5" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a>，因此它的 AI 行程必然倾向"多排可成交、高佣金"的组合。让 OTA 做中立排他，等于让它削弱自己的变现机制。独立工具的差异化只能长在这道冲突上——但这也意味着 OTA 永远不会把这块让出来，除非被迫。</p></div>
+
+<div class="lay"><div class="layh"><span class="ln">层3</span>通用大模型与内容平台衍生</div>
+<p class="layn">豆包（2026-08 起对经其入口跳转的酒店订单收独立佣金，为国内首个把 AI 对话入口明码定价的案例 <a class="evb" id="c-e018-4" href="#E-018" title="E-018 ｜ 点击定位到证据链">E-018</a>）、DeepSeek、Kimi、通义/夸克、腾讯元宝、小红书、ChatGPT（接入 Expedia/Booking，自身不做预订）、Perplexity、Gemini。<b>2026-06-08 携程、同程等同日宣布接入微信 AI 生态</b> <a class="evb" id="c-e023-8" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a>——通用入口与垂直供给正在合流，这是独立产品面临的第三股挤压。</p></div>
+</div>
+<h4>集中度与流量方向</h4>
+<div class="tblwrap"><table>
+<thead><tr><th>口径</th><th>同程</th><th>携程</th><th>去哪儿</th><th>飞猪</th><th>样本内 CR3 / 携程系</th></tr></thead>
+<tbody>
+<tr><td>2026-07 全景去重用户（亿）</td><td>2.11</td><td>1.31</td><td>0.63</td><td>0.40</td><td>CR3 91.0% ／携程系 43.6% <a class="evb" id="c-e011-3" href="#E-011" title="E-011 ｜ 点击定位到证据链">E-011</a></td></tr>
+<tr><td>2026-06 独立设备同比</td><td>+3.0%</td><td>−14.6%</td><td>−8.4%</td><td>−20.6%</td><td>样本内 HHI ≈ 3396（定性参考）<a class="evb" id="c-e012-6" href="#E-012" title="E-012 ｜ 点击定位到证据链">E-012</a></td></tr>
+</tbody></table></div>
+<p class="after"><b>洞察（事实＋推断分层）</b>：事实是四家平台占样本内 91% 的流量、且三家流量同比负增长；推断是"入口在被对话框替代"。<b>本报告不使用"携程系 GMV 份额 50–70%"作结论</b>——那是券商对交易额的说法，与流量口径不可比，且份额区间本身过宽。竞争结论只下到"流量高度集中在两家、且都在焦虑地免费上 AI"这一层。</p>
+
+<h3>2.7 价值链：钱在哪一环，规划环节能不能单独收钱</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>环节</th><th>典型佣金率/毛利</th><th>能否独立定价</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>住宿分销</td><td>Booking 约 14%、Expedia 约 12%、携程 8–10%（特牌约 15%、金牌约 12%）</td><td>能，且是主要利润池</td><td><a class="evb" id="c-e019-6" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a></td></tr>
+<tr><td>机票分销</td><td>低 3–5%，标品薄利、纯引流</td><td>勉强</td><td><a class="evb" id="c-e019-7" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a></td></tr>
+<tr><td>定制游/私家团</td><td>平台佣金 8–15%，垂直毛利约 70% 但人力重；出境私人定制均价约 3.6 万元</td><td>能，且客单价高</td><td><a class="evb" id="c-e019-8" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a><a class="evb" id="c-e028-3" href="#E-028" title="E-028 ｜ 点击定位到证据链">E-028</a></td></tr>
+<tr><td><b>行程规划本身</b></td><td><b>目前基本不能独立收费</b></td><td>OTA 全免费；独立工具靠订阅或联盟佣金，也有直接选择全免费</td><td><a class="evb" id="c-e016-12" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a><a class="evb" id="c-e018-5" href="#E-018" title="E-018 ｜ 点击定位到证据链">E-018</a></td></tr>
+</tbody></table></div>
+<p class="after"><b>洞察（机构观点＋数据支撑，中高置信）</b>：规划环节的价值正被"预订交易佣金"环节吃掉；AI 规划对平台的意义是引流与留存抓手，而不是利润源。<b>唯一的例外正在出现</b>：豆包 2026-08 对经其入口跳转的酒店订单收独立佣金 <a class="evb" id="c-e018-6" href="#E-018" title="E-018 ｜ 点击定位到证据链">E-018</a>，飞猪 FlyAI 向外部 AI 开放推广者分佣 <a class="evb" id="c-e023-9" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a>。这两件事合起来意味着——"规划/入口"第一次开始<b>被单独定价</b>。你们的商业模型赌的就是这个定价能不能落到独立开发者手里。</p>
+</section>
+
+<section class="card" id="s3">
+<h2>三、第二篇 市场未来潜力<span class="who">（同学B 分工，2026–2030）</span></h2>
+<p class="lead">这一篇先把"潜力"拆成可核验的驱动变量，再做三情景测算，最后给出细分优先级与停止信号。所有预测均已标注为假设或机构观点，不写成事实。</p>
+
+<h3>3.1 驱动变量与传导机制</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>变量</th><th>最新已核验证据（数值＋统计期/发布日）</th><th>传导机制</th><th>对 2026–2030 的推论</th><th>置信度</th><th>反证/风险</th></tr></thead>
+<tbody>
+<tr><td>上游需求"量"有政策托底</td><td>《旅游强国建设"十五五"规划》2030 目标 83 亿人次、7.7 万亿元（2026-07-06 印发）<a class="evb" id="c-e008-5" href="#E-008" title="E-008 ｜ 点击定位到证据链">E-008</a></td><td>休假制度＋文旅消费政策直接抬高出游频次</td><td>规划行为的发生次数增加</td><td>高</td><td>目标是政策期望值，非市场预测；中期可能不调或延后</td></tr>
+<tr><td><b>价格指标走弱（最关键负向变量）</b></td><td>2026 前三季度花费 +2.2% 对人次 +6.2%（2026-10-26）<a class="evb" id="c-e002-7" href="#E-002" title="E-002 ｜ 点击定位到证据链">E-002</a>；人均 1024→966→933 元 <a class="evb" id="c-e007-3" href="#E-007" title="E-007 ｜ 点击定位到证据链">E-007</a></td><td>单次交易金额收缩 → 佣金基数与可分佣额同步缩水</td><td><b>变现难度是结构性的</b>；工具效率价值升、交易价值降</td><td>高</td><td>四季度旺季或提价型政策可能修复</td></tr>
+<tr><td>官方目标本身内含客单价下滑</td><td>目标隐含人次 CAGR 4.94% ＞ 花费 CAGR 4.10%，人均 966→928 元（−0.80%/年）</td><td>规划基线以"多趟低价"为假设</td><td>基准情景应沿用目标隐含增速，而非更高</td><td>高（可复算）</td><td>若中期评估上调消费目标则修正</td></tr>
+<tr><td>入口从搜索框迁移到对话框</td><td>在线旅行预订用户 −6.0%（5.15 亿，2025-12）<a class="evb" id="c-e004-8" href="#E-004" title="E-004 ｜ 点击定位到证据链">E-004</a>；生成式 AI 用户超 7 亿、普及率超 50%（2026H1）<a class="evb" id="c-e005-4" href="#E-005" title="E-005 ｜ 点击定位到证据链">E-005</a>；头部 OTA 流量同比 −8.4% 至 −20.6% <a class="evb" id="c-e012-7" href="#E-012" title="E-012 ｜ 点击定位到证据链">E-012</a></td><td>对话取代"打开 App 逐项搜索"</td><td>新中立入口有窗口期红利</td><td>中（方向性证据，非因果证明）</td><td>CNNIC 口径回调可能是统计调整所致</td></tr>
+<tr><td>模型成本不再是主约束，且出现反向</td><td>海外主流模型 token 支出指数 2.0→1.0（2026-06 至 09-末）；典型任务成本预计 −40%；2026Q2 Anthropic 收入 115 亿超 OpenAI 67 亿 <a class="evb" id="c-e021-2" href="#E-021" title="E-021 ｜ 点击定位到证据链">E-021</a></td><td>多轮重排的边际成本趋零</td><td>成本压力转移到<b>外部数据与人工校验</b></td><td>高</td><td><b>反证已现</b>：2026H1 智谱累计提价 83%，腾讯云、阿里、百度上调 5%–34% <a class="evb" id="c-e021-3" href="#E-021" title="E-021 ｜ 点击定位到证据链">E-021</a></td></tr>
+<tr><td>供给侧数据由免费转为刚性预算</td><td>高德、百度、腾讯地图基础商用授权均 5 万元/年（2025-05-20 起）；高德基础 LBS 配额由 300 万降至 30 万次/日；11 接口共享月 900 万次 <a class="evb" id="c-e022-3" href="#E-022" title="E-022 ｜ 点击定位到证据链">E-022</a></td><td>配额封顶直接限制实时重排频次</td><td>成本与体验上限由 API 合同而非模型决定</td><td>中高（横评来源）</td><td>需官网复核；厂商可能对 AI 应用另有优惠</td></tr>
+<tr><td>平台开始给外部入口结算通道</td><td>飞猪 FlyAI Skill 开放商品链接与推广者分佣（酒店、度假参与，交通暂不）；豆包对跳转酒店订单收独立佣金（2026-08）<a class="evb" id="c-e023-10" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a><a class="evb" id="c-e018-7" href="#E-018" title="E-018 ｜ 点击定位到证据链">E-018</a></td><td>把"规划"从流量成本变成可分成资产</td><td>这是本生意唯一与价值同量级的收入路径</td><td>高</td><td>随时可终止；交通不开放则佣金池缩水约三分之一</td></tr>
+<tr><td>错峰窗口制度化</td><td>截至 2026-10-31 已有 15 省份全省推行中小学春秋假；吉林冰雪假期、阿勒泰雪假 <a class="evb" id="c-e024-2" href="#E-024" title="E-024 ｜ 点击定位到证据链">E-024</a></td><td>多短窗口 → 高频短途 → 更需要即时生成与重排</td><td>亲子/家庭成为最高频多约束场景</td><td>高</td><td>随行政策与家庭时间刚性也意味着替代方案（跟团研学）强势</td></tr>
+<tr><td>入境游成为新需求方</td><td>2025 入境外国游客 3517 万（+30.5%）、花费 1311 亿美元（+39.2%）<a class="evb" id="c-e006-3" href="#E-006" title="E-006 ｜ 点击定位到证据链">E-006</a>；9 部门政策明确"运用 AI 与数字技术发展智慧旅游""鼓励生活服务软件多语种版本" <a class="evb" id="c-e025-2" href="#E-025" title="E-025 ｜ 点击定位到证据链">E-025</a></td><td>免签脉冲造成"新目的地信息真空"</td><td>多语种 POI 级解释与本地化提醒是结构性空白</td><td>高</td><td>面向外国游客的付费与获客路径尚未验证</td></tr>
+<tr><td>出境游恢复且不均匀</td><td>2026 五一日均出境 225 万人次＝2019 同期 106.3%（中金测算）；巴西对华免签后 48 小时线路预订 +320% <a class="evb" id="c-e026-2" href="#E-026" title="E-026 ｜ 点击定位到证据链">E-026</a></td><td>免签新开目的地缺少可靠中文结构化信息</td><td>"新免签国首发窗口"是可持续的选题与增长机制</td><td>中</td><td>地缘、汇率与航线中断敏感（携程曾因中东冲突下调指引）</td></tr>
+<tr><td>智能体普及的政策目标</td><td>2027 年智能体应用普及率超 70%、2030 年超 90%（2025-08 国务院意见）<a class="evb" id="c-e036-2" href="#E-036" title="E-036 ｜ 点击定位到证据链">E-036</a></td><td>用户形成"让 Agent 代办"的心智</td><td>支撑 AI 完成规划比例的假设上限</td><td>高（目标非现状）</td><td>目标不改变单位经济与变现路径</td></tr>
+</tbody></table></div>
+
+<h3>3.2 三情景测算（2026–2030）</h3>
+<p class="lead">情景不是拍三个数，而是三个可辩护的增速假设组合。基准情景<b>直接采用《旅游强国建设"十五五"规划》2030 目标的隐含增速</b>（人次 4.94%、花费 4.10%），因此它既不是最乐观的机构预测，也不依赖任何第三方市场规模数字。</p>
+<div class="chart" id="chl"><h5>三情景 2026–2030 年国内出游人次路径（可交互）</h5><div class="toolbar"><span class="tstat"></span><button class="btn" data-reset type="button">重置</button><button class="btn" data-table type="button">隐藏数据表</button></div><div class="toolbar"><button class="lg" data-k="保守" aria-pressed="true"><i style="background:var(--p2)"></i>保守</button><button class="lg" data-k="基准" aria-pressed="true"><i style="background:var(--acc)"></i>基准</button><button class="lg" data-k="乐观" aria-pressed="true"><i style="background:var(--p0)"></i>乐观</button></div><svg viewBox="0 0 900 400" role="img" aria-label="三情景 2025 至 2030 年国内出游人次路径折线图"><line x1="62" y1="354" x2="876" y2="354" class="grid"/><text x="53" y="358" class="axis" text-anchor="end">60</text><line x1="62" y1="299.333" x2="876" y2="299.333" class="grid"/><text x="53" y="303.333" class="axis" text-anchor="end">65</text><line x1="62" y1="244.667" x2="876" y2="244.667" class="grid"/><text x="53" y="248.667" class="axis" text-anchor="end">70</text><line x1="62" y1="190" x2="876" y2="190" class="grid"/><text x="53" y="194" class="axis" text-anchor="end">75</text><line x1="62" y1="135.333" x2="876" y2="135.333" class="grid"/><text x="53" y="139.333" class="axis" text-anchor="end">80</text><line x1="62" y1="80.6667" x2="876" y2="80.6667" class="grid"/><text x="53" y="84.6667" class="axis" text-anchor="end">85</text><line x1="62" y1="26" x2="876" y2="26" class="grid"/><text x="53" y="30" class="axis" text-anchor="end">90</text><text x="62" y="376" class="axis" text-anchor="middle">2025</text><text x="224.8" y="376" class="axis" text-anchor="middle">2026</text><text x="387.6" y="376" class="axis" text-anchor="middle">2027</text><text x="550.4" y="376" class="axis" text-anchor="middle">2028</text><text x="713.2" y="376" class="axis" text-anchor="middle">2029</text><text x="876" y="376" class="axis" text-anchor="middle">2030</text><line x1="62" y1="102.533" x2="876" y2="102.533" class="ref"/><text x="70" y="94.5333" class="reftxt">2030 官方目标 83 亿人次</text><text x="18" y="190" class="axis" transform="rotate(-90 18 190)" text-anchor="middle">出游人次（亿）</text><polyline id="ln-保守" class="lnc" points="62,297.147 224.8,275.28 387.6,253.413 550.4,230.453 713.2,207.493 876,183.44" stroke="var(--p2)" stroke-dasharray="6 4"/><polyline id="ln-基准" class="lnc" points="62,297.147 224.8,262.16 387.6,224.987 550.4,185.627 713.2,145.173 876,102.533" stroke="var(--acc)"/><polyline id="ln-乐观" class="lnc" points="62,297.147 224.8,254.507 387.6,208.587 550.4,160.48 713.2,110.187 876,55.52" stroke="var(--p0)" stroke-dasharray="2 4"/><circle class="dot" data-s="保守" data-y="2025" data-v="65.2" cx="62" cy="297.147" r="4"/><circle class="dot" data-s="保守" data-y="2026" data-v="67.2" cx="224.8" cy="275.28" r="4"/><circle class="dot" data-s="保守" data-y="2027" data-v="69.2" cx="387.6" cy="253.413" r="4"/><circle class="dot" data-s="保守" data-y="2028" data-v="71.3" cx="550.4" cy="230.453" r="4"/><circle class="dot" data-s="保守" data-y="2029" data-v="73.4" cx="713.2" cy="207.493" r="4"/><circle class="dot" data-s="保守" data-y="2030" data-v="75.6" cx="876" cy="183.44" r="4"/><circle class="dot" data-s="基准" data-y="2025" data-v="65.2" cx="62" cy="297.147" r="4"/><circle class="dot" data-s="基准" data-y="2026" data-v="68.4" cx="224.8" cy="262.16" r="4"/><circle class="dot" data-s="基准" data-y="2027" data-v="71.8" cx="387.6" cy="224.987" r="4"/><circle class="dot" data-s="基准" data-y="2028" data-v="75.4" cx="550.4" cy="185.627" r="4"/><circle class="dot" data-s="基准" data-y="2029" data-v="79.1" cx="713.2" cy="145.173" r="4"/><circle class="dot" data-s="基准" data-y="2030" data-v="83.0" cx="876" cy="102.533" r="4"/><circle class="dot" data-s="乐观" data-y="2025" data-v="65.2" cx="62" cy="297.147" r="4"/><circle class="dot" data-s="乐观" data-y="2026" data-v="69.1" cx="224.8" cy="254.507" r="4"/><circle class="dot" data-s="乐观" data-y="2027" data-v="73.3" cx="387.6" cy="208.587" r="4"/><circle class="dot" data-s="乐观" data-y="2028" data-v="77.7" cx="550.4" cy="160.48" r="4"/><circle class="dot" data-s="乐观" data-y="2029" data-v="82.3" cx="713.2" cy="110.187" r="4"/><circle class="dot" data-s="乐观" data-y="2030" data-v="87.3" cx="876" cy="55.52" r="4"/><g id="guide"></g></svg><div class="src">来源：文化和旅游部已发布数据（E-001、E-002）为 2025 年基值；《旅游强国建设"十五五"规划》2030 目标为 E-008；2026–2029 路径为本报告按情景增速计算，属推算值而非官方数据。基准情景增速由目标值反算：(83/65.22)^(1/5)−1＝4.94%。</div><table class="dt"><caption>数据表回退：国内出游人次（亿）</caption><tr><th>情景</th><th>2025</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th><th>年均</th></tr><tr data-r="保守"><th>保守</th><td>65.2</td><td>67.2</td><td>69.2</td><td>71.3</td><td>73.4</td><td>75.6</td><td>3.00%</td></tr><tr data-r="基准"><th>基准</th><td>65.2</td><td>68.4</td><td>71.8</td><td>75.4</td><td>79.1</td><td>83.0</td><td>4.94%</td></tr><tr data-r="乐观"><th>乐观</th><td>65.2</td><td>69.1</td><td>73.3</td><td>77.7</td><td>82.3</td><td>87.3</td><td>6.00%</td></tr></table></div>
+<div class="tblwrap"><table>
+<thead><tr><th>情景</th><th>人次 CAGR</th><th>花费 CAGR</th><th>2030 人次</th><th>2030 花费</th><th>构建依据</th></tr></thead>
+<tbody>
+<tr><td>保守</td><td>3.00%</td><td>1.50%</td><td>75.6 亿</td><td>6.79 万亿元</td><td>2026 前三季度实际 +6.2%/+2.2%，且一季度已低至 +6.0%/+2.9%，假设增速继续下台阶</td></tr>
+<tr><td><b>基准</b></td><td><b>4.94%</b></td><td><b>4.10%</b></td><td><b>83.0 亿</b></td><td><b>7.70 万亿元</b></td><td>官方目标隐含增速；人均降至 928 元</td></tr>
+<tr><td>乐观</td><td>6.00%</td><td>5.00%</td><td>87.3 亿</td><td>8.04 万亿元</td><td>春秋假 15 省＋入境扩容兑现，价指标修复</td></tr>
+</tbody></table></div>
+<p class="caveat"><b>未采用的外部预测及理由</b>：迈点研究院按人次 +12%、花费 +8% 预测 2026 年出游超 72 亿人次、总花费 6.8 万亿元 <a class="evb" id="c-e007-4" href="#E-007" title="E-007 ｜ 点击定位到证据链">E-007</a>——该预测高于本报告全部三情景，且与 2026 前三季<b>已实现</b>的 +6.2%/+2.2% 明显背离，故不作情景锚，仅作机构观点并列呈现。</p>
+
+<h3>3.3 从需求到收入的自建模型（TAM / SAM / SOM）</h3>
+<p class="lead">模型分四层相乘，每层都给出口径与假设标签。关键设计是<b>把"人次"换算成"行程任务"</b>：文旅部的出游人次是"一个人一次出游"，而一套行程通常服务 2–3 名同行者——若直接拿人次当任务数，会得出 7304 亿元归因 GMV 对应"10.4 亿次任务"这种自相矛盾的结论（本报告首版模型即犯此错，已修正并保留说明）。</p>
+<div class="formula">
+<div class="fr"><span class="fk">需求层</span>规划任务数 ＝ 出游人次 × <i>f</i><sub>多日</sub> ÷ 同行人数 × <i>f</i><sub>AI 完成</sub></div>
+<div class="fr"><span class="fk">收入层</span>订阅 ＝ 任务数 ÷ 每用户年任务数 × 付费率 × 订阅 ARPU ｜ 佣金 ＝ 归因 GMV × 净变现率</div>
+<div class="fr"><span class="fk">层级定义</span>TAM ＝ 订阅 ＋ 佣金（含平台自留，即"规划入口层"全部可货币化池）｜ SAM ＝ TAM × 中立第三方份额 ｜ SOM ＝ 团队第 3 年实际</div>
+</div>
+<div class="tblwrap"><table>
+<thead><tr><th>参数</th><th>保守</th><th>基准</th><th>乐观</th><th>口径</th><th>性质</th><th>依据</th></tr></thead>
+<tbody>
+<tr><td>2030 出游人次（亿）</td><td>75.6</td><td>83.0</td><td>87.3</td><td>人次/年</td><td>情景值</td><td>3.2</td></tr>
+<tr><td><i>f</i><sub>多日</sub>（2 日及以上人次占比）</td><td>15%</td><td>20%</td><td>25%</td><td>占出游人次</td><td><b>假设</b></td><td>人均每人次花费仅 966 元（2025）、933 元（2026 前三季）说明多数为短程就近 <a class="evb" id="c-e002-8" href="#E-002" title="E-002 ｜ 点击定位到证据链">E-002</a><a class="evb" id="c-e007-5" href="#E-007" title="E-007 ｜ 点击定位到证据链">E-007</a>；无官方分组统计</td></tr>
+<tr><td>每任务同行人数</td><td colspan="3" style="text-align:center">2.5 人</td><td>人/任务</td><td><b>假设</b></td><td>近八成游客到访 2–3 座城市、人均年出游超 4 次 <a class="evb" id="c-e014-2" href="#E-014" title="E-014 ｜ 点击定位到证据链">E-014</a>；亲子家庭为暑期主力 <a class="evb" id="c-e028-4" href="#E-028" title="E-028 ｜ 点击定位到证据链">E-028</a></td></tr>
+<tr><td><i>f</i><sub>AI 完成</sub>（2030，AI 完成整套规划）</td><td>20%</td><td>40%</td><td>55%</td><td>占多日任务</td><td><b>假设</b></td><td>生成式 AI 普及率 42.8%→超 50% <a class="evb" id="c-e004-9" href="#E-004" title="E-004 ｜ 点击定位到证据链">E-004</a><a class="evb" id="c-e005-5" href="#E-005" title="E-005 ｜ 点击定位到证据链">E-005</a>；"用 AI"不等于"交棒整套规划"</td></tr>
+<tr><td>→ 规划任务数（亿个/年）</td><td>0.91</td><td><b>2.66</b></td><td>4.80</td><td>任务</td><td>计算</td><td>公式层</td></tr>
+<tr><td>每任务可线上预订金额（元）</td><td>2500</td><td>2750</td><td>3000</td><td>元/任务</td><td><b>假设</b></td><td>多日行程人均约 2000 元 × 2.5 人 × 可订占比 55%；机票低 3–5%、酒店 8–15% 的分品类结构 <a class="evb" id="c-e019-9" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a></td></tr>
+<tr><td>→ 归因 GMV（亿元）</td><td>2268</td><td><b>7304</b></td><td>14401</td><td>亿元</td><td>计算</td><td>占 2030 上游盘 9.5%；2026 基准 2259 亿元占在线旅游交易额约 10% —— 量级自洽</td></tr>
+<tr><td>净变现率（入口实得/归因 GMV）</td><td>1.0%</td><td>2.0%</td><td>3.0%</td><td>比率</td><td><b>假设</b></td><td>名义佣金 8–15% 中大部分由平台自营留存；多数成交非增量；存在核销与退改损耗 <a class="evb" id="c-e019-10" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a><a class="evb" id="c-e031-2" href="#E-031" title="E-031 ｜ 点击定位到证据链">E-031</a></td></tr>
+<tr><td>付费率 / 订阅 ARPU（元/年）</td><td>0.5% / 60</td><td>1.5% / 90</td><td>3.0% / 130</td><td>比率、元</td><td><b>假设</b></td><td>ChatGPT 付费率约 5%（周活口径）、对豆包转化 0.3–3% 区间；价格锚 Layla 49.99 美元/年、Wanderlog 39.99 美元、Roamly 328 元 <a class="evb" id="c-e016-13" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a><a class="evb" id="c-e018-8" href="#E-018" title="E-018 ｜ 点击定位到证据链">E-018</a>；IIM 的 12–18% 为单方上限，不采用 <a class="evb" id="c-e033-3" href="#E-033" title="E-033 ｜ 点击定位到证据链">E-033</a></td></tr>
+<tr><td>中立第三方份额（SAM）</td><td>20%</td><td>25%</td><td>35%</td><td>占 TAM</td><td><b>假设</b></td><td>OTA 闭环与通用入口自留部分不可得；飞猪分佣与豆包抽佣界定了可得边界 <a class="evb" id="c-e018-9" href="#E-018" title="E-018 ｜ 点击定位到证据链">E-018</a><a class="evb" id="c-e023-11" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a></td></tr>
+</tbody></table></div>
+<div class="chart" id="chf"><h5>中国 AI 行程规划入口层收入：TAM / SAM / SOM（2030，基准与分情景）</h5><svg viewBox="0 0 900 330" role="img" aria-label="TAM SAM SOM 三情景条形图"><text x="0" y="43" class="axis" dominant-baseline="middle" font-weight="600">保守情景 2030</text><rect class="f1" x="132" y="26" width="35.0476" height="22"/><text x="175.048" y="41" class="val">TAM 23.00 亿</text><rect class="f2" x="132" y="52" width="7.00952" height="22"/><text x="147.01" y="67" class="val">SAM 4.60 亿</text><rect class="f3" x="132" y="78" width="2" height="22"/><text x="142" y="93" class="val">SOM 0.30 亿</text><text x="0" y="133" class="axis" dominant-baseline="middle" font-weight="600">基准情景 2030</text><rect class="f1" x="132" y="116" width="225.524" height="22"/><text x="365.524" y="131" class="val">TAM 148.00 亿</text><rect class="f2" x="132" y="142" width="56.381" height="22"/><text x="196.381" y="157" class="val">SAM 37.00 亿</text><rect class="f3" x="132" y="168" width="4.23619" height="22"/><text x="144.236" y="183" class="val">SOM 2.78 亿</text><text x="0" y="223" class="axis" dominant-baseline="middle" font-weight="600">乐观情景 2030</text><rect class="f1" x="132" y="206" width="672" height="22"/><text x="812" y="221" class="val">TAM 441.00 亿</text><rect class="f2" x="132" y="232" width="235.429" height="22"/><text x="375.429" y="247" class="val">SAM 154.50 亿</text><rect class="f3" x="132" y="258" width="22.3086" height="22"/><text x="162.309" y="273" class="val">SOM 14.64 亿</text></svg><div class="src">本模型自建估算，全部假设见 3.3 参数表；非官方统计，不构成投资或经营承诺。</div><table class="dt"><caption>数据表回退：中国 AI 行程规划入口层收入（2030，亿元）</caption><tr><th>情景</th><th>TAM</th><th>SAM（中立池）</th><th>SOM（第3年）</th><th>SOM 占同情景 SAM</th></tr><tr><td>保守</td><td>23</td><td>4.6</td><td>0.30</td><td>6.5%</td></tr><tr><td>基准</td><td>148</td><td>37.0</td><td>2.78</td><td>7.5%</td></tr><tr><td>乐观</td><td>441</td><td>154.5</td><td>14.64</td><td>9.5%</td></tr></table></div>
+<div class="tblwrap"><table>
+<thead><tr><th>情景</th><th>订阅（亿元）</th><th>佣金池（亿元）</th><th>TAM</th><th>SAM 中立池</th><th>SOM 第 3 年（亿元）</th><th>SOM 占同情景 SAM</th></tr></thead>
+<tbody>
+<tr><td>保守</td><td>0.1</td><td>22.7</td><td>23</td><td>4.6</td><td>0.30</td><td>6.5%</td></tr>
+<tr><td>基准</td><td>1.8</td><td>146.1</td><td><b>148</b></td><td><b>37.0</b></td><td><b>2.78</b></td><td>7.5%</td></tr>
+<tr><td>乐观</td><td>9.4</td><td>432.0</td><td>441</td><td>154.5</td><td>14.64</td><td>9.5%</td></tr>
+</tbody></table></div>
+<div class="chart" id="chs"><h5>收入结构：订阅 vs 交易分佣（占各情景 TAM 的 100%）</h5><svg viewBox="0 0 900 190" role="img" aria-label="订阅与交易分佣收入结构堆积条形图"><text x="0" y="45" class="axis">保守情景</text><rect class="s1" x="112" y="30" width="3.04348" height="24"/><rect class="s2" x="115.043" y="30" width="690.87" height="24"/><text x="112" y="70" class="val">保守 订阅 0.4% ｜ 交易分佣 98.7%</text><text x="0" y="97" class="axis">基准情景</text><rect class="s1" x="112" y="82" width="8.51351" height="24"/><rect class="s2" x="120.514" y="82" width="691.014" height="24"/><text x="112" y="122" class="val">基准 订阅 1.2% ｜ 交易分佣 98.7%</text><text x="0" y="149" class="axis">乐观情景</text><rect class="s1" x="112" y="134" width="14.9206" height="24"/><rect class="s2" x="126.921" y="134" width="685.714" height="24"/><text x="112" y="174" class="val">乐观 订阅 2.1% ｜ 交易分佣 98.0%</text></svg><div class="src">由 3.3 公式层计算得出：订阅＝任务数÷每用户年任务数×付费率×ARPU；佣金＝归因 GMV×净变现率。</div></div>
+<p class="after"><b>洞察（计算结果，事实层）</b>：收入结构里订阅只占 TAM 的 0.4%–2.1%（基准 1.2%）。<b>这个生意的钱几乎全部在交易分佣侧</b>，与 2.7 节"规划环节不能独立收费、但入口开始被单独定价"完全一致。凡是把商业计划书写成"订阅制、人均 12 元/月"的项目，在这个市场结构下都不成立。</p>
+
+<h3>3.4 敏感性与真正的关键假设</h3>
+<p class="lead">下表为基准情景 2030 TAM（亿元），行是"AI 完成整套规划"的比例，列是净变现率。</p>
+<div class="chart"><h5 style="font-family:var(--moss-font-body);font-size:13px;color:var(--tx);margin:0 0 8px">敏感性矩阵：基准情景 2030 TAM（亿元，颜色深浅＝数值大小；可直接读表，无需交互）</h5><table class="sen"><thead><tr><th>AI 完成整套规划比例 ＼ 净变现率</th><th>1.0%</th><th>1.5%</th><th>2.0%</th><th>3.0%</th></tr></thead><tbody><tr><th>20%</th><td style="background:rgba(0,217,255,0.060);color:#EDF2F7" data-v="37" data-r="20%" data-c="1.0%">37</td><td style="background:rgba(0,217,255,0.083);color:#EDF2F7" data-v="56" data-r="20%" data-c="1.5%">56</td><td style="background:rgba(0,217,255,0.104);color:#EDF2F7" data-v="74" data-r="20%" data-c="2.0%">74</td><td style="background:rgba(0,217,255,0.148);color:#EDF2F7" data-v="110" data-r="20%" data-c="3.0%">110</td></tr><tr><th>30%</th><td style="background:rgba(0,217,255,0.083);color:#EDF2F7" data-v="56" data-r="30%" data-c="1.0%">56</td><td style="background:rgba(0,217,255,0.116);color:#EDF2F7" data-v="84" data-r="30%" data-c="1.5%">84</td><td style="background:rgba(0,217,255,0.149);color:#EDF2F7" data-v="111" data-r="30%" data-c="2.0%">111</td><td style="background:rgba(0,217,255,0.215);color:#EDF2F7" data-v="166" data-r="30%" data-c="3.0%">166</td></tr><tr><th>40%</th><td style="background:rgba(0,217,255,0.106);color:#EDF2F7" data-v="75" data-r="40%" data-c="1.0%">75</td><td style="background:rgba(0,217,255,0.149);color:#EDF2F7" data-v="111" data-r="40%" data-c="1.5%">111</td><td class="cur" style="background:rgba(0,217,255,0.193);color:#EDF2F7" data-v="148" data-r="40%" data-c="2.0%（当前基准）">148</td><td style="background:rgba(0,217,255,0.281);color:#EDF2F7" data-v="221" data-r="40%" data-c="3.0%">221</td></tr><tr><th>55%</th><td style="background:rgba(0,217,255,0.139);color:#EDF2F7" data-v="103" data-r="55%" data-c="1.0%">103</td><td style="background:rgba(0,217,255,0.199);color:#EDF2F7" data-v="153" data-r="55%" data-c="1.5%">153</td><td style="background:rgba(0,217,255,0.259);color:#EDF2F7" data-v="203" data-r="55%" data-c="2.0%">203</td><td style="background:rgba(0,217,255,0.380);color:#0F1419" data-v="304" data-r="55%" data-c="3.0%">304</td></tr><tr><th>70%</th><td style="background:rgba(0,217,255,0.173);color:#EDF2F7" data-v="131" data-r="70%" data-c="1.0%">131</td><td style="background:rgba(0,217,255,0.250);color:#EDF2F7" data-v="195" data-r="70%" data-c="1.5%">195</td><td style="background:rgba(0,217,255,0.326);color:#0F1419" data-v="259" data-r="70%" data-c="2.0%">259</td><td style="background:rgba(0,217,255,0.480);color:#0F1419" data-v="387" data-r="70%" data-c="3.0%">387</td></tr></tbody></table><p class="caveat" style="margin-top:12px">单元格为基准情景下、只变动该行列两个假设时的 2030 TAM（亿元）。加粗高亮格＝本报告基准值（AI 完成 40% × 净变现率 2.0%＝148 亿元）。读法：<b>沿行方向移动＝规划替代率的影响，沿列方向移动＝分佣资格的影响</b>，两者斜率相近且都陡峭；而付费率的变化几乎不改变结果（见 3.4 弹性）。</p></div>
+<p class="after"><b>洞察（可复算）</b>：净变现率每变 0.5 个百分点，TAM 变 37 亿元，即 ±25%；AI 完成规划比例每变 10 个百分点，同样是 ±25%；而<b>付费率变 0.5 个百分点只让 TAM 动 0.4%</b>。所以本项目真正需要花力气验证的不是"用户愿不愿意付月费"，而是<b>①能否稳定取得平台导流分佣资格并谈下可结算比例，②能否让 AI 真正接手整套规划而不只是给灵感</b>。这两条应当写进你们的产品指标体系，而不是 DAU。</p>
+
+<h3>3.5 演进路线、真实壁垒与价值迁移</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>阶段</th><th>技术前提</th><th>已落地证据</th><th>壁垒判断</th></tr></thead>
+<tbody>
+<tr><td>① 一次性生成行程</td><td>长上下文＋结构化输出</td><td>携程问道/Trip.Planner"三问出行程"、同程程心 AI"对话即规划、规划即预订"、飞猪帮帮、Booking AI Trip Planner、Expedia、Google AI Mode <a class="evb" id="c-e015-8" href="#E-015" title="E-015 ｜ 点击定位到证据链">E-015</a><a class="evb" id="c-e017-3" href="#E-017" title="E-017 ｜ 点击定位到证据链">E-017</a></td><td><b>无壁垒，且已全面免费化</b></td></tr>
+<tr><td>② 多约束实时重排（预算/体力/免费/不早起/少走路）</td><td>约束求解＋地图路线优化＋POI 配额</td><td>技术上可达；地图配额 30 万次/日与 5 万元/年授权是成本与质量瓶颈 <a class="evb" id="c-e022-4" href="#E-022" title="E-022 ｜ 点击定位到证据链">E-022</a></td><td><b>独立团队唯一的产品性壁垒窗口</b>。OTA 因佣金冲突不愿做中立排他 <a class="evb" id="c-e019-11" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a></td></tr>
+<tr><td>③ 实时信息＋预订衔接（跳转比价，不自营交易）</td><td>MCP/API 直连＋分佣结算</td><td>飞猪 FlyAI 推广者分佣（酒店、度假先行，交通暂不）、西南航空接入 ChatGPT 跳转官网成交 <a class="evb" id="c-e023-12" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a></td><td><b>壁垒在渠道协议而非技术</b>；风险是通道随时被终止。横向 Agent 爬取库存常被航司与酒店网站拦截 <a class="evb" id="c-e023-13" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a></td></tr>
+<tr><td>④ 全程在途 Agent（应急改计划）</td><td>多 Agent 并行、跨供应商确认、退改与赔付责任</td><td>Booking 投 1 亿美元做 Vayo（2026-10-14 私测、免费无变现）；Instinct 年化 GMV 超 10 亿美元、约 50% 来自旅行 <a class="evb" id="c-e030-5" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a></td><td>最难也最贵；<b>信任未到位</b>：仅 8% 放心让 AI 下单，经 AI 渠道预订间夜不足 1% <a class="evb" id="c-e031-3" href="#E-031" title="E-031 ｜ 点击定位到证据链">E-031</a></td></tr>
+</tbody></table></div>
+<p class="after"><b>洞察（推断，中-高置信）</b>：最容易被复制的是行程生成、导出分享、推荐标注与问答；难以被复制的是<b>垂直人群的硬数据</b>（轮椅可达性、母婴室、闭馆日、学区研学资质、老人如厕与休息点密度）、<b>多人协同排期</b>，以及<b>被平台承认的中立性</b>。你们 MVP 里第 5 项（冲突检测）、第 9 项（推荐标注）与增强项第 14（人群模式）、第 15（本地化提醒）恰好落在这三类难复制资产上；第 2 项（行程生成）与第 7 项（多方案）则是所有人都有的能力。</p>
+<p><b>价值迁移的方向</b>：交易佣金会持续吃掉规划环节的直接收入，但规划入口本身开始被单独定价（豆包 2026-08 抽佣、飞猪开放分佣）<a class="evb" id="c-e018-10" href="#E-018" title="E-018 ｜ 点击定位到证据链">E-018</a><a class="evb" id="c-e023-14" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a>。同时资本已经用行动投票——Q1 2026 全球旅行科技融资几乎全部流向 B2B 基础设施与供给侧"可被 AI 理解"的数据层，C 端规划器"要么转型、要么被并购、要么关门"（行业媒体转述 Skift 判断）<a class="evb" id="c-e030-6" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a>。<b>这意味着：把"被 OTA/TMC 并购"预设为退出路径，而不是把它当失败。</b></p>
+
+<h3>3.6 细分机会优先级（加权评分矩阵）</h3>
+<p class="lead">评分维度与权重为：需求强度 0.25、可触达性 0.20、变现能力 0.20、巨头挤压安全度 0.20、政策顺风 0.15（合计 1.00）。分值 1–5，每格均可回溯到具名证据；无中国市场规模数据的细分（如无障碍）在"可触达性"与"变现能力"上如实给低分，不以政策热度补分。</p>
+<div class="tblwrap"><table>
+<thead><tr><th>排名</th><th>细分</th><th>加权得分</th><th>需求</th><th>可触达</th><th>变现</th><th>安全</th><th>政策</th><th>关键证据</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>银发/适老化</td><td><b>4.00</b></td><td>5</td><td>3</td><td>4</td><td>3</td><td>5</td><td>同程小程序 46 岁以上占 36.1%（2026Q1）；老友会会员与 GMV 增超 70%（2025Q3）；工作日出行高于双休 38%；旅游列车消费占比超 60% <a class="evb" id="c-e028-5" href="#E-028" title="E-028 ｜ 点击定位到证据链">E-028</a></td></tr>
+<tr><td>2</td><td>亲子/家庭</td><td><b>4.00</b></td><td>5</td><td>4</td><td>4</td><td>2</td><td>5</td><td>2026 暑期亲子度假订单 +21%、亲子门票占亲子订单 50%；2024 在线亲子游 746.2 亿元、4100 万人次、人均 1820 元；春秋假已 15 省推行 <a class="evb" id="c-e028-6" href="#E-028" title="E-028 ｜ 点击定位到证据链">E-028</a><a class="evb" id="c-e024-3" href="#E-024" title="E-024 ｜ 点击定位到证据链">E-024</a></td></tr>
+<tr><td>3</td><td>出境自由行＋入境 ChinaTravel</td><td><b>3.95</b></td><td>4</td><td>4</td><td>4</td><td>3</td><td>5</td><td>2025 入境外国游客 3517 万（+30.5%）、免签占 2026Q1 入境 77.9%；巴西免签后 48 小时 +320% <a class="evb" id="c-e006-4" href="#E-006" title="E-006 ｜ 点击定位到证据链">E-006</a><a class="evb" id="c-e026-3" href="#E-026" title="E-026 ｜ 点击定位到证据链">E-026</a></td></tr>
+<tr><td>4</td><td>无障碍出行</td><td>3.75</td><td>4</td><td>2</td><td>3</td><td>5</td><td>5</td><td>《无障碍旅游服务规范 旅游饭店》2026-08-01 实施（文旅部首个国标）；"十五五"要求地图完善无障碍标识与路线导航；Wheel the World 1100 万美元 A 轮 <a class="evb" id="c-e029-1" href="#E-029" title="E-029 ｜ 点击定位到证据链">E-029</a><a class="evb" id="c-e030-7" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a></td></tr>
+<tr><td>5</td><td>研学</td><td>3.35</td><td>4</td><td>3</td><td>2</td><td>3</td><td>5</td><td>2026 预计 2422 亿元 +13.6%（机构预测）；教育部推行每周至少半天校外实践；但供给端亏损（世纪明德 2026H1 营收 470.72 万元）<a class="evb" id="c-e028-7" href="#E-028" title="E-028 ｜ 点击定位到证据链">E-028</a></td></tr>
+<tr><td>6</td><td>多人协作（朋友/团建）</td><td>3.30</td><td>4</td><td>4</td><td>3</td><td>3</td><td>2</td><td>Booking Connected Trip 增速约为整体 3 倍、占总交易低双位数%；Vayo 瞄准"为他人规划"的 5% 旅行者（占支出约 30%）<a class="evb" id="c-e030-8" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a></td></tr>
+<tr><td>7</td><td>商务差旅</td><td>3.25</td><td>4</td><td>2</td><td>5</td><td>2</td><td>3</td><td>GBTA：中国 2026 商旅支出 4037 亿美元（+5.9%）；59% 企业拟集成 AI；差标合规使 C 端中立工具难切入 <a class="evb" id="c-e027-2" href="#E-027" title="E-027 ｜ 点击定位到证据链">E-027</a></td></tr>
+<tr><td>8</td><td>背包/穷游学生</td><td>2.75</td><td>4</td><td>5</td><td>1</td><td>2</td><td>1</td><td>18–30 岁穷游 TGI 122.7；两步路户外助手用户 +45.4%；付费能力最弱 <a class="evb" id="c-e012-8" href="#E-012" title="E-012 ｜ 点击定位到证据链">E-012</a></td></tr>
+</tbody></table></div>
+<p class="after"><b>洞察</b>：得分最高两项（银发 4.00、亲子 4.00）与你们项目最可能的自然选择（面向学生和背包客）<b>方向相反</b>。背包/穷游需求强度 4 分、可触达性 5 分——这是校园团队最容易做的一群人，但变现能力只有 1 分、安全度 2 分，加权垫底。<b>需求最旺盛的人群，恰好是最没钱的人群</b>，这是本报告对你们最有用的一条结论。</p>
+<p class="caveat"><b>反证与限制</b>：银发的"2 万亿元规模"与"增速 10 倍"来自机构预测与平台自披露，两处口径不自洽（50–59 岁占比一处 44%、一处 75%），本报告<b>不采用该规模数字</b>，只用其订单结构证据；无障碍无中国市场规模数据，其 3.75 分中含政策顺风 0.15 权重的贡献。</p>
+
+<h3>3.7 约束、风险与停止信号</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>风险</th><th>证据与机制</th><th>可观察的停止信号</th></tr></thead>
+<tbody>
+<tr><td>巨头免费化挤压</td><td>OTA 内置助手已全部免费且接入交易闭环 <a class="evb" id="c-e015-9" href="#E-015" title="E-015 ｜ 点击定位到证据链">E-015</a>；通用入口开始抽佣 <a class="evb" id="c-e018-11" href="#E-018" title="E-018 ｜ 点击定位到证据链">E-018</a></td><td>若 2027 年前携程/飞猪/微信 AI 把<b>多约束重排</b>做成默认免费并向第三方开放 MCP，独立产品价值归零</td></tr>
+<tr><td>供给数据受限</td><td>地图 5 万元/年、基础配额 30 万次/日 <a class="evb" id="c-e022-5" href="#E-022" title="E-022 ｜ 点击定位到证据链">E-022</a>；横向爬取被拦截 <a class="evb" id="c-e023-15" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a>；票务接口费与数据所有权不清（从业定性）</td><td>POI 营业时间与客流无法核验，导致冲突检测误报率超过可接受阈值</td></tr>
+<tr><td>幻觉与可信度</td><td>55% 遇推荐错误、16% 遇不存在的景点或产品、27% 遇价格与营业时间错误；仅 8% 放心让 AI 下单 <a class="evb" id="c-e031-4" href="#E-031" title="E-031 ｜ 点击定位到证据链">E-031</a></td><td>行程错误转化为客诉与口碑崩塌；中国用户虽暂无同口径调查，但监管已要求显式＋隐式双标识</td></tr>
+<tr><td>变现率天花板</td><td>OTA 与元搜索占单笔预订 15–25%，独立工具可分比例更低 <a class="evb" id="c-e019-12" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a></td><td>实测实得分佣率连续两季低于归因 GMV 的 0.8%</td></tr>
+<tr><td>获客成本高于单位价值</td><td>2026 年 1–7 月去哪儿、携程、同程三家投放合计 10.19 亿元 <a class="evb" id="c-e011-4" href="#E-011" title="E-011 ｜ 点击定位到证据链">E-011</a></td><td>见 4.3：CAC 超过 60 元/激活即不成立</td></tr>
+<tr><td>平台关系与监管</td><td>携程 2026-01-13 反垄断调查公告后股价自高点跌超 30%；飞猪主体杭州淘美 2026-09-19 被北京市监局立案 <a class="evb" id="c-e035-2" href="#E-035" title="E-035 ｜ 点击定位到证据链">E-035</a></td><td>若"AI 入口导流抽佣"被定性为导流乱象，变现路径直接中断</td></tr>
+<tr><td>需求波动</td><td>携程曾因中东冲突下调指引；Booking 2026Q1 间夜增速被拖低约 2–3 个百分点 <a class="evb" id="c-e030-9" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a></td><td>地缘、汇率、突发公共事件对出境线的冲击远大于国内线</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="card" id="s4">
+<h2>四、Part 7 企业战略视角深度分析</h2>
+<p class="lead">视角：企业战略（要不要做、怎么切入）。以下分析针对"校园/初创团队、有限算力预算、无既有流量与供给侧合作"这一已声明的工作假设；若你们实际具备 OTA 渠道关系或垂直机构资源，结论需要重算。</p>
+
+<h3>4.1 你的 18 项功能清单，市场已经替它们定好价</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>MVP/增强项</th><th>市场现状</th><th>判定</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>1 偏好采集、2 AI 行程生成、7 多方案与版本、8 导出分享、10 账户历史</td><td>已是所有人具备的基础能力，且被 OTA 与大模型免费化</td><td><span class="tag t3">卫生因素，不构成差异</span></td><td><a class="evb" id="c-e015-10" href="#E-015" title="E-015 ｜ 点击定位到证据链">E-015</a><a class="evb" id="c-e017-4" href="#E-017" title="E-017 ｜ 点击定位到证据链">E-017</a></td></tr>
+<tr><td>4 自然语言即时调整、5 冲突检测（时间重叠/闭馆/天气）、3 预算拆分与超支提醒</td><td>多约束装配与重排是 OTA 因佣金冲突不愿做透的地带；地图配额与 POI 数据是真实门槛</td><td><span class="tag t1">核心差异化，应作为主功能打磨</span></td><td><a class="evb" id="c-e019-13" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a><a class="evb" id="c-e022-6" href="#E-022" title="E-022 ｜ 点击定位到证据链">E-022</a></td></tr>
+<tr><td>9 推荐标注（免费/必去/避坑/适合人群）</td><td>中立性正是用户不信任 OTA 排名的地方；但"避坑"标注同时是最容易招致平台关系风险的動作</td><td><span class="tag t1">差异化，但需以可溯源证据支撑</span></td><td><a class="evb" id="c-e016-14" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a><a class="evb" id="c-e031-5" href="#E-031" title="E-031 ｜ 点击定位到证据链">E-031</a></td></tr>
+<tr><td>6 地图路线与顺序优化</td><td>技术上可达，成本由 5 万元/年授权与 30 万次/日配额决定</td><td><span class="tag t2">必要能力，需按调用密度做节流设计</span></td><td><a class="evb" id="c-e022-7" href="#E-022" title="E-022 ｜ 点击定位到证据链">E-022</a></td></tr>
+<tr><td>12 预订衔接（跳转比价，不承担交易）</td><td>飞猪 FlyAI 推广者分佣与豆包抽佣刚刚把这条路制度化</td><td><span class="tag t1">收入模型的落点，最关键的商业假设</span></td><td><a class="evb" id="c-e018-12" href="#E-018" title="E-018 ｜ 点击定位到证据链">E-018</a><a class="evb" id="c-e023-16" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a></td></tr>
+<tr><td>14 人群模式（亲子、老人、无障碍、背包客）</td><td>垂直人群硬数据（轮椅可达、母婴室、闭馆日、适老休息点）是少数难以被复制的资产，且与政策同向</td><td><span class="tag t1">建议只选 1–2 类人群做深，而不是全上</span></td><td><a class="evb" id="c-e029-2" href="#E-029" title="E-029 ｜ 点击定位到证据链">E-029</a><a class="evb" id="c-e008-6" href="#E-008" title="E-008 ｜ 点击定位到证据链">E-008</a></td></tr>
+<tr><td>13 多人协作、11 实时信息</td><td>Booking Connected Trip 增速约为整体 3 倍；实时信息依赖供给接口</td><td><span class="tag t2">第二优先级，依赖接口可得性</span></td><td><a class="evb" id="c-e030-10" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a></td></tr>
+<tr><td>15 本地化提醒（多语言、汇率、签证、插座、小费）</td><td>与 9 部门政策"鼓励生活服务软件提供多语种版本""推动入境文旅消费个人智能设备配备"直接同向</td><td><span class="tag t1">若切入境方向则升为主功能</span></td><td><a class="evb" id="c-e025-3" href="#E-025" title="E-025 ｜ 点击定位到证据链">E-025</a></td></tr>
+<tr><td>16 反馈学习、18 AI 问答/应急助手、17 离线行程包</td><td>在途 Agent 需真实履约与赔付责任，Booking 用 1 亿美元投 Vayo 且免费无变现</td><td><span class="tag t3">超出校园团队射程，列为远期</span></td><td><a class="evb" id="c-e030-11" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a><a class="evb" id="c-e031-6" href="#E-031" title="E-031 ｜ 点击定位到证据链">E-031</a></td></tr>
+</tbody></table></div>
+
+<h3>4.2 能力差距与三条可选进入路径</h3>
+<div class="paths">
+<div class="path"><h4>路径甲 · 中立多约束规划器（泛人群）</h4>
+<p>以"不含佣金偏好"为卖点，主打预算＋体力＋时间硬约束的可行解。</p>
+<p class="pn"><b>成立条件</b>：中立性能被用户感知并影响留存；单任务成本压在佣金收入的 10% 内。<br><b>不成立理由</b>：泛人群 CAC 高、低频（人均年出游 4–5 次但规划 2 日以上不足 1 次）、订阅占比仅 1.2%，且 OTA 一旦补齐即刻归零。<br><b>判定</b>：<span class="tag t3">不推荐作为主线</span></p></div>
+<div class="path p2"><h4>路径乙 · 单一多约束人群深耕（推荐）</h4>
+<p>选银发/适老化或亲子/家庭之一，把该人群的硬数据做成资产（可达性、休息点、闭馆、随行政策、错峰窗口），并以社群与机构渠道获客。</p>
+<p class="pn"><b>成立条件</b>：能通过学校、社区、俱乐部、老年大学等既有组织以低于 60 元/激活取得用户；垂直数据可核验。<br><b>风险</b>：银发的支付决策人与使用人分离（子女付费）拉长转化；亲子面临跟团与研学机构竞争。<br><b>判定</b>：<span class="tag t1">推荐</span>——两项加权得分并列 4.00，且政策顺风均为 5 分</p></div>
+<div class="path p3"><h4>路径丙 · 中立供给引擎（B2B/B2G）</h4>
+<p>不直接服务 C 端，向目的地营销机构、旅行社、内容平台提供行程装配与冲突检测引擎，或做无障碍/适老化数据集与接口。</p>
+<p class="pn"><b>成立条件</b>：能取得机构采购或分成；GuideGeek 已验证 DMO 付费模式。<br><b>风险</b>：销售周期长、校园团队缺机构关系；国内 DMO 预算口径不透明。<br><b>判定</b>：<span class="tag t2">中期叠加，不建议开局唯一路径</span>——与 Q1 2026 融资流向（几乎全部 B2B）一致 <a class="evb" id="c-e030-12" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a></p></div>
+</div>
+
+<h3>4.3 单位经济与可进入性校验（这是能否做的硬约束）</h3>
+<p>基准 SOM 口径：250 万年活用户 → 年收入约 2.78 亿元 → <b>人均年收入贡献 111 元/用户/年</b>（隐含人均年归因 GMV 5500 元，即 2 个任务 × 2750 元）。按 3 年生命周期、0.6 留存衰减折算 LTV ≈ 200 元/用户。</p>
+<div class="tblwrap"><table>
+<thead><tr><th>假设 CAC（元/激活用户）</th><th>10</th><th>30</th><th>60</th><th>120</th><th>200</th></tr></thead>
+<tbody>
+<tr><td>LTV/CAC</td><td>20.0×</td><td>6.7×</td><td>3.3×</td><td>1.7×</td><td>1.0×</td></tr>
+<tr><td>判断</td><td>可成立</td><td>可成立</td><td>临界</td><td>勉强</td><td>不成立</td></tr>
+</tbody></table></div>
+<p class="after"><b>洞察（计算结果＋推断）</b>：CAC 必须压在约 60 元/激活以下才有 LTV/CAC ≥ 3。参照头部三家 2026 年 1–7 月合计 10.19 亿元的投放强度 <a class="evb" id="c-e011-5" href="#E-011" title="E-011 ｜ 点击定位到证据链">E-011</a>，买量路径对校园团队不可能。<b>这条约束比"市场有多大"更能决定你们该做什么</b>：只有已经存在现成社群（学校、家委会、社区、老年大学、俱乐部）的人群，才负担得起被服务。<b>这直接指向路径乙，并解释了为什么"面向同学的行程工具"在商业上是最难的一格。</b></p>
+</section>
+
+<section class="card" id="s5">
+<h2>五、Part 8 结论与行动建议</h2>
+<h3>5.1 核心结论</h3>
+<ol class="concl">
+<li><b>【事实】需求池巨大且仍在扩张，但"现有规模"这一层没有权威数字，任何抄来的百亿规模都不可信。</b>中国 2026 年前三季度国内出游 53.07 亿人次、总花费 4.95 万亿元，2025 全年 65.22 亿与 6.30 万亿元 <a class="evb" id="c-e001-4" href="#E-001" title="E-001 ｜ 点击定位到证据链">E-001</a><a class="evb" id="c-e002-9" href="#E-002" title="E-002 ｜ 点击定位到证据链">E-002</a>；而"AI 行程规划工具自身规模"在中国无官方统计，全球第三方估算 2035 年 50 亿至 183.9 亿美元之间互不相通 <a class="evb" id="c-e032-2" href="#E-032" title="E-032 ｜ 点击定位到证据链">E-032</a>。<b>7.7 万亿元是上游消费，不是你们的市场。</b></li>
+<li><b>【推断，高置信】行业正在增速换挡：量增价缓，且这一趋势被写进了官方目标基线。</b>花费 CAGR 4.10% 低于人次 CAGR 4.94%，人均每人次花费由 1024 元降至 966 元再降至 933 元 <a class="evb" id="c-e002-10" href="#E-002" title="E-002 ｜ 点击定位到证据链">E-002</a><a class="evb" id="c-e007-6" href="#E-007" title="E-007 ｜ 点击定位到证据链">E-007</a><a class="evb" id="c-e008-7" href="#E-008" title="E-008 ｜ 点击定位到证据链">E-008</a>。含义：按交易额分成的收入单位价值被稀释，但规划行为发生次数上升——工具的效率价值升、交易价值降。</li>
+<li><b>【事实＋推断，中高置信】"会生成行程"已不值钱，钱 97–99% 在交易分佣侧，订阅只占 TAM 的 1.2%（基准）。</b>OTA 内置助手全部免费 <a class="evb" id="c-e015-11" href="#E-015" title="E-015 ｜ 点击定位到证据链">E-015</a>；Layla 被 Expedia 全资收购、Booking 的 Vayo 免费无变现 <a class="evb" id="c-e016-15" href="#E-016" title="E-016 ｜ 点击定位到证据链">E-016</a><a class="evb" id="c-e030-13" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a>；本模型 2030 基准 TAM 148 亿元中订阅仅 1.8 亿元。<b>商业计划书若以订阅为主收入模型，在本市场结构下不成立。</b></li>
+<li><b>【条件性判断】唯一尚未被占据的地带是"中立的多约束实时重排＋可结算的导流分佣"，窗口约 24 个月。</b>OTA 的佣金机制（酒店 8–15%、机票低 3–5%）使其难以做中立排他 <a class="evb" id="c-e019-14" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a>；豆包 2026-08 对跳转订单抽佣、飞猪 FlyAI 开放推广者分佣 <a class="evb" id="c-e018-13" href="#E-018" title="E-018 ｜ 点击定位到证据链">E-018</a><a class="evb" id="c-e023-17" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a> 首次让"规划入口"被单独定价。<b>成立条件</b>：取得稳定分佣资格且实收 ≥ 归因 GMV 的 1.5%，同时 AI 完成规划比例 ≥ 30%。<b>停止条件</b>：头部平台把多约束重排设为默认免费并开放 MCP。</li>
+<li><b>【计算结果】对你们最有用的一条：需求最旺盛的人群最没钱。</b>背包/穷游学生需求强度 4 分、可触达性 5 分，但变现能力 1 分、安全度 2 分，加权垫底 2.75 <a class="evb" id="c-e012-9" href="#E-012" title="E-012 ｜ 点击定位到证据链">E-012</a>；而 CAC 必须压在 60 元/激活以下（LTV/CAC ≥ 3），买量不可能。得分并列第一的银发（4.00）与亲子（4.00）都拥有现成社群与政策顺风 <a class="evb" id="c-e028-8" href="#E-028" title="E-028 ｜ 点击定位到证据链">E-028</a><a class="evb" id="c-e024-4" href="#E-024" title="E-024 ｜ 点击定位到证据链">E-024</a>——<b>选人群不是选"谁最需要"，而是选"谁能被便宜地触达并且付得起"</b>。</li>
+</ol>
+
+<h3>5.2 条件性战略建议（企业战略视角，均附成立/停止条件）</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>建议</th><th>成立条件</th><th>停止/修正条件</th><th>下一步验证动作</th></tr></thead>
+<tbody>
+<tr><td><b>方向上：做，但不做通用 C 端规划器。</b>采用路径乙，锁定单一多约束人群（银发/适老化 或 亲子/家庭）</td><td>能以 ≤60 元/激活取得用户；该人群硬数据可核验并可持续更新</td><td>若 3 个月内无法经机构/社群渠道取得 1 万激活用户，则放弃 C 端主攻，转路径丙</td><td>与 2 个社群组织（老年大学/家委会）签试用；统计获客成本与完成率</td></tr>
+<tr><td><b>产品上：把 4、5、3、9 号功能当主功能，把 2 号当卖点外的卫生因素</b></td><td>一次会话内修改轮次 ≤4 即达到"可据此预订"的满意度</td><td>若轮次中位数 &gt;8，说明约束求解质量不足，应缩窄城市与场景范围而非加功能</td><td>60 人对照实验，比较中立版与含佣金偏好版的感知与留存</td></tr>
+<tr><td><b>收入上：免费＋导流分佣为主，订阅作增值补充，不做纯订阅</b></td><td>单笔任务实收 ≥ 归因 GMV 的 1.5%；核销周期可接受</td><td>连续两季 &lt;0.8%，或交通品类长期不开放 → 佣金池假设崩塌，转 B2B</td><td>申请并跑通至少 1 家平台联盟分佣，实测结算比例</td></tr>
+<tr><td><b>成本上：按"数据是刚性预算"做架构</b>（地图配额节流、POI 缓存与置信度分层）</td><td>单任务边际成本 &lt; 预期佣金 110 元的 10%</td><td>配额封顶迫使体验不可用 → 改做离线行程包或降低实时重排频率承诺</td><td>以 5 万元/年授权与 30 万次/日配额测算可承载任务上限</td></tr>
+<tr><td><b>信任上：把"可溯源＋冲突检测＋错误自查"做成可见 UI</b></td><td>用户能感知标注与来源，并因此留存</td><td>若用户不感知差异，则中立性溢价不成立，需重估差异化</td><td>A/B 测：来源徽章版本对无徽章版本的次周留存差</td></tr>
+<tr><td><b>退出预期上：把"被 OTA/TMC/内容平台并购或收编"作为预设路径写进规划</b></td><td>能持续沉淀独占垂直数据与稳定分佣关系（并购标的的真实价值）</td><td>不适用（这是路径预设，非可证伪假设）</td><td>保持接口与数据资产的可迁移性与权属清晰</td></tr>
+</tbody></table></div>
+
+<h3>5.3 风险提示（按对项目杀伤力排序）</h3>
+<div class="risks">
+<div class="risk r0"><b>P0 巨头免费化与通道收回。</b>OTA 已把规划全部免费化 <a class="evb" id="c-e015-12" href="#E-015" title="E-015 ｜ 点击定位到证据链">E-015</a>，分佣通道由平台单方决定并可随时终止 <a class="evb" id="c-e023-18" href="#E-023" title="E-023 ｜ 点击定位到证据链">E-023</a>。<b>这是唯一能让项目在一个月内失效的风险。</b></div>
+<div class="risk r0"><b>P0 变现率天花板。</b>独立工具净变现率若达不到 1%，基准 TAM 从 148 亿元降至约 75 亿元，SAM 同步腰斩 <a class="evb" id="c-e019-15" href="#E-019" title="E-019 ｜ 点击定位到证据链">E-019</a>。</div>
+<div class="risk r1"><b>P1 获客成本高于单位价值。</b>111 元/用户/年、LTV 约 200 元，投放型获客必死 <a class="evb" id="c-e011-6" href="#E-011" title="E-011 ｜ 点击定位到证据链">E-011</a>。</div>
+<div class="risk r1"><b>P1 幻觉与合规成本。</b>AI 生成内容需显式＋隐式双标识；行程错误直接转为客诉 <a class="evb" id="c-e031-7" href="#E-031" title="E-031 ｜ 点击定位到证据链">E-031</a>。</div>
+<div class="risk r2"><b>P2 平台关系与监管外溢。</b>携程反垄断调查、飞猪主体被立案 <a class="evb" id="c-e035-3" href="#E-035" title="E-035 ｜ 点击定位到证据链">E-035</a>；若"AI 入口导流抽佣"被定性为导流乱象，变现路径中断。</div>
+<div class="risk r2"><b>P2 数据与需求外部冲击。</b>地缘冲突已使头部平台下调指引 <a class="evb" id="c-e030-14" href="#E-030" title="E-030 ｜ 点击定位到证据链">E-030</a>；出境线敏感度高。</div>
+</div>
+
+<h3>5.4 90 天验证计划（仅在决策问题已明确时给出）</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>周期</th><th>要证伪的假设</th><th>动作</th><th>通过阈值</th><th>未通过时</th></tr></thead>
+<tbody>
+<tr><td>0–30 天</td><td>导流分佣资格可取得</td><td>申请平台联盟；确认酒店/度假品类结算比例与核销周期</td><td>拿到可结算通道且实收 ≥1.5%</td><td>把主模型改回订阅＋B2B，重算收入</td></tr>
+<tr><td>0–30 天</td><td>规划替代率</td><td>60 人对照实验（银发或亲子单一人群）</td><td>≥40% 采用整套行程并据此预订；修改轮次中位数 ≤4</td><td>缩窄到单城市/单场景重做</td></tr>
+<tr><td>30–60 天</td><td>中立性可被感知</td><td>A/B 测中立排序 vs 含佣金排序；上线来源徽章</td><td>中立版次周留存显著更高</td><td>放弃中立性卖点，转成本与覆盖竞争</td></tr>
+<tr><td>30–60 天</td><td>单任务成本可行</td><td>按 5 万元/年授权与 30 万次/日配额压测</td><td>边际成本 &lt;11 元/任务</td><td>降低实时重排频率承诺或改离线包</td></tr>
+<tr><td>60–90 天</td><td>低成本获客可行</td><td>经 2 个社群组织导入首批用户</td><td>CAC ≤60 元/激活</td><td>项目不成立，转路径丙（引擎/数据集）</td></tr>
+<tr><td>60–90 天</td><td>该人群付得起</td><td>测付费意愿与决策人分离（子女代付）转化</td><td>付费率 ≥1% 或分佣人均年贡献 ≥100 元</td><td>换人群，不换产品形态</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="card" id="s6">
+<h2>六、Part 9 证据链、数据来源与方法论</h2>
+<h3>6.1 分析方法</h3>
+<p>①三层口径分离（上游消费 / 在线交易额 / 工具收入）并禁止跨层外推；②以研究执行时点（2026-11-03）先锁定"最新已发布"数据，再用最近完整年度 2025 作同比与结构基准；③自下而上自建市场模型，逐层标注事实、机构观点、证据化推断、假设与建议五类；④机构口径冲突一律并列呈现、解释差异，<b>不取平均、不择好看值</b>；⑤每项建议附成立条件、停止条件与验证动作；⑥计算全部由脚本执行，公式、输入、口径与敏感性可复算（CAGR ＝ (V₁/V₀)^(1/5) − 1；任务数 ＝ 人次 × f<sub>多日</sub> ÷ 同行人数 × f<sub>AI</sub>；佣金 ＝ 任务数 × 每任务可订金额 × 净变现率；加权得分 ＝ Σ 权重 × 分值）。</p>
+<h3>6.2 方法论限制（诚实声明）</h3>
+<ul class="lim">
+<li><b>MOSS 缺口</b>：未接入结构化产业与企业数据，产业链价值分布缺企业样本支撑，融资与经营信号仅有公开报道口径，区域产业承接信号未展开。</li>
+<li><b>无一手口径</b>：中国"AI 行程规划工具"自身规模、付费率、留存与独立产品绝对用户量均无公开统计，相关层全部为假设驱动。</li>
+<li><b>假设密度高</b>：f<sub>多日</sub>、同行人数、f<sub>AI</sub>、净变现率、付费率五个参数为本模型主要不确定性来源，已在 3.4 给出弹性。</li>
+<li><b>二手转述链</b>：QuestMobile、艾瑞、Skift 融资统计、地图授权价格多为媒体或社区转述，未逐一回溯原报告或官网；相关数字标为"中/低"可信度，不用于唯一支撑核心结论。</li>
+<li><b>地域与人群口径混合</b>：细分赛道的"市场规模"与"订单增速"来自不同机构与统计对象，<b>不可相加</b>。</li>
+<li><b>美国样本外推限制</b>：信任与转化数据来自美国调查，中国缺同口径研究，本报告只用于提出产品要求，不用于估计中国转化率。</li>
+</ul>
+<h3>6.3 证据链（原始网址、统计期、发布日期、口径与可信度）</h3>
+<p class="lead">下表编号与正文中的徽章一一对应。每条末尾的 ↩ 链接指回正文中实际引用该证据的位置。</p>
+<article class="evc" id="E-001"><div class="evch"><span class="evid">E-001</span><b>文化和旅游部《2025年国内居民出游数据情况》</b><span class="badge b-official">官方统计</span></div><div class="evmeta"><b>内容：</b>2025年国内居民出游65.22亿人次（+16.2%），出游花费6.30万亿元（+9.5%）；城镇居民49.96亿人次、农村15.26亿人次<br><b>统计期／对象：</b>2025自然年 ｜ <b>发布日期：</b>2026-01-26 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>国内居民出游抽样调查；人次=单个自然人一次出游行为 ｜ <b>单位：</b>亿人次/万亿元 ｜ <b>可信度：</b>高</div><a class="evurl" href="https://zwgk.mct.gov.cn/zfxxgkml/tjxx/202601/t20260126_964367.html" target="_blank" rel="noopener noreferrer">https://zwgk.mct.gov.cn/zfxxgkml/tjxx/202601/t20260126_964367.html</a><div class="backs">正文引用位置：<a href="#c-e001-1" title="">↩ 1</a> <a href="#c-e001-2" title="">↩ 2</a> <a href="#c-e001-3" title="">↩ 3</a> <a href="#c-e001-4" title="">↩ 4</a></div></article><article class="evc" id="E-009"><div class="evch"><span class="evid">E-009</span><b>艾瑞咨询口径的中国在线旅游交易额（经券商与自媒体转述）</b><span class="badge b-media">第三方机构估算</span></div><div class="evmeta"><b>内容：</b>2025年约2.23万亿元（+16.8%），在线化渗透率约70%；2024年1.91万亿元（+15.76%）<br><b>统计期／对象：</b>2024-2025 ｜ <b>发布日期：</b>转述稿 2026 年 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>在线旅游交易额（GMV口径，边界较宽） ｜ <b>单位：</b>万亿元 ｜ <b>可信度：</b>中（未直接核对原报告）</div><a class="evurl" href="https://xueqiu.com/6489163219/389499188" target="_blank" rel="noopener noreferrer">https://xueqiu.com/6489163219/389499188</a><div class="backs">正文引用位置：<a href="#c-e009-1" title="">↩ 1</a> <a href="#c-e009-2" title="">↩ 2</a></div></article><article class="evc" id="E-010"><div class="evch"><span class="evid">E-010</span><b>东方财富证券行业研报（狭义在线旅游口径）</b><span class="badge b-media">券商研报</span></div><div class="evmeta"><b>内容：</b>2023年中国在线旅游交易规模约1.1万亿元，渗透率“六成以上”；分项线上化率：住宿30-40%、交通约54%、跟团约30%<br><b>统计期／对象：</b>2023 ｜ <b>发布日期：</b>2024-11-14 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>狭义在线旅游交易规模 ｜ <b>单位：</b>万亿元/百分比 ｜ <b>可信度：</b>中高</div><a class="evurl" href="https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202411141640878234" target="_blank" rel="noopener noreferrer">https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202411141640878234</a><div class="backs">正文引用位置：<a href="#c-e010-1" title="">↩ 1</a> <a href="#c-e010-2" title="">↩ 2</a> <a href="#c-e010-3" title="">↩ 3</a></div></article><article class="evc" id="E-032"><div class="evch"><span class="evid">E-032</span><b>第三方机构“AI行程/AI旅游”市场口径对照</b><span class="badge b-media">市场研究机构（付费报告摘要）</span></div><div class="evmeta"><b>内容：</b>QYResearch/WiseGuy《AI Trip Planner Tool》2024年13.0亿美元→2025年14.7亿→2035年50亿（CAGR约13.1%）；Trendx《AI Travel Planning》2025年8.5193亿美元→2034年75.857亿（CAGR 27.5%）；Market Research Future《Generative AI in Travel》2024年22.24亿→2025年26.95亿→2035年183.9亿；Precedence《Generative AI in Travel》2025年10.6371亿→2035年57.8855亿（18.64%）；Global Growth Insights 2025年8.4525亿→2035年49.4446亿（19.32%）；The Business Research Company《AI in Travel》43.7亿(2025)→53.7亿(2026)→121.1亿(2030)（23.0%/22.5%）<br><b>统计期／对象：</b>2024-2026 基年各异 ｜ <b>发布日期：</b>2025-2026 分次 ｜ <b>地域：</b>全球<br><b>统计对象与口径：</b>同名不同边界：是否含客服chatbot、动态定价、酒店B端软件 ｜ <b>单位：</b>亿美元/百分比 ｜ <b>可信度：</b>低-中（口径互不相通，不可平均、不可择好）</div><a class="evurl" href="https://www.wiseguyreports.com/reports/ai-trip-planner-tool-market" target="_blank" rel="noopener noreferrer">https://www.wiseguyreports.com/reports/ai-trip-planner-tool-market</a><div class="backs">正文引用位置：<a href="#c-e032-1" title="">↩ 1</a> <a href="#c-e032-2" title="">↩ 2</a></div></article><article class="evc" id="E-033"><div class="evch"><span class="evid">E-033</span><b>IIM《AI旅游助手》中文口径</b><span class="badge b-media">市场研究机构（单方口径）</span></div><div class="evmeta"><b>内容：</b>2025年72亿元→2026年85亿元，中国约27.2亿元（占32%），2026-2030约22%；称免费增值年订阅转化率12%-18%<br><b>统计期／对象：</b>2025-2026 ｜ <b>发布日期：</b>2026 年 ｜ <b>地域：</b>全球/中国<br><b>统计对象与口径：</b>未披露是否含OTA内置助手带动的间接价值 ｜ <b>单位：</b>亿元/百分比 ｜ <b>可信度：</b>低（转化率数字为单方口径，仅作上限参照）</div><a class="evurl" href="https://www.iim.net.cn/75/view-423264-1.html" target="_blank" rel="noopener noreferrer">https://www.iim.net.cn/75/view-423264-1.html</a><div class="backs">正文引用位置：<a href="#c-e033-1" title="">↩ 1</a> <a href="#c-e033-2" title="">↩ 2</a> <a href="#c-e033-3" title="">↩ 3</a></div></article><article class="evc" id="E-027"><div class="evch"><span class="evid">E-027</span><b>GBTA《Business Travel Statistics Outlook 2026》</b><span class="badge b-media">机构报告（预测口径）</span></div><div class="evmeta"><b>内容：</b>中国商旅支出2026年4037亿美元（+5.9%），全球1.71万亿美元（+7.2%），2030年全球首破2万亿美元。冲突口径：携程商旅白皮书引GBTA称2025中国3731亿→2026 4078亿（+9.3%）<br><b>统计期／对象：</b>2026（预测） ｜ <b>发布日期：</b>2026-08-03 ｜ <b>地域：</b>全球/中国<br><b>统计对象与口径：</b>商旅支出总额 ｜ <b>单位：</b>亿美元 ｜ <b>可信度：</b>中高（两处增速口径冲突）</div><a class="evurl" href="https://www.businesstravelnews.com/GBTA/GBTA-Global-Business-Travel-Spending-to-Reach-1-7-Trillion-in-2026" target="_blank" rel="noopener noreferrer">https://www.businesstravelnews.com/GBTA/GBTA-Global-Business-Travel-Spending-to-Reach-1-7-Trillion-in-2026</a><div class="backs">正文引用位置：<a href="#c-e027-1" title="">↩ 1</a> <a href="#c-e027-2" title="">↩ 2</a></div></article><article class="evc" id="E-011"><div class="evch"><span class="evid">E-011</span><b>QuestMobile 2026 暑期/半年度旅游服务App数据</b><span class="badge b-media">第三方监测</span></div><div class="evmeta"><b>内容：</b>2026-07 全景去重用户：同程旅行2.11亿、携程1.31亿、去哪儿旅行0.63亿、飞猪旅行0.40亿。2026-06 独立设备口径同比：携程-14.6%、去哪儿-8.4%、飞猪-20.6%、同程+3.0%。2026年1-7月广告投放：去哪儿4.82亿、携程2.95亿、同程2.42亿元<br><b>统计期／对象：</b>2026-06 至 2026-07 ｜ <b>发布日期：</b>2026-09-20 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>App全景去重设备/用户；广告花费口径 ｜ <b>单位：</b>亿/万元 ｜ <b>可信度：</b>中（两口径不可混用）</div><a class="evurl" href="https://www.vzkoo.com/read/1173800127620001570ef9cd69f6.html" target="_blank" rel="noopener noreferrer">https://www.vzkoo.com/read/1173800127620001570ef9cd69f6.html</a><div class="backs">正文引用位置：<a href="#c-e011-1" title="">↩ 1</a> <a href="#c-e011-2" title="">↩ 2</a> <a href="#c-e011-3" title="">↩ 3</a> <a href="#c-e011-4" title="">↩ 4</a> <a href="#c-e011-5" title="">↩ 5</a> <a href="#c-e011-6" title="">↩ 6</a></div></article><article class="evc" id="E-012"><div class="evch"><span class="evid">E-012</span><b>QuestMobile 文旅消费与新需求洞察数据（媒体转述）</b><span class="badge b-media">第三方监测转述</span></div><div class="evmeta"><b>内容：</b>2026-07 旅游攻略类App用户规模同比+14.1%；“AI旅游攻略”内容互动量在五一前后达峰值近40万次；24岁以下TGI 132.8、25-30岁TGI 138.7；“打卡式旅游”关注度52.9%（+21.1pp）；县域游TGI 110.4、躺平式TGI 140.8、穷游TGI 122.7；马蜂窝2025 MAU 283万（-38.0%）；DeepSeek 在目的地攻略问题中引用马蜂窝信源率24.7%<br><b>统计期／对象：</b>2025-2026 分月 ｜ <b>发布日期：</b>2026-05 至 2026-09 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>TGI=目标人群指数；MAU为月度活跃 ｜ <b>单位：</b>百分比/万次 ｜ <b>可信度：</b>中</div><a class="evurl" href="https://www.vzkoo.com/read/1173800127620001570ef9cd69f6.html" target="_blank" rel="noopener noreferrer">https://www.vzkoo.com/read/1173800127620001570ef9cd69f6.html</a><div class="backs">正文引用位置：<a href="#c-e012-1" title="">↩ 1</a> <a href="#c-e012-2" title="">↩ 2</a> <a href="#c-e012-3" title="">↩ 3</a> <a href="#c-e012-4" title="">↩ 4</a> <a href="#c-e012-5" title="">↩ 5</a> <a href="#c-e012-6" title="">↩ 6</a> <a href="#c-e012-7" title="">↩ 7</a> <a href="#c-e012-8" title="">↩ 8</a> <a href="#c-e012-9" title="">↩ 9</a></div></article><article class="evc" id="E-013"><div class="evch"><span class="evid">E-013</span><b>中国旅游研究院武汉分院《2025中国旅游业发展报告》</b><span class="badge b-media">研究机构报告</span></div><div class="evmeta"><b>内容：</b>2024年中国国内出游方式中自由行占比79.7%（另见媒体转述2025年散客约82%、跟团不足15%）<br><b>统计期／对象：</b>2024（报告2025年发布） ｜ <b>发布日期：</b>2025-12-24 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>出游方式结构 ｜ <b>单位：</b>百分比 ｜ <b>可信度：</b>中高</div><a class="evurl" href="https://hb.chinadaily.com.cn/a/202512/26/WS694e2e86a310942cc4998be6.html" target="_blank" rel="noopener noreferrer">https://hb.chinadaily.com.cn/a/202512/26/WS694e2e86a310942cc4998be6.html</a><div class="backs">正文引用位置：<a href="#c-e013-1" title="">↩ 1</a> <a href="#c-e013-2" title="">↩ 2</a></div></article><article class="evc" id="E-002"><div class="evch"><span class="evid">E-002</span><b>文化和旅游部《2026年前三季度国内居民出游数据情况》</b><span class="badge b-official">官方统计</span></div><div class="evmeta"><b>内容：</b>2026年前三季度国内居民出游53.07亿人次（+6.2%），出游总花费4.95万亿元（+2.2%）；一季度为+6.0%/+2.9%<br><b>统计期／对象：</b>2026年1-9月 ｜ <b>发布日期：</b>2026-10-26 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>同上抽样调查口径 ｜ <b>单位：</b>亿人次/万亿元 ｜ <b>可信度：</b>高</div><a class="evurl" href="https://zwgk.mct.gov.cn/zfxxgkml/tjxx/202610/t20261026_967476.html" target="_blank" rel="noopener noreferrer">https://zwgk.mct.gov.cn/zfxxgkml/tjxx/202610/t20261026_967476.html</a><div class="backs">正文引用位置：<a href="#c-e002-1" title="">↩ 1</a> <a href="#c-e002-2" title="">↩ 2</a> <a href="#c-e002-3" title="">↩ 3</a> <a href="#c-e002-4" title="">↩ 4</a> <a href="#c-e002-5" title="">↩ 5</a> <a href="#c-e002-6" title="">↩ 6</a> <a href="#c-e002-7" title="">↩ 7</a> <a href="#c-e002-8" title="">↩ 8</a> <a href="#c-e002-9" title="">↩ 9</a> <a href="#c-e002-10" title="">↩ 10</a></div></article><article class="evc" id="E-037"><div class="evch"><span class="evid">E-037</span><b>已剔除的低质量来源清单</b><span class="badge b-media">反面证据（不用于任何结论）</span></div><div class="evmeta"><b>内容：</b>艺恩《2026智旅新纪元》“2025年AI旅游智能体市场62亿元（+48%）”同文出现“智慧旅游14.5万亿”的明显错误；TBRC被转引为“1659.3亿(2025)→7105.7亿(2030)元”，与原版美元口径差约40倍；掘金等“2026全球AI旅游规划助手478亿美元、+41.6%”无法回溯原始机构；人人文库、原创力、豆丁大量“研究报告”为AI生成且同文数字自相矛盾（在线旅游同时出现8600亿/1.2万亿/1.8万亿）。以上一律不采用<br><b>统计期／对象：</b>2025-2026 ｜ <b>发布日期：</b>检索期 ｜ <b>地域：</b>—<br><b>统计对象与口径：</b>口径自相矛盾或无法溯源 ｜ <b>单位：</b>— ｜ <b>可信度：</b>不适用（已剔除）</div><a class="evurl" href="https://www.toutiao.com/article/7647803398447743540" target="_blank" rel="noopener noreferrer">https://www.toutiao.com/article/7647803398447743540</a><div class="backs">正文引用位置：<a href="#c-e037-1" title="">↩ 1</a> <a href="#c-e037-2" title="">↩ 2</a></div></article><article class="evc" id="E-007"><div class="evch"><span class="evid">E-007</span><b>迈点研究院《2025年中国旅游市场分析报告》</b><span class="badge b-media">行业研究机构报告</span></div><div class="evmeta"><b>内容：</b>2025年人均出游花费966.26元（-5.56%）；旅行服务进口2537.8亿美元（+1.1%）；省级与城市层面2025旅游数据汇总；预测2026年出游超72亿人次、总花费6.8万亿元（机构预测口径）<br><b>统计期／对象：</b>2025自然年；2026为预测 ｜ <b>发布日期：</b>2026-03-27 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>人均花费=总花费/出游人次；2026数字为机构测算 ｜ <b>单位：</b>元/人次；亿美元 ｜ <b>可信度：</b>中</div><a class="evurl" href="https://xueqiu.com/1996902645/381432865" target="_blank" rel="noopener noreferrer">https://xueqiu.com/1996902645/381432865</a><div class="backs">正文引用位置：<a href="#c-e007-1" title="">↩ 1</a> <a href="#c-e007-2" title="">↩ 2</a> <a href="#c-e007-3" title="">↩ 3</a> <a href="#c-e007-4" title="">↩ 4</a> <a href="#c-e007-5" title="">↩ 5</a> <a href="#c-e007-6" title="">↩ 6</a></div></article><article class="evc" id="E-008"><div class="evch"><span class="evid">E-008</span><b>《旅游强国建设“十五五”规划》（国函〔2026〕61号，国务院原则同意2026-06-29）</b><span class="badge b-policy">国家政策文件</span></div><div class="evmeta"><b>内容：</b>2030年目标：国内出游83亿人次、总花费7.7万亿元、入境1.9亿人次/超1500亿美元。专栏3“智慧旅游提升行动”明确“提升旅游行程规划……技术水平”“加强旅游高质量数据集建设、提升文旅行业大模型服务能力”；专栏8为无障碍与适老化；要求落实带薪休假、鼓励弹性错峰休假、支持有条件地区推广中小学春秋假<br><b>统计期／对象：</b>2026-2030（目标期） ｜ <b>发布日期：</b>2026-07-06 印发 ｜ <b>地域：</b>全国<br><b>统计对象与口径：</b>规划目标值，非现状或实测 ｜ <b>单位：</b>亿人次/万亿元 ｜ <b>可信度：</b>高</div><a class="evurl" href="https://travel.cnr.cn/dsywzl/20260709/t20260709_527698906.shtml" target="_blank" rel="noopener noreferrer">https://travel.cnr.cn/dsywzl/20260709/t20260709_527698906.shtml</a><div class="backs">正文引用位置：<a href="#c-e008-1" title="">↩ 1</a> <a href="#c-e008-2" title="">↩ 2</a> <a href="#c-e008-3" title="">↩ 3</a> <a href="#c-e008-4" title="">↩ 4</a> <a href="#c-e008-5" title="">↩ 5</a> <a href="#c-e008-6" title="">↩ 6</a> <a href="#c-e008-7" title="">↩ 7</a></div></article><article class="evc" id="E-004"><div class="evch"><span class="evid">E-004</span><b>中国互联网络信息中心（CNNIC）第57次《中国互联网络发展状况统计报告》</b><span class="badge b-official">官方机构统计</span></div><div class="evmeta"><b>内容：</b>截至2025-12：网民11.25亿（普及率80.1%）；在线旅行预订用户5.15亿、占网民45.8%；生成式AI用户6.02亿、普及率42.8%。上一期（2024-12）在线旅行预订为5.48亿/49.5%<br><b>统计期／对象：</b>截至2025-12 的过去半年 ｜ <b>发布日期：</b>2026-02-05 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>网民抽样；‘使用过在线旅行预订’的行为口径 ｜ <b>单位：</b>亿人/百分比 ｜ <b>可信度：</b>高</div><a class="evurl" href="https://www.gov.cn/lianbo/202602/content_7057188.htm" target="_blank" rel="noopener noreferrer">https://www.gov.cn/lianbo/202602/content_7057188.htm</a><div class="backs">正文引用位置：<a href="#c-e004-1" title="">↩ 1</a> <a href="#c-e004-2" title="">↩ 2</a> <a href="#c-e004-3" title="">↩ 3</a> <a href="#c-e004-4" title="">↩ 4</a> <a href="#c-e004-5" title="">↩ 5</a> <a href="#c-e004-6" title="">↩ 6</a> <a href="#c-e004-7" title="">↩ 7</a> <a href="#c-e004-8" title="">↩ 8</a> <a href="#c-e004-9" title="">↩ 9</a></div></article><article class="evc" id="E-005"><div class="evch"><span class="evid">E-005</span><b>CNNIC《生成式人工智能应用发展报告（2026）》</b><span class="badge b-official">官方机构统计</span></div><div class="evmeta"><b>内容：</b>2026年上半年中国生成式AI用户突破7亿、普及率超50%；‘生活助手’为使用目的之一（30.6%）；智能算力2185 EFLOPS（2026-06，+177%）；2026H1 AI投融资1255起/2501.4亿元<br><b>统计期／对象：</b>2026H1 ｜ <b>发布日期：</b>2026-09-29 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>生成式AI产品使用行为 ｜ <b>单位：</b>亿人/百分比 ｜ <b>可信度：</b>高</div><a class="evurl" href="https://www.cnnic.net.cn/n4/2026/1008/c326-11703.html" target="_blank" rel="noopener noreferrer">https://www.cnnic.net.cn/n4/2026/1008/c326-11703.html</a><div class="backs">正文引用位置：<a href="#c-e005-1" title="">↩ 1</a> <a href="#c-e005-2" title="">↩ 2</a> <a href="#c-e005-3" title="">↩ 3</a> <a href="#c-e005-4" title="">↩ 4</a> <a href="#c-e005-5" title="">↩ 5</a></div></article><article class="evc" id="E-015"><div class="evch"><span class="evid">E-015</span><b>AI行程与OTA内置助手上线与规模公开信息（网经社/中国经营报等行业媒体汇总）</b><span class="badge b-media">媒体汇总</span></div><div class="evmeta"><b>内容：</b>携程“问道”2023-07垂类大模型、Trip.Planner 2026-03实现“三问出行程”；同程程心AI 2025-03接入DeepSeek（210万内测）、国际版DeepTrip 2.0（2026-04，17语种），截至2025年底近千万用户；飞猪“问一问”2025-04、2026-08“飞猪帮帮”称结果可用率+70%；去哪儿AI工具箱2025-09、“小驼”日均7万用户；马蜂窝AI小蚂/AI路书2025-04接入DeepSeek；途牛小牛2025-04；美团“小团2.0”2026-07<br><b>统计期／对象：</b>2023-07 至 2026-08 ｜ <b>发布日期：</b>分次发布 ｜ <b>地域：</b>中国/东南亚<br><b>统计对象与口径：</b>产品上线时间与厂商自披露规模 ｜ <b>单位：</b>项/万人 ｜ <b>可信度：</b>中（多为厂商自披露）</div><a class="evurl" href="https://zhuanlan.zhihu.com/p/2072644885132351488" target="_blank" rel="noopener noreferrer">https://zhuanlan.zhihu.com/p/2072644885132351488</a><div class="backs">正文引用位置：<a href="#c-e015-1" title="">↩ 1</a> <a href="#c-e015-2" title="">↩ 2</a> <a href="#c-e015-3" title="">↩ 3</a> <a href="#c-e015-4" title="">↩ 4</a> <a href="#c-e015-5" title="">↩ 5</a> <a href="#c-e015-6" title="">↩ 6</a> <a href="#c-e015-7" title="">↩ 7</a> <a href="#c-e015-8" title="">↩ 8</a> <a href="#c-e015-9" title="">↩ 9</a> <a href="#c-e015-10" title="">↩ 10</a> <a href="#c-e015-11" title="">↩ 11</a> <a href="#c-e015-12" title="">↩ 12</a></div></article><article class="evc" id="E-017"><div class="evch"><span class="evid">E-017</span><b>全球OTA与平台AI动作</b><span class="badge b-media">公司披露+行业媒体</span></div><div class="evmeta"><b>内容：</b>Booking.com AI Trip Planner 2023美国beta→2024-10扩英澳新马，成交走自身checkout；Expedia 2025-10接入ChatGPT；Google AI Mode 2026-08起美国酒店可订<br><b>统计期／对象：</b>2023-2026 ｜ <b>发布日期：</b>分次 ｜ <b>地域：</b>全球<br><b>统计对象与口径：</b>产品上线与市场范围 ｜ <b>单位：</b>项 ｜ <b>可信度：</b>中</div><a class="evurl" href="https://monkeytravel.app/blog/best-ai-travel-agents-2026" target="_blank" rel="noopener noreferrer">https://monkeytravel.app/blog/best-ai-travel-agents-2026</a><div class="backs">正文引用位置：<a href="#c-e017-1" title="">↩ 1</a> <a href="#c-e017-2" title="">↩ 2</a> <a href="#c-e017-3" title="">↩ 3</a> <a href="#c-e017-4" title="">↩ 4</a></div></article><article class="evc" id="E-016"><div class="evch"><span class="evid">E-016</span><b>独立AI行程产品公开信息与Layla被收购</b><span class="badge b-media">公司披露+行业媒体</span></div><div class="evmeta"><b>内容：</b>Layla（Beautiful Destinations Booking GmbH，2023创立）超500万用户、超200万行程（2026-03），定价免费+9.99美元/月+49.99美元/年，2026-07-31被Expedia收购；Mindtrip免费、2026-05与Sabre、PayPal完成智能体机票预订；Wonderplan免费、变现靠Viator/Kayak/Klook联盟佣金；圆周旅迹Pi Travel（超超世世科技·上海）全免费无广告无会员、解析小红书与公众号攻略、App Store旅游榜第46；GuideGeek（Matador Network）免费走WhatsApp/Instagram、对目的地营销组织收费；Roamly 免费+Pro（周38元/年328元）<br><b>统计期／对象：</b>2023 至 2026-07 ｜ <b>发布日期：</b>分次 ｜ <b>地域：</b>全球/中国<br><b>统计对象与口径：</b>产品功能与厂商披露用户量 ｜ <b>单位：</b>项/人 ｜ <b>可信度：</b>中</div><a class="evurl" href="https://monkeytravel.app/blog/best-ai-travel-agents-2026" target="_blank" rel="noopener noreferrer">https://monkeytravel.app/blog/best-ai-travel-agents-2026</a><div class="backs">正文引用位置：<a href="#c-e016-1" title="">↩ 1</a> <a href="#c-e016-2" title="">↩ 2</a> <a href="#c-e016-3" title="">↩ 3</a> <a href="#c-e016-4" title="">↩ 4</a> <a href="#c-e016-5" title="">↩ 5</a> <a href="#c-e016-6" title="">↩ 6</a> <a href="#c-e016-7" title="">↩ 7</a> <a href="#c-e016-8" title="">↩ 8</a> <a href="#c-e016-9" title="">↩ 9</a> <a href="#c-e016-10" title="">↩ 10</a> <a href="#c-e016-11" title="">↩ 11</a> <a href="#c-e016-12" title="">↩ 12</a> <a href="#c-e016-13" title="">↩ 13</a> <a href="#c-e016-14" title="">↩ 14</a> <a href="#c-e016-15" title="">↩ 15</a></div></article><article class="evc" id="E-030"><div class="evch"><span class="evid">E-030</span><b>旅行科技融资与资本动向</b><span class="badge b-media">行业媒体（二手转述，非结构化数据库）</span></div><div class="evmeta"><b>内容：</b>Q1 2026全球旅行科技融资约10亿美元、44轮，为2025Q1以来最低季度；当季代表性交易几乎全为B2B：Atlys签证3600万美元C轮、WorkFlex 3700万欧元、Wheel the World无障碍旅行1100万美元A轮、Stay22 1.22亿美元、Eterniti 3000万欧元。Booking Holdings投1亿美元做Vayo（2026-10-14私测、免费无变现）；Instinct C轮10亿美元、估值100亿美元（2026-09-28，Sequoia/Benchmark/Coatue），年化GMV超10亿美元、约50%来自旅行；Long Lake以63亿美元收购Amex GBT，64个潜在买家中46个因“AI颠覆风险”退出；Meta Muse与Expedia合作（2026-09-22）致BKNG跌5.07%、EXPE跌7.2%，Bloomberg Intelligence估算AI Agent若拿下旅行等5-10%交易、行业合计收入损失超50亿美元<br><b>统计期／对象：</b>2025Q1 至 2026Q3 ｜ <b>发布日期：</b>分次 ｜ <b>地域：</b>全球<br><b>统计对象与口径：</b>融资金额、轮次、估值 ｜ <b>单位：</b>亿美元/欧元 ｜ <b>可信度：</b>中（转述链，需回溯Skift/原始公告）</div><a class="evurl" href="https://juejin.cn/post/7675049976288591907" target="_blank" rel="noopener noreferrer">https://juejin.cn/post/7675049976288591907</a><div class="backs">正文引用位置：<a href="#c-e030-1" title="">↩ 1</a> <a href="#c-e030-2" title="">↩ 2</a> <a href="#c-e030-3" title="">↩ 3</a> <a href="#c-e030-4" title="">↩ 4</a> <a href="#c-e030-5" title="">↩ 5</a> <a href="#c-e030-6" title="">↩ 6</a> <a href="#c-e030-7" title="">↩ 7</a> <a href="#c-e030-8" title="">↩ 8</a> <a href="#c-e030-9" title="">↩ 9</a> <a href="#c-e030-10" title="">↩ 10</a> <a href="#c-e030-11" title="">↩ 11</a> <a href="#c-e030-12" title="">↩ 12</a> <a href="#c-e030-13" title="">↩ 13</a> <a href="#c-e030-14" title="">↩ 14</a></div></article><article class="evc" id="E-031"><div class="evch"><span class="evid">E-031</span><b>AI旅行的信任与转化天花板</b><span class="badge b-media">调查+公司披露</span></div><div class="evmeta"><b>内容：</b>美国AI旅行用户中55%遇过推荐问题、16%收到不存在的景点或产品、27%遇价格与营业时间错误；Expedia 2026-04调查称仅8%放心让AI下单；Booking 2026-10-11 Skift峰会披露经AI渠道预订的间夜占比不足1%；Skift 2025调研称仅2%愿给AI完全自主权<br><b>统计期／对象：</b>2025-2026 ｜ <b>发布日期：</b>分次 ｜ <b>地域：</b>美国/全球<br><b>统计对象与口径：</b>消费者调查与渠道占比样本 ｜ <b>单位：</b>百分比 ｜ <b>可信度：</b>中（美国样本，中国缺同口径调查）</div><a class="evurl" href="https://www.gpts24.com/zh/news/booking-holdings-plans-100m-for-vayo-ai-that-monitors-all-your-travel-bookings" target="_blank" rel="noopener noreferrer">https://www.gpts24.com/zh/news/booking-holdings-plans-100m-for-vayo-ai-that-monitors-all-your-travel-bookings</a><div class="backs">正文引用位置：<a href="#c-e031-1" title="">↩ 1</a> <a href="#c-e031-2" title="">↩ 2</a> <a href="#c-e031-3" title="">↩ 3</a> <a href="#c-e031-4" title="">↩ 4</a> <a href="#c-e031-5" title="">↩ 5</a> <a href="#c-e031-6" title="">↩ 6</a> <a href="#c-e031-7" title="">↩ 7</a></div></article><article class="evc" id="E-022"><div class="evch"><span class="evid">E-022</span><b>地图与LBS商用授权价格与配额</b><span class="badge b-media">技术社区横评（需官网复核）</span></div><div class="evmeta"><b>内容：</b>高德、百度、腾讯地图基础商用授权均为5万元/年（2025-05-20起执行，许可期372天）；高德基础LBS配额2024-07由300万次/日降至30万次/日、搜索类约50万次/月；11个接口共享月900万次配额；丰图2万元/年、滴图3.5万元/年并独家提供AI MCP Server<br><b>统计期／对象：</b>2024-07 至 2025-05 ｜ <b>发布日期：</b>2025-2026 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>企业级API授权与调用配额 ｜ <b>单位：</b>元/万次 ｜ <b>可信度：</b>中</div><a class="evurl" href="https://zhuanlan.zhihu.com/p/2052707798807490644" target="_blank" rel="noopener noreferrer">https://zhuanlan.zhihu.com/p/2052707798807490644</a><div class="backs">正文引用位置：<a href="#c-e022-1" title="">↩ 1</a> <a href="#c-e022-2" title="">↩ 2</a> <a href="#c-e022-3" title="">↩ 3</a> <a href="#c-e022-4" title="">↩ 4</a> <a href="#c-e022-5" title="">↩ 5</a> <a href="#c-e022-6" title="">↩ 6</a> <a href="#c-e022-7" title="">↩ 7</a></div></article><article class="evc" id="E-023"><div class="evch"><span class="evid">E-023</span><b>中国平台向外部AI开放供给与分佣</b><span class="badge b-media">媒体+厂商披露</span></div><div class="evmeta"><b>内容：</b>2026-06-08携程、同程等同日宣布接入微信AI生态；2026-01-15千问接入飞猪开放机票酒店预订测试；飞猪FlyAI Skill向外部AI应用开放商品链接与“推广者分佣”（酒店、度假参与，交通暂不参与）；国际侧西南航空成为首家接入ChatGPT的美国航司（2026-10，跳转官网成交）；Vayo CEO称横向Agent爬取库存常被航司与酒店网站拦截<br><b>统计期／对象：</b>2026-01 至 2026-10 ｜ <b>发布日期：</b>分次 ｜ <b>地域：</b>中国/美国<br><b>统计对象与口径：</b>平台开放接口与分佣规则 ｜ <b>单位：</b>项 ｜ <b>可信度：</b>中</div><a class="evurl" href="https://finance.sina.cn/stock/relnews/hk/2026-06-25/detail-inierpqs5667466.d.html" target="_blank" rel="noopener noreferrer">https://finance.sina.cn/stock/relnews/hk/2026-06-25/detail-inierpqs5667466.d.html</a><div class="backs">正文引用位置：<a href="#c-e023-1" title="">↩ 1</a> <a href="#c-e023-2" title="">↩ 2</a> <a href="#c-e023-3" title="">↩ 3</a> <a href="#c-e023-4" title="">↩ 4</a> <a href="#c-e023-5" title="">↩ 5</a> <a href="#c-e023-6" title="">↩ 6</a> <a href="#c-e023-7" title="">↩ 7</a> <a href="#c-e023-8" title="">↩ 8</a> <a href="#c-e023-9" title="">↩ 9</a> <a href="#c-e023-10" title="">↩ 10</a> <a href="#c-e023-11" title="">↩ 11</a> <a href="#c-e023-12" title="">↩ 12</a> <a href="#c-e023-13" title="">↩ 13</a> <a href="#c-e023-14" title="">↩ 14</a> <a href="#c-e023-15" title="">↩ 15</a> <a href="#c-e023-16" title="">↩ 16</a> <a href="#c-e023-17" title="">↩ 17</a> <a href="#c-e023-18" title="">↩ 18</a></div></article><article class="evc" id="E-036"><div class="evch"><span class="evid">E-036</span><b>国务院《深入实施“人工智能+”行动的意见》</b><span class="badge b-policy">国家政策文件</span></div><div class="evmeta"><b>内容：</b>2027年新一代智能终端、智能体等应用普及率超70%，2030年超90%<br><b>统计期／对象：</b>2025-2030（目标期） ｜ <b>发布日期：</b>2025-08 ｜ <b>地域：</b>全国<br><b>统计对象与口径：</b>智能体应用普及率目标 ｜ <b>单位：</b>百分比 ｜ <b>可信度：</b>高</div><a class="evurl" href="https://www.gov.cn/zhengce/content/202508/content_7038851.htm" target="_blank" rel="noopener noreferrer">https://www.gov.cn/zhengce/content/202508/content_7038851.htm</a><div class="backs">正文引用位置：<a href="#c-e036-1" title="">↩ 1</a> <a href="#c-e036-2" title="">↩ 2</a></div></article><article class="evc" id="E-018"><div class="evch"><span class="evid">E-018</span><b>豆包对AI入口跳转酒店订单收独立佣金</b><span class="badge b-media">媒体报道</span></div><div class="evmeta"><b>内容：</b>2026-08起，豆包对经其对话入口跳转产生的酒店订单收取独立佣金，为国内首个对AI对话入口明码收费的案例；豆包订阅定价68/200/500元/月（2026）<br><b>统计期／对象：</b>2026-08 ｜ <b>发布日期：</b>2026 年 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>平台佣金与订阅定价 ｜ <b>单位：</b>元 ｜ <b>可信度：</b>低-中（需以官方公告复核）</div><a class="evurl" href="https://www.kuazhi.com/post/716531826.html" target="_blank" rel="noopener noreferrer">https://www.kuazhi.com/post/716531826.html</a><div class="backs">正文引用位置：<a href="#c-e018-1" title="">↩ 1</a> <a href="#c-e018-2" title="">↩ 2</a> <a href="#c-e018-3" title="">↩ 3</a> <a href="#c-e018-4" title="">↩ 4</a> <a href="#c-e018-5" title="">↩ 5</a> <a href="#c-e018-6" title="">↩ 6</a> <a href="#c-e018-7" title="">↩ 7</a> <a href="#c-e018-8" title="">↩ 8</a> <a href="#c-e018-9" title="">↩ 9</a> <a href="#c-e018-10" title="">↩ 10</a> <a href="#c-e018-11" title="">↩ 11</a> <a href="#c-e018-12" title="">↩ 12</a> <a href="#c-e018-13" title="">↩ 13</a></div></article><article class="evc" id="E-019"><div class="evch"><span class="evid">E-019</span><b>旅游分销环节佣金率与毛利（券商引第三方与从业访谈）</b><span class="badge b-media">券商研报+从业观点</span></div><div class="evmeta"><b>内容：</b>酒店端佣金：Booking约14%、Expedia约12%、携程8-10%（特牌约15%需独家、金牌约12%）；机票端佣金率低约3-5%；定制游平台佣金8-15%、垂直毛利约70%但人力密集；出境私人定制均价约36000元（起售2万元）<br><b>统计期／对象：</b>2025-2026 ｜ <b>发布日期：</b>2026-07 至 2026-10 ｜ <b>地域：</b>全球/中国<br><b>统计对象与口径：</b>各类交易的佣金率与毛利率 ｜ <b>单位：</b>百分比/元 ｜ <b>可信度：</b>中</div><a class="evurl" href="https://xueqiu.com/1928364052/384718576" target="_blank" rel="noopener noreferrer">https://xueqiu.com/1928364052/384718576</a><div class="backs">正文引用位置：<a href="#c-e019-1" title="">↩ 1</a> <a href="#c-e019-2" title="">↩ 2</a> <a href="#c-e019-3" title="">↩ 3</a> <a href="#c-e019-4" title="">↩ 4</a> <a href="#c-e019-5" title="">↩ 5</a> <a href="#c-e019-6" title="">↩ 6</a> <a href="#c-e019-7" title="">↩ 7</a> <a href="#c-e019-8" title="">↩ 8</a> <a href="#c-e019-9" title="">↩ 9</a> <a href="#c-e019-10" title="">↩ 10</a> <a href="#c-e019-11" title="">↩ 11</a> <a href="#c-e019-12" title="">↩ 12</a> <a href="#c-e019-13" title="">↩ 13</a> <a href="#c-e019-14" title="">↩ 14</a> <a href="#c-e019-15" title="">↩ 15</a></div></article><article class="evc" id="E-006"><div class="evch"><span class="evid">E-006</span><b>《中华人民共和国2025年国民经济与社会发展统计公报》</b><span class="badge b-official">官方统计</span></div><div class="evmeta"><b>内容：</b>2025年入境游客15450万人次（+17.1%），其中外国人3517万人次（+30.5%）；入境游客总花费1311亿美元（+39.2%）；免签入境外国人3008万人次（+49.5%）<br><b>统计期／对象：</b>2025自然年 ｜ <b>发布日期：</b>2026-02 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>入境游客与花费（国家统计口径） ｜ <b>单位：</b>万人次/亿美元 ｜ <b>可信度：</b>高</div><a class="evurl" href="https://www.stats.gov.cn/sj/zxfb/202602/t20260228_1959001.html" target="_blank" rel="noopener noreferrer">https://www.stats.gov.cn/sj/zxfb/202602/t20260228_1959001.html</a><div class="backs">正文引用位置：<a href="#c-e006-1" title="">↩ 1</a> <a href="#c-e006-2" title="">↩ 2</a> <a href="#c-e006-3" title="">↩ 3</a> <a href="#c-e006-4" title="">↩ 4</a></div></article><article class="evc" id="E-025"><div class="evch"><span class="evid">E-025</span><b>商务部等9部门《关于促进旅行服务出口 扩大入境消费的政策措施》</b><span class="badge b-policy">国家政策文件</span></div><div class="evmeta"><b>内容：</b>2026-03-16印发、3-20公布，7方面16条，明确“运用人工智能和数字技术……发展智慧旅游”“研究推动入境文旅消费个人智能设备配备和应用”“鼓励生活服务软件提供多语种版本”；旅行服务出口2025年3939.8亿元（+49.5%，为2019年的1.6倍）<br><b>统计期／对象：</b>2026（政策）/2025（数据） ｜ <b>发布日期：</b>2026-03-20 / 2026-04-01 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>政策条款与服务贸易统计 ｜ <b>单位：</b>亿元/条 ｜ <b>可信度：</b>高</div><a class="evurl" href="https://mct.gov.cn/preview/whhlyqyzcxxfw/zhgl/202604/t20260401_965261.html" target="_blank" rel="noopener noreferrer">https://mct.gov.cn/preview/whhlyqyzcxxfw/zhgl/202604/t20260401_965261.html</a><div class="backs">正文引用位置：<a href="#c-e025-1" title="">↩ 1</a> <a href="#c-e025-2" title="">↩ 2</a> <a href="#c-e025-3" title="">↩ 3</a></div></article><article class="evc" id="E-021"><div class="evch"><span class="evid">E-021</span><b>大模型推理成本与价格变动</b><span class="badge b-media">财经媒体+厂商公告</span></div><div class="evmeta"><b>内容：</b>海外主流模型token支出指数由2026-06约2.0降至2026-09末约1.0（美元/百万token）；Opus5.5标准输出20美元/百万token，较Opus5降20%，典型任务成本预计降40%；2026Q2 Anthropic收入115亿美元首超OpenAI的67亿。反向证据：2026H1智谱累计提价83%，腾讯云、阿里、百度上调5%-34%<br><b>统计期／对象：</b>2026-03 至 2026-10 ｜ <b>发布日期：</b>2026-10-13 ｜ <b>地域：</b>全球/中国<br><b>统计对象与口径：</b>厂商API定价与支出指数 ｜ <b>单位：</b>美元/百万token ｜ <b>可信度：</b>中</div><a class="evurl" href="https://finance.sina.com.cn/stock/stockzmt/2026-10-13/doc-iniuzqst8186384.shtml" target="_blank" rel="noopener noreferrer">https://finance.sina.com.cn/stock/stockzmt/2026-10-13/doc-iniuzqst8186384.shtml</a><div class="backs">正文引用位置：<a href="#c-e021-1" title="">↩ 1</a> <a href="#c-e021-2" title="">↩ 2</a> <a href="#c-e021-3" title="">↩ 3</a></div></article><article class="evc" id="E-024"><div class="evch"><span class="evid">E-024</span><b>春秋假、雪假与休假政策落地</b><span class="badge b-media">地方媒体与政务发布汇总</span></div><div class="evmeta"><b>内容：</b>截至2026-10-31已有15个省份全省推行中小学春秋假（浙江、四川、江苏、安徽、重庆、山东、湖南、贵州、海南、云南、辽宁、河北、福建、内蒙古、山西）；吉林义务教育“冰雪假期”；新疆阿勒泰雪假12月16-18日<br><b>统计期／对象：</b>截至2026-10-31 ｜ <b>发布日期：</b>2026 年 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>政策实施范围 ｜ <b>单位：</b>省份/天 ｜ <b>可信度：</b>中</div><a class="evurl" href="https://hb.ifeng.com/c/8xhKr30pYY9" target="_blank" rel="noopener noreferrer">https://hb.ifeng.com/c/8xhKr30pYY9</a><div class="backs">正文引用位置：<a href="#c-e024-1" title="">↩ 1</a> <a href="#c-e024-2" title="">↩ 2</a> <a href="#c-e024-3" title="">↩ 3</a> <a href="#c-e024-4" title="">↩ 4</a></div></article><article class="evc" id="E-028"><div class="evch"><span class="evid">E-028</span><b>细分赛道规模与订单证据</b><span class="badge b-media">机构预测+平台自披露</span></div><div class="evmeta"><b>内容：</b>在线亲子游2024年746.2亿元、4100万人次、人均1820元（华经产业研究院）；2026暑期亲子度假订单+21%、亲子门票+7%且占亲子订单50%（携程）；同程小程序46岁以上占36.1%（2026Q1）；携程老友会会员数与GMV增超70%（2025Q3）；银发工作日出行高于双休38%；研学市场2026预计2422亿元+13.6%；世纪明德2026H1营收470.72万元；新东方文旅2025财年研学板块亏约1亿元<br><b>统计期／对象：</b>2024-2026 ｜ <b>发布日期：</b>分次 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>各细分市场规模、订单增速、公司营收 ｜ <b>单位：</b>亿元/百分比 ｜ <b>可信度：</b>中（混合口径，需分项对待）</div><a class="evurl" href="https://www.toutiao.com/article/7587656393725837843" target="_blank" rel="noopener noreferrer">https://www.toutiao.com/article/7587656393725837843</a><div class="backs">正文引用位置：<a href="#c-e028-1" title="">↩ 1</a> <a href="#c-e028-2" title="">↩ 2</a> <a href="#c-e028-3" title="">↩ 3</a> <a href="#c-e028-4" title="">↩ 4</a> <a href="#c-e028-5" title="">↩ 5</a> <a href="#c-e028-6" title="">↩ 6</a> <a href="#c-e028-7" title="">↩ 7</a> <a href="#c-e028-8" title="">↩ 8</a></div></article><article class="evc" id="E-035"><div class="evch"><span class="evid">E-035</span><b>中国AI行程方向融资的可检索性与携程监管事件</b><span class="badge b-media">媒体+公告</span></div><div class="evmeta"><b>内容：</b>公开检索未找到中国AI行程规划独立公司的可交叉验证融资记录（“玩点旅行2025电商支付70亿/AI收入占比>20%”“小奇旅行AI 6人团队5000万营收”仅见自媒体，未核验）；携程2026-01-13反垄断调查公告后股价自高点跌超30%（FY25年报披露2026-02-26）；飞猪主体杭州淘美2026-09-19被北京市监局立案<br><b>统计期／对象：</b>2026 ｜ <b>发布日期：</b>分次 ｜ <b>地域：</b>中国<br><b>统计对象与口径：</b>融资可得性与监管事件 ｜ <b>单位：</b>项/百分比 ｜ <b>可信度：</b>中（监管事件有公告，融资为缺失性结论）</div><a class="evurl" href="https://www.163.com/dy/article/L8NVI60605198R91.html" target="_blank" rel="noopener noreferrer">https://www.163.com/dy/article/L8NVI60605198R91.html</a><div class="backs">正文引用位置：<a href="#c-e035-1" title="">↩ 1</a> <a href="#c-e035-2" title="">↩ 2</a> <a href="#c-e035-3" title="">↩ 3</a></div></article><article class="evc" id="E-003"><div class="evch"><span class="evid">E-003</span><b>人民网、央广网、经济参考报对2025年数据的独立转载</b><span class="badge b-official">官方媒体转载</span></div><div class="evmeta"><b>内容：</b>同一组2025年数值（65.22亿人次/6.30万亿元）在人民网、央广网、新华社经济参考网三处一致，用于交叉验证<br><b>统计期／对象：</b>2025自然年 ｜ <b>发布日期：</b>2026-01-26 至 01-27 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>与E-001同口径 ｜ <b>单位：</b>亿人次/万亿元 ｜ <b>可信度：</b>高</div><a class="evurl" href="http://ent.people.com.cn/n1/2026/0126/c1012-40652992.html" target="_blank" rel="noopener noreferrer">http://ent.people.com.cn/n1/2026/0126/c1012-40652992.html</a><div class="backs">正文引用位置：<a href="#c-e003-1" title="">↩ 1</a></div></article><article class="evc" id="E-026"><div class="evch"><span class="evid">E-026</span><b>2026年出入境与出境游热度数据</b><span class="badge b-official">官方统计+券商测算</span></div><div class="evmeta"><b>内容：</b>2026Q1入境外国人2133.3万人次（+22.3%），免签占77.9%；北京1-5月入境266.7万（+35.3%）、花费36.4亿美元（+42.4%）；2026五一日均出境225万人次、为2019年同期106.3%（中金公司测算）；携程2025Q3出境机酒预订达2019同期140%；巴西2026-05-11对华免签后48小时线路预订+320%<br><b>统计期／对象：</b>2025Q3 至 2026Q2 ｜ <b>发布日期：</b>分次 ｜ <b>地域：</b>中国/全球<br><b>统计对象与口径：</b>移民局口径人次、平台订单与券商测算 ｜ <b>单位：</b>万人次/百分比 ｜ <b>可信度：</b>中-高</div><a class="evurl" href="https://finance.sina.cn/2026-05-06/detail-inhwyiyf5772139.d.html" target="_blank" rel="noopener noreferrer">https://finance.sina.cn/2026-05-06/detail-inhwyiyf5772139.d.html</a><div class="backs">正文引用位置：<a href="#c-e026-1" title="">↩ 1</a> <a href="#c-e026-2" title="">↩ 2</a> <a href="#c-e026-3" title="">↩ 3</a></div></article><article class="evc" id="E-034"><div class="evch"><span class="evid">E-034</span><b>世界旅游城市联合会《世界旅游经济趋势报告（2026）》与UN Tourism</b><span class="badge b-media">国际机构报告</span></div><div class="evmeta"><b>内容：</b>2025年全球旅游总人次159.0亿（+6.6%）、旅游总收入6.90万亿美元（+4.2%）；UN Tourism预测2026年国际游客较2025年增长3%-4%（假设亚太持续复苏、全球经济有利且地缘冲突未加剧）<br><b>统计期／对象：</b>2025自然年；2026预测 ｜ <b>发布日期：</b>2026 年 ｜ <b>地域：</b>全球<br><b>统计对象与口径：</b>全球旅游总人次与总收入 ｜ <b>单位：</b>亿人次/万亿美元 ｜ <b>可信度：</b>中高</div><a class="evurl" href="https://xueqiu.com/1996902645/381432865" target="_blank" rel="noopener noreferrer">https://xueqiu.com/1996902645/381432865</a><div class="backs">正文引用位置：<a href="#c-e034-1" title="">↩ 1</a></div></article><article class="evc" id="E-014"><div class="evch"><span class="evid">E-014</span><b>中国旅游研究院戴斌公开发言（上观新闻）</b><span class="badge b-media">专家观点+官方机构</span></div><div class="evmeta"><b>内容：</b>自驾游占2025年国庆45.7%；近八成游客到访2-3座城市；人均年出游超4次<br><b>统计期／对象：</b>2025国庆/2025年度 ｜ <b>发布日期：</b>2026-03-27 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>游客出行结构 ｜ <b>单位：</b>百分比/次 ｜ <b>可信度：</b>中</div><a class="evurl" href="https://www.shobserver.cn/wx/detail.do?id=1086193" target="_blank" rel="noopener noreferrer">https://www.shobserver.cn/wx/detail.do?id=1086193</a><div class="backs">正文引用位置：<a href="#c-e014-1" title="">↩ 1</a> <a href="#c-e014-2" title="">↩ 2</a></div></article><article class="evc" id="E-020"><div class="evch"><span class="evid">E-020</span><b>旅行社数量与跟团市场变化（劲旅网、媒体转述）</b><span class="badge b-media">行业媒体</span></div><div class="evmeta"><b>内容：</b>全国持证旅行社从2019年38943家增至2025年70354家；另据转述，跟团游门店订单下滑30-50%；约67%游客在找旅行社前已自行排行程<br><b>统计期／对象：</b>2019-2025 ｜ <b>发布日期：</b>2026 年 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>持证旅行社数；行为比例为转述 ｜ <b>单位：</b>家/百分比 ｜ <b>可信度：</b>低-中</div><a class="evurl" href="https://www.163.com/dy/article/L1B3FMOL05198R91.html" target="_blank" rel="noopener noreferrer">https://www.163.com/dy/article/L1B3FMOL05198R91.html</a><div class="backs">正文引用位置：<a href="#c-e020-1" title="">↩ 1</a> <a href="#c-e020-2" title="">↩ 2</a></div></article><article class="evc" id="E-029"><div class="evch"><span class="evid">E-029</span><b>无障碍与适老化政策硬事实</b><span class="badge b-policy">国家标准+规划文件</span></div><div class="evmeta"><b>内容：</b>《无障碍旅游服务规范 旅游饭店》2026-08-01实施（文旅部提出的首个国标，服务对象扩至老年人、孕妇、婴幼儿）；《残疾人保障和发展“十五五”规划》专设“无障碍服务”专栏并要求“地图导航产品完善无障碍设施标识和无障碍路线导航”；民航局《加强残疾人航空运输保障能力的若干措施》<br><b>统计期／对象：</b>2026 ｜ <b>发布日期：</b>2026-08-01 生效 ｜ <b>地域：</b>中国大陆<br><b>统计对象与口径：</b>标准与规划要求 ｜ <b>单位：</b>项 ｜ <b>可信度：</b>高</div><a class="evurl" href="https://www.gov.cn/zhengce/zhengceku/202604/content_7062000.htm" target="_blank" rel="noopener noreferrer">https://www.gov.cn/zhengce/zhengceku/202604/content_7062000.htm</a><div class="backs">正文引用位置：<a href="#c-e029-1" title="">↩ 1</a> <a href="#c-e029-2" title="">↩ 2</a></div></article>
+<h3>6.4 免责声明</h3>
+<p class="disc">本报告基于截至 2026 年 11 月 3 日的公开资料编制，用于课程项目调研与创业方向讨论。市场规模测算含大量显式假设，属研究性估算而非审计或法定披露；第三方机构口径互不相通，本报告未对其做调和。任何据此作出的投资决策、商业承诺或对外引用，应自行回溯原始来源复核。本报告不构成投资建议，不含对任何单一企业的经营结论。</p>
+</section>
+
+<footer>本报告由市场洞察专家·行业研究技能生成 ｜ 研究执行时点 2026-11-03 ｜ 唯一正式交付文件（HTML 分支）｜ 全部关键数字同时存在于正文与数据表中，脚本不可用时仍完整可读</footer>
+</div>
+<script>
+(function(){
+"use strict";
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(reduce){document.documentElement.classList.add("reduced");}
+var tip = document.createElement("div");tip.className="tip";document.body.appendChild(tip);
+function showTip(t,x,y){tip.textContent=t;tip.style.opacity="1";
+ tip.style.left=Math.min(x+13,window.innerWidth-270)+"px";tip.style.top=Math.max(y-34,8)+"px";}
+function hideTip(){tip.style.opacity="0";}
+
+/* ---- 情景折线图：序列切换、悬浮读数、重置、数据表回退 ---- */
+(function(){
+ var box=document.getElementById("chl");if(!box)return;
+ var lines=[].slice.call(box.querySelectorAll(".ln"));
+ var dots=[].slice.call(box.querySelectorAll(".dot"));
+ var btns=[].slice.call(box.querySelectorAll(".lg"));
+ var table=box.querySelector("table.dt");var th=box.querySelector(".tstat");
+ var guide=box.querySelector("#guide");var state={};
+ function refresh(){var n=0;lines.forEach(function(l){if(l.classList.contains("off"))n++;});
+   if(th)th.textContent=(n?("已隐藏 "+n+" 条序列（点按图例恢复，或按重置）"):"显示全部 3 条序列");}
+ btns.forEach(function(b){b.addEventListener("click",function(){
+   var k=b.dataset.k;var on=b.getAttribute("aria-pressed")==="true";
+   b.setAttribute("aria-pressed",on?"false":"true");
+   lines.forEach(function(l){if(l.id.indexOf(k)>=0)l.classList.toggle("off",on);});
+   dots.forEach(function(d){if(d.dataset.s===k)d.classList.toggle("off",on);});
+   var rows=[].slice.call(box.querySelectorAll("table.dt tr[data-r]"));
+   rows.forEach(function(r){if(r.dataset.r===k)r.classList.toggle("off",on);});
+   refresh();});});
+ dots.forEach(function(d){
+  d.addEventListener("mouseenter",function(e){showTip(d.dataset.s+" · "+d.dataset.y+" 年："+d.dataset.v+" 亿人次",e.clientX,e.clientY);});
+  d.addEventListener("mouseleave",hideTip);
+  d.addEventListener("focus",function(e){showTip(d.dataset.s+" · "+d.dataset.y+" 年："+d.dataset.v+" 亿人次",120,120);});
+  d.addEventListener("blur",hideTip);});
+ var rb=box.querySelector("[data-reset]");
+ if(rb)rb.addEventListener("click",function(){
+   btns.forEach(function(b){b.setAttribute("aria-pressed","true");});
+   lines.forEach(function(l){l.classList.remove("off");});
+   dots.forEach(function(d){d.classList.remove("off");});
+   [].slice.call(box.querySelectorAll("table.dt tr[data-r]")).forEach(function(r){r.classList.remove("off");});
+   if(table)table.style.display="";refresh();});
+ var tg=box.querySelector("[data-table]");
+ if(tg)tg.addEventListener("click",function(){if(!table)return;
+   var v=table.style.display==="none";table.style.display=v?"":"none";tg.textContent=v?"隐藏数据表":"显示数据表";});
+ refresh();
+})();
+
+/* ---- 双柱图 tooltip ---- */
+[].slice.call(document.querySelectorAll(".b1,.b2")).forEach(function(r){
+ r.addEventListener("mouseenter",function(e){showTip(r.dataset.lab+"：同比 +"+r.dataset.v+"%",e.clientX,e.clientY);});
+ r.addEventListener("mousemove",function(e){showTip(r.dataset.lab+"：同比 +"+r.dataset.v+"%",e.clientX,e.clientY);});
+ r.addEventListener("mouseleave",hideTip);});
+
+/* ---- 折线图（第二张，简单 tooltip） ---- */
+[].slice.call(document.querySelectorAll("#chb .dot")).forEach(function(d){
+ d.addEventListener("mouseenter",function(e){showTip(d.dataset.s+" "+d.dataset.y+"："+d.dataset.v+" 亿人次",e.clientX,e.clientY);});
+ d.addEventListener("mouseleave",hideTip);});
+
+/* ---- 细分象限气泡：点击/键盘 写入详情面板 ---- */
+(function(){
+ var svg=document.getElementById("chq");var out=document.getElementById("bubdetail");
+ if(!svg||!out)return;
+ var bub=[].slice.call(svg.querySelectorAll(".bub"));
+ var QL={"Ⅰ":"Ⅰ 高价值 · 相对安全（优先做）","Ⅱ":"Ⅱ 高价值 · 被挤压（靠中立性与垂直数据防守）",
+         "Ⅲ":"Ⅲ 低价值 · 安全（政策卡位，非营收主力）","Ⅳ":"Ⅳ 低价值 · 被挤压（回避）"};
+ var DIM=["需求强度","可触达性","变现能力","巨头挤压安全度","政策顺风"];
+ function pick(g){
+   var names=["需求强度","可触达性","变现能力","挤压安全度","政策顺风"];
+   var dims=(g.dataset.dim||"").split("｜");
+   var html='<div class="bd-h">'+g.dataset.n+' ｜ 加权得分 '+g.dataset.sc+' ｜ 象限 '+QL[g.dataset.q]+'</div>'
+     +'<div class="bd-b"><b>五维分值：</b>'
+     + names.map(function(n,i){return n+" "+dims[i]+(i<4?" ｜ ":"");}).join("")
+     +'<br><b>关键证据：</b>'+g.dataset.ev
+     +'<br><b>选择理由：</b>'+g.dataset.why
+     +'<br><b>判断边界：</b>得分基于公开口径与显式假设；无中国市场规模数据的细分在可触达与变现上如实给低分，不以政策热度补分。'
+     +'<br><a class="jback" href="#s3">跳到 3.6 完整评分矩阵 →</a></div>';
+   out.innerHTML=html;
+   bub.forEach(function(b){b.classList.remove("sel");});g.classList.add("sel");}
+ bub.forEach(function(g,i){
+   g.addEventListener("click",function(){pick(g);});
+   g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(g);}});
+   g.addEventListener("mouseenter",function(e){showTip(g.dataset.n+" ｜ 加权 "+g.dataset.sc, e.clientX,e.clientY);});
+   g.addEventListener("mouseleave",hideTip);});
+ if(bub[0])pick(bub[0]);
+})();
+
+/* ---- 敏感性矩阵：悬停高亮 + 同色阶（由 CSS 变量透明度驱动） ---- */
+(function(){
+ var t=document.getElementById("chsen");if(!t)return;
+ var cells=[].slice.call(t.querySelectorAll("td[data-v]"));
+ function hi(on,c){c.classList.toggle("hi",on);}
+ cells.forEach(function(c){
+  c.addEventListener("mouseenter",function(e){hi(true,c);
+   showTip("TAM "+c.dataset.v+" 亿元 ｜ AI 完成规划 "+c.dataset.r+" × 净变现率 "+c.dataset.c+"%",e.clientX,e.clientY);});
+  c.addEventListener("mouseleave",function(){hi(false,c);hideTip();});});
+ var bt=document.querySelector("[data-sen-table]");
+ var table=t.querySelector("table.dt");
+ if(bt&&table)bt.addEventListener("click",function(){
+   var v=table.style.display==="none";table.style.display=v?"":"none";
+   bt.textContent=v?"隐藏数据表":"显示数据表";});
+})();
+
+/* ---- 证据：点击徽章后高亮目标；返回链接保持位置 ---- */
+(function(){
+ var links=[].slice.call(document.querySelectorAll("a.evb"));
+ links.forEach(function(a){a.addEventListener("click",function(){
+   var id=a.getAttribute("href").slice(1);var el=document.getElementById(id);
+   if(!el)return;el.style.transition="none";el.style.outline="2px solid var(--acc)";
+   setTimeout(function(){el.style.outline="";},1400);});});
+})();
+
+/* ---- 打印/降级：无脚本时图表仍可读，因所有关键数字同时存在于正文与数据表 ---- */
+})();
+</script>
+
+<style id="site-return-pill-style">
+/* 散作 · 返回胶囊（每个迁移入口注入；不参与原页面样式） */
+a.site-return-pill{position:fixed !important;left:14px !important;bottom:14px !important;z-index:2147483647 !important;display:inline-flex !important;align-items:center;gap:5px;padding:8px 13px !important;border-radius:999px !important;background:rgba(15,17,22,.84) !important;color:#f3ead8 !important;font:500 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif !important;letter-spacing:.02em;text-decoration:none !important;border:1px solid rgba(255,255,255,.22) !important;box-shadow:0 6px 20px rgba(0,0,0,.32) !important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:.94;transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+a.site-return-pill:hover{opacity:1 !important;transform:translateY(-1px);color:#fff !important;text-decoration:none !important}
+@media (max-width:640px){a.site-return-pill{left:10px !important;bottom:10px !important;padding:7px 11px !important;font-size:11px !important}}
+@media print{a.site-return-pill{display:none !important}}
+</style>
+<a class="site-return-pill" href="../more.html" aria-label="返回范连璟的散作" title="返回 · 范连璟 · 散作">← 范连璟 · 散作</a>
+</body>
+</html>

@@ -219,7 +219,11 @@ window.PROJECT_GALLERY = {
         "本地应用"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "lab.html#ai-chat-studio",
+        "zh": "动手试试",
+        "en": "Try it"
+      }
     },
     {
       "n": 2,
@@ -238,7 +242,11 @@ window.PROJECT_GALLERY = {
         "Abaqus"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "lab.html#qoder-agent-demo",
+        "zh": "动手试试",
+        "en": "Try it"
+      }
     },
     {
       "n": 3,
@@ -257,7 +265,11 @@ window.PROJECT_GALLERY = {
         "Web Audio"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "arcade/museum/index.html",
+        "zh": "进馆玩 51 款",
+        "en": "Play 51 games"
+      }
     },
     {
       "n": 4,
@@ -275,7 +287,11 @@ window.PROJECT_GALLERY = {
         "Canvas"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "arcade/whale/index.html",
+        "zh": "玩 49 款",
+        "en": "Play 49 games"
+      }
     },
     {
       "n": 5,
@@ -294,7 +310,11 @@ window.PROJECT_GALLERY = {
         "Multi-Agent"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "lab.html#werewolf-multiplayer",
+        "zh": "动手试试",
+        "en": "Try it"
+      }
     },
     {
       "n": 6,
@@ -313,7 +333,11 @@ window.PROJECT_GALLERY = {
         "离线"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "sites/cthulhu-bell-town/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 7,
@@ -332,7 +356,11 @@ window.PROJECT_GALLERY = {
         "离线"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "sites/cthulhu-fog-harbor/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 8,
@@ -352,7 +380,7 @@ window.PROJECT_GALLERY = {
       "batch": 1,
       "related": {
         "href": "works/fogtown.html",
-        "zh": "站内可玩",
+        "zh": "马上体验",
         "en": "Play here"
       }
     },
@@ -374,7 +402,7 @@ window.PROJECT_GALLERY = {
       "batch": 1,
       "related": {
         "href": "works/broken.html",
-        "zh": "站内可玩",
+        "zh": "马上体验",
         "en": "Play here"
       }
     },
@@ -395,7 +423,11 @@ window.PROJECT_GALLERY = {
         "单文件 HTML"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "sites/renaissance-city-state/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 11,
@@ -415,7 +447,7 @@ window.PROJECT_GALLERY = {
       "batch": 1,
       "related": {
         "href": "works/voyage.html",
-        "zh": "站内可玩",
+        "zh": "马上体验",
         "en": "Play here"
       }
     },
@@ -438,7 +470,7 @@ window.PROJECT_GALLERY = {
       "batch": 1,
       "related": {
         "href": "works/survival.html",
-        "zh": "站内可玩",
+        "zh": "马上体验",
         "en": "Play here"
       }
     },
@@ -482,7 +514,11 @@ window.PROJECT_GALLERY = {
         "可视化"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "lab.html#blackhole-model",
+        "zh": "动手试试",
+        "en": "Try it"
+      }
     },
     {
       "n": 15,
@@ -501,7 +537,11 @@ window.PROJECT_GALLERY = {
         "可视化"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "lab.html#mirage-daylight",
+        "zh": "动手试试",
+        "en": "Try it"
+      }
     },
     {
       "n": 16,
@@ -521,7 +561,7 @@ window.PROJECT_GALLERY = {
       "batch": 1,
       "related": {
         "href": "works/nianlun.html",
-        "zh": "站内可玩",
+        "zh": "马上体验",
         "en": "Play here"
       }
     },
@@ -544,7 +584,7 @@ window.PROJECT_GALLERY = {
       "batch": 1,
       "related": {
         "href": "works/dante.html",
-        "zh": "站内可玩",
+        "zh": "马上体验",
         "en": "Play here"
       }
     },
@@ -567,8 +607,8 @@ window.PROJECT_GALLERY = {
       "batch": 1,
       "related": {
         "href": "works/dream.html",
-        "zh": "站内可玩",
-        "en": "Play here"
+        "zh": "翻梦境标本册",
+        "en": "Browse dream cards"
       }
     },
     {
@@ -590,7 +630,7 @@ window.PROJECT_GALLERY = {
       "batch": 1,
       "related": {
         "href": "works/puzzles.html",
-        "zh": "站内可玩",
+        "zh": "马上体验",
         "en": "Play here"
       }
     },
@@ -611,7 +651,11 @@ window.PROJECT_GALLERY = {
         "排版"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "lab.html#museum-book",
+        "zh": "动手试试",
+        "en": "Try it"
+      }
     },
     {
       "n": 21,
@@ -630,7 +674,11 @@ window.PROJECT_GALLERY = {
         "CLI"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "sites/silentstar/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 22,
@@ -650,7 +698,11 @@ window.PROJECT_GALLERY = {
         "Fluent"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "lab.html#ai-guided-science",
+        "zh": "动手试试",
+        "en": "Try it"
+      }
     },
     {
       "n": 23,
@@ -668,7 +720,11 @@ window.PROJECT_GALLERY = {
         "INP"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "lab.html#abaqus-examples",
+        "zh": "动手试试",
+        "en": "Try it"
+      }
     },
     {
       "n": 24,
@@ -688,7 +744,11 @@ window.PROJECT_GALLERY = {
         "信号分析"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "sites/pulse-cuff/index.html",
+        "zh": "进交互示例台",
+        "en": "Try the interactive demo"
+      }
     },
     {
       "n": 25,
@@ -708,7 +768,11 @@ window.PROJECT_GALLERY = {
         "MIDI"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "lab.html#piano-matlab",
+        "zh": "动手试试",
+        "en": "Try it"
+      }
     },
     {
       "n": 26,
@@ -727,7 +791,11 @@ window.PROJECT_GALLERY = {
         "批处理"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "lab.html#matlab-image-tools",
+        "zh": "动手试试",
+        "en": "Try it"
+      }
     },
     {
       "n": 27,
@@ -746,9 +814,9 @@ window.PROJECT_GALLERY = {
       ],
       "batch": 1,
       "related": {
-        "href": "writing.html#writing-projects",
-        "zh": "写作工程",
-        "en": "Writing notes"
+        "href": "lab.html#novels",
+        "zh": "动手试试",
+        "en": "Try it"
       }
     },
     {
@@ -769,9 +837,9 @@ window.PROJECT_GALLERY = {
       ],
       "batch": 1,
       "related": {
-        "href": "writing.html#writing-projects",
-        "zh": "写作工程",
-        "en": "Writing notes"
+        "href": "lab.html#palace-novel",
+        "zh": "动手试试",
+        "en": "Try it"
       }
     },
     {
@@ -791,9 +859,9 @@ window.PROJECT_GALLERY = {
       ],
       "batch": 1,
       "related": {
-        "href": "writing.html#writing-projects",
-        "zh": "写作工程",
-        "en": "Writing notes"
+        "href": "lab.html#novel-toolchain",
+        "zh": "动手试试",
+        "en": "Try it"
       }
     },
     {
@@ -813,9 +881,9 @@ window.PROJECT_GALLERY = {
       ],
       "batch": 1,
       "related": {
-        "href": "writing.html#writing-projects",
-        "zh": "写作工程",
-        "en": "Writing notes"
+        "href": "lab.html#ai-philosophy",
+        "zh": "动手试试",
+        "en": "Try it"
       }
     },
     {
@@ -835,9 +903,9 @@ window.PROJECT_GALLERY = {
       ],
       "batch": 1,
       "related": {
-        "href": "writing.html#writing-projects",
-        "zh": "写作工程",
-        "en": "Writing notes"
+        "href": "lab.html#geoguess-handbook",
+        "zh": "动手试试",
+        "en": "Try it"
       }
     },
     {
@@ -859,7 +927,7 @@ window.PROJECT_GALLERY = {
       "batch": 1,
       "related": {
         "href": "works/diary.html",
-        "zh": "站内旧版",
+        "zh": "打开旧版日记",
         "en": "Older local app"
       }
     },
@@ -880,7 +948,11 @@ window.PROJECT_GALLERY = {
         "Gradle"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "lab.html#tessera",
+        "zh": "动手试试",
+        "en": "Try it"
+      }
     },
     {
       "n": 34,
@@ -899,7 +971,11 @@ window.PROJECT_GALLERY = {
         "PWA"
       ],
       "batch": 1,
-      "related": null
+      "related": {
+        "href": "lab.html#ai-photo-frame",
+        "zh": "动手试试",
+        "en": "Try it"
+      }
     },
     {
       "n": 35,
@@ -918,7 +994,11 @@ window.PROJECT_GALLERY = {
         "互动舆图"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/county-non-events/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 36,
@@ -936,7 +1016,11 @@ window.PROJECT_GALLERY = {
         "图谱"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/coconut-leaf-atlas/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 37,
@@ -954,7 +1038,11 @@ window.PROJECT_GALLERY = {
         "查询工具"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/tcm-atlas/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 38,
@@ -972,7 +1060,11 @@ window.PROJECT_GALLERY = {
         "互动展馆"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/language-museum/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 39,
@@ -990,7 +1082,11 @@ window.PROJECT_GALLERY = {
         "Canvas 粒子"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/cloud-ledger/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 40,
@@ -1008,7 +1104,11 @@ window.PROJECT_GALLERY = {
         "Canvas 粒子"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/rain-type-archive/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 41,
@@ -1027,7 +1127,11 @@ window.PROJECT_GALLERY = {
         "GPU 仿真"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/ripple-observatory/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 42,
@@ -1046,7 +1150,11 @@ window.PROJECT_GALLERY = {
         "视觉实验"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/text-erosion/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 43,
@@ -1064,7 +1172,11 @@ window.PROJECT_GALLERY = {
         "离线语料库"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/shiguang/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 44,
@@ -1082,7 +1194,11 @@ window.PROJECT_GALLERY = {
         "离线手册"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/shanghai-survival-handbook/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 45,
@@ -1101,7 +1217,11 @@ window.PROJECT_GALLERY = {
         "百科"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/abyssal-bestiary/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 46,
@@ -1120,7 +1240,11 @@ window.PROJECT_GALLERY = {
         "百科"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/evil-spirit-handbook/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 47,
@@ -1139,7 +1263,11 @@ window.PROJECT_GALLERY = {
         "数据可视化"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/wealth-rank-lod/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 48,
@@ -1158,7 +1286,11 @@ window.PROJECT_GALLERY = {
         "Vite"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/404-nation/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 49,
@@ -1177,7 +1309,11 @@ window.PROJECT_GALLERY = {
         "Vite"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/browser-history-archaeology/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 50,
@@ -1196,7 +1332,11 @@ window.PROJECT_GALLERY = {
         "Vite"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/cognitive-drift-nav/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 51,
@@ -1214,7 +1354,11 @@ window.PROJECT_GALLERY = {
         "Vite"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/message-bottle/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 52,
@@ -1233,7 +1377,11 @@ window.PROJECT_GALLERY = {
         "本地规则"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/midnight-mart/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 53,
@@ -1252,7 +1400,11 @@ window.PROJECT_GALLERY = {
         "视觉实验"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/runaway-scrollbar/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 54,
@@ -1271,7 +1423,11 @@ window.PROJECT_GALLERY = {
         "互动叙事"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/uncanny-mall/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 55,
@@ -1289,7 +1445,11 @@ window.PROJECT_GALLERY = {
         "互动礼物页"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/birthday-blindbox/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 56,
@@ -1309,7 +1469,11 @@ window.PROJECT_GALLERY = {
         "Roguelike"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/erosion-nest/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     },
     {
       "n": 57,
@@ -1327,7 +1491,11 @@ window.PROJECT_GALLERY = {
         "文字冒险"
       ],
       "batch": 2,
-      "related": null
+      "related": {
+        "href": "sites/campus-game/index.html",
+        "zh": "马上体验",
+        "en": "Play here"
+      }
     }
   ]
 };

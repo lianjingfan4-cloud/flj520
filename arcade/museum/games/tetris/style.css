@@ -1,0 +1,31 @@
+/* 俄罗斯方块 · 专用样式（画布下方的触摸按键区） */
+.tt-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.tt-pad {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.tt-key {
+  appearance: none;
+  border: 1px solid var(--mg-line);
+  background: var(--mg-panel-2);
+  color: var(--mg-ink);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1;
+  min-width: 48px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.tt-key:active { border-color: var(--mg-accent); transform: translateY(1px); }

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小游戏合集 · 11 款 · 范连璟 · 散作</title>
+<meta name="description" content="交大所学时期的 11 款单文件小游戏：丛林跑酷、坦克动荡、大鱼吃小鱼、梦幻换装屋、无敌小坦克、草木御妖记、海盗军团抢宝藏、混乱大枪战、米勒山庄与闹鬼的房子②③。点开即玩。">
+<meta name="theme-color" content="#0c0d10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Cpath d='M8 23L16 8l8 15' fill='none' stroke='%23e6b566' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%23e6b566'/%3E%3C/svg%3E">
+<style>
+  :root{--bg:#0c0d10;--panel:#121419;--ink:#f2ebdd;--dim:#a8a294;--faint:#77736a;--line:rgba(242,235,221,.14);--gold:#e6b566}
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{margin:0;min-height:100vh;color:var(--ink);line-height:1.68;-webkit-font-smoothing:antialiased;background:radial-gradient(1100px 700px at 10% -10%,rgba(230,181,102,.14),transparent 60%),radial-gradient(900px 760px at 94% 2%,rgba(108,161,172,.14),transparent 62%),var(--bg);font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.055;background-image:radial-gradient(rgba(255,255,255,.75) .55px,transparent .8px);background-size:4px 4px}
+  a{color:inherit}
+  .page{position:relative;z-index:1;width:min(1220px,100%);margin:0 auto;padding:26px clamp(16px,4.2vw,52px) 118px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:22px;border-bottom:1px solid var(--line);font-size:13px}
+  .brand{display:inline-flex;align-items:center;gap:6px;text-decoration:none;letter-spacing:.14em;font-weight:600;font-family:"Songti SC","Noto Serif SC","STSong","SimSun",serif}
+  .brand i{font-style:normal;color:var(--gold);opacity:.85}
+  .brand small{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;letter-spacing:.2em;color:var(--faint);margin-left:4px;font-weight:400}
+  .back{text-decoration:none;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12px;transition:color .2s,border-color .2s,background .2s;white-space:nowrap}
+  .back:hover{color:var(--ink);border-color:rgba(230,181,102,.55);background:rgba(230,181,102,.08)}
+  .hero{padding:clamp(46px,8vw,92px) 0 10px;max-width:980px}
+  .eyebrow{display:flex;align-items:center;gap:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin:0}
+  .eyebrow::before{content:"";width:26px;height:1px;background:currentColor;opacity:.55}
+  h1{font-family:"Songti SC","Noto Serif SC","STSong","SimSun",serif;font-weight:500;font-size:clamp(58px,10.5vw,132px);line-height:.94;letter-spacing:-.02em;margin:20px 0 26px}
+  h1 em{font-style:normal;color:var(--gold)}
+  .lede{max-width:680px;font-size:clamp(14.5px,1.5vw,17px);line-height:1.95;color:#c9c2b3;margin:0 0 30px;font-weight:300}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .meta span{font-size:11px;letter-spacing:.14em;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .meta span:first-child{color:var(--gold);border-color:rgba(230,181,102,.36)}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:clamp(38px,5vw,58px)}
+  .card{position:relative;display:flex;flex-direction:column;min-height:250px;padding:19px 20px 18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(158deg,rgba(255,255,255,.05),rgba(255,255,255,.012));text-decoration:none;overflow:hidden;transition:transform .28s ease,border-color .28s ease,background .28s ease}
+  .card::before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,var(--accent),transparent 72%);opacity:.85}
+  .card::after{content:"";position:absolute;right:-62px;top:-70px;width:190px;height:190px;border-radius:50%;background:var(--accent);opacity:.1;filter:blur(12px);transition:opacity .3s}
+  .card:hover{transform:translateY(-4px);border-color:var(--accent);background:linear-gradient(158deg,rgba(255,255,255,.077),rgba(255,255,255,.02))}
+  .card:hover::after{opacity:.17}
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .card-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
+  .card-top .no{color:var(--accent)}
+  .card-top .orig{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .emoji{font-size:38px;line-height:1;margin:26px 0 12px;filter:saturate(.88) drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+  .card h2{font-family:"Songti SC","Noto Serif SC","STSong","SimSun",serif;font-weight:600;font-size:clamp(20px,2.1vw,25px);line-height:1.28;letter-spacing:.005em;margin:0 0 10px}
+  .card p{margin:0 0 22px;font-size:12.5px;line-height:1.85;color:#b7b1a4;font-weight:300;flex:1}
+  .card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto}
+  .tags{display:flex;gap:5px;flex-wrap:wrap}
+  .tags i{font-style:normal;font-size:10px;line-height:1;letter-spacing:.08em;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 7px}
+  .go{font-family:"Songti SC","Noto Serif SC","STSong","SimSun",serif;font-size:12.5px;color:var(--accent);white-space:nowrap;letter-spacing:.04em}
+  .go b{display:inline-block;font-weight:400;transition:transform .25s ease;margin-left:2px}
+  .card:hover .go b{transform:translateX(4px)}
+  .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;margin-top:clamp(44px,6vw,70px);padding-top:22px;border-top:1px solid var(--line);color:var(--faint);font-size:11.5px;letter-spacing:.05em}
+  .foot a{color:var(--dim);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:1px}
+  .foot a:hover{color:var(--gold);border-color:var(--gold)}
+  @media (max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{max-width:none}}
+  @media (max-width:640px){
+    .page{padding:18px 15px 96px}
+    .top{padding-bottom:16px;font-size:12px}
+    .brand small{display:none}
+    .back{padding:6px 10px;font-size:11px}
+    .hero{padding:38px 0 4px}
+    h1{font-size:clamp(48px,15vw,70px);margin:16px 0 20px}
+    .lede{font-size:13.5px;line-height:1.9;margin-bottom:22px}
+    .meta span{font-size:10px;padding:4px 9px}
+    .grid{grid-template-columns:1fr;gap:11px;margin-top:34px}
+    .card{min-height:0;padding:17px 17px 16px;border-radius:16px}
+    .emoji{font-size:32px;margin:18px 0 9px}
+    .card h2{font-size:21px}
+    .card p{font-size:12.5px;margin-bottom:17px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="brand" href="../../more.html">范连璟 <i>/</i> 散作 <small>SCATTERED WORKS</small></a>
+    <a class="back" href="../../more.html">← 返回散作</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">交大所学 · 单文件小游戏 · 11 款</p>
+      <h1>小游戏<em>合集</em></h1>
+      <p class="lede">十一款来自交大所学时期的单文件小游戏——从丛林跑酷、坦克对战，到克苏鲁调查与闹鬼的房子。点开即玩，无需安装，也不用等加载。</p>
+      <div class="meta"><span>11 款 · 全部入站</span><span>单文件 HTML</span><span>桌面 / 手机</span><span>离线可玩</span></div>
+    </section>
+
+    <section class="grid" aria-label="小游戏列表">
+      <a class="card" href="2d-parkour.html" style="--accent:#e6b566" aria-label="2D 跑酷：丛林跑酷">
+        <div class="card-top"><span class="no">NO.01</span><span class="orig">2D 跑酷</span></div>
+        <div class="emoji" aria-hidden="true">🌴</div>
+        <h2>丛林跑酷</h2>
+        <p>穿越危险丛林，躲开蛇蝎毒虫与蝙蝠。左右移动、跳跃吃星星，手机也有触控按钮。</p>
+        <div class="card-foot"><span class="tags"><i>跑酷</i><i>反应</i></span><span class="go">开始游戏 <b>→</b></span></div>
+      </a>
+      <a class="card" href="tank-trouble.html" style="--accent:#e07a6b" aria-label="坦克动荡：坦克动荡 · TankTrouble">
+        <div class="card-top"><span class="no">NO.02</span><span class="orig">坦克动荡</span></div>
+        <div class="emoji" aria-hidden="true">🎯</div>
+        <h2>坦克动荡 · TankTrouble</h2>
+        <p>经典迷宫坦克对战：1 人 vs AI、2 人对战或 3 人混战。子弹会反弹，小心被自己的弹打中。</p>
+        <div class="card-foot"><span class="tags"><i>对战</i><i>迷宫</i></span><span class="go">开始游戏 <b>→</b></span></div>
+      </a>
+      <a class="card" href="big-fish.html" style="--accent:#6fb6d6" aria-label="大鱼吃小鱼：大鱼吃小鱼 · 海底进化">
+        <div class="card-top"><span class="no">NO.03</span><span class="orig">大鱼吃小鱼</span></div>
+        <div class="emoji" aria-hidden="true">🐟</div>
+        <h2>大鱼吃小鱼 · 海底进化</h2>
+        <p>从一条小鱼开始吞噬海底万物。吃掉更小的鱼升级，躲开更大的鱼，升到 15 级即可封神。</p>
+        <div class="card-foot"><span class="tags"><i>吞噬</i><i>养成</i></span><span class="go">开始游戏 <b>→</b></span></div>
+      </a>
+      <a class="card" href="dress-up.html" style="--accent:#d8a1d0" aria-label="换装小游戏：梦幻换装屋">
+        <div class="card-top"><span class="no">NO.04</span><span class="orig">换装小游戏</span></div>
+        <div class="emoji" aria-hidden="true">✨</div>
+        <h2>梦幻换装屋</h2>
+        <p>给角色自由换装：随机搭配、重置、保存造型；点一点，搭出今天的心情。</p>
+        <div class="card-foot"><span class="tags"><i>换装</i><i>休闲</i></span><span class="go">开始游戏 <b>→</b></span></div>
+      </a>
+      <a class="card" href="invincible-tank.html" style="--accent:#9bbf7a" aria-label="无敌小坦克：无敌小坦克">
+        <div class="card-top"><span class="no">NO.05</span><span class="orig">无敌小坦克</span></div>
+        <div class="emoji" aria-hidden="true">🛡️</div>
+        <h2>无敌小坦克</h2>
+        <p>五关俯视坦克射击：解救人质并护送到撤离点，消灭敌方坦克和炮塔，攒满能量释放特殊技能。</p>
+        <div class="card-foot"><span class="tags"><i>射击</i><i>闯关</i></span><span class="go">开始游戏 <b>→</b></span></div>
+      </a>
+      <a class="card" href="plants-vs-demons.html" style="--accent:#d8c36f" aria-label="植物大战僵尸：草木御妖记">
+        <div class="card-top"><span class="no">NO.06</span><span class="orig">植物大战僵尸</span></div>
+        <div class="emoji" aria-hidden="true">🏯</div>
+        <h2>草木御妖记</h2>
+        <p>中国风「植物大战僵尸」：竹箭手、莲花盾、梅花炮、金菊、葫芦仙与爆竹，布阵守住山河。</p>
+        <div class="card-foot"><span class="tags"><i>塔防</i><i>国风</i></span><span class="go">开始游戏 <b>→</b></span></div>
+      </a>
+      <a class="card" href="pirate-treasure.html" style="--accent:#d49a5b" aria-label="海盗军团抢宝藏：海盗军团抢宝藏 · Mutiny">
+        <div class="card-top"><span class="no">NO.07</span><span class="orig">海盗军团抢宝藏</span></div>
+        <div class="emoji" aria-hidden="true">🏴‍☠️</div>
+        <h2>海盗军团抢宝藏 · Mutiny</h2>
+        <p>回合制抛物线策略对战：按住海盗向后拖拽瞄准，把敌人轰飞或推入海中。单人 10 关或双人对战。</p>
+        <div class="card-foot"><span class="tags"><i>策略</i><i>对战</i></span><span class="go">开始游戏 <b>→</b></span></div>
+      </a>
+      <a class="card" href="chaos-gunfight.html" style="--accent:#e39b6a" aria-label="混乱大枪战：混乱大枪战 · Chaos Gunfight">
+        <div class="card-top"><span class="no">NO.08</span><span class="orig">混乱大枪战</span></div>
+        <div class="emoji" aria-hidden="true">🔫</div>
+        <h2>混乱大枪战 · Chaos Gunfight</h2>
+        <p>不是打空血条，而是把敌人轰下平台！个人战、团队战与升级模式，配上能力包更混乱。</p>
+        <div class="card-foot"><span class="tags"><i>平台</i><i>混战</i></span><span class="go">开始游戏 <b>→</b></span></div>
+      </a>
+      <a class="card" href="miller-manor.html" style="--accent:#b6a0d6" aria-label="米勒山庄：米勒山庄 · 克苏鲁的低语">
+        <div class="card-top"><span class="no">NO.09</span><span class="orig">米勒山庄</span></div>
+        <div class="emoji" aria-hidden="true">🕯️</div>
+        <h2>米勒山庄 · 克苏鲁的低语</h2>
+        <p>克苏鲁风点击调查解谜：门厅、调查笔记、危险度与多结局。警告：含心理恐怖元素。</p>
+        <div class="card-foot"><span class="tags"><i>解谜</i><i>恐怖</i></span><span class="go">开始游戏 <b>→</b></span></div>
+      </a>
+      <a class="card" href="haunted-house-2.html" style="--accent:#8fc0b7" aria-label="闹鬼的房子②：闹鬼的房子 · 山间猎人小屋">
+        <div class="card-top"><span class="no">NO.10</span><span class="orig">闹鬼的房子②</span></div>
+        <div class="emoji" aria-hidden="true">👻</div>
+        <h2>闹鬼的房子 · 山间猎人小屋</h2>
+        <p>扮演幽灵附身家具制造惊吓，把误入山间小屋的访客从大门赶走；气氛值越高，惊吓越强。</p>
+        <div class="card-foot"><span class="tags"><i>捣蛋</i><i>物理</i></span><span class="go">开始游戏 <b>→</b></span></div>
+      </a>
+      <a class="card" href="haunted-house-3.html" style="--accent:#c9a27a" aria-label="闹鬼的房子③：闹鬼的房子 · 沙漠废弃教堂">
+        <div class="card-top"><span class="no">NO.11</span><span class="orig">闹鬼的房子③</span></div>
+        <div class="emoji" aria-hidden="true">⛪</div>
+        <h2>闹鬼的房子 · 沙漠废弃教堂</h2>
+        <p>系列场景三：在沙漠废弃教堂附身 30+ 物品，惊吓 28 名访客；把人吓到跳窗会扣分。</p>
+        <div class="card-foot"><span class="tags"><i>捣蛋</i><i>物理</i></span><span class="go">开始游戏 <b>→</b></span></div>
+      </a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>小游戏合集 · 交大所学 · 11 款</span>
+    <span><a href="../../more.html">← 返回「散作」</a> &nbsp;·&nbsp; 范连璟</span>
+  </footer>
+</div>
+
+<style id="site-return-pill-style">
+/* 散作 · 返回胶囊（每个迁移入口注入；不参与原页面样式） */
+a.site-return-pill{position:fixed !important;left:14px !important;bottom:14px !important;z-index:2147483647 !important;display:inline-flex !important;align-items:center;gap:5px;padding:8px 13px !important;border-radius:999px !important;background:rgba(15,17,22,.84) !important;color:#f3ead8 !important;font:500 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif !important;letter-spacing:.02em;text-decoration:none !important;border:1px solid rgba(255,255,255,.22) !important;box-shadow:0 6px 20px rgba(0,0,0,.32) !important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:.94;transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+a.site-return-pill:hover{opacity:1 !important;transform:translateY(-1px);color:#fff !important;text-decoration:none !important}
+@media (max-width:640px){a.site-return-pill{left:10px !important;bottom:10px !important;padding:7px 11px !important;font-size:11px !important}}
+@media print{a.site-return-pill{display:none !important}}
+</style>
+<a class="site-return-pill" href="../../more.html" aria-label="返回范连璟的散作" title="返回 · 范连璟 · 散作">← 范连璟 · 散作</a>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>诗词古文观止 · 全景检索</title>
+<meta name="description" content="诗词古文观止：自先秦至清之诗、词、曲、赋、文，六万余篇，可分类、可检索、可诵读。">
+<link rel="stylesheet" href="app/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23a2312a'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='%23f7f1e3' font-family='serif'%3E觀%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="paper-grain" aria-hidden="true"></div>
+
+<aside class="rail" id="rail">
+  <a class="seal" href="#/overview" title="诗词古文观止">
+    <span class="seal-char">觀</span>
+    <span class="seal-char">止</span>
+  </a>
+  <nav class="rail-nav" id="railNav">
+    <a href="#/overview" data-view="overview"><i>覽</i><b>总览</b></a>
+    <a href="#/browse" data-view="browse"><i>分</i><b>分类</b></a>
+    <a href="#/style" data-view="style"><i>品</i><b>风格</b></a>
+    <a href="#/search" data-view="search"><i>尋</i><b>检索</b></a>
+    <a href="#/authors" data-view="authors"><i>家</i><b>作家</b></a>
+    <a href="#/shelf" data-view="shelf"><i>藏</i><b>书斋</b></a>
+  </nav>
+  <div class="rail-foot">
+    <button id="btnTheme" class="rail-toggle" title="切换明暗">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14.5A8.5 8.5 0 1 1 9.8 4.2a6.8 6.8 0 0 0 10.2 10.3Z"/></svg>
+    </button>
+    <button id="btnRandom" class="rail-toggle" title="随机一首">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h5l6 10h5"/><path d="M17 4l3 3-3 3"/><path d="M4 17h5"/><path d="M17 14l3 3-3 3"/></svg>
+    </button>
+  </div>
+</aside>
+
+<main class="stage">
+  <header class="topbar">
+    <div class="brand">
+      <h1>诗词<span class="dot">·</span>古文观止</h1>
+      <p id="corpusTag" class="corpus-tag">載入中…</p>
+    </div>
+    <div class="quick">
+      <div class="qsearch" role="search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="qGlobal" type="search" placeholder="搜诗句、篇名、作者、词牌、风格…  支持  作者:李白  风格:豪放" autocomplete="off" spellcheck="false">
+        <kbd>/</kbd>
+      </div>
+    </div>
+  </header>
+  <div class="loadbar"><i id="loadbarFill"></i></div>
+
+  <div id="view" class="view" tabindex="-1"></div>
+
+  <footer class="foot">
+    <span>数据来源：chinese-poetry 开源语料（MIT）及《古诗文网》公开整理 · 分类与检索为本页算法自动生成</span>
+    <span class="foot-r" id="footStat"></span>
+  </footer>
+</main>
+
+<div class="reader" id="reader" hidden>
+  <div class="reader-scrim" data-close></div>
+  <article class="reader-body" id="readerBody" role="dialog" aria-modal="true"></article>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app/store.js"></script>
+<script src="data/meta.js"></script>
+<script src="app/charts.js"></script>
+<script src="app/lexicon.js"></script>
+<script src="app/views.js"></script>
+<script src="app/main.js"></script>
+<!-- site-return-pill:start -->
+<style id="site-return-pill-style">
+  .site-return-pill{position:fixed!important;left:14px!important;bottom:14px!important;z-index:2147483000!important;display:inline-flex!important;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:9px 15px!important;border-radius:999px!important;background:rgba(12,16,22,.82)!important;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 28px rgba(0,0,0,.3);color:#f6f1e7!important;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif!important;letter-spacing:.02em;text-decoration:none!important;text-transform:none!important;white-space:nowrap;backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px) saturate(120%);transition:background .18s ease,transform .18s ease,color .18s ease;box-sizing:border-box;text-shadow:none;}
+  .site-return-pill:hover{background:rgba(12,16,22,.95)!important;color:#ffd47a!important;transform:translateY(-1px);}
+  .site-return-pill:focus-visible{outline:2px solid #ffd47a;outline-offset:2px;}
+  @media (max-width:640px){.site-return-pill{left:10px!important;bottom:10px!important;padding:8px 12px!important;font-size:11px!important;}}
+</style>
+<a class="site-return-pill" id="site-return-pill" href="../../projects.html">← 范连璟 · 项目</a>
+<!-- site-return-pill:end -->
+</body>
+</html>

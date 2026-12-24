@@ -1,0 +1,7 @@
+/* Snake Game styles */
+body { background: #0f0f1a; }
+canvas {
+  touch-action: none;
+  max-width: min(90vw, 60vh);
+  height: auto;
+}

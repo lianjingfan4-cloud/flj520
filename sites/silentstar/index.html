@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>静默之星 · 互动小说试玩版</title>
+<style>
+  :root{
+    --bg:#0a0e14; --panel:#111823; --panel2:#161f2c; --line:#22303f;
+    --ink:#c9d4e2; --dim:#7d8ea3; --accent:#5fc9c0; --accent2:#e0a458; --danger:#d1655c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#13202c 0%,var(--bg) 60%);
+    color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+    line-height:1.85;min-height:100vh}
+  header{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0;letter-spacing:3px;color:var(--accent)}
+  header .sub{font-size:12px;color:var(--dim);letter-spacing:1px}
+  header .tag{margin-left:auto;font-size:11px;color:var(--dim);border:1px solid var(--line);padding:2px 8px;border-radius:10px}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px}
+  @media(max-width:860px){.wrap{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);
+    border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+  .node-title{color:var(--accent2);font-size:14px;letter-spacing:2px;margin-bottom:8px}
+  .text{white-space:pre-wrap;font-size:15.5px;color:#dbe4ee}
+  .choices{margin-top:18px;display:flex;flex-direction:column;gap:9px}
+  button.choice{text-align:left;background:#0e1621;color:var(--ink);border:1px solid var(--line);
+    border-radius:9px;padding:11px 14px;font-size:14.5px;cursor:pointer;transition:.15s;font-family:inherit}
+  button.choice:hover{border-color:var(--accent);background:#12202b;transform:translateX(3px)}
+  button.choice.key::before{content:"★ ";color:var(--accent2)}
+  .hint{color:var(--dim);font-size:12px}
+  .ending{margin-top:16px;padding:14px;border:1px solid var(--accent2);border-radius:10px;background:#1a1a12}
+  .ending h3{margin:0 0 6px;color:var(--accent2);font-size:16px;letter-spacing:2px}
+  .side h4{margin:0 0 8px;font-size:12px;color:var(--dim);letter-spacing:2px;font-weight:600}
+  .stats{font-size:12.5px;color:var(--dim);display:grid;grid-template-columns:1fr auto;gap:2px 8px}
+  .stats b{color:var(--ink);font-weight:500}
+  .bar{height:5px;background:#0c131c;border-radius:3px;overflow:hidden;margin:6px 0 12px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .slots{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+  .slot{display:flex;gap:6px;align-items:center;font-size:12px}
+  .slot span{flex:1;color:var(--dim)}
+  .slot button{background:#0e1621;color:var(--dim);border:1px solid var(--line);border-radius:6px;
+    padding:3px 9px;font-size:11.5px;cursor:pointer;font-family:inherit}
+  .slot button:hover{color:var(--accent);border-color:var(--accent)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .toolbar button{flex:1;background:#0e1621;color:var(--dim);border:1px solid var(--line);
+    border-radius:8px;padding:7px;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .toolbar button:hover{color:var(--ink);border-color:var(--accent)}
+  .items{font-size:12.5px;color:var(--accent);min-height:18px}
+  footer{max-width:1080px;margin:0 auto;padding:16px 18px 40px;color:#4e5b6b;font-size:11.5px;text-align:center}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:#16202c;
+    border:1px solid var(--accent);color:var(--ink);padding:9px 18px;border-radius:20px;font-size:13px;
+    opacity:0;transition:.25s;pointer-events:none}
+  .toast.on{opacity:1;bottom:36px}
+</style>
+<!-- deploy-static-a: inline favicon (avoids /favicon.ico 404) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307080a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23cfe3ef' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%238fb0c9'/%3E%3C/svg%3E">
+</head>
+<body>
+<header>
+  <h1>静默之星</h1>
+  <span class="sub">听见，但不回答</span>
+  <span class="tag">非商业同人 / 灵感作品</span>
+</header>
+
+<div class="wrap">
+  <main class="card" id="main">
+    <div class="node-title" id="title"></div>
+    <div class="text" id="text">正在加载剧本…</div>
+    <div class="choices" id="choices"></div>
+  </main>
+
+  <aside class="card side">
+    <h4>状态</h4>
+    <div class="bar"><i id="sanityBar" style="width:70%"></i></div>
+    <div class="stats" id="stats"></div>
+
+    <h4 style="margin-top:16px">物品</h4>
+    <div class="items" id="items">（无）</div>
+
+    <h4 style="margin-top:16px">存档（3 槽）</h4>
+    <div class="slots" id="slots"></div>
+
+    <div class="toolbar">
+      <button onclick="saveTo(1)">存1</button>
+      <button onclick="saveTo(2)">存2</button>
+      <button onclick="saveTo(3)">存3</button>
+    </div>
+    <div class="toolbar">
+      <button onclick="loadFrom(1)">读1</button>
+      <button onclick="loadFrom(2)">读2</button>
+      <button onclick="loadFrom(3)">读3</button>
+    </div>
+    <div class="toolbar">
+      <button onclick="restart()">重新开始</button>
+    </div>
+  </aside>
+</div>
+
+<footer>
+  《静默之星》· 原创互动小说 · 非商业同人 / 灵感作品 ·
+  受《三体》第一部主题启发，角色、地名与文本均为原创，不含原作原文。
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="story_data.js"></script>
+<script>
+"use strict";
+const STORY = window.STORY;
+let S = null;          // 当前状态
+let currentNode = null; // 当前节点 id
+
+/* ---------------- 状态 ---------------- */
+function newState() {
+  return {
+    vars: JSON.parse(JSON.stringify(STORY.variables || {})),
+    items: [], timeline: [], history: []
+  };
+}
+
+/* ---------------- 条件求值（安全作用域） ---------------- */
+function makeScope(st) {
+  const helpers = {
+    has: (x) => st.items.indexOf(x) >= 0,
+    flag: (x) => !!st.vars[x],
+    know: (x) => st.vars[x] || 0,
+    visited: (x) => st.timeline.indexOf(x) >= 0,
+    steps: () => st.history.length,
+    item_count: () => st.items.length
+  };
+  return new Proxy({}, {
+    has: () => true,
+    get: (t, k) => {
+      if (typeof k !== "string") return undefined;
+      if (k === "true") return true;
+      if (k === "false") return false;
+      if (Object.prototype.hasOwnProperty.call(st.vars, k)) return st.vars[k];
+      if (k in helpers) return helpers[k];
+      return 0;
+    }
+  });
+}
+
+function toJS(expr) {
+  // 剧本条件使用 and/or/not，这里翻译成 JS 运算符
+  return String(expr)
+    .replace(/(?<![A-Za-z0-9_])and(?![A-Za-z0-9_])/g, "&&")
+    .replace(/(?<![A-Za-z0-9_])or(?![A-Za-z0-9_])/g, "||")
+    .replace(/(?<![A-Za-z0-9_])not(?![A-Za-z0-9_])/g, "!");
+}
+
+function evalCond(expr, st) {
+  if (expr === null || expr === undefined || expr === "") return true;
+  if (Array.isArray(expr)) return expr.every(e => evalCond(e, st));
+  try {
+    const scope = makeScope(st);
+    return !!new Function("scope", "with(scope){return (" + toJS(expr) + ");};")(scope);
+  } catch (e) {
+    console.warn("条件解析失败：", expr, e);
+    return false;
+  }
+}
+
+/* ---------------- 效果 ---------------- */
+function asList(v) { return v === undefined || v === null ? [] : (Array.isArray(v) ? v : [v]); }
+
+function applyEffects(effects, st) {
+  if (!effects) return null;
+  let ending = null;
+  for (let eff of effects) {
+    if (eff === null || eff === undefined) continue;
+    if (typeof eff === "string") {
+      const i = eff.indexOf(":");
+      if (i >= 0) {
+        const k0 = eff.slice(0, i).trim();
+        const v0 = eff.slice(i + 1).trim();
+        eff = {}; eff[k0] = v0;
+      } else { continue; }
+    }
+    for (const key of Object.keys(eff)) {
+      const val = eff[key];
+      if (key === "set") { for (const k in val) st.vars[k] = val[k]; }
+      else if (key === "add") {
+        for (const k in val) {
+          const cur = st.vars[k];
+          if (typeof cur === "boolean" || typeof val[k] === "boolean") st.vars[k] = !!(cur || val[k]);
+          else if (typeof cur === "number" && typeof val[k] === "number") st.vars[k] = cur + val[k];
+          else st.vars[k] = val[k];
+        }
+      }
+      else if (key === "clamp") { for (const k in val) { const r = val[k]; if (typeof st.vars[k] === "number") st.vars[k] = Math.max(r[0], Math.min(r[1], st.vars[k])); } }
+      else if (key === "flag") { asList(val).forEach(f => st.vars[f] = true); }
+      else if (key === "unflag") { asList(val).forEach(f => st.vars[f] = false); }
+      else if (key === "give") { asList(val).forEach(it => { if (st.items.indexOf(it) < 0) st.items.push(it); }); }
+      else if (key === "take") { asList(val).forEach(it => { const i = st.items.indexOf(it); if (i >= 0) st.items.splice(i, 1); }); }
+      else if (key === "ending") { ending = val; }
+      else if (key === "note") { /* 仅记录 */ }
+    }
+  }
+  return ending;
+}
+// 简写解析辅助
+function eff_key(s, i) { return s.slice(0, i).trim(); }
+function eff_value(s, i) { return s.slice(i + 1).trim(); }
+
+/* ---------------- 游戏流程 ---------------- */
+function enter(st, nodeId) {
+  const node = STORY.nodes[nodeId];
+  if (!node) throw new Error("节点不存在：" + nodeId);
+  st.timeline.push(nodeId);
+  if (node.effects) applyEffects(node.effects, st);
+  return node;
+}
+
+function newGame() {
+  S = newState();
+  currentNode = STORY.start;
+  const node = STORY.nodes[currentNode];
+  // 进入起始节点（应用效果）
+  S.timeline.push(currentNode);
+  if (node.effects) applyEffects(node.effects, S);
+  render();
+  toast("开始阅读《" + (STORY.meta.title || "静默之星") + "》");
+}
+
+function availableChoices() {
+  const node = STORY.nodes[currentNode];
+  return (node.choices || []).filter(c => evalCond(c["if"], S));
+}
+
+function choose(idx) {
+  const list = availableChoices();
+  const c = list[idx];
+  if (!c) return;
+  if (c.text) S.history.push(c.text);
+  if (c.effects) applyEffects(c.effects, S);
+  enter(S, c.to);
+  currentNode = c.to;
+  render();
+}
+
+function interpolate(t) {
+  if (!t) return "";
+  return t.replace(/\{([^{}]+)\}/g, (m, k) => {
+    k = k.trim();
+    return Object.prototype.hasOwnProperty.call(S.vars, k) ? String(S.vars[k]) : m;
+  });
+}
+
+/* ---------------- 渲染 ---------------- */
+function render() {
+  const node = STORY.nodes[currentNode];
+  document.getElementById("title").textContent = interpolate(node.title || "");
+  document.getElementById("text").textContent = interpolate(node.text || "");
+
+  const box = document.getElementById("choices");
+  box.innerHTML = "";
+
+  if (node.ending) {
+    const e = STORY.endings[node.ending] || { name: node.ending, type: "", desc: "" };
+    const div = document.createElement("div");
+    div.className = "ending";
+    div.innerHTML = "<h3>★ 结局达成：【" + e.name + "】（" + (e.type || "") + "）</h3>" +
+                    "<div class='hint'>" + (e.desc || "") + "</div>" +
+                    "<div class='hint' style='margin-top:8px'>共 " + S.history.length + " 步。你可以重新开始，或用左侧存档。</div>";
+    box.appendChild(div);
+  } else {
+    availableChoices().forEach((c, i) => {
+      const b = document.createElement("button");
+      b.className = "choice" + (c.key ? " key" : "");
+      b.innerHTML = interpolate(c.text) + (c.hint ? " <span class='hint'>(" + c.hint + ")</span>" : "");
+      b.onclick = () => choose(i);
+      box.appendChild(b);
+    });
+  }
+  renderSide();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  autoSave();
+}
+
+function renderSide() {
+  const sanity = Number(S.vars["理智"] ?? 0);
+  document.getElementById("sanityBar").style.width = Math.max(0, Math.min(100, sanity)) + "%";
+
+  const rows = [
+    ["理智", sanity], ["人类_防线", S.vars["人类_防线"]], ["对方_进度", S.vars["对方_进度"]],
+    ["知识_判决", S.vars["知识_判决"]], ["知识_游戏", S.vars["知识_游戏"]],
+    ["观测者_评价", S.vars["观测者_评价"]], ["抉择_立场", S.vars["抉择_立场"]],
+    ["步数", S.history.length]
+  ];
+  document.getElementById("stats").innerHTML =
+    rows.map(r => "<div>" + r[0] + "</div><b>" + (r[1] ?? "-") + "</b>").join("");
+
+  document.getElementById("items").textContent = S.items.length ? S.items.join("、") : "（无）";
+  renderSlots();
+}
+
+/* ---------------- 存档 ---------------- */
+const SAVE_KEY = "silentstar.slot.";
+function slotInfo(n) {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY + n);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    return { node: d.currentNode, steps: (d.S.history || []).length, time: d.time };
+  } catch (e) { return null; }
+}
+function renderSlots() {
+  const box = document.getElementById("slots");
+  box.innerHTML = "";
+  for (let n = 1; n <= 3; n++) {
+    const info = slotInfo(n);
+    const d = document.createElement("div");
+    d.className = "slot";
+    d.innerHTML = "<span>槽" + n + "：" + (info ? (info.steps + " 步") : "空") + "</span>";
+    box.appendChild(d);
+  }
+}
+function saveTo(n) {
+  try {
+    localStorage.setItem(SAVE_KEY + n, JSON.stringify({
+      S: S, currentNode: currentNode, time: new Date().toLocaleString()
+    }));
+    toast("已存入槽 " + n);
+  } catch (e) { toast("存档失败：" + e.message); }
+  renderSlots();
+}
+function loadFrom(n) {
+  const raw = localStorage.getItem(SAVE_KEY + n);
+  if (!raw) { toast("槽 " + n + " 是空的"); return; }
+  try {
+    const d = JSON.parse(raw);
+    S = d.S; currentNode = d.currentNode;
+    render();
+    toast("已读取槽 " + n);
+  } catch (e) { toast("读档失败：" + e.message); }
+}
+function autoSave() {
+  try { localStorage.setItem(SAVE_KEY + "auto", JSON.stringify({ S: S, currentNode: currentNode, time: new Date().toLocaleString() })); } catch (e) {}
+}
+function restart() {
+  const raw = localStorage.getItem(SAVE_KEY + "auto");
+  newGame();
+}
+
+/* ---------------- 小工具 ---------------- */
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("on"), 1600);
+}
+
+/* ---------------- 启动 ---------------- */
+if (!STORY) {
+  document.getElementById("text").textContent =
+    "未能加载 story_data.js。请先运行：python scripts/export_web.py，或使用 python -m engine.web 启动服务器。";
+} else {
+  newGame();
+}
+</script>
+
+<!-- deploy-static-a: return pill -->
+<style id="site-return-pill-style">
+  .site-return-pill {
+    position: fixed !important; left: 14px !important; bottom: 14px !important;
+    top: auto !important; right: auto !important;
+    z-index: 2147483647 !important;
+    box-sizing: border-box !important; display: inline-flex !important;
+    align-items: center !important; justify-content: center !important;
+    width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important;
+    max-width: calc(100vw - 28px) !important; margin: 0 !important;
+    padding: 8px 14px !important;
+    border: 1px solid rgba(255, 255, 255, .26) !important;
+    border-radius: 999px !important;
+    background: rgba(9, 12, 18, .82) !important;
+    color: #f3f6fa !important; -webkit-text-fill-color: currentColor !important;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "JetBrains Mono", ui-monospace, monospace !important;
+    font-size: 12px !important; font-weight: 500 !important; line-height: 1.3 !important;
+    letter-spacing: .06em !important; text-align: left !important;
+    text-decoration: none !important; text-transform: none !important; text-indent: 0 !important;
+    text-shadow: none !important; white-space: nowrap !important;
+    opacity: 1 !important; visibility: visible !important; overflow: visible !important;
+    transform: none !important; filter: none !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(125%) !important;
+    backdrop-filter: blur(12px) saturate(125%) !important;
+    pointer-events: auto !important; cursor: pointer !important;
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .site-return-pill:hover {
+    background: rgba(20, 27, 38, .94) !important;
+    border-color: rgba(255, 255, 255, .48) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+  }
+  .site-return-pill:focus-visible {
+    outline: 2px solid #a9c7df !important;
+    outline-offset: 3px !important;
+  }
+  @media (max-width: 640px) {
+    .site-return-pill {
+      left: 10px !important; bottom: 10px !important;
+      max-width: calc(100vw - 20px) !important;
+      padding: 6px 11px !important; font-size: 11px !important;
+    }
+  }
+  @media print { .site-return-pill { display: none !important; } }
+</style>
+<a class="site-return-pill" href="../../projects.html" aria-label="返回范连璟的项目档案">← 范连璟 · 项目</a>
+</body>
+</html>

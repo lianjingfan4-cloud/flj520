@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云态分类簿</title>
+<style>
+:root{
+  --bg:#fbfbfa;
+  --paper:#ffffff;
+  --ink:#2b3038;
+  --muted:#8f97a3;
+  --faint:#b6bdc7;
+  --line:#e7e9ee;
+  --soft:#f3f5f8;
+  --accent:#7f9cb8;
+  --ring:rgba(127,156,184,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1460px;margin:0 auto;padding:44px 48px 56px}
+
+.masthead{
+  display:flex;align-items:baseline;gap:28px;flex-wrap:wrap;
+  padding-bottom:24px;margin-bottom:32px;border-bottom:1px solid var(--line);
+}
+.masthead h1{
+  margin:0;font-size:27px;font-weight:500;letter-spacing:.22em;
+}
+.tagline{margin:0;font-size:13px;color:var(--muted);letter-spacing:.06em}
+.masthead .ledger-meta{margin-left:auto;font-size:12px;color:var(--faint);letter-spacing:.08em}
+
+.stage{
+  display:grid;
+  grid-template-columns:200px minmax(0,1fr) 344px;
+  gap:26px;align-items:stretch;
+}
+.panel{
+  background:var(--paper);border:1px solid var(--line);border-radius:16px;
+  padding:22px 20px;
+}
+.panel__title{
+  margin:0 0 16px;font-size:11px;font-weight:500;letter-spacing:.3em;color:var(--faint);
+}
+.cats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.cat__btn{
+  width:100%;display:flex;align-items:center;gap:8px;
+  background:none;border:0;border-left:2px solid transparent;
+  padding:9px 10px;border-radius:0 10px 10px 0;
+  font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left;
+  transition:background .18s,color .18s,border-color .18s;
+}
+.cat__btn:hover{background:var(--soft)}
+.cat__btn .cnt{margin-left:auto;font-size:11px;color:var(--faint);letter-spacing:.04em}
+.cat__btn.is-on{background:var(--soft);border-left-color:var(--accent);font-weight:500}
+.cat__btn.is-on .cnt{color:var(--accent)}
+.specs{list-style:none;margin:2px 0 8px;padding:0 0 0 14px;display:flex;flex-direction:column;gap:1px}
+.specs button{
+  width:100%;background:none;border:0;padding:5px 8px;border-radius:8px;cursor:pointer;
+  font:inherit;font-size:12px;color:var(--muted);text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.specs button:hover{background:var(--soft);color:var(--ink)}
+.specs button.is-on{color:var(--accent)}
+
+.viewer{
+  position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  min-height:560px;background:#eef3f8;
+}
+#sky{display:block;width:100%;height:100%;position:absolute;inset:0}
+.viewer__top{
+  position:absolute;top:16px;left:18px;right:18px;display:flex;align-items:center;gap:10px;
+  pointer-events:none;
+}
+.viewer__top .cname{
+  font-size:14px;letter-spacing:.24em;color:var(--ink);
+  background:rgba(255,255,255,.66);backdrop-filter:blur(6px);
+  padding:5px 12px;border-radius:999px;
+}
+.viewer__top .sid{font-size:11px;letter-spacing:.14em;color:var(--muted)}
+.chips{
+  position:absolute;left:18px;right:18px;bottom:16px;
+  display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;
+}
+.chip{
+  font-size:11px;letter-spacing:.08em;color:var(--muted);
+  background:rgba(255,255,255,.7);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.9);
+  padding:3px 9px;border-radius:999px;
+}
+.chip.is-tone{color:var(--ink)}
+
+.record__head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.record__head .cat{font-size:17px;letter-spacing:.14em;font-weight:500}
+.record__head .time{margin-left:auto;font-size:11px;color:var(--faint);letter-spacing:.06em}
+.record__note{margin:0;font-size:14.5px;line-height:2;color:#3a4149;letter-spacing:.02em}
+.record__hint{
+  margin-top:22px;padding-top:18px;border-top:1px dashed var(--line);
+}
+.record__hint .lab{font-size:10px;letter-spacing:.3em;color:var(--faint);margin-bottom:8px}
+.record__hint .txt{font-size:13px;color:var(--muted);line-height:1.9;letter-spacing:.04em;word-break:break-word}
+.record__empty{font-size:13px;color:var(--faint);letter-spacing:.06em}
+
+.intake{
+  margin-top:34px;padding-top:28px;border-top:1px solid var(--line);
+  display:grid;grid-template-columns:210px minmax(0,1.15fr) minmax(0,1fr) auto;gap:18px;align-items:end;
+}
+.field label{display:block;font-size:11px;letter-spacing:.22em;color:var(--faint);margin-bottom:9px}
+.field input,.field select,.field textarea{
+  width:100%;font:inherit;font-size:13.5px;color:var(--ink);
+  background:var(--paper);border:1px solid var(--line);border-radius:11px;
+  padding:11px 13px;resize:vertical;
+}
+.field textarea{min-height:76px;line-height:1.8}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--ring);
+}
+.field .tip{margin-top:7px;font-size:11px;color:var(--faint);line-height:1.7;min-height:17px;letter-spacing:.04em}
+.intake__submit{
+  background:var(--ink);color:#fff;border:0;border-radius:11px;
+  padding:12px 26px;font:inherit;font-size:13.5px;letter-spacing:.16em;cursor:pointer;
+  transition:opacity .18s,transform .18s;
+}
+.intake__submit:hover{opacity:.86}
+.intake__submit:active{transform:translateY(1px)}
+.colophon{margin-top:26px;font-size:11px;color:var(--faint);letter-spacing:.14em;display:flex;gap:18px;flex-wrap:wrap}
+
+@media (max-width:1120px){
+  .wrap{padding:32px 22px 44px}
+  .stage{grid-template-columns:1fr;gap:18px}
+  .viewer{min-height:420px;order:-1}
+  .intake{grid-template-columns:1fr;gap:16px}
+}
+</style>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <h1>云态分类簿</h1>
+    <p class="tagline">只记录云本身，不记录云下发生的故事</p>
+    <p class="ledger-meta">馆藏标本 <span id="ledgerTotal">0</span> 条 · 本地保存</p>
+  </header>
+
+  <main class="stage">
+
+    <aside class="panel panel--left">
+      <h2 class="panel__title">云分类</h2>
+      <ul class="cats" id="catList"></ul>
+    </aside>
+
+    <section class="viewer">
+      <canvas id="sky"></canvas>
+      <div class="viewer__top">
+        <span class="cname" id="viewerCat">—</span>
+        <span class="sid" id="viewerSid"></span>
+      </div>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <aside class="panel panel--right">
+      <h2 class="panel__title">观测记录</h2>
+      <div id="record"></div>
+    </aside>
+
+  </main>
+
+  <form class="intake" id="addForm" autocomplete="off">
+    <div class="field">
+      <label for="fCat">分类</label>
+      <select id="fCat"></select>
+      <div class="tip" id="tipCat">&nbsp;</div>
+    </div>
+    <div class="field">
+      <label for="fNote">观测记录</label>
+      <textarea id="fNote" placeholder="只写云本身：形状、边缘、纹理、厚度、位移、明暗变化。" maxlength="600"></textarea>
+      <div class="tip">描述形态即可，不涉及地面事物。</div>
+    </div>
+    <div class="field">
+      <label for="fHint">视觉特征提示</label>
+      <input id="fHint" placeholder="例：稀疏 细长 缓慢流动 亮白，也可写 密度0.4 流速2" maxlength="200">
+      <div class="tip" id="tipHint">&nbsp;</div>
+    </div>
+    <div class="field">
+      <button class="intake__submit" type="submit">收入馆藏</button>
+    </div>
+  </form>
+
+  <div class="colophon">
+    <span>粒子渲染由视觉提示实时驱动</span>
+    <span>数据仅存于本机浏览器 localStorage</span>
+  </div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- 分类与粒子基调 ---------- */
+var CATEGORIES = [
+  {id:"si",   name:"丝云",   mode:"wisp",   base:{count:44,  stretch:2.4, size:1.0, speed:0.45, alpha:1.0,  tone:"#ffffff", toneName:"亮白"}},
+  {id:"jit",  name:"积团云", mode:"clump",  base:{count:150, stretch:1.0, size:1.0, speed:0.7,  alpha:1.0,  cohesion:1.0, tone:"#ffffff", toneName:"亮白"}},
+  {id:"pu",   name:"铺云",   mode:"sheet",  base:{count:80,  stretch:1.8, size:1.25,speed:0.35, alpha:1.0,  tone:"#f4f7fb", toneName:"银白"}},
+  {id:"sui",  name:"碎流云", mode:"stream", base:{count:190, stretch:1.1, size:0.55,speed:2.1,  alpha:1.0,  tone:"#ffffff", toneName:"亮白"}},
+  {id:"bo",   name:"薄翳云", mode:"veil",   base:{count:16,  stretch:1.0, size:2.6, speed:0.3,  alpha:0.85, tone:"#ffffff", toneName:"亮白"}},
+  {id:"chen", name:"沉底云", mode:"sink",   base:{count:74,  stretch:1.5, size:1.1, speed:0.5,  alpha:1.0,  fall:0.9, tone:"#a9b5c3", toneName:"铅灰"}},
+  {id:"juan", name:"卷须云", mode:"trail",  base:{count:58,  stretch:2.2, size:0.9, speed:0.6,  alpha:1.0,  fall:1.2, tone:"#ffffff", toneName:"亮白"}},
+  {id:"ban",  name:"斑云",   mode:"mottle", base:{count:240, stretch:1.0, size:0.7, speed:0.9,  alpha:1.0,  tone:"#ffffff", toneName:"亮白"}},
+  {id:"xiao", name:"消散云", mode:"fade",   base:{count:130, stretch:1.2, size:1.1, speed:0.5,  alpha:1.0,  dissolve:1.0, tone:"#ffffff", toneName:"亮白"}}
+];
+var CAT_BY_ID = {};
+CATEGORIES.forEach(function(c){ CAT_BY_ID[c.id] = c; });
+
+/* ---------- 初始馆藏 ---------- */
+var SEEDS = [
+  {cat:"si",  note:"极细的一条，横贯画面上部，宽度不足主体的十分之一。边缘几乎与天空融为一体，中段有两处轻微分叉。整体半透明，亮度只比背景高一层，末端始终在拉长。两分钟内位移不足一个身位。", hint:"稀疏 细长 缓慢流动 亮白 低透明度"},
+  {cat:"si",  note:"三五缕平行排列，彼此间距稳定，弯曲方向一致。纹理顺滑无断裂，厚度自上而下递减，经过时背景色未被遮挡。", hint:"稀 条状 缓慢 银白"},
+  {cat:"jit", note:"十余个团块彼此靠拢，边缘圆润饱满，中心最亮。团块保持小距离，偶尔两两贴合后重新分开，整体不向下塌陷，垂直厚度约为宽度的三分之一。", hint:"抱团 聚集 明亮"},
+  {cat:"jit", note:"团块细密堆叠成一座矮丘，顶部凸起明显，底缘参差。局部持续隆起又回落，边界始终清晰。", hint:"密集 浓 堆叠 缓速"},
+  {cat:"pu",  note:"一整片均匀的薄层横向铺满视野，纹理细密几乎无起伏。层底平整，像被一条水平线裁过，只在东南方向出现一处轻微下垂。位移极慢，长时间观察才察觉形变。", hint:"厚厚 铺满 静止 苍灰"},
+  {cat:"pu",  note:"分成四条平行的宽带，带间留出等宽的缝隙。每条带内部亮度一致，边缘锐利，缓慢整体平移。", hint:"缓慢 均匀 淡"},
+  {cat:"sui", note:"大量细碎小片沿同一方向快速滑行，排成多条不连续的短线。片与片之间缝隙明显，边缘参差，速度约为周围空域的三倍，偶有轻微上下抖动。", hint:"密集 碎小 快速流动 亮白"},
+  {cat:"sui", note:"碎片较疏，成束穿过画面中部，束内间距被拉大。个别小片在移动中碎裂为两点，随即各自继续。", hint:"稀疏 小点 迅速 零散"},
+  {cat:"bo",  note:"一层几乎不可见的白纱覆盖整个天空，透过它仍能看清背景色调。没有清晰边界，亮度只比周边高一点，推移时形状保持不变。", hint:"薄 透明 覆盖 缓慢"},
+  {cat:"bo",  note:"纱层略微浓一些，靠中部出现一道极淡的加宽带，宽度约占视野五分之一，边缘无法定位。", hint:"隐约 宽 淡 极慢"},
+  {cat:"chen",note:"厚重的一条压在画面下部，颜色偏铅灰，底缘模糊并带持续下坠感。上缘相对平整，整层缓慢下沉，越接近底部越稀薄散开。", hint:"厚 下坠 铅灰 缓慢"},
+  {cat:"chen",note:"低处堆叠着几段浓密的块，沉得很稳，几乎不见形变。底部不断有细碎边缘脱落又融回背景。", hint:"沉底 浓密 灰 静止"},
+  {cat:"juan",note:"从层底垂下数十条长短不一的须状结构，方向几乎垂直，末端在触及画面下缘之前先变淡消失。须体上粗下细，长度持续增加。", hint:"垂落 拉长 消散 亮白"},
+  {cat:"juan",note:"垂须数量少而清晰，间距很大，每条略微弯曲，弯曲方向一致。整体缓慢下坠，粗细不变。", hint:"稀 细长 下坠 缓慢"},
+  {cat:"ban", note:"规则的小白点排成疏松网格，点与点大小接近，位置几乎不动。亮度以固定节奏轻微起伏，整片呈鱼鳞般的斑驳纹理，缝隙是干净的背景色。", hint:"斑点 均匀 小点 微起伏"},
+  {cat:"ban", note:"斑驳更密，点径略大，局部聚成小簇，簇间留出干净的宽缝。整体缓慢摆动。", hint:"密集 波动 亮白"},
+  {cat:"xiao",note:"残存的小团从边缘开始变淡，轮廓逐渐无法分辨，同时体积略微膨胀。三分钟后只剩一层更淡的痕迹，随后与背景同色，无残留。", hint:"消散 变淡 缓慢 膨胀"},
+  {cat:"xiao",note:"薄层断裂成若干残块，逐块褪去，褪去速度不一致。整体向上轻微抬升，最后一段也在半空化开。", hint:"稀 溶解 褪去 上浮 透明"}
+];
+
+/* ---------- 存储 ---------- */
+var KEY = "cloudLedger.v1";
+function uid(){
+  return "c" + Date.now().toString(36) + Math.floor(Math.random()*1e5).toString(36);
+}
+function shortId(id){ return id.replace(/^c/,"").slice(-6).toUpperCase(); }
+function fmtDate(ts){
+  var d = new Date(ts);
+  function p(n){ return n < 10 ? "0"+n : ""+n; }
+  return d.getFullYear()+"."+p(d.getMonth()+1)+"."+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+function loadCollection(){
+  var out = [];
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var data = JSON.parse(raw);
+      if(data && Object.prototype.toString.call(data.specimens) === "[object Array]"){
+        out = data.specimens.filter(function(s){ return s && CAT_BY_ID[s.cat]; });
+      }
+    }
+  }catch(e){ out = []; }
+  if(!out.length){
+    var now = Date.now();
+    out = SEEDS.map(function(s,i){
+      return {id:uid()+"_"+i, cat:s.cat, note:s.note, hint:s.hint, ts:now - (SEEDS.length-i)*36e5};
+    });
+    saveCollection(out);
+  }
+  return out;
+}
+function saveCollection(list){
+  try{ localStorage.setItem(KEY, JSON.stringify({v:1, specimens:list})); }catch(e){}
+}
+
+/* ---------- 视觉提示 → 粒子参数 ---------- */
+var FACTOR_LABEL = {
+  density:"密度", stretch:"拉伸", speed:"流速", alpha:"浓度", size:"粒径",
+  cohesion:"聚拢", wave:"摆动", curl:"旋度", fall:"下坠", dissolve:"消散"
+};
+var RULES = [
+  {key:"density",  re:/稀疏|稀薄|少量|零散|几缕|稀/,           val:0.45},
+  {key:"density",  re:/密集|浓密|大量|满布|厚厚|密/,           val:1.8},
+  {key:"stretch",  re:/拉长|细长|丝状|条状|线状|须状/,         val:1.9},
+  {key:"stretch",  re:/短小|敦实|紧凑|团状|圆润/,             val:0.6},
+  {key:"speed",    re:/缓慢|极慢|静止|凝滞|几乎不动|慢/,       val:0.35},
+  {key:"speed",    re:/快速|迅速|疾|飞奔|掠过|快/,             val:2.2},
+  {key:"alpha",    re:/透明|隐约|几近消失|极低|淡/,             val:0.55},
+  {key:"alpha",    re:/明亮|厚实|浓|实/,                       val:1.35},
+  {key:"size",     re:/微小|细碎|碎小|小点|小/,                 val:0.6},
+  {key:"size",     re:/硕大|巨大|宽大|大/,                     val:1.7},
+  {key:"cohesion", re:/抱团|聚集|凝聚|簇|堆叠|聚/,             val:1.8},
+  {key:"wave",     re:/波动|波纹|起伏|荡漾|涌动|抬升|摆动/,     val:1.8},
+  {key:"curl",     re:/卷曲|旋转|涡|弯/,                       val:1.6},
+  {key:"fall",     re:/下坠|下沉|垂落|沉底|坠落|脱落/,         val:1.8},
+  {key:"dissolve", re:/消散|变淡|消失|溶解|褪去|化开/,         val:2.0}
+];
+var TONES = [
+  {re:/铅灰|暗灰|苍灰|深灰/,  color:"#a9b5c3", name:"铅灰"},
+  {re:/蓝灰|青灰/,           color:"#c2d2e0", name:"蓝灰"},
+  {re:/暖白|乳白|米白|淡金/,  color:"#fdf5e9", name:"暖白"},
+  {re:/银白/,                color:"#f4f7fb", name:"银白"},
+  {re:/亮白|纯白|白/,         color:"#ffffff", name:"亮白"}
+];
+var NUM_RULES = [
+  ["density","密度|数量"],["stretch","拉伸|长度"],["speed","流速|速度"],["alpha","浓度|透明度"],
+  ["size","粒径|大小"],["cohesion","聚拢|聚集"],["wave","摆动|波动"],["curl","旋度|旋转"],
+  ["fall","下坠|沉降"],["dissolve","消散|消解"]
+];
+function clamp(v,a,b){ return v < a ? a : (v > b ? b : v); }
+
+function parseHint(text, base){
+  var src = String(text || "");
+  var prm = {
+    count: base.count, stretch: base.stretch, speed: base.speed, alpha: base.alpha,
+    size: base.size, cohesion: base.cohesion || 1, wave: base.wave || 1,
+    curl: base.curl || 1, fall: base.fall || 1, dissolve: base.dissolve || 0.35,
+    tone: base.tone, toneName: base.toneName
+  };
+  var factors = {};
+
+  NUM_RULES.forEach(function(pair){
+    var m = src.match(new RegExp("(?:" + pair[1] + ")\\s*[:：=×xX*]?\\s*(\\d+(?:\\.\\d+)?)"));
+    if(m){
+      var v = parseFloat(m[1]);
+      if(isFinite(v) && v > 0) factors[pair[0]] = clamp(v, 0.05, 4);
+    }
+  });
+  RULES.forEach(function(r){
+    if(factors[r.key] !== undefined) return;
+    if(r.re.test(src)) factors[r.key] = r.val;
+  });
+  TONES.forEach(function(t){
+    if(prm.toneLocked) return;
+    if(t.re.test(src)){ prm.tone = t.color; prm.toneName = t.name; prm.toneLocked = true; }
+  });
+
+  if(factors.density  !== undefined) prm.count  = clamp(Math.round(base.count  * factors.density), 6, 380);
+  if(factors.stretch  !== undefined) prm.stretch= clamp(base.stretch  * factors.stretch, 0.25, 8);
+  if(factors.speed    !== undefined) prm.speed  = clamp(base.speed    * factors.speed,  0.02, 6);
+  if(factors.alpha    !== undefined) prm.alpha  = clamp(base.alpha    * factors.alpha,  0.06, 1.6);
+  if(factors.size     !== undefined) prm.size   = clamp(base.size     * factors.size,   0.2, 4);
+  if(factors.cohesion !== undefined) prm.cohesion = clamp(factors.cohesion, 0.1, 4);
+  if(factors.wave     !== undefined) prm.wave     = clamp(factors.wave, 0.1, 4);
+  if(factors.curl     !== undefined) prm.curl     = clamp(factors.curl, 0.1, 4);
+  if(factors.fall     !== undefined) prm.fall     = clamp(factors.fall, 0.1, 4);
+  if(factors.dissolve !== undefined) prm.dissolve = clamp(factors.dissolve, 0.1, 4);
+
+  prm.factors = factors;
+  return prm;
+}
+
+/* ---------- 粒子渲染 ---------- */
+var spriteCache = {};
+function sprite(color){
+  if(spriteCache[color]) return spriteCache[color];
+  var s = document.createElement("canvas");
+  s.width = s.height = 128;
+  var g = s.getContext("2d");
+  var grd = g.createRadialGradient(64,64,0,64,64,64);
+  grd.addColorStop(0,   color);
+  grd.addColorStop(0.42,color);
+  grd.addColorStop(1,   hexA(color,0));
+  g.fillStyle = grd;
+  g.beginPath(); g.arc(64,64,64,0,6.2832); g.fill();
+  spriteCache[color] = s;
+  return s;
+}
+function hexA(hex,a){
+  var h = hex.replace("#","");
+  if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  var n = parseInt(h,16);
+  return "rgba(" + ((n>>16)&255) + "," + ((n>>8)&255) + "," + (n&255) + "," + a + ")";
+}
+
+var MODES = {
+  wisp:{
+    init:function(f,p,prm){
+      p.y = f.h*(0.10 + 0.55*f.rnd());
+      p.x = f.rnd()*f.w;
+      p.th = (4 + 12*f.rnd())*prm.size;
+      p.ln = p.th*(1.8 + 3.2*prm.stretch)*(0.7 + f.rnd()*0.6);
+      p.rot = (f.rnd()-0.5)*0.22;
+      p.sp = (5 + 12*f.rnd())*prm.speed;
+      p.a = (0.48 + 0.30*f.rnd())*prm.alpha;
+      p.ph = f.rnd()*6.28;
+      p.wa = (0.4 + prm.wave*1.6)*f.rnd();
+    },
+    step:function(f,p,dt,t,prm){
+      p.x += p.sp*dt;
+      p.y += Math.sin(t*0.16 + p.ph)*p.wa*dt + (prm.fall-1)*2.5*dt;
+      p.rot = Math.sin(t*0.07 + p.ph)*0.06*prm.curl;
+      if(p.x - p.ln > f.w + 40){ p.x = -p.ln - 20; p.y = f.h*(0.10 + 0.55*f.rnd()); }
+      if(p.y > f.h*0.85 || p.y < -60) p.y = f.h*(0.10 + 0.55*f.rnd());
+    }
+  },
+
+  clump:{
+    field:function(f,dt,t,prm){
+      f.centers.forEach(function(c){
+        c.x += c.vx*dt;
+        c.y += Math.sin(t*0.12 + c.ph)*6*dt;
+        if(c.x < -140) c.x = f.w + 140;
+        if(c.x > f.w + 140) c.x = -140;
+      });
+    },
+    before:function(f,prm){
+      var n = clamp(Math.round(3 + 4*f.rnd()), 2, 7);
+      f.centers = [];
+      for(var i=0;i<n;i++){
+        f.centers.push({
+          x:f.w*(0.12 + 0.76*f.rnd()), y:f.h*(0.2 + 0.5*f.rnd()),
+          vx:(6 + 16*f.rnd())*prm.speed*(f.rnd()<0.5?-1:1), ph:f.rnd()*6.28
+        });
+      }
+    },
+    init:function(f,p,prm,i){
+      var c = f.centers[i % f.centers.length];
+      p.c = c;
+      p.ang = f.rnd()*6.28;
+      p.rad = (16 + 96*f.rnd())*(1.35 - 0.4*clamp(prm.cohesion,0.5,2.5))*prm.size;
+      p.r = (12 + 32*f.rnd())*prm.size;
+      p.th = p.r; p.ln = p.r*(0.92 + 0.24*f.rnd());
+      p.a = (0.34 + 0.42*f.rnd())*prm.alpha;
+      p.spin = (0.04 + 0.14*f.rnd())*(f.rnd()<0.5?-1:1)*prm.curl;
+    },
+    step:function(f,p,dt,t,prm){
+      p.ang += p.spin*dt;
+      var wob = Math.sin(t*0.35 + p.ang*2)*4*prm.wave;
+      p.x = p.c.x + Math.cos(p.ang)*(p.rad + wob);
+      p.y = p.c.y + Math.sin(p.ang)*(p.rad*0.55 + wob*0.5);
+      p.rot = p.ang;
+    }
+  },
+
+  sheet:{
+    init:function(f,p,prm,i){
+      var band = i % 4;
+      p.y = f.h*(0.26 + band*0.14) + (f.rnd()-0.5)*26;
+      p.x = f.rnd()*f.w;
+      p.th = (14 + 40*f.rnd())*prm.size;
+      p.ln = (f.w*0.10 + f.w*0.18*f.rnd())*clamp(prm.stretch,0.6,2.4);
+      p.sp = (2 + 7*f.rnd())*prm.speed;
+      p.a = (0.34 + 0.26*f.rnd())*prm.alpha;
+      p.ph = f.rnd()*6.28;
+      p.rot = 0;
+    },
+    step:function(f,p,dt,t,prm){
+      p.x += p.sp*dt;
+      p.y += Math.sin(t*0.09 + p.ph)*1.6*prm.wave*dt;
+      if(p.x - p.ln > f.w + 60) p.x = -p.ln - 60;
+      p.rot = Math.sin(t*0.05 + p.ph)*0.012*prm.curl;
+    }
+  },
+
+  stream:{
+    init:function(f,p,prm){
+      p.lane = Math.floor(f.rnd()*5);
+      p.y = f.h*(0.16 + p.lane*0.16) + (f.rnd()-0.5)*30;
+      p.x = f.rnd()*f.w;
+      p.th = (4 + 13*f.rnd())*prm.size;
+      p.ln = p.th*(2 + 5*prm.stretch)*(0.5 + f.rnd());
+      p.sp = (24 + 70*f.rnd())*prm.speed*(0.7 + p.lane*0.12);
+      p.a = (0.3 + 0.36*f.rnd())*prm.alpha;
+      p.ph = f.rnd()*6.28;
+      p.rot = (f.rnd()-0.5)*0.1;
+    },
+    step:function(f,p,dt,t,prm){
+      p.x += p.sp*dt;
+      p.y += Math.sin(t*0.7 + p.ph)*3.4*prm.wave*dt;
+      if(p.x - p.ln > f.w + 30){ p.x = -p.ln - 10; p.lane = Math.floor(f.rnd()*5);
+        p.y = f.h*(0.16 + p.lane*0.16) + (f.rnd()-0.5)*30; }
+    }
+  },
+
+  veil:{
+    init:function(f,p,prm){
+      p.x = f.rnd()*f.w; p.y = f.h*(0.1 + 0.8*f.rnd());
+      p.r = (f.w*0.16 + f.w*0.22*f.rnd())*prm.size*0.6;
+      p.th = p.r; p.ln = p.r*clamp(prm.stretch,0.6,2.2);
+      p.sp = (3 + 9*f.rnd())*prm.speed;
+      p.a = (0.24 + 0.16*f.rnd())*prm.alpha;
+      p.ph = f.rnd()*6.28; p.rot = 0;
+    },
+    step:function(f,p,dt,t,prm){
+      p.x += p.sp*dt;
+      p.y += Math.sin(t*0.05 + p.ph)*2*prm.wave*dt;
+      if(p.x - p.ln > f.w + p.r) { p.x = -p.ln - p.r*0.4; p.y = f.h*(0.1 + 0.8*f.rnd()); }
+      p.drawA = (0.30 + 0.09*Math.sin(t*0.12 + p.ph) + 0.06)*prm.alpha;
+    }
+  },
+
+  sink:{
+    init:function(f,p,prm){
+      p.x = f.rnd()*f.w;
+      p.y = f.h*(0.42 + 0.5*f.rnd());
+      p.th = (18 + 44*f.rnd())*prm.size;
+      p.ln = p.th*(1.2 + 2.2*prm.stretch)*(0.6 + f.rnd()*0.7);
+      p.sp = (3 + 10*f.rnd())*prm.speed;
+      p.vy = (3 + 9*f.rnd())*prm.fall;
+      p.a = (0.40 + 0.28*f.rnd())*prm.alpha;
+      p.ph = f.rnd()*6.28; p.rot = 0;
+    },
+    step:function(f,p,dt,t,prm){
+      p.x += p.sp*dt;
+      p.y += p.vy*dt;
+      p.rot = Math.sin(t*0.06 + p.ph)*0.03*prm.curl;
+      var fade = clamp((f.h - p.y)/(f.h*0.30), 0, 1);
+      p.drawA = p.a*(0.35 + 0.65*fade);
+      if(p.y > f.h + p.th || p.x - p.ln > f.w + 60){
+        p.x = f.rnd()*f.w; p.y = f.h*(0.36 + 0.12*f.rnd());
+      }
+    }
+  },
+
+  trail:{
+    init:function(f,p,prm){
+      p.x = f.w*(0.05 + 0.9*f.rnd());
+      p.y = f.h*(f.rnd()*0.9);
+      p.th = (3 + 8*f.rnd())*prm.size;
+      p.ln = (f.h*0.10 + f.h*0.24*f.rnd())*clamp(prm.stretch,0.5,3);
+      p.vy = (8 + 26*f.rnd())*prm.speed*prm.fall;
+      p.a = (0.3 + 0.3*f.rnd())*prm.alpha;
+      p.ph = f.rnd()*6.28;
+      p.rot = 1.5708;
+    },
+    step:function(f,p,dt,t,prm){
+      p.y += p.vy*dt;
+      p.ln += prm.dissolve*3.5*dt;
+      p.x += Math.sin(t*0.1 + p.ph)*2.2*prm.wave*dt;
+      p.rot = 1.5708 + Math.sin(t*0.08 + p.ph)*0.05*prm.curl;
+      var room = clamp((f.h - p.y)/(f.h*0.34), 0, 1);
+      p.drawA = p.a*(0.12 + 0.88*room*room);
+      if(p.y - p.ln > f.h){ p.y = -p.ln*0.2; p.x = f.w*(0.05 + 0.9*f.rnd());
+        p.ln = (f.h*0.10 + f.h*0.24*f.rnd())*clamp(prm.stretch,0.5,3); }
+    }
+  },
+
+  mottle:{
+    before:function(f,prm){
+      var n = Math.max(6, prm.count);
+      var cols = Math.max(3, Math.round(Math.sqrt(n*(f.w/Math.max(1,f.h))*1.35)));
+      f.grid = {cols:cols, rows:Math.max(2, Math.round(n/cols))};
+    },
+    init:function(f,p,prm,i){
+      var g = f.grid;
+      var cx = i % g.cols, cy = Math.floor(i/g.cols) % g.rows;
+      var jx = (f.rnd()-0.5)*0.55, jy = (f.rnd()-0.5)*0.55;
+      p.bx = f.w*((cx + 0.5 + jx)/g.cols);
+      p.by = f.h*((cy + 0.5 + jy)/Math.max(1,g.rows))*0.92 + f.h*0.04;
+      p.r = (4 + 9*f.rnd())*prm.size;
+      p.th = p.r; p.ln = p.r*clamp(prm.stretch,0.5,2.4);
+      p.a = (0.34 + 0.34*f.rnd())*prm.alpha;
+      p.ph = f.rnd()*6.28;
+      p.rate = (0.35 + 0.55*f.rnd())*prm.speed;
+      p.rot = 0;
+    },
+    step:function(f,p,dt,t,prm){
+      p.x = p.bx + Math.sin(t*0.05*prm.speed + p.ph)*8*prm.wave;
+      p.y = p.by + Math.cos(t*0.04*prm.speed + p.ph)*6*prm.wave;
+      p.drawA = p.a*(0.5 + 0.5*Math.sin(t*p.rate + p.ph));
+    }
+  },
+
+  fade:{
+    init:function(f,p,prm){ spawn(f,p,prm,true); },
+    step:function(f,p,dt,t,prm){
+      p.k = p.t/p.max;
+      if(p.k >= 1) spawn(f,p,prm,false);
+      else p.t += dt;
+      p.x += p.vx*dt;
+      p.y += p.vy*dt*(1 + p.k);
+      var g = 1 + 0.7*Math.min(p.k,1)*prm.stretch;
+      p.scale = g;
+      p.drawA = p.a*Math.pow(1 - Math.min(p.k,1), 1.6);
+      p.rot = p.r0 + p.k*0.25*prm.curl;
+      if(p.x - p.ln*g > f.w + 40) p.x = -p.ln*g;
+      if(p.x + p.ln*g < -40) p.x = f.w + p.ln*g;
+    }
+  }
+};
+function spawn(f,p,prm,fresh){
+  p.x = f.rnd()*f.w;
+  p.y = f.h*(0.12 + 0.72*f.rnd());
+  p.th = (10 + 34*f.rnd())*prm.size;
+  p.ln = p.th*(1.2 + 2.6*prm.stretch)*(0.6 + f.rnd()*0.7);
+  p.vx = (6 + 22*f.rnd())*prm.speed*(f.rnd()<0.5?-1:1);
+  p.vy = -(2 + 8*f.rnd())*prm.speed;
+  p.a = (0.42 + 0.30*f.rnd())*prm.alpha;
+  p.r0 = (f.rnd()-0.5)*0.3;
+  p.rot = p.r0;
+  p.max = clamp((6 + f.rnd()*10)/Math.max(0.15,prm.dissolve), 1.2, 40);
+  p.t = fresh ? p.max*f.rnd() : 0;
+  p.k = 0;
+}
+
+function SkyField(canvas){
+  this.cv = canvas;
+  this.ctx = canvas.getContext("2d");
+  this.w = 0; this.h = 0; this.items = [];
+  this.mode = null; this.prm = null; this.grad = null;
+  this.last = 0; this.t = 0;
+  this.seed = 1234567;
+  var self = this;
+  this.rnd = function(){ self.seed = (self.seed*1103515245 + 12345) & 0x7fffffff; return self.seed/0x7fffffff; };
+  this.loop = this.loop.bind(this);
+  requestAnimationFrame(this.loop);
+}
+SkyField.prototype.resize = function(){
+  var r = this.cv.getBoundingClientRect();
+  if(!r.width || !r.height) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  this.w = r.width; this.h = r.height;
+  this.cv.width = Math.round(r.width*dpr);
+  this.cv.height = Math.round(r.height*dpr);
+  this.ctx.setTransform(dpr,0,0,dpr,0,0);
+  var g = this.ctx.createLinearGradient(0,0,0,this.h);
+  g.addColorStop(0,"#d3dfee");
+  g.addColorStop(0.5,"#e2ebf4");
+  g.addColorStop(1,"#f2f6fa");
+  this.grad = g;
+  if(this.mode) this.apply(this.mode,this.prm);
+};
+SkyField.prototype.apply = function(mode,prm){
+  this.mode = mode; this.prm = prm;
+  var M = MODES[mode];
+  this.seed = 987654321;
+  this.items = [];
+  if(M.before) M.before(this,prm);
+  for(var i=0;i<prm.count;i++){
+    var p = {x:0,y:0,ln:10,th:10,rot:0,drawA:null,scale:1};
+    M.init(this,p,prm,i);
+    this.items.push(p);
+  }
+};
+SkyField.prototype.loop = function(now){
+  requestAnimationFrame(this.loop);
+  if(!this.w){ this.resize(); return; }
+  if(!this.last) this.last = now;
+  var dt = Math.min((now - this.last)/1000, 0.05);
+  this.last = now;
+  this.t += dt;
+  this.draw(dt);
+};
+SkyField.prototype.draw = function(dt){
+  var ctx = this.ctx, M = MODES[this.mode], prm = this.prm, t = this.t;
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = this.grad || "#eef3f8";
+  ctx.fillRect(0,0,this.w,this.h);
+  if(!M) return;
+  if(M.field) M.field(this,dt,t,prm);
+  var spr = sprite(prm.tone);
+  for(var i=0;i<this.items.length;i++){
+    var p = this.items[i];
+    M.step(this,p,dt,t,prm);
+    if(p.x === undefined) { p.x = p.bx || 0; }
+    var a = p.drawA === null || p.drawA === undefined ? p.a : p.drawA;
+    if(a <= 0.002) continue;
+    ctx.globalAlpha = clamp(a,0,1);
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    ctx.rotate(p.rot || 0);
+    var sc = p.scale || 1;
+    ctx.drawImage(spr, -p.ln*sc, -p.th*sc, p.ln*2*sc, p.th*2*sc);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+};
+
+/* ---------- 界面 ---------- */
+var specimens = loadCollection();
+var active = {cat:CATEGORIES[0].id, id:null};
+var field = new SkyField(document.getElementById("sky"));
+
+var els = {
+  cats:document.getElementById("catList"),
+  record:document.getElementById("record"),
+  chips:document.getElementById("chips"),
+  viewerCat:document.getElementById("viewerCat"),
+  viewerSid:document.getElementById("viewerSid"),
+  total:document.getElementById("ledgerTotal"),
+  form:document.getElementById("addForm"),
+  fCat:document.getElementById("fCat"),
+  fNote:document.getElementById("fNote"),
+  fHint:document.getElementById("fHint"),
+  tipCat:document.getElementById("tipCat"),
+  tipHint:document.getElementById("tipHint")
+};
+
+function byCat(cat){
+  return specimens.filter(function(s){ return s.cat === cat; })
+    .sort(function(a,b){ return a.ts - b.ts; });
+}
+function currentSpecimen(){
+  var list = byCat(active.cat);
+  if(!list.length) return null;
+  for(var i=0;i<list.length;i++) if(list[i].id === active.id) return list[i];
+  return list[0];
+}
+
+function renderCategories(){
+  var html = "";
+  CATEGORIES.forEach(function(c){
+    var list = byCat(c.id);
+    var on = c.id === active.cat;
+    var cur = on ? currentSpecimen() : null;
+    html += '<li>';
+    html += '<button class="cat__btn' + (on ? " is-on" : "") + '" data-cat="' + c.id + '">'
+         +  '<span>' + c.name + '</span><span class="cnt">' + list.length + '</span></button>';
+    if(on && list.length){
+      html += '<ul class="specs">';
+      list.forEach(function(s,idx){
+        var sel = cur && cur.id === s.id;
+        html += '<li><button data-spec="' + s.id + '"' + (sel ? ' class="is-on"' : "") + ">"
+             +  "#" + (idx+1) + " · " + shortId(s.id) + "</button></li>";
+      });
+      html += "</ul>";
+    }
+    html += "</li>";
+  });
+  els.cats.innerHTML = html;
+  els.total.textContent = specimens.length;
+}
+
+function renderChips(prm,catName){
+  var out = [];
+  var f = prm.factors || {};
+  Object.keys(FACTOR_LABEL).forEach(function(k){
+    if(f[k] !== undefined) out.push(FACTOR_LABEL[k] + " ×" + (Math.round(f[k]*100)/100));
+  });
+  out.push("粒径基 ×" + (Math.round(prm.size*100)/100));
+  out.push("数量 " + prm.count);
+  var chips = '<span class="chip is-tone">' + catName + " · " + prm.toneName + "</span>";
+  chips += out.map(function(x){ return '<span class="chip">' + x + "</span>"; }).join("");
+  els.chips.innerHTML = chips;
+}
+
+function renderRecord(){
+  var cat = CAT_BY_ID[active.cat];
+  var s = currentSpecimen();
+  els.viewerCat.textContent = cat.name;
+  if(!s){
+    els.viewerSid.textContent = "";
+    els.record.innerHTML = '<p class="record__empty">该分类暂无标本，可在下方新增。</p>';
+    els.chips.innerHTML = "";
+    field.apply("veil",{count:10,stretch:1,size:2.4,speed:0.25,alpha:0.3,cohesion:1,wave:1,curl:1,fall:1,dissolve:0.4,tone:"#ffffff",toneName:"白"});
+    return;
+  }
+  els.viewerSid.textContent = "标本 " + shortId(s.id);
+  var prm = parseHint(s.hint, cat.base);
+  field.apply(cat.mode, prm);
+  renderChips(prm, cat.name);
+  els.record.innerHTML =
+    '<div class="record__head"><span class="cat">' + cat.name + '</span>'
+  + '<span class="time">收录 ' + fmtDate(s.ts) + '</span></div>'
+  + '<p class="record__note">' + esc(s.note) + '</p>'
+  + '<div class="record__hint"><div class="lab">视觉特征提示</div>'
+  + '<div class="txt">' + (esc(s.hint) || "—") + '</div></div>';
+}
+
+function esc(t){
+  return String(t == null ? "" : t).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function select(catId,specId){
+  active.cat = catId;
+  active.id = specId || null;
+  renderCategories();
+  renderRecord();
+}
+
+els.cats.addEventListener("click",function(e){
+  var b = e.target.closest("[data-cat]");
+  if(b){ select(b.getAttribute("data-cat"), null); return; }
+  var s = e.target.closest("[data-spec]");
+  if(s){ active.id = s.getAttribute("data-spec"); renderCategories(); renderRecord(); }
+});
+
+/* 表单：分类下拉 */
+els.fCat.innerHTML = CATEGORIES.map(function(c){
+  return '<option value="' + c.id + '">' + c.name + "</option>";
+}).join("");
+
+function previewHint(){
+  var cat = CAT_BY_ID[els.fCat.value] || CATEGORIES[0];
+  var txt = els.fHint.value.trim();
+  if(!txt){ els.tipHint.textContent = "留空则按该分类的基线粒子参数渲染。"; return; }
+  var prm = parseHint(txt, cat.base);
+  var names = Object.keys(prm.factors).map(function(k){ return FACTOR_LABEL[k] + "×" + prm.factors[k]; });
+  var parts = [cat.name + " · " + prm.toneName];
+  if(names.length) parts.push(names.join(" "));
+  else parts.push("未匹配关键词，按基线渲染");
+  els.tipHint.textContent = "解析 → " + parts.join(" · ") + " · 数量" + prm.count;
+}
+els.fCat.addEventListener("change",function(){
+  els.tipCat.textContent = "基调：" + CAT_BY_ID[els.fCat.value].name;
+  previewHint();
+});
+els.fHint.addEventListener("input",previewHint);
+
+els.form.addEventListener("submit",function(e){
+  e.preventDefault();
+  var cat = els.fCat.value, note = els.fNote.value.trim(), hint = els.fHint.value.trim();
+  if(!CAT_BY_ID[cat] || note.length < 4){
+    els.tipCat.textContent = "请先写下一条至少 4 个字的观测记录。";
+    return;
+  }
+  var s = {id:uid(), cat:cat, note:note, hint:hint, ts:Date.now()};
+  specimens.push(s);
+  saveCollection(specimens);
+  els.fNote.value = ""; els.fHint.value = "";
+  els.tipCat.textContent = "已收入馆藏 · 编号 " + shortId(s.id);
+  previewHint();
+  select(cat, s.id);
+});
+
+/* 启动 */
+if(typeof ResizeObserver !== "undefined"){
+  new ResizeObserver(function(){ field.resize(); }).observe(document.querySelector(".viewer"));
+}
+window.addEventListener("resize",function(){ field.resize(); });
+var boot = new URLSearchParams(location.search).get("cat");
+if(boot && CAT_BY_ID[boot]) active.cat = boot;
+els.fCat.value = active.cat;
+els.tipCat.textContent = "基调：" + CAT_BY_ID[active.cat].name;
+previewHint();
+renderCategories();
+renderRecord();
+field.resize();
+setTimeout(function(){ field.resize(); },60);
+})();
+</script>
+<!-- site-return-pill:start -->
+<style id="site-return-pill-style">
+  .site-return-pill{position:fixed!important;left:14px!important;bottom:14px!important;z-index:2147483000!important;display:inline-flex!important;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:9px 15px!important;border-radius:999px!important;background:rgba(12,16,22,.82)!important;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 28px rgba(0,0,0,.3);color:#f6f1e7!important;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif!important;letter-spacing:.02em;text-decoration:none!important;text-transform:none!important;white-space:nowrap;backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px) saturate(120%);transition:background .18s ease,transform .18s ease,color .18s ease;box-sizing:border-box;text-shadow:none;}
+  .site-return-pill:hover{background:rgba(12,16,22,.95)!important;color:#ffd47a!important;transform:translateY(-1px);}
+  .site-return-pill:focus-visible{outline:2px solid #ffd47a;outline-offset:2px;}
+  @media (max-width:640px){.site-return-pill{left:10px!important;bottom:10px!important;padding:8px 12px!important;font-size:11px!important;}}
+</style>
+<a class="site-return-pill" id="site-return-pill" href="../../projects.html">← 范连璟 · 项目</a>
+<!-- site-return-pill:end -->
+</body>
+</html>

@@ -9,11 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
-<script src="js/look.js?v15lqc1"></script>
-<link rel="stylesheet" href="css/style.css?v15lqc1" />
-<link rel="stylesheet" href="css/main.css?v15lqc1" />
-<link rel="stylesheet" href="css/pages.css?v15lqc1" />
-<link rel="stylesheet" href="css/fx.css?v15lqc1" />
+<script src="js/look.js?v1km0yd"></script>
+<link rel="stylesheet" href="css/style.css?v1km0yd" />
+<link rel="stylesheet" href="css/main.css?v1km0yd" />
+<link rel="stylesheet" href="css/pages.css?v1km0yd" />
+<link rel="stylesheet" href="css/fx.css?v1km0yd" />
 <script>document.documentElement.classList.add('js');</script>
 <style>
   /* ============================================================
@@ -287,20 +287,20 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/kernel.js?v15lqc1"></script>
-<script src="js/panel.js?v15lqc1"></script>
-<script src="js/nav.js?v15lqc1"></script>
-<script src="js/i18n.js?v15lqc1"></script>
-<script src="js/settings.js?v15lqc1"></script>
-<script src="js/music.js?v15lqc1"></script>
-<script src="js/fx.js?v15lqc1"></script>
-<script src="js/main.js?v15lqc1"></script>
-<script src="js/eggs.js?v15lqc1"></script>
-<script src="js/audio.js?v15lqc1"></script>
-<script src="js/polish.js?v15lqc1"></script>
-<script src="js/fxkit.js?v15lqc1"></script>
-<script src="js/eras.js?v15lqc1"></script>
-<script src="js/projects.js?v15lqc1"></script>
+<script src="js/kernel.js?v1km0yd"></script>
+<script src="js/panel.js?v1km0yd"></script>
+<script src="js/nav.js?v1km0yd"></script>
+<script src="js/i18n.js?v1km0yd"></script>
+<script src="js/settings.js?v1km0yd"></script>
+<script src="js/music.js?v1km0yd"></script>
+<script src="js/fx.js?v1km0yd"></script>
+<script src="js/main.js?v1km0yd"></script>
+<script src="js/eggs.js?v1km0yd"></script>
+<script src="js/audio.js?v1km0yd"></script>
+<script src="js/polish.js?v1km0yd"></script>
+<script src="js/fxkit.js?v1km0yd"></script>
+<script src="js/eras.js?v1km0yd"></script>
+<script src="js/projects.js?v1km0yd"></script>
 <script>
 (function () {
   'use strict';
@@ -341,30 +341,34 @@
     var gallery = G.gallery || {};
     var galleryUrl = gallery.url || 'https://lianjingfan4-cloud.github.io/project-gallery/';
     var ghUrl = 'https://github.com/lianjingfan4-cloud';
+    var playable = PROJECTS.filter(function (p) { return !!p.related; }).length;
     var lede = en()
-      ? 'Here is what I have made: ten themed repositories and ' + PROJECTS.length + ' numbered sub-projects, ' + img(TOTAL_FILES) + ' files, ' + TOTAL_MB + ' MB. There is a chatroom that learns how someone talks, a museum of 51 little games, geodesic ray-tracing around a black hole, and a 59-volume dictionary of county non-events. Every project has its own number here, and each one leads to its directory on GitHub.'
-      : '这里收着我做出来的东西：十个主题仓库，' + PROJECTS.length + ' 个编了号的子项目，合起来 ' + img(TOTAL_FILES) + ' 个文件、' + TOTAL_MB + ' MB。里头有会学人说话的聊天室，有装着 51 款小游戏的博物馆，也有绕着黑洞做的测地线光追，以及 59 卷《县域非事件辞典》。每个项目都占着一个号，点开就通向它在 GitHub 上的目录。';
+      ? 'Here is what I have made: ten themed repositories and ' + PROJECTS.length + ' numbered sub-projects, ' + img(TOTAL_FILES) + ' files, ' + TOTAL_MB + ' MB — and all ' + playable + ' of them can now be opened and tried right here. Forty are standalone web pages, games or replay viewers; the other 17 are hands-on lab experiments for projects that used to be Python, MATLAB, Abaqus, novels or manuscripts. Every card below has an in-site "Try it" link; the GitHub repositories stay private, but you no longer need an account to see what they do.'
+      : '这里收着我做出来的东西：十个主题仓库，' + PROJECTS.length + ' 个编了号的子项目，合起来 ' + img(TOTAL_FILES) + ' 个文件、' + TOTAL_MB + ' MB。里头有会学人说话的聊天室，有装着 51 款小游戏的博物馆，也有绕着黑洞做的测地线光追，以及 59 卷《县域非事件辞典》。更关键的是——这 ' + PROJECTS.length + ' 个项目现在<b>个个都能当场打开</b>：40 个是直接能玩的独立网页、游戏或回放，剩下 17 个原本是 Python、MATLAB、Abaqus、小说和书稿，我把它们各拆成了一个可以拨参数、点按钮、马上看反应的动手小实验。下面每张卡左下角的「马上体验 / 动手试试」都通向站内，不用登录 GitHub。';
     heroEl.innerHTML =
       '<header class="pj-hero">' +
         '<div class="pj-hero-main">' +
           '<p class="pj-kicker">' + T('项目 · PROJECT ARCHIVE', 'PROJECT ARCHIVE') + '<span class="up">' + esc(UPDATED) + '</span></p>' +
-          '<h1 class="pj-h1">' + T('做出来的东西，<br /><em>都收在这儿了。</em>', 'Things I made,<br /><em>all gathered here.</em>') + '</h1>' +
-          '<p class="pj-lede">' + esc(lede) + '</p>' +
+          '<h1 class="pj-h1">' + T('做出来的东西，<br /><em>现在都能亲手试试了。</em>', 'Things I made,<br /><em>all playable right here.</em>') + '</h1>' +
+          '<p class="pj-lede">' + lede + '</p>' +
           '<div class="pj-cta">' +
-            '<a class="pj-btn pj-btn-a" href="' + esc(galleryUrl) + '" target="_blank" rel="noopener">' + T('去公开项目总站逛逛', 'Wander the public archive') + ' ↗</a>' +
-            '<a class="pj-btn" href="' + esc(ghUrl) + '" target="_blank" rel="noopener">GitHub · lianjingfan4-cloud ↗</a>' +
+            '<a class="pj-btn pj-btn-a" href="arcade/index.html">' + T('先玩：游戏厅 · 100 款', 'Play first: arcade · 100 games') + ' →</a>' +
+            '<a class="pj-btn" href="lab.html">' + T('项目试玩场 · 17 个动手实验', 'Project lab · 17 hands-on experiments') + ' →</a>' +
+            '<a class="pj-btn" href="more.html">' + T('散作 · 盘里捡回来的', 'Loose ends · rescued from old disks') + ' →</a>' +
+            '<a class="pj-btn" href="' + esc(galleryUrl) + '" target="_blank" rel="noopener">' + T('公开项目总站逛逛', 'Wander the public archive') + ' ↗</a>' +
           '</div>' +
-          '<p class="pj-note"><span class="pj-note-tag">' + T('注', 'NOTE') + '</span><span>' + T('这十个仓库眼下还是私有的：点开 GitHub 链接，得先用有权限的账号登录才进得去。公开的「项目总站」倒是随时都能逛，不用账号也看得到。', 'The ten repositories are private for now: GitHub will ask you to sign in with an account that has access. The public Projects Archive, by contrast, is open to everyone, with no account needed.') + '</span></p>' +
+          '<p class="pj-note"><span class="pj-note-tag">' + T('注', 'NOTE') + '</span><span>' + T('这十个 GitHub 仓库眼下还是私有的，点仓库链接仍要登录；但站内已经把 57 个项目全部接上了能当场体验的版本——40 个独立网页 / 游戏 / 回放，加 17 个试玩场里的动手小实验。下面每张卡左下角的链接都直接进站内，不用账号。', 'The ten GitHub repositories are still private and need a login; but inside this site all 57 projects now have an experience you can open immediately — 40 standalone pages, games or replays, plus 17 hands-on experiments in the Project Lab. Every card below links straight to its in-site version; no account needed.') + '</span></p>' +
           '<div class="pj-stats">' +
             '<div class="pj-stat"><b>' + REPOS.length + '</b><span>' + T('主题仓库', 'repositories') + '</span></div>' +
             '<div class="pj-stat"><b>' + PROJECTS.length + '</b><span>' + T('子项目', 'projects') + '</span></div>' +
+            '<div class="pj-stat"><b>' + playable + '</b><span>' + T('都能当场体验', 'playable in-site') + '</span></div>' +
             '<div class="pj-stat"><b>' + img(TOTAL_FILES) + '</b><span>' + T('文件', 'files') + '</span></div>' +
             '<div class="pj-stat"><b>' + TOTAL_MB + '</b><span>MB</span></div>' +
           '</div>' +
         '</div>' +
         '<aside class="pj-side" aria-hidden="true">' +
           '<div class="pj-side-big">' + PROJECTS.length + '</div>' +
-          '<div class="pj-side-cap">' + T('件 · PROJECTS', 'PROJECTS') + '</div>' +
+          '<div class="pj-side-cap">' + T('件 · 全都能体验', 'PROJECTS · ALL PLAYABLE') + '</div>' +
           '<div class="pj-side-rule"></div>' +
           '<div class="pj-side-sub">' + T('十个主题仓库<br />二〇二六年十二月', 'TEN REPOSITORIES<br />DECEMBER 2026') + '</div>' +
         '</aside>' +

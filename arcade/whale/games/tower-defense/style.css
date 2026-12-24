@@ -1,0 +1,4 @@
+﻿/* tower-defense styles */
+body { background: #0f0f1a; margin: 0; padding: 0; }
+canvas { touch-action: none; }
+.game-wrap { text-align: center; max-width: 100%; padding: 10px; }

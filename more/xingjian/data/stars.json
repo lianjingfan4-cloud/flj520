@@ -1,0 +1,752 @@
+{
+  "meta": {
+    "title": "Named star catalogue for the Xihe digital twin",
+    "coordinate_frame": "ICRS/J2000 equatorial",
+    "ra_unit": "degree",
+    "dec_unit": "degree",
+    "distance_unit": "light-year",
+    "note": "Curated subset of 69 named/nearby stars; coordinates and distances are approximate public-catalogue values, not a complete sky survey and not the full HYG table.",
+    "sources": [
+      "IAU Working Group on Star Names (WGSN)",
+      "Hipparcos/Gaia parallaxes and public bright-star catalogues (manual subset)",
+      "IAU WGSN names for named stars"
+    ]
+  },
+  "stars": [
+    {
+      "name": "天狼星 Sirius",
+      "ra": 101.287,
+      "dec": -16.716,
+      "dist": 8.6,
+      "mag": -1.46,
+      "spec": "A1V",
+      "color": "#cfe4ff",
+      "constellation": "Canis Major"
+    },
+    {
+      "name": "老人星 Canopus",
+      "ra": 95.988,
+      "dec": -52.696,
+      "dist": 310,
+      "mag": -0.74,
+      "spec": "A9II",
+      "color": "#fff4e0",
+      "constellation": "Carina"
+    },
+    {
+      "name": "南门二 A α Cen A",
+      "ra": 219.902,
+      "dec": -60.834,
+      "dist": 4.37,
+      "mag": -0.27,
+      "spec": "G2V",
+      "color": "#fff2d0",
+      "constellation": "Centaurus"
+    },
+    {
+      "name": "南门二 B α Cen B",
+      "ra": 219.896,
+      "dec": -60.837,
+      "dist": 4.37,
+      "mag": 1.33,
+      "spec": "K1V",
+      "color": "#ffd9a0",
+      "constellation": "Centaurus"
+    },
+    {
+      "name": "比邻星 Proxima",
+      "ra": 217.429,
+      "dec": -62.679,
+      "dist": 4.24,
+      "mag": 11.13,
+      "spec": "M5.5V",
+      "color": "#ff8a6a",
+      "constellation": "Centaurus"
+    },
+    {
+      "name": "大角星 Arcturus",
+      "ra": 213.915,
+      "dec": 19.182,
+      "dist": 36.7,
+      "mag": -0.05,
+      "spec": "K1.5III",
+      "color": "#ffcf8a",
+      "constellation": "Boötes"
+    },
+    {
+      "name": "织女星 Vega",
+      "ra": 279.235,
+      "dec": 38.784,
+      "dist": 25.0,
+      "mag": 0.03,
+      "spec": "A0V",
+      "color": "#dceaff",
+      "constellation": "Lyra"
+    },
+    {
+      "name": "五车二 Capella",
+      "ra": 79.172,
+      "dec": 45.998,
+      "dist": 42.9,
+      "mag": 0.08,
+      "spec": "G8III",
+      "color": "#fff0c0",
+      "constellation": "Auriga"
+    },
+    {
+      "name": "参宿七 Rigel",
+      "ra": 78.635,
+      "dec": -8.202,
+      "dist": 860,
+      "mag": 0.13,
+      "spec": "B8Ia",
+      "color": "#cfe0ff",
+      "constellation": "Orion"
+    },
+    {
+      "name": "南河三 Procyon",
+      "ra": 114.825,
+      "dec": 5.225,
+      "dist": 11.46,
+      "mag": 0.34,
+      "spec": "F5IV",
+      "color": "#f5f2e8",
+      "constellation": "Canis Minor"
+    },
+    {
+      "name": "参宿四 Betelgeuse",
+      "ra": 88.793,
+      "dec": 7.407,
+      "dist": 548,
+      "mag": 0.42,
+      "spec": "M1-2Ia",
+      "color": "#ff9a5a",
+      "constellation": "Orion"
+    },
+    {
+      "name": "水委一 Achernar",
+      "ra": 24.428,
+      "dec": -57.237,
+      "dist": 139,
+      "mag": 0.46,
+      "spec": "B6V",
+      "color": "#bcd8ff",
+      "constellation": "Eridanus"
+    },
+    {
+      "name": "马腹一 Hadar",
+      "ra": 210.956,
+      "dec": -60.373,
+      "dist": 390,
+      "mag": 0.61,
+      "spec": "B1III",
+      "color": "#cfe0ff",
+      "constellation": "Centaurus"
+    },
+    {
+      "name": "牛郎星 Altair",
+      "ra": 297.696,
+      "dec": 8.868,
+      "dist": 16.7,
+      "mag": 0.77,
+      "spec": "A7V",
+      "color": "#e8f0ff",
+      "constellation": "Aquila"
+    },
+    {
+      "name": "十字架二 Acrux",
+      "ra": 186.65,
+      "dec": -63.099,
+      "dist": 321,
+      "mag": 0.77,
+      "spec": "B0.5IV",
+      "color": "#cfe0ff",
+      "constellation": "Crux"
+    },
+    {
+      "name": "毕宿五 Aldebaran",
+      "ra": 68.98,
+      "dec": 16.509,
+      "dist": 65.3,
+      "mag": 0.85,
+      "spec": "K5III",
+      "color": "#ffb070",
+      "constellation": "Taurus"
+    },
+    {
+      "name": "心宿二 Antares",
+      "ra": 247.352,
+      "dec": -26.432,
+      "dist": 550,
+      "mag": 1.06,
+      "spec": "M1.5Iab",
+      "color": "#ff8a5a",
+      "constellation": "Scorpius"
+    },
+    {
+      "name": "角宿一 Spica",
+      "ra": 201.298,
+      "dec": -11.161,
+      "dist": 250,
+      "mag": 0.97,
+      "spec": "B1III",
+      "color": "#cfe0ff",
+      "constellation": "Virgo"
+    },
+    {
+      "name": "北河三 Pollux",
+      "ra": 116.329,
+      "dec": 28.026,
+      "dist": 33.8,
+      "mag": 1.14,
+      "spec": "K0III",
+      "color": "#ffd9a0",
+      "constellation": "Gemini"
+    },
+    {
+      "name": "北落师门 Fomalhaut",
+      "ra": 344.413,
+      "dec": -29.622,
+      "dist": 25.1,
+      "mag": 1.16,
+      "spec": "A3V",
+      "color": "#e8f0ff",
+      "constellation": "Piscis Austrinus"
+    },
+    {
+      "name": "天津四 Deneb",
+      "ra": 310.358,
+      "dec": 45.28,
+      "dist": 2600,
+      "mag": 1.25,
+      "spec": "A2Ia",
+      "color": "#e8f0ff",
+      "constellation": "Cygnus"
+    },
+    {
+      "name": "十字架三 Mimosa",
+      "ra": 191.93,
+      "dec": -59.689,
+      "dist": 280,
+      "mag": 1.25,
+      "spec": "B1IV",
+      "color": "#cfe0ff",
+      "constellation": "Crux"
+    },
+    {
+      "name": "轩辕十四 Regulus",
+      "ra": 152.093,
+      "dec": 11.967,
+      "dist": 79.3,
+      "mag": 1.35,
+      "spec": "B8IV",
+      "color": "#cfe0ff",
+      "constellation": "Leo"
+    },
+    {
+      "name": "弧矢七 Adhara",
+      "ra": 104.656,
+      "dec": -28.972,
+      "dist": 430,
+      "mag": 1.5,
+      "spec": "B2II",
+      "color": "#cfe0ff",
+      "constellation": "Canis Major"
+    },
+    {
+      "name": "北河二 Castor",
+      "ra": 113.65,
+      "dec": 31.888,
+      "dist": 51,
+      "mag": 1.58,
+      "spec": "A1V",
+      "color": "#e8f0ff",
+      "constellation": "Gemini"
+    },
+    {
+      "name": "尾宿八 Shaula",
+      "ra": 263.402,
+      "dec": -37.104,
+      "dist": 570,
+      "mag": 1.62,
+      "spec": "B2IV",
+      "color": "#cfe0ff",
+      "constellation": "Scorpius"
+    },
+    {
+      "name": "参宿五 Bellatrix",
+      "ra": 81.283,
+      "dec": 6.35,
+      "dist": 250,
+      "mag": 1.64,
+      "spec": "B2III",
+      "color": "#cfe0ff",
+      "constellation": "Orion"
+    },
+    {
+      "name": "五车五 Elnath",
+      "ra": 81.573,
+      "dec": 28.608,
+      "dist": 134,
+      "mag": 1.65,
+      "spec": "B7III",
+      "color": "#cfe0ff",
+      "constellation": "Taurus"
+    },
+    {
+      "name": "参宿二 Alnilam",
+      "ra": 84.053,
+      "dec": -1.202,
+      "dist": 1340,
+      "mag": 1.69,
+      "spec": "B0Ia",
+      "color": "#cfe0ff",
+      "constellation": "Orion"
+    },
+    {
+      "name": "参宿一 Alnitak",
+      "ra": 85.19,
+      "dec": -1.943,
+      "dist": 1260,
+      "mag": 1.77,
+      "spec": "O9.5Iab",
+      "color": "#cfe0ff",
+      "constellation": "Orion"
+    },
+    {
+      "name": "玉衡 Alioth",
+      "ra": 193.507,
+      "dec": 55.96,
+      "dist": 82.6,
+      "mag": 1.77,
+      "spec": "A1III",
+      "color": "#e8f0ff",
+      "constellation": "Ursa Major"
+    },
+    {
+      "name": "天枢 Dubhe",
+      "ra": 165.932,
+      "dec": 61.751,
+      "dist": 123,
+      "mag": 1.79,
+      "spec": "K0III",
+      "color": "#ffd9a0",
+      "constellation": "Ursa Major"
+    },
+    {
+      "name": "天船三 Mirfak",
+      "ra": 51.081,
+      "dec": 49.861,
+      "dist": 510,
+      "mag": 1.79,
+      "spec": "F5Ib",
+      "color": "#fff0c0",
+      "constellation": "Perseus"
+    },
+    {
+      "name": "弧矢一 Wezen",
+      "ra": 107.098,
+      "dec": -26.393,
+      "dist": 1600,
+      "mag": 1.83,
+      "spec": "F8Ia",
+      "color": "#fff0c0",
+      "constellation": "Canis Major"
+    },
+    {
+      "name": "尾宿五 Sargas",
+      "ra": 264.33,
+      "dec": -42.998,
+      "dist": 300,
+      "mag": 1.84,
+      "spec": "F1II",
+      "color": "#fff0c0",
+      "constellation": "Scorpius"
+    },
+    {
+      "name": "箕宿三 Kaus Australis",
+      "ra": 276.043,
+      "dec": -34.385,
+      "dist": 143,
+      "mag": 1.85,
+      "spec": "B9.5III",
+      "color": "#cfe0ff",
+      "constellation": "Sagittarius"
+    },
+    {
+      "name": "海石一 Avior",
+      "ra": 125.628,
+      "dec": -59.51,
+      "dist": 630,
+      "mag": 1.86,
+      "spec": "K3III",
+      "color": "#ffd9a0",
+      "constellation": "Carina"
+    },
+    {
+      "name": "摇光 Alkaid",
+      "ra": 206.885,
+      "dec": 49.313,
+      "dist": 104,
+      "mag": 1.86,
+      "spec": "B3V",
+      "color": "#cfe0ff",
+      "constellation": "Ursa Major"
+    },
+    {
+      "name": "五车三 Menkalinan",
+      "ra": 89.882,
+      "dec": 44.947,
+      "dist": 81,
+      "mag": 1.9,
+      "spec": "A1IV",
+      "color": "#e8f0ff",
+      "constellation": "Auriga"
+    },
+    {
+      "name": "三角形三 Atria",
+      "ra": 252.166,
+      "dec": -69.028,
+      "dist": 391,
+      "mag": 1.91,
+      "spec": "K2II",
+      "color": "#ffd9a0",
+      "constellation": "Triangulum Australe"
+    },
+    {
+      "name": "井宿三 Alhena",
+      "ra": 99.428,
+      "dec": 16.399,
+      "dist": 109,
+      "mag": 1.93,
+      "spec": "A1IV",
+      "color": "#e8f0ff",
+      "constellation": "Gemini"
+    },
+    {
+      "name": "孔雀十一 Peacock",
+      "ra": 306.412,
+      "dec": -56.735,
+      "dist": 179,
+      "mag": 1.94,
+      "spec": "B2IV",
+      "color": "#cfe0ff",
+      "constellation": "Pavo"
+    },
+    {
+      "name": "北极星 Polaris",
+      "ra": 37.955,
+      "dec": 89.264,
+      "dist": 433,
+      "mag": 1.98,
+      "spec": "F7Ib",
+      "color": "#fff0c0",
+      "constellation": "Ursa Minor"
+    },
+    {
+      "name": "军市一 Mirzam",
+      "ra": 95.675,
+      "dec": -17.956,
+      "dist": 500,
+      "mag": 1.98,
+      "spec": "B1II",
+      "color": "#cfe0ff",
+      "constellation": "Canis Major"
+    },
+    {
+      "name": "星宿一 Alphard",
+      "ra": 141.897,
+      "dec": -8.659,
+      "dist": 177,
+      "mag": 2.0,
+      "spec": "K3II",
+      "color": "#ffd9a0",
+      "constellation": "Hydra"
+    },
+    {
+      "name": "轩辕十二 Algieba",
+      "ra": 154.993,
+      "dec": 19.841,
+      "dist": 130,
+      "mag": 2.01,
+      "spec": "K0III",
+      "color": "#ffd9a0",
+      "constellation": "Leo"
+    },
+    {
+      "name": "娄宿三 Hamal",
+      "ra": 31.793,
+      "dec": 23.463,
+      "dist": 65.8,
+      "mag": 2.0,
+      "spec": "K2III",
+      "color": "#ffd9a0",
+      "constellation": "Aries"
+    },
+    {
+      "name": "五帝座一 Denebola",
+      "ra": 177.265,
+      "dec": 14.572,
+      "dist": 35.9,
+      "mag": 2.14,
+      "spec": "A3V",
+      "color": "#e8f0ff",
+      "constellation": "Leo"
+    },
+    {
+      "name": "贯索四 Alphecca",
+      "ra": 233.672,
+      "dec": 26.715,
+      "dist": 75,
+      "mag": 2.23,
+      "spec": "A0V",
+      "color": "#e8f0ff",
+      "constellation": "Corona Borealis"
+    },
+    {
+      "name": "参宿三 Mintaka",
+      "ra": 83.002,
+      "dec": -0.299,
+      "dist": 1200,
+      "mag": 2.23,
+      "spec": "O9.5II",
+      "color": "#cfe0ff",
+      "constellation": "Orion"
+    },
+    {
+      "name": "参宿六 Saiph",
+      "ra": 86.939,
+      "dec": -9.67,
+      "dist": 650,
+      "mag": 2.06,
+      "spec": "B0.5Ia",
+      "color": "#cfe0ff",
+      "constellation": "Orion"
+    },
+    {
+      "name": "天璇 Merak",
+      "ra": 165.46,
+      "dec": 56.382,
+      "dist": 79.7,
+      "mag": 2.37,
+      "spec": "A1V",
+      "color": "#e8f0ff",
+      "constellation": "Ursa Major"
+    },
+    {
+      "name": "天玑 Phecda",
+      "ra": 178.458,
+      "dec": 53.695,
+      "dist": 83.2,
+      "mag": 2.44,
+      "spec": "A0V",
+      "color": "#e8f0ff",
+      "constellation": "Ursa Major"
+    },
+    {
+      "name": "天权 Megrez",
+      "ra": 183.857,
+      "dec": 57.033,
+      "dist": 80.5,
+      "mag": 3.31,
+      "spec": "A3V",
+      "color": "#e8f0ff",
+      "constellation": "Ursa Major"
+    },
+    {
+      "name": "开阳 Mizar",
+      "ra": 200.981,
+      "dec": 54.925,
+      "dist": 82.9,
+      "mag": 2.23,
+      "spec": "A2V",
+      "color": "#e8f0ff",
+      "constellation": "Ursa Major"
+    },
+    {
+      "name": "十字架一 Gacrux",
+      "ra": 187.791,
+      "dec": -57.113,
+      "dist": 88.6,
+      "mag": 1.63,
+      "spec": "M3.5III",
+      "color": "#ffb070",
+      "constellation": "Crux"
+    },
+    {
+      "name": "十字架四 Imai",
+      "ra": 183.952,
+      "dec": -58.749,
+      "dist": 345,
+      "mag": 2.79,
+      "spec": "B2IV",
+      "color": "#cfe0ff",
+      "constellation": "Crux"
+    },
+    {
+      "name": "库楼三 Menkent",
+      "ra": 211.671,
+      "dec": -36.37,
+      "dist": 58.8,
+      "mag": 2.06,
+      "spec": "K0III",
+      "color": "#ffd9a0",
+      "constellation": "Centaurus"
+    },
+    {
+      "name": "巴纳德星 Barnard's Star",
+      "ra": 269.452,
+      "dec": 4.693,
+      "dist": 5.96,
+      "mag": 9.51,
+      "spec": "M4V",
+      "color": "#ff7a5a",
+      "constellation": "Ophiuchus"
+    },
+    {
+      "name": "沃夫 359 Wolf 359",
+      "ra": 164.12,
+      "dec": 7.015,
+      "dist": 7.86,
+      "mag": 13.5,
+      "spec": "M6V",
+      "color": "#ff6a4a",
+      "constellation": "Leo"
+    },
+    {
+      "name": "拉兰德 21185 Lalande 21185",
+      "ra": 165.834,
+      "dec": 35.97,
+      "dist": 8.31,
+      "mag": 7.52,
+      "spec": "M2V",
+      "color": "#ff8a6a",
+      "constellation": "Ursa Major"
+    },
+    {
+      "name": "天苑四 Epsilon Eridani",
+      "ra": 53.233,
+      "dec": -9.458,
+      "dist": 10.5,
+      "mag": 3.73,
+      "spec": "K2V",
+      "color": "#ffd9a0",
+      "constellation": "Eridanus"
+    },
+    {
+      "name": "天仓五 Tau Ceti",
+      "ra": 26.017,
+      "dec": -15.937,
+      "dist": 11.9,
+      "mag": 3.5,
+      "spec": "G8V",
+      "color": "#fff2d0",
+      "constellation": "Cetus"
+    },
+    {
+      "name": "天鹅座 61 A 61 Cygni A",
+      "ra": 316.725,
+      "dec": 38.75,
+      "dist": 11.4,
+      "mag": 5.21,
+      "spec": "K5V",
+      "color": "#ffc080",
+      "constellation": "Cygnus"
+    },
+    {
+      "name": "天鹅座 61 B 61 Cygni B",
+      "ra": 316.73,
+      "dec": 38.742,
+      "dist": 11.4,
+      "mag": 6.03,
+      "spec": "K7V",
+      "color": "#ffb070",
+      "constellation": "Cygnus"
+    },
+    {
+      "name": "印第安座 ε Epsilon Indi",
+      "ra": 330.84,
+      "dec": -56.786,
+      "dist": 11.8,
+      "mag": 4.69,
+      "spec": "K5V",
+      "color": "#ffc080",
+      "constellation": "Indus"
+    },
+    {
+      "name": "卢坦星 Luyten's Star",
+      "ra": 111.852,
+      "dec": 5.225,
+      "dist": 12.2,
+      "mag": 9.9,
+      "spec": "M3.5V",
+      "color": "#ff8a6a",
+      "constellation": "Canis Minor"
+    },
+    {
+      "name": "卡普坦星 Kapteyn's Star",
+      "ra": 77.919,
+      "dec": -45.018,
+      "dist": 12.8,
+      "mag": 8.86,
+      "spec": "M1V",
+      "color": "#ff9a7a",
+      "constellation": "Pictor"
+    },
+    {
+      "name": "拉卡伊 9352 Lacaille 9352",
+      "ra": 346.467,
+      "dec": -35.853,
+      "dist": 10.7,
+      "mag": 7.34,
+      "spec": "M0.5V",
+      "color": "#ff9a7a",
+      "constellation": "Piscis Austrinus"
+    }
+  ],
+  "constellations": [
+    {
+      "name": "Orion",
+      "line": [
+        "参宿四 Betelgeuse",
+        "参宿五 Bellatrix",
+        "参宿三 Mintaka",
+        "参宿二 Alnilam",
+        "参宿一 Alnitak",
+        "参宿六 Saiph",
+        "参宿七 Rigel",
+        "参宿五 Bellatrix"
+      ]
+    },
+    {
+      "name": "Ursa Major",
+      "line": [
+        "天枢 Dubhe",
+        "天璇 Merak",
+        "天玑 Phecda",
+        "天权 Megrez",
+        "玉衡 Alioth",
+        "开阳 Mizar",
+        "摇光 Alkaid"
+      ]
+    },
+    {
+      "name": "Crux",
+      "line": [
+        "十字架二 Acrux",
+        "十字架三 Mimosa",
+        "十字架四 Imai",
+        "十字架一 Gacrux",
+        "十字架二 Acrux"
+      ]
+    },
+    {
+      "name": "Centaurus",
+      "line": [
+        "南门二 A α Cen A",
+        "马腹一 Hadar",
+        "库楼三 Menkent"
+      ]
+    }
+  ]
+}

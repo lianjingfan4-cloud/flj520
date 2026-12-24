@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN" data-palette="steel" data-family="nocturne" data-style="print" data-mode="dark" data-fxbg="dotgrid">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>项目试玩场 · 范连璟</title>
+<meta name="description" content="范连璟的项目试玩场：57 个项目里，不能整站打开的那 17 个，在这里拆成可以亲手拨一拨、点一点、试一试的小实验。" />
+<meta name="color-scheme" content="dark light" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
+<script src="js/look.js?v1km0yd"></script>
+<link rel="stylesheet" href="css/style.css?v1km0yd" />
+<link rel="stylesheet" href="css/main.css?v1km0yd" />
+<link rel="stylesheet" href="css/pages.css?v1km0yd" />
+<link rel="stylesheet" href="css/scene.css?v1km0yd" />
+<link rel="stylesheet" href="css/lab.css?v1km0yd" />
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="css/fx.css?v1km0yd" />
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<div class="backdrop" aria-hidden="true">
+  <div class="mesh"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+  <div class="motif"><div class="m-grid"></div><div class="m-halftone"></div><div class="m-glow"></div></div>
+  <div class="vignette"></div>
+</div>
+<canvas class="dust-canvas" id="dust" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="scroll-progress" id="progress" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="回到主页">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-word">范连璟</span>
+    <sup class="brand-sup">°</sup>
+  </a>
+  <nav class="nav-links" aria-label="主导航"></nav>
+  <div class="nav-right">
+    <span class="theme-label" id="themeLabel">钢</span>
+    <button class="sun" id="themeBtn" type="button" aria-label="外观设置" aria-expanded="false" aria-controls="themePanel">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <g class="sun-rays" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <line x1="24" y1="3.5" x2="24" y2="9" /><line x1="24" y1="39" x2="24" y2="44.5" />
+          <line x1="3.5" y1="24" x2="9" y2="24" /><line x1="39" y1="24" x2="44.5" y2="24" />
+          <line x1="9.5" y1="9.5" x2="13.4" y2="13.4" /><line x1="34.6" y1="34.6" x2="38.5" y2="38.5" />
+          <line x1="9.5" y1="38.5" x2="13.4" y2="34.6" /><line x1="34.6" y1="13.4" x2="38.5" y2="9.5" />
+        </g>
+        <circle class="sun-core" cx="24" cy="24" r="8" stroke="currentColor" stroke-width="1.5" />
+        <circle class="sun-dot" cx="24" cy="24" r="3" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="lab-wrap">
+    <section class="lab-hero" data-reveal>
+      <div>
+        <p class="lab-kicker">PLAYGROUND · 动手试</p>
+        <h1>有些项目，<br /><em>得自己拨一下才知道。</em></h1>
+      </div>
+      <div class="lab-hero-side">
+        <p class="lab-lede">
+          57 个项目里，大部分已经能直接打开成网页、游戏、回放，或者在 <a href="projects.html" style="color:var(--a1-t)">项目总表</a> 点「马上体验」。剩下这 <b>17 个</b> 原来是 Python、MATLAB、Abaqus、论文与书稿，没法直接变成一整个网页——我就把它们各拆出一个最小的、能亲手试的小实验：拨参数、换输入、按一下，马上看见反应。它们是演示，不是原来那套重工具本身；每个实验下面都留着去哪儿看真项目。
+        </p>
+        <div class="lab-hero-links">
+          <a class="lab-link-btn" href="projects.html">← 回项目总表</a>
+          <a class="lab-link-btn" href="works.html">去拾趣玩现成的小玩具</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="lab-nav-wrap" data-reveal>
+      <nav class="lab-nav" id="labNav" aria-label="试玩场实验列表"></nav>
+    </div>
+
+    <section class="lab-home" id="labHome" aria-label="全部动手实验"></section>
+    <section class="lab-stage" id="labStage" hidden aria-live="polite"></section>
+    <section class="lab-empty" id="labEmpty" hidden></section>
+  </div>
+
+  <footer class="footer">
+    <span>© 2026 范连璟 · 项目试玩场</span>
+    <span class="f-c"><a class="door-link" href="room.html">房间</a><a href="index.html">← 回到主页</a></span>
+  </footer>
+</main>
+
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="wipe" id="wipe" aria-hidden="true"></div>
+
+<script src="js/scenes.js?v1km0yd"></script>
+<script src="js/scene.js?v1km0yd"></script>
+<script src="js/kernel.js?v1km0yd"></script>
+<script src="js/panel.js?v1km0yd"></script>
+<script src="js/nav.js?v1km0yd"></script>
+<script src="js/i18n.js?v1km0yd"></script>
+<script src="js/settings.js?v1km0yd"></script>
+<script src="js/music.js?v1km0yd"></script>
+<script src="js/fx.js?v1km0yd"></script>
+<script src="js/main.js?v1km0yd"></script>
+<script src="js/eggs.js?v1km0yd"></script>
+<script src="js/audio.js?v1km0yd"></script>
+<script src="js/interact.js?v1km0yd"></script>
+<script src="js/lab-core.js?v1km0yd"></script>
+<script src="js/lab-agents.js?v1km0yd"></script>
+<script src="js/lab-writing.js?v1km0yd"></script>
+<script src="js/lab-science.js?v1km0yd"></script>
+<script src="js/lab-craft.js?v1km0yd"></script>
+<script>if (window.__bootLab) window.__bootLab();</script>
+<script src="js/polish.js?v1km0yd"></script>
+<script src="js/fxkit.js?v1km0yd"></script>
+<script src="js/eras.js?v1km0yd"></script>
+</body>
+</html>

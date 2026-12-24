@@ -1,0 +1,4 @@
+/* 打地鼠 · 画面全部画在 Canvas 里，这里只做窄屏高度微调（不覆盖全局布局） */
+@media (max-width: 400px) {
+  .mg-app .mg-canvas { max-height: 52vh; }
+}

@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>🕯️ 米勒山庄 · 克苏鲁的低语</title>
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;
+  font-family:'ZCOOL KuaiLe',serif;user-select:none;-webkit-user-select:none;cursor:default}
+
+#game{position:relative;width:100vw;height:100vh;overflow:hidden;background:#000}
+
+canvas#scene{display:block;position:absolute;inset:0;width:100%;height:100%}
+
+/* ===== 恐怖滤镜层 ===== */
+#fxLayer{position:absolute;inset:0;pointer-events:none;z-index:5;
+  background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,0.85) 100%);
+  mix-blend-mode:multiply;transition:all 0.5s}
+
+#dangerOverlay{position:absolute;inset:0;pointer-events:none;z-index:6;
+  background:radial-gradient(ellipse at center,transparent 40%,rgba(80,0,0,0) 100%);
+  mix-blend-mode:screen;opacity:0;transition:opacity 0.8s}
+
+#vignette{position:absolute;inset:0;pointer-events:none;z-index:7;
+  box-shadow:inset 0 0 200px rgba(0,0,0,0.95);transition:box-shadow 1s}
+
+/* 屏幕震动 */
+@keyframes shake{
+  0%,100%{transform:translate(0,0)}
+  20%{transform:translate(-3px,2px)}
+  40%{transform:translate(3px,-2px)}
+  60%{transform:translate(-2px,-3px)}
+  80%{transform:translate(2px,3px)}
+}
+.shake-mild{animation:shake 0.3s}
+.shake-strong{animation:shake 0.6s}
+
+/* ===== UI 元素 ===== */
+#topUI{position:absolute;top:0;left:0;right:0;z-index:20;pointer-events:none;
+  padding:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+
+#dangerMeter{background:rgba(0,0,0,0.75);border:1px solid #5a0000;border-radius:8px;
+  padding:8px 12px;min-width:220px;backdrop-filter:blur(4px)}
+#dangerMeter .label{color:#c44;font-size:11px;letter-spacing:2px;margin-bottom:4px;
+  display:flex;justify-content:space-between;align-items:center}
+.danger-track{width:100%;height:8px;background:rgba(80,0,0,0.4);border-radius:4px;overflow:hidden;
+  border:1px solid #3a0000}
+.danger-fill{height:100%;width:0%;background:linear-gradient(90deg,#5a0000,#c44,#ff0);
+  transition:width 0.4s;box-shadow:0 0 8px rgba(200,0,0,0.6)}
+.danger-fill.warn{background:linear-gradient(90deg,#c44,#ff0);animation:pulse 1s infinite}
+.danger-fill.critical{background:linear-gradient(90deg,#ff0,#f0f);animation:pulse 0.4s infinite}
+@keyframes pulse{50%{opacity:0.6}}
+
+#chapterInfo{background:rgba(0,0,0,0.75);border:1px solid #4a3a2a;border-radius:8px;
+  padding:8px 14px;color:#c9a876;font-size:12px;letter-spacing:2px;text-align:right;
+  backdrop-filter:blur(4px)}
+#chapterInfo .ch{font-size:10px;color:#8a7a5a;letter-spacing:3px}
+#chapterInfo .loc{font-size:14px;font-weight:bold;margin-top:2px}
+
+/* ===== 角色选择 ===== */
+#charPanel{position:absolute;top:80px;left:12px;z-index:20;display:flex;flex-direction:column;gap:6px}
+.char-portrait{width:64px;height:80px;background:rgba(0,0,0,0.8);border:2px solid #4a3a2a;
+  border-radius:8px;cursor:pointer;position:relative;overflow:hidden;
+  transition:all 0.2s;backdrop-filter:blur(4px)}
+.char-portrait:hover{border-color:#c9a876;transform:translateX(3px)}
+.char-portrait.active{border-color:#ffd700;box-shadow:0 0 15px rgba(255,215,0,0.4)}
+.char-portrait canvas{display:block;width:100%;height:60px}
+.char-portrait .name{font-size:9px;color:#c9a876;text-align:center;padding:2px;
+  background:rgba(0,0,0,0.6);letter-spacing:1px}
+.char-portrait.active .name{color:#ffd700}
+
+/* ===== 物品栏 ===== */
+#inventory{position:absolute;bottom:0;left:0;right:0;z-index:20;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,0.9));
+  padding:10px;display:flex;gap:8px;align-items:flex-end;justify-content:center;
+  min-height:80px}
+.inv-slot{width:56px;height:56px;background:rgba(30,20,10,0.7);border:2px solid #4a3a2a;
+  border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-size:26px;position:relative;cursor:pointer;transition:all 0.2s}
+.inv-slot:hover{border-color:#c9a876;transform:translateY(-3px)}
+.inv-slot.selected{border-color:#ffd700;box-shadow:0 0 12px rgba(255,215,0,0.5)}
+.inv-slot .tt{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);
+  font-size:10px;color:#c9a876;white-space:nowrap;opacity:0;transition:opacity 0.2s;
+  background:rgba(0,0,0,0.8);padding:2px 6px;border-radius:3px}
+.inv-slot:hover .tt{opacity:1}
+
+/* ===== 对话框 ===== */
+#dialogBox{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);z-index:25;
+  width:min(700px,90vw);background:rgba(15,10,5,0.95);border:2px solid #6a4a2a;
+  border-radius:10px;padding:14px 20px;color:#e8d4a0;font-size:14px;line-height:1.7;
+  box-shadow:0 10px 40px rgba(0,0,0,0.8),inset 0 0 40px rgba(80,40,10,0.2);
+  opacity:0;pointer-events:none;transition:opacity 0.4s;backdrop-filter:blur(6px)}
+#dialogBox.show{opacity:1;pointer-events:auto}
+#dialogBox .speaker{font-size:11px;color:#c9a876;letter-spacing:3px;margin-bottom:6px;
+  border-bottom:1px solid #4a3a2a;padding-bottom:4px}
+#dialogBox .text{min-height:40px}
+#dialogBox .cursor{display:inline-block;width:8px;height:14px;background:#c9a876;
+  margin-left:2px;animation:blink 0.8s infinite;vertical-align:middle}
+@keyframes blink{50%{opacity:0}}
+#dialogBox .continue{position:absolute;bottom:8px;right:14px;font-size:10px;color:#8a7a5a;
+  letter-spacing:2px}
+
+/* ===== 热点悬停 ===== */
+#hotspotHint{position:absolute;z-index:15;pointer-events:none;
+  background:rgba(0,0,0,0.85);border:1px solid #c9a876;border-radius:4px;
+  padding:4px 10px;color:#e8d4a0;font-size:12px;opacity:0;transition:opacity 0.2s;
+  letter-spacing:1px;white-space:nowrap}
+#hotspotHint.show{opacity:1}
+
+/* ===== 警告/死亡 ===== */
+#warning{position:absolute;inset:0;z-index:50;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;opacity:0;
+  transition:opacity 0.5s}
+#warning .text{font-family:'Creepster',serif;font-size:60px;color:#8b0000;
+  text-shadow:0 0 30px #f00,4px 4px 0 #000;letter-spacing:8px;
+  animation:warnFlicker 0.3s infinite}
+@keyframes warnFlicker{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.7;transform:scale(1.02)}
+}
+
+#deathScreen{position:absolute;inset:0;z-index:100;background:#000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity 1.5s}
+#deathScreen.show{opacity:1;pointer-events:auto}
+#deathScreen .title{font-family:'Creepster',serif;font-size:80px;color:#8b0000;
+  text-shadow:0 0 50px #f00,0 0 100px #f00;letter-spacing:10px;margin-bottom:20px;
+  animation:deathPulse 3s infinite}
+@keyframes deathPulse{
+  0%,100%{transform:scale(1);opacity:0.8}
+  50%{transform:scale(1.05);opacity:1}
+}
+#deathScreen .msg{color:#8a7a5a;font-size:16px;margin-bottom:30px;text-align:center;
+  max-width:500px;line-height:1.8;letter-spacing:2px}
+#deathScreen button{background:transparent;border:2px solid #8b0000;color:#c44;
+  font-family:'Creepster',serif;font-size:20px;padding:12px 40px;cursor:pointer;
+  letter-spacing:4px;transition:all 0.3s}
+#deathScreen button:hover{background:#8b0000;color:#fff;box-shadow:0 0 30px #f00}
+
+/* ===== 胜利 ===== */
+#victoryScreen{position:absolute;inset:0;z-index:100;
+  background:radial-gradient(ellipse at center,#2a1a0a,#000);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity 2s}
+#victoryScreen.show{opacity:1;pointer-events:auto}
+#victoryScreen .title{font-family:'Creepster',serif;font-size:50px;color:#c9a876;
+  text-shadow:0 0 30px #c9a876;letter-spacing:6px;margin-bottom:10px}
+#victoryScreen .sub{color:#8a7a5a;font-size:14px;letter-spacing:3px;margin-bottom:30px;
+  max-width:600px;text-align:center;line-height:1.8}
+#victoryScreen .epilogue{color:#e8d4a0;font-size:13px;line-height:2;max-width:500px;
+  text-align:center;margin-bottom:30px;padding:20px;border:1px solid #4a3a2a;
+  background:rgba(0,0,0,0.5);font-style:italic}
+#victoryScreen button{background:transparent;border:2px solid #c9a876;color:#c9a876;
+  font-family:'ZCOOL KuaiLe';font-size:16px;padding:10px 30px;cursor:pointer;
+  letter-spacing:3px;transition:all 0.3s}
+#victoryScreen button:hover{background:#c9a876;color:#000}
+
+/* ===== 主菜单 ===== */
+#mainMenu{position:absolute;inset:0;z-index:200;
+  background:radial-gradient(ellipse at center,#1a0a0a 0%,#000 80%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px}
+#mainMenu .title{font-family:'Creepster',serif;font-size:70px;color:#8b0000;
+  text-shadow:0 0 40px #8b0000,0 0 80px #8b0000;letter-spacing:8px;
+  margin-bottom:6px;animation:titleGlow 3s infinite}
+@keyframes titleGlow{
+  0%,100%{text-shadow:0 0 40px #8b0000,0 0 80px #8b0000}
+  50%{text-shadow:0 0 60px #f00,0 0 120px #f00}
+}
+#mainMenu .sub{color:#8a7a5a;font-size:14px;letter-spacing:6px;margin-bottom:30px}
+#mainMenu .tagline{color:#c9a876;font-size:13px;max-width:500px;text-align:center;
+  line-height:1.8;margin-bottom:40px;font-style:italic}
+#mainMenu button{background:transparent;border:2px solid #8b0000;color:#c44;
+  font-family:'Creepster',serif;font-size:22px;padding:14px 50px;cursor:pointer;
+  letter-spacing:6px;transition:all 0.3s;margin:5px}
+#mainMenu button:hover{background:#8b0000;color:#fff;box-shadow:0 0 40px #f00;
+  letter-spacing:10px}
+#mainMenu .warning{color:#5a0000;font-size:11px;margin-top:40px;letter-spacing:2px;
+  text-align:center;max-width:400px;line-height:1.6}
+
+/* 触手装饰 */
+.tentacle{position:absolute;width:60px;height:200px;opacity:0.1;pointer-events:none;
+  background:radial-gradient(ellipse,#8b0000,transparent);filter:blur(8px)}
+.tentacle.t1{top:-50px;left:10%;transform:rotate(-20deg);animation:wave 8s infinite}
+.tentacle.t2{bottom:-50px;right:15%;transform:rotate(160deg);animation:wave 10s infinite reverse}
+@keyframes wave{50%{transform:rotate(-30deg) translateY(20px)}}
+
+/* 笔记/线索 */
+#notebook{position:absolute;top:80px;right:12px;z-index:20;
+  background:rgba(20,15,8,0.95);border:2px solid #6a4a2a;border-radius:8px;
+  width:240px;max-height:60vh;overflow-y:auto;padding:10px;
+  transform:translateX(260px);transition:transform 0.4s;backdrop-filter:blur(4px)}
+#notebook.show{transform:translateX(0)}
+#notebook h3{color:#c9a876;font-size:12px;letter-spacing:3px;margin-bottom:8px;
+  border-bottom:1px solid #4a3a2a;padding-bottom:4px}
+#notebook .clue{padding:6px;margin-bottom:6px;background:rgba(0,0,0,0.4);
+  border-left:2px solid #8b0000;font-size:11px;color:#c9a876;line-height:1.5}
+#notebook .clue b{color:#e8d4a0}
+#noteBtn{position:absolute;top:80px;right:12px;z-index:19;
+  background:rgba(0,0,0,0.8);border:1px solid #6a4a2a;border-radius:6px;
+  width:36px;height:36px;color:#c9a876;font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center}
+#noteBtn:hover{background:#4a3a2a}
+
+/* 密码输入 */
+#puzzleModal{position:absolute;inset:0;z-index:80;background:rgba(0,0,0,0.9);
+  display:flex;align-items:center;justify-content:center;opacity:0;
+  pointer-events:none;transition:opacity 0.3s}
+#puzzleModal.show{opacity:1;pointer-events:auto}
+.puzzle-box{background:linear-gradient(180deg,#1a0f05,#0a0500);border:2px solid #8b0000;
+  border-radius:12px;padding:24px;max-width:400px;width:90%;text-align:center;
+  box-shadow:0 0 60px rgba(139,0,0,0.5)}
+.puzzle-box h3{color:#c9a876;font-size:18px;letter-spacing:3px;margin-bottom:10px}
+.puzzle-box .desc{color:#8a7a5a;font-size:12px;line-height:1.7;margin-bottom:16px}
+.symbol-row{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.symbol-btn{width:50px;height:50px;background:rgba(30,20,10,0.8);border:2px solid #4a3a2a;
+  border-radius:8px;font-size:28px;cursor:pointer;transition:all 0.15s;
+  display:flex;align-items:center;justify-content:center}
+.symbol-btn:hover{border-color:#c9a876;transform:scale(1.1)}
+.symbol-btn.selected{border-color:#ffd700;background:rgba(139,0,0,0.3)}
+.input-row{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.input-slot{width:44px;height:44px;background:rgba(0,0,0,0.6);border:2px dashed #6a4a2a;
+  border-radius:6px;font-size:24px;display:flex;align-items:center;justify-content:center}
+.input-slot.filled{border-style:solid;border-color:#c9a876}
+.puzzle-btns{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.puzzle-btns button{background:transparent;border:1px solid #6a4a2a;color:#c9a876;
+  font-family:'ZCOOL KuaiLe';font-size:13px;padding:6px 18px;cursor:pointer;letter-spacing:2px}
+.puzzle-btns button:hover{background:#4a3a2a;color:#fff}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Creepster&display=swap" media="print" onload="this.media='all'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Cpath d='M8 23L16 8l8 15' fill='none' stroke='%23e6b566' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%23e6b566'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="game">
+  <canvas id="scene"></canvas>
+  <div id="fxLayer"></div>
+  <div id="dangerOverlay"></div>
+  <div id="vignette"></div>
+
+  <!-- 顶部 UI -->
+  <div id="topUI" style="display:none">
+    <div id="dangerMeter">
+      <div class="label"><span>⚠ 危险度</span><span id="dangerVal">0</span></div>
+      <div class="danger-track"><div class="danger-fill" id="dangerFill"></div></div>
+    </div>
+    <div id="chapterInfo">
+      <div class="ch">第一章 · 米勒山庄</div>
+      <div class="loc" id="locationName">门厅</div>
+    </div>
+  </div>
+
+  <!-- 角色面板 -->
+  <div id="charPanel" style="display:none"></div>
+
+  <!-- 笔记本 -->
+  <button id="noteBtn" style="display:none" onclick="toggleNotebook()">📖</button>
+  <div id="notebook">
+    <h3>📖 调查笔记</h3>
+    <div id="clueList"><div style="color:#5a4a3a;font-size:11px;font-style:italic">尚未发现任何线索...</div></div>
+  </div>
+
+  <!-- 热点提示 -->
+  <div id="hotspotHint"></div>
+
+  <!-- 对话框 -->
+  <div id="dialogBox">
+    <div class="speaker" id="dialogSpeaker"></div>
+    <div class="text" id="dialogText"></div>
+    <div class="continue">点击继续 ▶</div>
+  </div>
+
+  <!-- 物品栏 -->
+  <div id="inventory" style="display:none"></div>
+
+  <!-- 警告 -->
+  <div id="warning"><div class="text">它在看着你</div></div>
+
+  <!-- 死亡 -->
+  <div id="deathScreen">
+    <div class="title">你已被吞噬</div>
+    <div class="msg" id="deathMsg">
+      黑暗从四面八方涌来，你的意识被拖入无底的深渊。<br>
+      那些不该被触碰的秘密，最终吞噬了窥探者...
+    </div>
+    <button onclick="restartGame()">↻ 重新开始</button>
+  </div>
+
+  <!-- 胜利 -->
+  <div id="victoryScreen">
+    <div class="title">第一章 · 完</div>
+    <div class="sub">米勒山庄的秘密，只是冰山一角</div>
+    <div class="epilogue" id="epilogueText">
+      "1925年秋，我们三人应玛丽·米勒之邀造访山庄。<br>
+      那夜之后，卡特博士疯了，而我...<br>
+      七十五年过去，我仍能在梦中听到那低语声。<br>
+      他们说星辰连成一线时，它会苏醒。<br>
+      而我知道——我们唤醒了比那更可怕的东西。"
+      <br><br>— 欧非丽亚·哈特维尔 的日记
+    </div>
+    <button onclick="restartGame()">↻ 重新开始</button>
+  </div>
+
+  <!-- 主菜单 -->
+  <div id="mainMenu">
+    <div class="tentacle t1"></div>
+    <div class="tentacle t2"></div>
+    <div class="title">米勒山庄</div>
+    <div class="sub">MILLER MANOR</div>
+    <div class="tagline">
+      "有些门，一旦打开，便再也无法关上。<br>
+      有些声音，一旦听见，便永远在耳边低语。"
+    </div>
+    <button onclick="startGame()">进 入 山 庄</button>
+    <button onclick="showAbout()">关 于</button>
+    <div class="warning">
+      ⚠ 警告：本作含有心理恐怖元素<br>
+      每一个错误的点击都可能招致不可名状之物<br>
+      请谨慎调查，切勿穷举
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+//  🕯️ 米勒山庄 — Cthulhu Point & Click Horror
+// ================================================================
+
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+let W, H, DPR;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W*DPR; canvas.height = H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+resize(); window.addEventListener('resize', resize);
+
+// ================================================================
+//  🎭 角色
+// ================================================================
+const CHARS = {
+  preston:  { name:'普莱斯考', role:'调查员', color:'#a0522d',
+    intro:'普莱斯考，收到神秘邀请信的年轻人',
+    special:'可以物理互动（搬运、挖掘）'},
+  ophelia:  { name:'欧非丽亚', role:'通灵者', color:'#9370db',
+    intro:'拥有感知超自然力量的能力',
+    special:'能看见常人看不到的东西'},
+  doctor:   { name:'麦克德莫博士', role:'学者', color:'#4682b4',
+    intro:'欧非丽亚的父亲，睿智的博士',
+    special:'能解读古老文字与符号'},
+};
+
+// ================================================================
+//  🗺️ 场景
+// ================================================================
+const SCENES = {
+  entrance: {
+    name:'门厅',
+    bg:'entrance',
+    hotspots:[
+      { id:'letter', x:0.55, y:0.72, w:0.08, h:0.04,
+        label:'桌上的信件', type:'item',
+        charReq:null,
+        action:(g) => {
+          if (g.items.has('letter')) {
+            say('preston','这封信我已经读过了。玛丽·米勒的笔迹颤抖得厉害...');
+          } else {
+            giveItem('letter','📜','玛丽的信');
+            addClue('玛丽的信','来自<b>玛丽·米勒</b>的邀请信："山庄被诅咒笼罩，卡特博士说这里有<b>鬼</b>。猫、牛、旅客...接连失踪。求你们来帮我。"');
+            say('preston','"亲爱的普莱斯考...山庄里发生了一些可怕的事，卡特博士说看到了鬼..."');
+          }
+        }},
+      { id:'portrait', x:0.18, y:0.30, w:0.12, h:0.22,
+        label:'墙上的画像', type:'clue',
+        charReq:null,
+        action:(g) => {
+          if (g.flags.portraitExamined) {
+            say('preston','这幅米勒家族祖先的画像...我已经仔细检查过了。');
+            return;
+          }
+          g.flags.portraitExamined = true;
+          addClue('米勒家族画像','画中是一位严肃的老人，画框边缘刻着"<b>七星连线之时</b>"。画框似乎有些松动...');
+          say('preston','这是米勒家族的祖先画像。画框边刻着一句奇怪的话："七星连线之时"。');
+        }},
+      { id:'portrait_key', x:0.18, y:0.30, w:0.12, h:0.22,
+        label:'(需要工具撬开画框)', type:'item', hidden:true,
+        condition:(g) => g.flags.portraitExamined && g.items.has('letter_opener') && !g.items.has('old_key'),
+        useItem:'letter_opener',
+        action:(g) => {
+          giveItem('old_key','🗝️','生锈的钥匙');
+          addClue('画框后的钥匙','用开信刀撬开画框，发现一把<b>生锈的钥匙</b>，上面刻着"<b>C</b>"字母——是 cellar（地窖）的缩写吗？');
+          say('preston','画框后面藏着一把生锈的钥匙！上面刻着字母"C"...');
+          g.danger += 0; // 正确操作不增加危险
+        }},
+      { id:'door_library', x:0.85, y:0.40, w:0.10, h:0.35,
+        label:'通往书房的门', type:'nav',
+        action:() => gotoScene('library')},
+      { id:'door_cellar', x:0.05, y:0.55, w:0.08, h:0.25,
+        label:'地窖的门（上锁）', type:'nav', locked:true,
+        condition:(g) => !g.flags.cellarUnlocked,
+        action:(g) => {
+          if (g.items.has('old_key')) {
+            g.flags.cellarUnlocked = true;
+            say('preston','钥匙正好能插进去...随着刺耳的声响，门缓缓打开。一股潮湿阴冷的气息扑面而来。');
+            // 解锁热点
+            const h = getHotspot('entrance','door_cellar');
+            h.locked = false;
+            h.label = '通往地窖';
+            setTimeout(() => gotoScene('cellar'), 2500);
+          } else {
+            addDanger(5);
+            say('preston','门被锁住了。我需要找到钥匙...总觉得门后有什么东西在等着我。');
+          }
+        }},
+      { id:'door_cellar_open', x:0.05, y:0.55, w:0.08, h:0.25,
+        label:'通往地窖', type:'nav', hidden:true,
+        condition:(g) => g.flags.cellarUnlocked,
+        action:() => gotoScene('cellar')},
+    ],
+  },
+  library: {
+    name:'书房',
+    bg:'library',
+    hotspots:[
+      { id:'book_necronomicon', x:0.40, y:0.35, w:0.06, h:0.18,
+        label:'泛黄的古书', type:'clue',
+        charReq:'doctor',
+        action:(g) => {
+          if (g.flags.bookRead) {
+            say('doctor','三个符号：月、眼、蛇。记住这个顺序...');
+            return;
+          }
+          g.flags.bookRead = true;
+          addClue('《塞斯残卷》','一本用皮革装订的古书，其中一页画着三个符号：<b>🌙 新月、👁️ 全视之眼、🐍 衔尾蛇</b>。下方用古英语写着"以此顺序，可封印它"。');
+          say('doctor','这...这是《塞斯残卷》！上面记载着三个封印符号：新月、全视之眼、衔尾蛇。必须按这个顺序排列才能封印...');
+        }},
+      { id:'book_wrong', x:0.55, y:0.40, w:0.05, h:0.15,
+        label:'其他书籍', type:'wrong',
+        action:(g) => {
+          addDanger(8);
+          say('doctor','大多是些无关紧要的藏书...等等，我好像看到了什么在书页间闪过...');
+        }},
+      { id:'letter_opener', x:0.75, y:0.72, w:0.05, h:0.02,
+        label:'桌上的开信刀', type:'item',
+        action:(g) => {
+          if (g.items.has('letter_opener')) return;
+          giveItem('letter_opener','🗡️','开信刀');
+          say('preston','一把精致的开信刀，也许能派上用场。');
+        }},
+      { id:'clock', x:0.15, y:0.28, w:0.10, h:0.20,
+        label:'古老的座钟', type:'clue',
+        action:(g) => {
+          if (g.flags.clockChecked) return;
+          g.flags.clockChecked = true;
+          addClue('座钟的异常','座钟永远停在<b>3:33</b>——卡特博士最后一次被看见的时间。钟摆虽然静止，却发出低沉的嗡鸣声。');
+          say('ophelia','这座钟...它停在 3:33。我能感觉到钟里面有...恐惧。非常古老的恐惧。');
+        }},
+      { id:'door_back', x:0.02, y:0.45, w:0.08, h:0.30,
+        label:'回到门厅', type:'nav',
+        action:() => gotoScene('entrance')},
+    ],
+  },
+  cellar: {
+    name:'地窖',
+    bg:'cellar',
+    hotspots:[
+      { id:'ritual_circle', x:0.45, y:0.75, w:0.22, h:0.12,
+        label:'地上的仪式圆环', type:'puzzle',
+        charReq:'ophelia',
+        action:(g) => {
+          if (g.flags.circleActivated) {
+            say('ophelia','圆环已经准备好...只要按正确的顺序排列三个符号...');
+            openPuzzle();
+            return;
+          }
+          g.flags.circleActivated = true;
+          addClue('仪式圆环','地窖地板上刻着一个巨大的圆环，内有三个凹槽，分别标记着<b>月、眼、蛇</b>的位置。需要按正确的顺序"激活"它们。');
+          say('ophelia','我能看到...这个圆环！它在发光！里面有三个凹槽...这是某种封印仪式！');
+          setTimeout(() => {
+            say('ophelia','我需要按正确的顺序激活这三个符号...如果顺序错了...我不敢想象后果。');
+          }, 3500);
+        }},
+      { id:'bones', x:0.15, y:0.80, w:0.10, h:0.05,
+        label:'散落的骨头', type:'clue',
+        action:(g) => {
+          addClue('地窖的骸骨','动物的骨头...不，有些<b>不是</b>动物的。骨头上有被啃咬的痕迹，但齿痕不属于任何已知生物。');
+          say('preston','这些骨头...有些根本不是动物的！上面有奇怪的齿痕...');
+          addDanger(3);
+        }},
+      { id:'dark_corner', x:0.85, y:0.60, w:0.10, h:0.20,
+        label:'黑暗的角落', type:'wrong',
+        action:(g) => {
+          addDanger(15);
+          warnFlash();
+          say('ophelia','别！别看向那里！有什么东西...在动！');
+          screenShake('strong');
+        }},
+      { id:'tablet', x:0.70, y:0.40, w:0.10, h:0.18,
+        label:'墙上的石碑', type:'clue',
+        charReq:'doctor',
+        action:(g) => {
+          if (g.flags.tabletRead) return;
+          g.flags.tabletRead = true;
+          addClue('石碑铭文','"<b>Shub-Niggurath</b>，千子之母，黑山羊。当七星连成一线，它将自深渊归来。唯有<b>三重封印</b>可阻其脚步。"');
+          say('doctor','天啊...这上面提到了"Shub-Niggurath"！克苏鲁神话中的外神——黑山羊！它说七星连线时它会降临...');
+          setTimeout(() => {
+            say('doctor','我们得赶快...我感觉时间不多了。');
+          }, 4500);
+        }},
+      { id:'door_up', x:0.45, y:0.15, w:0.10, h:0.20,
+        label:'回到门厅', type:'nav',
+        action:() => gotoScene('entrance')},
+    ],
+  },
+};
+
+// ================================================================
+//  🎮 游戏状态
+// ================================================================
+let game = {
+  state: 'menu', // menu, playing, dialog, puzzle, dead, won
+  scene: 'entrance',
+  char: 'preston',
+  items: new Set(),
+  itemData: {},
+  flags: {},
+  clues: [],
+  selectedItem: null,
+  danger: 0,
+  warningStage: 0,
+  dialogQueue: [],
+  dialogIdx: 0,
+  puzzleAnswer: ['🌙','👁️','🐍'],
+  puzzleInput: [],
+  flickerTimer: 0,
+  time: 0,
+};
+
+// ================================================================
+//  🎨 渲染场景
+// ================================================================
+function render(){
+  if (game.state === 'menu' || game.state === 'dead' || game.state === 'won') {
+    drawMenuBg();
+    return;
+  }
+
+  const sc = SCENES[game.scene];
+  drawScene(sc.bg);
+
+  // 热点高亮（仅悬停时）
+  if (game.hoverHotspot) {
+    const h = game.hoverHotspot;
+    const x = h.x*W, y = h.y*H, w = h.w*W, hgt = h.h*H;
+    ctx.strokeStyle = 'rgba(255,215,0,0.4)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4,4]);
+    ctx.strokeRect(x, y, w, hgt);
+    ctx.setLineDash([]);
+  }
+
+  // 角色（右下角）
+  drawCharacter(game.char);
+
+  // 恐怖滤镜随危险度加强
+  updateFx();
+}
+
+function drawMenuBg(){
+  const t = performance.now() * 0.0005;
+  const g = ctx.createRadialGradient(W/2, H/2, 100, W/2, H/2, W);
+  g.addColorStop(0, '#1a0505');
+  g.addColorStop(0.5, '#0a0000');
+  g.addColorStop(1, '#000');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,W,H);
+
+  // 触手暗影
+  ctx.globalAlpha = 0.1;
+  for (let i = 0; i < 5; i++) {
+    const a = t + i * 1.2;
+    const x = W/2 + Math.cos(a) * 200;
+    const y = H/2 + Math.sin(a * 0.7) * 150;
+    ctx.fillStyle = '#5a0000';
+    ctx.beginPath();
+    ctx.ellipse(x, y, 120, 40, a, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawScene(type){
+  if (type === 'entrance') drawEntrance();
+  else if (type === 'library') drawLibrary();
+  else if (type === 'cellar') drawCellar();
+}
+
+function drawEntrance(){
+  // 墙壁
+  const wg = ctx.createLinearGradient(0,0,0,H);
+  wg.addColorStop(0, '#3a2817');
+  wg.addColorStop(1, '#1a0f05');
+  ctx.fillStyle = wg;
+  ctx.fillRect(0,0,W,H*0.7);
+
+  // 木板纹理
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.lineWidth = 1;
+  for (let y = 50; y < H*0.7; y += 80) {
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+  }
+
+  // 地板
+  const fg = ctx.createLinearGradient(0,H*0.7,0,H);
+  fg.addColorStop(0, '#2a1a0a');
+  fg.addColorStop(1, '#0a0500');
+  ctx.fillStyle = fg;
+  ctx.fillRect(0,H*0.7,W,H*0.3);
+
+  // 地板木纹
+  for (let x = 0; x < W; x += 60) {
+    ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+    ctx.beginPath(); ctx.moveTo(x, H*0.7); ctx.lineTo(x, H); ctx.stroke();
+  }
+
+  // 窗户（外有月光）
+  ctx.fillStyle = '#1a2a3a';
+  ctx.fillRect(W*0.35, H*0.15, W*0.12, H*0.22);
+  // 窗格
+  ctx.strokeStyle = '#2a1a0a';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(W*0.35, H*0.15, W*0.12, H*0.22);
+  ctx.beginPath();
+  ctx.moveTo(W*0.41, H*0.15); ctx.lineTo(W*0.41, H*0.37);
+  ctx.moveTo(W*0.35, H*0.26); ctx.lineTo(W*0.47, H*0.26);
+  ctx.stroke();
+  // 月光
+  const mg = ctx.createRadialGradient(W*0.41, H*0.26, 10, W*0.41, H*0.26, 80);
+  mg.addColorStop(0, 'rgba(180,200,255,0.3)');
+  mg.addColorStop(1, 'rgba(180,200,255,0)');
+  ctx.fillStyle = mg;
+  ctx.fillRect(W*0.35, H*0.15, W*0.12, H*0.22);
+
+  // 画像
+  ctx.fillStyle = '#4a3020';
+  ctx.fillRect(W*0.18-4, H*0.30-4, W*0.12+8, H*0.22+8);
+  ctx.fillStyle = '#1a0f05';
+  ctx.fillRect(W*0.18, H*0.30, W*0.12, H*0.22);
+  // 画像中的人
+  ctx.fillStyle = '#2a1a0a';
+  ctx.fillRect(W*0.19, H*0.32, W*0.10, H*0.18);
+  ctx.fillStyle = '#8a7050';
+  ctx.beginPath();
+  ctx.arc(W*0.24, H*0.38, 12, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillRect(W*0.20, H*0.42, W*0.08, H*0.07);
+
+  // 桌子
+  ctx.fillStyle = '#3a2010';
+  ctx.fillRect(W*0.48, H*0.68, W*0.28, H*0.05);
+  ctx.fillRect(W*0.50, H*0.73, W*0.04, H*0.15);
+  ctx.fillRect(W*0.70, H*0.73, W*0.04, H*0.15);
+
+  // 桌上信件
+  ctx.fillStyle = '#e8d4a0';
+  ctx.fillRect(W*0.56, H*0.71, W*0.06, H*0.03);
+  ctx.fillStyle = '#8b0000';
+  ctx.beginPath();
+  ctx.arc(W*0.59, H*0.725, 3, 0, Math.PI*2);
+  ctx.fill();
+
+  // 烛台
+  drawCandle(W*0.52, H*0.62);
+  drawCandle(W*0.72, H*0.62);
+
+  // 门（右）
+  ctx.fillStyle = '#2a1a0a';
+  ctx.fillRect(W*0.85, H*0.40, W*0.10, H*0.35);
+  ctx.fillStyle = '#ffd700';
+  ctx.beginPath();
+  ctx.arc(W*0.87, H*0.57, 3, 0, Math.PI*2);
+  ctx.fill();
+
+  // 门（左，地窖）
+  ctx.fillStyle = '#1a0f05';
+  ctx.fillRect(W*0.05, H*0.55, W*0.08, H*0.25);
+  ctx.fillStyle = '#3a2817';
+  ctx.fillRect(W*0.05+3, H*0.55+3, W*0.08-6, H*0.25-6);
+  // 锁
+  ctx.fillStyle = '#4a4a4a';
+  ctx.fillRect(W*0.09, H*0.67, 8, 10);
+}
+
+function drawLibrary(){
+  // 深木墙
+  const wg = ctx.createLinearGradient(0,0,0,H);
+  wg.addColorStop(0, '#2a1a0a');
+  wg.addColorStop(1, '#0a0500');
+  ctx.fillStyle = wg;
+  ctx.fillRect(0,0,W,H*0.75);
+
+  // 地板
+  ctx.fillStyle = '#1a0f05';
+  ctx.fillRect(0,H*0.75,W,H*0.25);
+
+  // 书架
+  for (let i = 0; i < 3; i++) {
+    const sx = W*0.30 + i*W*0.12;
+    ctx.fillStyle = '#3a2010';
+    ctx.fillRect(sx, H*0.20, W*0.10, H*0.50);
+    // 书本
+    for (let j = 0; j < 6; j++) {
+      const by = H*0.22 + j*H*0.08;
+      const colors = ['#8b0000','#2a4a2a','#4a2a4a','#2a2a4a','#4a3a1a','#1a3a3a'];
+      ctx.fillStyle = colors[j];
+      ctx.fillRect(sx+3, by, W*0.09-6, H*0.07);
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(sx+3, by, W*0.09-6, H*0.07);
+    }
+  }
+
+  // 特定古书（发光）
+  const t = performance.now() * 0.002;
+  ctx.fillStyle = '#8b0000';
+  ctx.fillRect(W*0.40, H*0.35, W*0.06, H*0.18);
+  ctx.strokeStyle = `rgba(255,215,0,${0.3 + Math.sin(t)*0.3})`;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(W*0.40, H*0.35, W*0.06, H*0.18);
+  // 书上符号
+  ctx.fillStyle = `rgba(255,215,0,${0.5 + Math.sin(t)*0.3})`;
+  ctx.font = '18px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('☾', W*0.43, H*0.44);
+
+  // 座钟
+  ctx.fillStyle = '#3a2010';
+  ctx.fillRect(W*0.15, H*0.28, W*0.10, H*0.20);
+  ctx.fillStyle = '#e8d4a0';
+  ctx.beginPath();
+  ctx.arc(W*0.20, H*0.38, W*0.04, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(W*0.20, H*0.38); ctx.lineTo(W*0.20, H*0.34);
+  ctx.moveTo(W*0.20, H*0.38); ctx.lineTo(W*0.23, H*0.40);
+  ctx.stroke();
+
+  // 写字台
+  ctx.fillStyle = '#3a2010';
+  ctx.fillRect(W*0.65, H*0.68, W*0.25, H*0.06);
+  ctx.fillRect(W*0.67, H*0.74, W*0.04, H*0.15);
+  ctx.fillRect(W*0.84, H*0.74, W*0.04, H*0.15);
+
+  // 开信刀
+  ctx.strokeStyle = '#c0c0c0';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(W*0.75, H*0.72); ctx.lineTo(W*0.80, H*0.72);
+  ctx.stroke();
+  ctx.fillStyle = '#8b4513';
+  ctx.fillRect(W*0.73, H*0.715, 8, 5);
+
+  // 门
+  ctx.fillStyle = '#2a1a0a';
+  ctx.fillRect(W*0.02, H*0.45, W*0.08, H*0.30);
+
+  drawCandle(W*0.70, H*0.62);
+}
+
+function drawCellar(){
+  // 黑暗石墙
+  const wg = ctx.createLinearGradient(0,0,0,H);
+  wg.addColorStop(0, '#1a1512');
+  wg.addColorStop(1, '#05030a');
+  ctx.fillStyle = wg;
+  ctx.fillRect(0,0,W,H);
+
+  // 石块纹理
+  ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+  ctx.lineWidth = 2;
+  for (let y = 0; y < H*0.7; y += 40) {
+    for (let x = 0; x < W; x += 60) {
+      const offset = (y/40) % 2 ? 30 : 0;
+      ctx.strokeRect(x+offset, y, 60, 40);
+    }
+  }
+
+  // 潮湿的地面
+  ctx.fillStyle = '#0a0505';
+  ctx.fillRect(0,H*0.7,W,H*0.3);
+
+  // 仪式圆环（发光）
+  const t = performance.now() * 0.001;
+  ctx.save();
+  ctx.translate(W*0.56, H*0.81);
+  ctx.scale(1, 0.4);
+  ctx.strokeStyle = `rgba(139,0,0,${0.5 + Math.sin(t)*0.3})`;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, W*0.11, 0, Math.PI*2);
+  ctx.stroke();
+  // 内圈
+  ctx.strokeStyle = `rgba(255,0,0,${0.3 + Math.sin(t*2)*0.2})`;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, W*0.08, 0, Math.PI*2);
+  ctx.stroke();
+  // 符文
+  ctx.fillStyle = `rgba(255,0,0,${0.6 + Math.sin(t*3)*0.3})`;
+  ctx.font = '16px serif';
+  ctx.textAlign = 'center';
+  const syms = ['☾','☀','⭐','🜏','🜛','🜍'];
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI*2/6)*i + t*0.1;
+    ctx.fillText(syms[i], Math.cos(a)*W*0.095, Math.sin(a)*W*0.095 + 6);
+  }
+  ctx.restore();
+
+  // 石碑
+  ctx.fillStyle = '#4a4035';
+  ctx.fillRect(W*0.70, H*0.40, W*0.10, H*0.18);
+  ctx.strokeStyle = '#2a2520';
+  ctx.strokeRect(W*0.70, H*0.40, W*0.10, H*0.18);
+  // 碑文
+  ctx.fillStyle = '#8b0000';
+  ctx.font = '11px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('SHUB', W*0.75, H*0.45);
+  ctx.fillText('NIGGURATH', W*0.75, H*0.48);
+
+  // 散落的骨头
+  ctx.strokeStyle = '#d4c4a0';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(W*0.15, H*0.82); ctx.lineTo(W*0.22, H*0.84);
+  ctx.moveTo(W*0.18, H*0.80); ctx.lineTo(W*0.20, H*0.86);
+  ctx.stroke();
+
+  // 微弱的提灯
+  const lg = ctx.createRadialGradient(W*0.5, H*0.4, 20, W*0.5, H*0.4, 300);
+  lg.addColorStop(0, 'rgba(255,180,100,0.15)');
+  lg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = lg;
+  ctx.fillRect(0,0,W,H);
+
+  // 黑暗角落（隐约可见的东西）
+  ctx.fillStyle = 'rgba(30,0,0,0.8)';
+  ctx.fillRect(W*0.85, H*0.60, W*0.12, H*0.25);
+  // 隐约的触手
+  if (game.danger > 40) {
+    ctx.globalAlpha = Math.min(0.4, (game.danger - 40) / 100);
+    ctx.strokeStyle = '#3a0000';
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 3; i++) {
+      const sx = W*0.91 + i*8;
+      ctx.beginPath();
+      ctx.moveTo(sx, H*0.60);
+      ctx.quadraticCurveTo(sx + Math.sin(t+i)*10, H*0.72, sx-5, H*0.85);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // 返回楼梯
+  ctx.fillStyle = '#2a1a0a';
+  ctx.fillRect(W*0.45, H*0.15, W*0.10, H*0.20);
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = '#1a0f05';
+    ctx.fillRect(W*0.45, H*0.15 + i*H*0.05, W*0.10, 3);
+  }
+}
+
+function drawCandle(x, y){
+  const t = performance.now() * 0.005;
+  // 烛身
+  ctx.fillStyle = '#d4c4a0';
+  ctx.fillRect(x-3, y, 6, 20);
+  // 火焰
+  const flameH = 10 + Math.sin(t + x) * 2;
+  const fg = ctx.createRadialGradient(x, y - flameH/2, 1, x, y - flameH/2, flameH);
+  fg.addColorStop(0, '#fff8a0');
+  fg.addColorStop(0.4, '#ff8800');
+  fg.addColorStop(1, 'rgba(255,100,0,0)');
+  ctx.fillStyle = fg;
+  ctx.beginPath();
+  ctx.ellipse(x, y - flameH/2, 4 + Math.sin(t)*1, flameH, 0, 0, Math.PI*2);
+  ctx.fill();
+  // 光晕
+  const halo = ctx.createRadialGradient(x, y, 5, x, y, 80);
+  halo.addColorStop(0, 'rgba(255,200,100,0.15)');
+  halo.addColorStop(1, 'rgba(255,200,100,0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(x-80, y-80, 160, 160);
+}
+
+function drawCharacter(charId){
+  const ch = CHARS[charId];
+  const x = W - 80, y = H - 100;
+
+  // 阴影
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + 40, 30, 6, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // 身体
+  ctx.fillStyle = ch.color;
+  roundRectPath(x-18, y-10, 36, 50, 6);
+  ctx.fill();
+
+  // 头
+  ctx.fillStyle = '#e8c4a0';
+  ctx.beginPath();
+  ctx.arc(x, y-25, 18, 0, Math.PI*2);
+  ctx.fill();
+
+  // 头发
+  if (charId === 'ophelia') {
+    ctx.fillStyle = '#d4a060';
+    ctx.beginPath();
+    ctx.arc(x, y-30, 18, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(x-18, y-30, 36, 20);
+  } else if (charId === 'doctor') {
+    ctx.fillStyle = '#6a6a6a';
+    ctx.beginPath();
+    ctx.arc(x, y-32, 16, Math.PI, 0);
+    ctx.fill();
+    // 胡子
+    ctx.fillStyle = '#8a8a8a';
+    ctx.beginPath();
+    ctx.arc(x, y-15, 8, 0, Math.PI);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = '#3a2010';
+    ctx.beginPath();
+    ctx.arc(x, y-32, 16, Math.PI, 0);
+    ctx.fill();
+  }
+
+  // 眼睛
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(x-5, y-25, 2.5, 0, Math.PI*2);
+  ctx.arc(x+5, y-25, 2.5, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.arc(x-5, y-25, 1.2, 0, Math.PI*2);
+  ctx.arc(x+5, y-25, 1.2, 0, Math.PI*2);
+  ctx.fill();
+}
+
+function roundRectPath(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+
+// ================================================================
+//  👁️ 恐怖特效
+// ================================================================
+function updateFx(){
+  const d = game.danger;
+  // 危险叠加层
+  const overlay = document.getElementById('dangerOverlay');
+  overlay.style.opacity = Math.min(0.6, d / 100);
+  overlay.style.background = `radial-gradient(ellipse at center, transparent 30%, rgba(80,0,0,${d/200}) 100%)`;
+
+  // 暗角
+  document.getElementById('vignette').style.boxShadow =
+    `inset 0 0 ${150 + d}px rgba(0,0,0,${Math.min(1, 0.8 + d/200)})`;
+
+  // 警告阶段
+  const newStage = d < 30 ? 0 : d < 60 ? 1 : d < 85 ? 2 : 3;
+  if (newStage !== game.warningStage) {
+    game.warningStage = newStage;
+    onWarningStageChange(newStage);
+  }
+
+  // 危险度条样式
+  const fill = document.getElementById('dangerFill');
+  fill.style.width = d + '%';
+  fill.classList.toggle('warn', d >= 30 && d < 60);
+  fill.classList.toggle('critical', d >= 60);
+  document.getElementById('dangerVal').textContent = Math.round(d);
+}
+
+function onWarningStageChange(stage){
+  if (stage >= 1) {
+    showWarning(stage === 1 ? '它在低语...' :
+               stage === 2 ? '别回头' : '你已被看见');
+  }
+}
+
+function showWarning(text){
+  const el = document.getElementById('warning');
+  el.querySelector('.text').textContent = text;
+  el.style.opacity = '1';
+  setTimeout(() => el.style.opacity = '0', 2500);
+}
+
+function warnFlash(){
+  document.getElementById('dangerOverlay').style.opacity = '0.8';
+  setTimeout(() => updateFx(), 300);
+}
+
+function screenShake(level){
+  const gameEl = document.getElementById('game');
+  gameEl.classList.remove('shake-mild','shake-strong');
+  void gameEl.offsetWidth;
+  gameEl.classList.add(level === 'strong' ? 'shake-strong' : 'shake-mild');
+  setTimeout(() => gameEl.classList.remove('shake-mild','shake-strong'), 600);
+}
+
+function addDanger(amount){
+  game.danger = Math.min(100, game.danger + amount);
+  if (amount >= 10) screenShake(amount >= 15 ? 'strong' : 'mild');
+  if (game.danger >= 100) {
+    setTimeout(triggerDeath, 500);
+  }
+}
+
+function triggerDeath(){
+  game.state = 'dead';
+  // 恐怖死亡动画
+  document.getElementById('dangerOverlay').style.opacity = '1';
+  document.getElementById('dangerOverlay').style.background = 'rgba(30,0,0,0.95)';
+  screenShake('strong');
+  setTimeout(() => {
+    document.getElementById('deathScreen').classList.add('show');
+  }, 1500);
+}
+
+// ================================================================
+//  💬 对话系统
+// ================================================================
+function say(charId, text){
+  const ch = CHARS[charId];
+  game.dialogQueue.push({ speaker: ch.name, text, color: ch.color });
+  if (game.state !== 'dialog') nextDialog();
+}
+
+function nextDialog(){
+  if (game.dialogQueue.length === 0) {
+    document.getElementById('dialogBox').classList.remove('show');
+    game.state = 'playing';
+    return;
+  }
+  game.state = 'dialog';
+  const d = game.dialogQueue.shift();
+  const box = document.getElementById('dialogBox');
+  const speakerEl = document.getElementById('dialogSpeaker');
+  const textEl = document.getElementById('dialogText');
+  speakerEl.textContent = d.speaker;
+  speakerEl.style.color = d.color;
+  box.classList.add('show');
+  typewriterEffect(textEl, d.text);
+}
+
+function typewriterEffect(el, text){
+  el.innerHTML = '';
+  let i = 0;
+  game._typeInterval = setInterval(() => {
+    if (i >= text.length) {
+      clearInterval(game._typeInterval);
+      return;
+    }
+    el.innerHTML = text.slice(0, i+1) + '<span class="cursor"></span>';
+    i++;
+  }, 25);
+}
+
+document.getElementById('dialogBox').addEventListener('click', () => {
+  if (game.state !== 'dialog') return;
+  clearInterval(game._typeInterval);
+  const textEl = document.getElementById('dialogText');
+  if (textEl.innerHTML.includes('<span class="cursor">')) {
+    // 当前对话未完，直接显示全文
+    const d = game.dialogQueue.length > 0 ? null : null;
+    textEl.innerHTML = textEl.innerHTML.replace(/<span class="cursor"><\/span>/, '');
+  }
+  nextDialog();
+});
+
+// ================================================================
+//  🎒 物品与线索
+// ================================================================
+function giveItem(id, icon, name){
+  game.items.add(id);
+  game.itemData[id] = { icon, name };
+  buildInventory();
+  floatPickup(icon, name);
+}
+
+function buildInventory(){
+  const inv = document.getElementById('inventory');
+  inv.innerHTML = '';
+  game.items.forEach(id => {
+    const d = game.itemData[id];
+    const slot = document.createElement('div');
+    slot.className = 'inv-slot' + (game.selectedItem === id ? ' selected' : '');
+    slot.innerHTML = `${d.icon}<div class="tt">${d.name}</div>`;
+    slot.onclick = (e) => {
+      e.stopPropagation();
+      game.selectedItem = game.selectedItem === id ? null : id;
+      buildInventory();
+    };
+    inv.appendChild(slot);
+  });
+}
+
+function floatPickup(icon, name){
+  const el = document.createElement('div');
+  el.style.cssText = `position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+    font-size:60px;z-index:60;pointer-events:none;
+    animation:floatUp 1.5s ease-out forwards;text-shadow:0 0 20px #ffd700`;
+  el.textContent = icon;
+  document.body.appendChild(el);
+  // CSS
+  if (!document.getElementById('pickupStyle')) {
+    const style = document.createElement('style');
+    style.id = 'pickupStyle';
+    style.textContent = `@keyframes floatUp{
+      0%{transform:translate(-50%,-50%) scale(0.3);opacity:0}
+      30%{transform:translate(-50%,-50%) scale(1.2);opacity:1}
+      100%{transform:translate(-50%,-150%) scale(1);opacity:0}
+    }`;
+    document.head.appendChild(style);
+  }
+  setTimeout(() => el.remove(), 1500);
+}
+
+function addClue(title, text){
+  if (game.clues.find(c => c.title === title)) return;
+  game.clues.push({ title, text });
+  const list = document.getElementById('clueList');
+  if (game.clues.length === 1) list.innerHTML = '';
+  const clue = document.createElement('div');
+  clue.className = 'clue';
+  clue.innerHTML = `<b>📌 ${title}</b><br>${text}`;
+  list.appendChild(clue);
+  // 闪烁提示
+  document.getElementById('noteBtn').style.background = '#8b0000';
+  setTimeout(() => document.getElementById('noteBtn').style.background = '', 2000);
+}
+
+function toggleNotebook(){
+  document.getElementById('notebook').classList.toggle('show');
+}
+
+// ================================================================
+//  🔍 热点交互
+// ================================================================
+function getHotspot(sceneId, id){
+  return SCENES[sceneId].hotspots.find(h => h.id === id);
+}
+
+function getHotspotsAt(sceneId, nx, ny){
+  return SCENES[sceneId].hotspots.filter(h => {
+    if (h.hidden) {
+      if (h.condition && !h.condition(game)) return false;
+      if (!h.condition) return false;
+    }
+    return nx >= h.x && nx <= h.x + h.w && ny >= h.y && ny <= h.y + h.h;
+  });
+}
+
+canvas.addEventListener('mousemove', (e) => {
+  if (game.state !== 'playing') return;
+  const rect = canvas.getBoundingClientRect();
+  const nx = (e.clientX - rect.left) / rect.width;
+  const ny = (e.clientY - rect.top) / rect.height;
+
+  const hs = getHotspotsAt(game.scene, nx, ny);
+  const hint = document.getElementById('hotspotHint');
+  if (hs.length > 0) {
+    game.hoverHotspot = hs[0];
+    hint.textContent = hs[0].label;
+    hint.style.left = (e.clientX + 15) + 'px';
+    hint.style.top = (e.clientY - 10) + 'px';
+    hint.classList.add('show');
+    canvas.style.cursor = 'pointer';
+  } else {
+    game.hoverHotspot = null;
+    hint.classList.remove('show');
+    canvas.style.cursor = 'default';
+  }
+});
+
+canvas.addEventListener('click', (e) => {
+  if (game.state !== 'playing') return;
+  const rect = canvas.getBoundingClientRect();
+  const nx = (e.clientX - rect.left) / rect.width;
+  const ny = (e.clientY - rect.top) / rect.height;
+
+  const hs = getHotspotsAt(game.scene, nx, ny);
+  if (hs.length > 0) {
+    handleHotspot(hs[0]);
+  } else {
+    // 点击空白处 = 冗余操作
+    addDanger(3);
+    // 随机低语
+    if (Math.random() < 0.3 && game.danger > 20) {
+      const whispers = [
+        '...（微弱的低语声）...',
+        '...有什么在注视着你...',
+        '...别回头...',
+        '...它在墙后...',
+      ];
+      say(game.char, whispers[Math.floor(Math.random()*whispers.length)]);
+    }
+  }
+});
+
+function handleHotspot(h){
+  // 角色要求检查
+  if (h.charReq && h.charReq !== game.char) {
+    const ch = CHARS[h.charReq];
+    say(game.char, `这个...也许${ch.name}能看出些什么。我需要切换到${ch.name}。`);
+    addDanger(2);
+    return;
+  }
+
+  // 使用物品要求
+  if (h.useItem) {
+    if (game.selectedItem !== h.useItem) {
+      say(game.char, '我需要用合适的工具...');
+      addDanger(2);
+      return;
+    }
+  }
+
+  // 执行动作
+  h.action(game);
+}
+
+// ================================================================
+//  🎭 角色切换
+// ================================================================
+function buildCharPanel(){
+  const panel = document.getElementById('charPanel');
+  panel.innerHTML = '';
+  Object.keys(CHARS).forEach(id => {
+    const ch = CHARS[id];
+    const el = document.createElement('div');
+    el.className = 'char-portrait' + (game.char === id ? ' active' : '');
+    el.innerHTML = `<canvas width="64" height="60"></canvas><div class="name">${ch.name}</div>`;
+    el.title = `${ch.name} - ${ch.special}`;
+    el.onclick = () => switchChar(id);
+    panel.appendChild(el);
+    drawPortrait(el.querySelector('canvas'), id);
+  });
+}
+
+function drawPortrait(cvs, charId){
+  const c = cvs.getContext('2d');
+  const ch = CHARS[charId];
+  c.clearRect(0,0,64,60);
+  // 背景
+  c.fillStyle = 'rgba(0,0,0,0.4)';
+  c.fillRect(0,0,64,60);
+  // 身体
+  c.fillStyle = ch.color;
+  c.fillRect(20, 35, 24, 25);
+  // 头
+  c.fillStyle = '#e8c4a0';
+  c.beginPath();
+  c.arc(32, 25, 14, 0, Math.PI*2);
+  c.fill();
+  // 头发
+  if (charId === 'ophelia') {
+    c.fillStyle = '#d4a060';
+    c.beginPath();
+    c.arc(32, 20, 14, Math.PI, 0);
+    c.fill();
+    c.fillRect(18, 20, 28, 14);
+  } else if (charId === 'doctor') {
+    c.fillStyle = '#6a6a6a';
+    c.beginPath();
+    c.arc(32, 18, 12, Math.PI, 0);
+    c.fill();
+  } else {
+    c.fillStyle = '#3a2010';
+    c.beginPath();
+    c.arc(32, 18, 12, Math.PI, 0);
+    c.fill();
+  }
+  // 眼
+  c.fillStyle = '#000';
+  c.beginPath();
+  c.arc(28, 25, 1.5, 0, Math.PI*2);
+  c.arc(36, 25, 1.5, 0, Math.PI*2);
+  c.fill();
+}
+
+function switchChar(id){
+  if (game.char === id) return;
+  game.char = id;
+  say(id, CHARS[id].intro);
+  buildCharPanel();
+}
+
+// ================================================================
+//  🧩 谜题系统
+// ================================================================
+function openPuzzle(){
+  if (!game.flags.bookRead) {
+    say('ophelia','我能感觉到三个符号...但我不知道正确的顺序。也许书房里有答案。');
+    addDanger(5);
+    return;
+  }
+  game.state = 'puzzle';
+  game.puzzleInput = [];
+  const modal = document.getElementById('puzzleModal');
+  modal.classList.add('show');
+  renderPuzzle();
+}
+
+function renderPuzzle(){
+  const modal = document.getElementById('puzzleModal');
+  modal.innerHTML = `<div class="puzzle-box">
+    <h3>⚠ 仪式圆环</h3>
+    <div class="desc">按照正确的顺序激活三个封印符号。<br>
+    错误的选择将唤醒沉睡之物...</div>
+    <div class="input-row" id="inputRow"></div>
+    <div class="symbol-row" id="symRow"></div>
+    <div class="puzzle-btns">
+      <button onclick="resetPuzzle()">重置</button>
+      <button onclick="closePuzzle()">取消</button>
+      <button onclick="submitPuzzle()">激活</button>
+    </div>
+  </div>`;
+
+  // 输入槽
+  const inputRow = document.getElementById('inputRow');
+  for (let i = 0; i < 3; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'input-slot' + (game.puzzleInput[i] ? ' filled' : '');
+    slot.textContent = game.puzzleInput[i] || '';
+    slot.onclick = () => {
+      if (game.puzzleInput[i]) {
+        game.puzzleInput.splice(i, 1);
+        renderPuzzle();
+      }
+    };
+    inputRow.appendChild(slot);
+  }
+
+  // 符号按钮
+  const symRow = document.getElementById('symRow');
+  ['🌙','👁️','🐍'].forEach(s => {
+    const btn = document.createElement('div');
+    btn.className = 'symbol-btn';
+    if (game.puzzleInput.includes(s)) btn.classList.add('selected');
+    btn.textContent = s;
+    btn.onclick = () => {
+      if (game.puzzleInput.includes(s)) return;
+      if (game.puzzleInput.length >= 3) return;
+      game.puzzleInput.push(s);
+      renderPuzzle();
+    };
+    symRow.appendChild(btn);
+  });
+}
+
+function resetPuzzle(){ game.puzzleInput = []; renderPuzzle(); }
+function closePuzzle(){
+  document.getElementById('puzzleModal').classList.remove('show');
+  game.state = 'playing';
+}
+
+function submitPuzzle(){
+  if (game.puzzleInput.length < 3) {
+    say('ophelia','我需要选择三个符号...');
+    return;
+  }
+  // 验证
+  const correct = game.puzzleInput.every((s, i) => s === game.puzzleAnswer[i]);
+  if (correct) {
+    closePuzzle();
+    victorySequence();
+  } else {
+    addDanger(25);
+    say('ophelia','不...顺序错了！我能感觉到它在苏醒！');
+    screenShake('strong');
+    warnFlash();
+    game.puzzleInput = [];
+    renderPuzzle();
+    if (game.danger >= 100) {
+      setTimeout(() => {
+        closePuzzle();
+        triggerDeath();
+      }, 800);
+    }
+  }
+}
+
+// ================================================================
+//  🏆 胜利
+// ================================================================
+function victorySequence(){
+  game.state = 'won';
+  say('ophelia','成了！封印被激活了！我能感觉到它被推回了深渊...');
+  screenShake('strong');
+  // 白光闪烁
+  const flash = document.createElement('div');
+  flash.style.cssText = `position:absolute;inset:0;background:#fff;z-index:90;
+    animation:flashFade 3s forwards`;
+  document.body.appendChild(flash);
+  if (!document.getElementById('flashStyle')) {
+    const s = document.createElement('style');
+    s.id = 'flashStyle';
+    s.textContent = `@keyframes flashFade{
+      0%{opacity:0}20%{opacity:1}100%{opacity:0}
+    }`;
+    document.head.appendChild(s);
+  }
+  setTimeout(() => {
+    flash.remove();
+    document.getElementById('victoryScreen').classList.add('show');
+  }, 3000);
+}
+
+// ================================================================
+//  🗺️ 场景切换
+// ================================================================
+function gotoScene(id){
+  if (!SCENES[id]) return;
+  game.scene = id;
+  document.getElementById('locationName').textContent = SCENES[id].name;
+  // 过渡效果
+  const gameEl = document.getElementById('game');
+  gameEl.style.transition = 'opacity 0.5s';
+  gameEl.style.opacity = '0.3';
+  setTimeout(() => {
+    gameEl.style.opacity = '1';
+  }, 300);
+}
+
+// ================================================================
+//  🎬 启动与重启
+// ================================================================
+function startGame(){
+  document.getElementById('mainMenu').style.display = 'none';
+  document.getElementById('topUI').style.display = 'flex';
+  document.getElementById('charPanel').style.display = 'flex';
+  document.getElementById('inventory').style.display = 'flex';
+  document.getElementById('noteBtn').style.display = 'flex';
+
+  game = {
+    state: 'playing',
+    scene: 'entrance',
+    char: 'preston',
+    items: new Set(),
+    itemData: {},
+    flags: {},
+    clues: [],
+    selectedItem: null,
+    danger: 0,
+    warningStage: 0,
+    dialogQueue: [],
+    dialogIdx: 0,
+    puzzleAnswer: ['🌙','👁️','🐍'],
+    puzzleInput: [],
+    flickerTimer: 0,
+    time: 0,
+  };
+
+  buildCharPanel();
+  buildInventory();
+  gotoScene('entrance');
+
+  // 开场剧情
+  setTimeout(() => {
+    say('preston','这就是米勒山庄...比我想象中还要阴森。');
+    setTimeout(() => {
+      say('preston','玛丽的信上说山庄被诅咒笼罩...我得先找到那封信确认细节。');
+    }, 3000);
+    setTimeout(() => {
+      say('ophelia','父亲，我能感觉到...这里充满了恐惧。非常古老的恐惧。');
+    }, 7000);
+    setTimeout(() => {
+      say('doctor','保持警惕，孩子们。记住我们为何而来——找出真相。');
+    }, 11000);
+  }, 800);
+}
+
+function restartGame(){
+  document.getElementById('deathScreen').classList.remove('show');
+  document.getElementById('victoryScreen').classList.remove('show');
+  document.getElementById('dangerOverlay').style.opacity = '0';
+  document.getElementById('notebook').classList.remove('show');
+  document.getElementById('clueList').innerHTML = '<div style="color:#5a4a3a;font-size:11px;font-style:italic">尚未发现任何线索...</div>';
+  document.getElementById('puzzleModal').classList.remove('show');
+  document.getElementById('puzzleModal').innerHTML = '';
+  startGame();
+}
+
+function showAbout(){
+  alert('米勒山庄 · 第一章\n\n灵感来源：克苏鲁神话 + Arcane 系列解谜游戏\n\n⚠ 提示：不要盲目点击！\n错误的点击会增加"危险度"\n当危险度达到 100%，你将被吞噬\n\n某些谜题需要特定角色才能解开\n请善用笔记本记录线索');
+}
+
+// ================================================================
+//  🔁 主循环
+// ================================================================
+function loop(){
+  game.time++;
+  // 恐怖随机事件
+  if (game.state === 'playing' && game.danger > 30) {
+    game.flickerTimer--;
+    if (game.flickerTimer <= 0) {
+      game.flickerTimer = 200 + Math.random() * 300;
+      // 闪烁
+      document.getElementById('fxLayer').style.opacity = '0.3';
+      setTimeout(() => {
+        if (game.state === 'playing') {
+          document.getElementById('fxLayer').style.opacity = '1';
+        }
+      }, 80);
+    }
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+
+loop();
+
+</script>
+</body>
+</html>

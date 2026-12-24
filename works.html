@@ -4,16 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>拾趣 · 范连璟</title>
-<meta name="description" content="范连璟的拾趣：十一件能当场玩的小玩具，和一间手写的杂物间。" />
+<meta name="description" content="范连璟的拾趣：十三件能当场玩的小玩具，和一间手写的杂物间。" />
 <meta name="color-scheme" content="dark light" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
-<script src="js/look.js?v15lqc1"></script>
-<link rel="stylesheet" href="css/style.css?v15lqc1" />
-<link rel="stylesheet" href="css/main.css?v15lqc1" />
-<link rel="stylesheet" href="css/pages.css?v15lqc1" />
-<link rel="stylesheet" href="css/scene.css?v15lqc1" />
+<script src="js/look.js?v1km0yd"></script>
+<link rel="stylesheet" href="css/style.css?v1km0yd" />
+<link rel="stylesheet" href="css/main.css?v1km0yd" />
+<link rel="stylesheet" href="css/pages.css?v1km0yd" />
+<link rel="stylesheet" href="css/scene.css?v1km0yd" />
 <script>document.documentElement.classList.add('js');</script>
 <style>
   .works-grid {
@@ -46,8 +46,24 @@
   }
   .book-card h3 { font-family: var(--font-display); font-size: 24px; margin-bottom: 6px; }
   .book-card p { font-size: 12.5px; line-height: 1.95; color: var(--fg-dim); }
+
+  .works-more-band {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    margin-top: 16px;
+  }
+  .wmb-link {
+    display: flex; flex-direction: column; gap: 5px; padding: 13px 15px 12px;
+    border: 1px dashed var(--line-strong); border-radius: 4px; text-decoration: none;
+    transition: border-color .28s var(--ease), background-color .28s;
+  }
+  .wmb-link:hover { border-color: var(--a1); background: color-mix(in srgb, var(--fg) 4%, transparent); }
+  .wmb-link i { font-style: normal; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .18em; color: var(--fg-faint); text-transform: uppercase; }
+  .wmb-link b { font-family: var(--font-display); font-size: 14px; font-weight: var(--display-w); color: var(--fg); }
+  .wmb-link span { font-family: var(--font-song); font-size: 11px; line-height: 1.75; color: var(--fg-dim); }
+  .wmb-link em { font-style: normal; font-family: var(--font-mono); font-size: 8px; letter-spacing: .12em; color: var(--a1-t); margin-top: 2px; }
+  @media (max-width: 760px) { .works-more-band { grid-template-columns: 1fr; } }
 </style>
-<link rel="stylesheet" href="css/fx.css?v15lqc1" />
+<link rel="stylesheet" href="css/fx.css?v1km0yd" />
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -92,7 +108,7 @@
     <p class="kicker" data-reveal>拾趣 · ODDMENTS</p>
     <h1 data-reveal style="--i:1">这些年，我陆续做了些<em>能玩的小东西。</em></h1>
     <p class="atlas-sub" data-reveal style="--i:2">
-      这里收着十一件单为这间屋子做的小玩具，在站里就能直接玩，不用跳到别处去。头一件「一隅花园」是把我以前做的电子养花手记整个搬进来的：选花、选盆、浇水、晒太阳，慢慢把露台养成一座小花园；原来的「玩」并进来了，一盆花和幼稚园成了这里的两件小游戏，环游则另开了自己的一页。那些带着 GitHub 仓库的几件，连同站内的试玩入口，都归在「项目」页，不在这里重复。它们谈不上多精致，不过每一行都是自己写的，没有套模板。写下的长篇都放在「写作」页，用的笔名是「寒砚清」。
+      这里收着十三件单为这间屋子做的小玩具，在站里就能直接玩，不用跳到别处去。头一件「一隅花园」是把我以前做的电子养花手记整个搬进来的：选花、选盆、浇水、晒太阳，慢慢把露台养成一座小花园；原来的「玩」并进来了，一盆花和幼稚园成了这里的两件小游戏，环游则另开了自己的一页。末尾两件——明信片和色彩考古，是早就做好、却一直忘了在哪儿放门的小工具，这次也一起摆了出来。那些带着 GitHub 仓库的几件，连同站内的试玩入口，都归在「项目」页，不在这里重复。它们谈不上多精致，不过每一行都是自己写的，没有套模板。写下的长篇都放在「写作」页，用的笔名是「寒砚清」。
     </p>
   </section>
 
@@ -178,6 +194,39 @@
         <p>九幅画排成一本小册子，一页只放一幅，可以一页页慢慢翻。想拿在手里的话，直接打印出来就行，也可以存成 PDF 带走。</p>
         <span class="go">翻一册 →</span>
       </a>
+      <a class="wk" href="postcard.html">
+        <span class="n">NO.12</span>
+        <h3>明信片</h3>
+        <p>从站里的照片中挑一张，写一句想写的话，署上名字，就生成一张 4×6 的明信片。看着顺眼，就把它存成一张图片带走。</p>
+        <span class="go">做一张 →</span>
+      </a>
+      <a class="wk" href="colors.html">
+        <span class="n">NO.13</span>
+        <h3>色彩考古</h3>
+        <p>五个色系、每个色系十二种，一共六十种颜色，名字都是一个个起的。点任意一块，整站立刻换成它的样子；也顺手记着这些颜色当初为什么这样配。</p>
+        <span class="go">换一身 →</span>
+      </a>
+    </div>
+
+    <div class="works-more-band" data-reveal>
+      <a class="wmb-link" href="arcade/index.html">
+        <i>ARCADE · 100 款</i>
+        <b>迷你游戏博物馆 · 鲸鱼游戏集</b>
+        <span>两套纯前端小游戏合集，打开就玩：51 款 + 49 款，贪吃蛇、俄罗斯方块、扫雷、纸牌、塔防……</span>
+        <em>进游戏厅 →</em>
+      </a>
+      <a class="wmb-link" href="more.html">
+        <i>MORE · 盘里的散作</i>
+        <b>没编号的那些，也捡回来了</b>
+        <span>陶艺工坊、环雀 R-1、五十星图、野果志、11 款小游戏，还有只留在盘里的项目。</span>
+        <em>看散作 →</em>
+      </a>
+      <a class="wmb-link" href="lab.html">
+        <i>LAB · 17 个动手实验</i>
+        <b>项目试玩场</b>
+        <span>原本是 Python、MATLAB、Abaqus、小说与书稿的那 17 个项目，拆成了能拨一拨的小实验。</span>
+        <em>去试玩场 →</em>
+      </a>
     </div>
   </section>
 
@@ -191,21 +240,21 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="wipe" id="wipe" aria-hidden="true"></div>
 
-<script src="js/scenes.js?v15lqc1"></script>
-<script src="js/scene.js?v15lqc1"></script>
-<script src="js/kernel.js?v15lqc1"></script>
-<script src="js/panel.js?v15lqc1"></script>
-<script src="js/nav.js?v15lqc1"></script>
-<script src="js/i18n.js?v15lqc1"></script>
-<script src="js/settings.js?v15lqc1"></script>
-<script src="js/music.js?v15lqc1"></script>
-<script src="js/fx.js?v15lqc1"></script>
-<script src="js/main.js?v15lqc1"></script>
-<script src="js/eggs.js?v15lqc1"></script>
-<script src="js/audio.js?v15lqc1"></script>
-<script src="js/interact.js?v15lqc1"></script>
-<script src="js/polish.js?v15lqc1"></script>
-<script src="js/fxkit.js?v15lqc1"></script>
-<script src="js/eras.js?v15lqc1"></script>
+<script src="js/scenes.js?v1km0yd"></script>
+<script src="js/scene.js?v1km0yd"></script>
+<script src="js/kernel.js?v1km0yd"></script>
+<script src="js/panel.js?v1km0yd"></script>
+<script src="js/nav.js?v1km0yd"></script>
+<script src="js/i18n.js?v1km0yd"></script>
+<script src="js/settings.js?v1km0yd"></script>
+<script src="js/music.js?v1km0yd"></script>
+<script src="js/fx.js?v1km0yd"></script>
+<script src="js/main.js?v1km0yd"></script>
+<script src="js/eggs.js?v1km0yd"></script>
+<script src="js/audio.js?v1km0yd"></script>
+<script src="js/interact.js?v1km0yd"></script>
+<script src="js/polish.js?v1km0yd"></script>
+<script src="js/fxkit.js?v1km0yd"></script>
+<script src="js/eras.js?v1km0yd"></script>
 </body>
 </html>

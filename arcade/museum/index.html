@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="纯前端迷你游戏博物馆：50 个无需安装、打开即玩的小游戏。">
+<title>迷你游戏博物馆 · Mini Game Museum</title>
+<link rel="stylesheet" href="shared/common.css">
+<link rel="stylesheet" href="launcher.css">
+<!-- deploy-static-a: inline favicon (avoids /favicon.ico 404) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307080a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23cfe3ef' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%238fb0c9'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="la-root">
+  <header class="la-head">
+    <div class="la-brand">
+      <span class="la-logo">🎮</span>
+      <div>
+        <h1>迷你游戏博物馆</h1>
+        <p>纯前端 · 无后端 · 打开即玩 · <span id="laCount">0</span> 个小游戏</p>
+      </div>
+    </div>
+    <div class="la-head-actions">
+      <button class="mg-iconbtn" id="laTheme" title="切换深浅色">🌓</button>
+      <button class="mg-iconbtn" id="laMute" title="音效开关">🔊</button>
+    </div>
+  </header>
+
+  <section class="la-controls" aria-label="筛选与搜索">
+    <div class="la-search">
+      <span>🔎</span>
+      <input id="laSearch" type="search" placeholder="搜索游戏名、标签、玩法…" autocomplete="off" aria-label="搜索">
+    </div>
+    <div class="la-selects">
+      <label>难度
+        <select id="laDiff">
+          <option value="all">全部</option>
+          <option value="easy">简单</option>
+          <option value="medium">中等</option>
+          <option value="hard">困难</option>
+        </select>
+      </label>
+      <label>标签
+        <select id="laTag"><option value="all">全部</option></select>
+      </label>
+      <label>排序
+        <select id="laSort">
+          <option value="default">默认</option>
+          <option value="name">名称</option>
+          <option value="diff">难度</option>
+          <option value="best">最高分</option>
+        </select>
+      </label>
+      <button class="mg-btn mg-ghost la-clear" id="laClearBest">清除最高分</button>
+    </div>
+    <div class="la-cats" id="laCats" role="tablist" aria-label="分类"></div>
+  </section>
+
+  <div class="la-meta">
+    <span id="laShown">0</span> 个结果
+  </div>
+
+  <main class="la-grid" id="laGrid"></main>
+
+  <div class="la-empty" id="laEmpty" hidden>
+    <p style="font-size:40px;margin:0">🔍</p>
+    <p>没有找到匹配的游戏，换个关键词试试。</p>
+  </div>
+
+  <footer class="la-foot">
+    <p>所有游戏均为纯 HTML / CSS / JavaScript 编写，无外部依赖。最高分保存在浏览器本地。</p>
+    <p class="mg-muted">键盘 · 鼠标 · 触摸均可操作 · 建议使用现代浏览器</p>
+  </footer>
+</div>
+
+<script src="games-data.js"></script>
+<script src="shared/common.js"></script>
+<script src="launcher.js"></script>
+
+<!-- deploy-static-a: return pill -->
+<style id="site-return-pill-style">
+  .site-return-pill {
+    position: fixed !important; left: 14px !important; bottom: 14px !important;
+    top: auto !important; right: auto !important;
+    z-index: 2147483647 !important;
+    box-sizing: border-box !important; display: inline-flex !important;
+    align-items: center !important; justify-content: center !important;
+    width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important;
+    max-width: calc(100vw - 28px) !important; margin: 0 !important;
+    padding: 8px 14px !important;
+    border: 1px solid rgba(255, 255, 255, .26) !important;
+    border-radius: 999px !important;
+    background: rgba(9, 12, 18, .82) !important;
+    color: #f3f6fa !important; -webkit-text-fill-color: currentColor !important;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "JetBrains Mono", ui-monospace, monospace !important;
+    font-size: 12px !important; font-weight: 500 !important; line-height: 1.3 !important;
+    letter-spacing: .06em !important; text-align: left !important;
+    text-decoration: none !important; text-transform: none !important; text-indent: 0 !important;
+    text-shadow: none !important; white-space: nowrap !important;
+    opacity: 1 !important; visibility: visible !important; overflow: visible !important;
+    transform: none !important; filter: none !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(125%) !important;
+    backdrop-filter: blur(12px) saturate(125%) !important;
+    pointer-events: auto !important; cursor: pointer !important;
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .site-return-pill:hover {
+    background: rgba(20, 27, 38, .94) !important;
+    border-color: rgba(255, 255, 255, .48) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+  }
+  .site-return-pill:focus-visible {
+    outline: 2px solid #a9c7df !important;
+    outline-offset: 3px !important;
+  }
+  @media (max-width: 640px) {
+    .site-return-pill {
+      left: 10px !important; bottom: 10px !important;
+      max-width: calc(100vw - 20px) !important;
+      padding: 6px 11px !important; font-size: 11px !important;
+    }
+  }
+  @media print { .site-return-pill { display: none !important; } }
+</style>
+<a class="site-return-pill" href="../../projects.html" aria-label="返回范连璟的项目档案">← 范连璟 · 项目</a>
+</body>
+</html>

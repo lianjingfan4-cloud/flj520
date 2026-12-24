@@ -1,0 +1,2 @@
+/* 塔防 · 专用样式（地图与 HUD 全部绘制在 Canvas 上） */
+.gtd-canvas { cursor: crosshair; }

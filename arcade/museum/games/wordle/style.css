@@ -1,0 +1,88 @@
+/* 猜词 · 专用样式（5×6 字盘 + 屏幕键盘） */
+.wd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 400px);
+}
+
+.wd-board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  width: min(72vw, 300px);
+}
+.wd-tile {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(18px, 6.6vw, 26px);
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--mg-ink);
+  background: var(--mg-panel-2);
+  border: 2px solid var(--mg-line);
+  border-radius: 8px;
+  transition: var(--mg-speed);
+  user-select: none;
+}
+.wd-tile.filled { border-color: var(--mg-ink-dim); }
+.wd-tile.green {
+  background: #16a34a; border-color: #16a34a; color: #fff;
+}
+.wd-tile.yellow {
+  background: #ca8a04; border-color: #ca8a04; color: #fff;
+}
+.wd-tile.gray {
+  background: #4b5563; border-color: #4b5563; color: #fff;
+}
+.wd-tile.shake { animation: wdShake .3s ease; }
+@keyframes wdShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.wd-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+.wd-krow {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+.wd-key {
+  appearance: none;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--mg-ink);
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-line);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: var(--mg-speed);
+  -webkit-tap-highlight-color: transparent;
+}
+.wd-key.wide { flex: 1.7 1 0; font-size: 11px; }
+.wd-key.green { background: #16a34a; border-color: #16a34a; color: #fff; }
+.wd-key.yellow { background: #ca8a04; border-color: #ca8a04; color: #fff; }
+.wd-key.gray { background: #3b4354; border-color: #3b4354; color: var(--mg-ink-dim); }
+.wd-key:active { transform: translateY(1px); }
+
+.wd-msg {
+  font-size: 12px;
+  color: var(--mg-ink-dim);
+  min-height: 16px;
+  text-align: center;
+}

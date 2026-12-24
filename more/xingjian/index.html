@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>羲和级 · 数字孪生 | 歼星舰的加工制造方法</title>
+  <meta name="description" content="羲和级 Block II 大型星际平台的交互式三维模型、任务星图与状态仿真。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%230b2545%22/%3E%3Cpath d=%22M16 5l9 22H7z%22 fill=%22%234fd1e0%22/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loading">
+    <div class="loader-ring"></div>
+    <div class="loader-title">羲和级 · 数字孪生</div>
+    <div class="loader-sub" id="loader-sub">正在加载舰体模型与星图数据…</div>
+    <div class="loader-bar"><span id="loader-bar"></span></div>
+  </div>
+
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">羲和</div>
+        <div class="brand-text">
+          <h1>羲和级 · 数字孪生</h1>
+          <p>XIHE-CLASS BLOCK II / INTERACTIVE ENGINEERING MODEL</p>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-mode="ship">舰体剖视</button>
+        <button class="tab" data-mode="map">任务星图</button>
+        <button class="tab" data-mode="status">系统状态</button>
+      </nav>
+      <div class="top-right">
+        <span id="sim-status" class="pill nominal"><i></i> SIM ONLINE</span>
+        <span id="utc-clock" class="clock">--:--:-- UTC</span>
+        <button id="data-btn" class="ghost-btn" title="数据来源与坐标说明">数据说明</button>
+      </div>
+    </header>
+
+    <aside id="left-panel" class="panel">
+      <div class="panel-head">
+        <span class="eyebrow">MISSION CONTROL</span>
+        <h2>任务控制</h2>
+      </div>
+
+      <section class="control-block">
+        <label class="field-label" for="destination">目的地</label>
+        <select id="destination" class="select">
+          <option value="Mars" selected>火星 / Mars</option>
+          <option value="Jupiter">木星 / Jupiter</option>
+          <option value="Saturn">土星 / Saturn</option>
+          <option value="Pluto">冥王星 / Pluto</option>
+          <option value="AlphaCentauri">南门二 / α Centauri</option>
+          <option value="TRAPPIST1">TRAPPIST-1（示意）</option>
+        </select>
+        <div class="hint" id="destination-hint">地球—火星 · 约 0.5–2.5 AU</div>
+      </section>
+
+      <section class="control-block">
+        <label class="field-label" for="propulsion">推进模式</label>
+        <select id="propulsion" class="select">
+          <option value="fusion" selected>参考聚变 · 0.07 mg / 693 km/s</option>
+          <option value="torch">概念火炬 · 0.01 g（仅可视化）</option>
+        </select>
+        <div class="hint" id="propulsion-hint">参考设计：6 × 磁喷嘴，200 kN，Isp ≈ 1.0×10^5 s</div>
+      </section>
+
+      <section class="control-block">
+        <div class="row-between">
+          <label class="field-label" for="throttle">推力节流</label>
+          <span class="mono" id="throttle-value">100%</span>
+        </div>
+        <input id="throttle" class="range" type="range" min="0" max="100" value="100" step="1" />
+        <div class="range-labels"><span>0</span><span>50</span><span>100%</span></div>
+      </section>
+
+      <section class="control-block">
+        <label class="field-label">时间压缩</label>
+        <div class="seg" id="time-warp">
+          <button data-warp="1">1×</button>
+          <button data-warp="86400" class="active">1 天/s</button>
+          <button data-warp="2592000">30 天/s</button>
+          <button data-warp="31557600">1 年/s</button>
+        </div>
+        <div class="hint">仿真时间只影响任务推进，不改变舰体物理参数。</div>
+      </section>
+
+      <section class="control-block">
+        <div class="btn-row">
+          <button id="play-btn" class="btn primary">启动任务</button>
+          <button id="reset-btn" class="btn">重置</button>
+        </div>
+        <button id="skip-btn" class="btn wide">跳到抵达</button>
+      </section>
+
+      <section class="control-block">
+        <label class="field-label">视角</label>
+        <div class="chip-grid" id="camera-buttons">
+          <button class="chip active" data-cam="hero">全景</button>
+          <button class="chip" data-cam="bow">舰首</button>
+          <button class="chip" data-cam="bridge">舰桥</button>
+          <button class="chip" data-cam="radiator">散热翼</button>
+          <button class="chip" data-cam="engine">引擎</button>
+          <button class="chip" data-cam="top">顶视</button>
+        </div>
+      </section>
+
+      <section class="control-block">
+        <label class="field-label">显示</label>
+        <div class="toggle-row"><span>分区标签</span><button class="switch active" id="toggle-labels" aria-label="分区标签"></button></div>
+        <div class="toggle-row"><span>剖视模式</span><button class="switch" id="toggle-cutaway" aria-label="剖视模式"></button></div>
+        <div class="toggle-row"><span>真实距离 / 压缩</span><button class="switch active" id="toggle-scale" aria-label="真实距离"></button></div>
+        <div class="row-between explode-row">
+          <span>爆炸视图</span><span class="mono" id="explode-value">0%</span>
+        </div>
+        <input id="explode" class="range" type="range" min="0" max="100" value="0" step="1" />
+      </section>
+    </aside>
+
+    <main id="viewport">
+      <canvas id="scene"></canvas>
+      <div id="labels" class="labels"></div>
+      <div class="viewport-top">
+        <div class="viewport-title" id="viewport-title">SHIP INSPECTION / 舰体剖视</div>
+        <div class="viewport-sub" id="viewport-sub">1 unit = 1 m · 舰长 1,600 m · 干质量 150,000 t</div>
+      </div>
+      <div class="reticle"><span></span></div>
+      <div class="viewport-bottom">
+        <div class="legend" id="legend">
+          <span><i class="lg cyan"></i>结构 / 传感器</span>
+          <span><i class="lg gold"></i>热控 / 接口</span>
+          <span><i class="lg warm"></i>聚变 / 推进</span>
+        </div>
+        <div class="hint" id="interaction-hint">拖拽旋转 · 滚轮缩放 · 点击分区查看说明</div>
+      </div>
+      <div id="map-hud" class="map-hud hidden">
+        <div class="map-hud-row"><span>当前目标</span><strong id="map-target">火星</strong></div>
+        <div class="map-hud-row"><span>距离</span><strong id="map-distance">—</strong></div>
+        <div class="map-hud-row"><span>光行时</span><strong id="map-lighttime">—</strong></div>
+      </div>
+      <div id="status-overlay" class="status-overlay hidden">
+        <div class="sub-card"><span>结构 / 装甲</span><strong>150,000 t</strong><em>24,000 t 装甲</em><i class="ok"></i></div>
+        <div class="sub-card"><span>聚变动力</span><strong>240 GW</strong><em>10 kW/kg 假设</em><i class="ok"></i></div>
+        <div class="sub-card"><span>热管理</span><strong>120 GW</strong><em>1.13 km² 散热</em><i class="ok"></i></div>
+        <div class="sub-card"><span>推进</span><strong>200 kN</strong><em>0.07 mg / 693 km/s</em><i class="ok"></i></div>
+        <div class="sub-card"><span>生保</span><strong>240 人</strong><em>99% 水闭环</em><i class="ok"></i></div>
+        <div class="sub-card"><span>航电 / AI</span><strong>10¹⁹ ops/s</strong><em>20 MW 计算</em><i class="ok"></i></div>
+        <div class="sub-card"><span>任务载荷</span><strong>20,000 t</strong><em>12 个可更换舱段</em><i class="ok"></i></div>
+        <div class="sub-card"><span>机器人群</span><strong>8,000 台</strong><em>在轨建造 / 维修</em><i class="ok"></i></div>
+      </div>
+      <div id="toast" class="toast"></div>
+    </main>
+
+    <aside id="right-panel" class="panel">
+      <div class="panel-head">
+        <span class="eyebrow">TELEMETRY</span>
+        <h2>舰体状态</h2>
+      </div>
+
+      <section class="status-card">
+        <div class="status-head">
+          <span class="status-dot nominal" id="status-dot"></span>
+          <div>
+            <div class="status-title" id="status-title">NOMINAL / 正常</div>
+            <div class="status-sub" id="status-sub">全系统在包线内</div>
+          </div>
+          <div class="status-time" id="mission-clock">T+ 000:00:00</div>
+        </div>
+        <div class="phase-track">
+          <div class="phase" data-phase="accelerate"><span>加速</span></div>
+          <div class="phase" data-phase="coast"><span>巡航</span></div>
+          <div class="phase" data-phase="decelerate"><span>减速</span></div>
+          <div class="phase" data-phase="arrived"><span>抵达</span></div>
+          <div class="phase-progress" id="phase-progress"></div>
+        </div>
+      </section>
+
+      <section class="telemetry-grid">
+        <div class="tel"><span>速度</span><strong id="tel-velocity">0.00</strong><em>km/s</em></div>
+        <div class="tel"><span>加速度</span><strong id="tel-accel">0.067</strong><em>mg</em></div>
+        <div class="tel"><span>已用 Δv</span><strong id="tel-dv">0.0</strong><em>km/s</em></div>
+        <div class="tel"><span>剩余推进剂</span><strong id="tel-prop">100.0</strong><em>%</em></div>
+        <div class="tel"><span>聚变功率</span><strong id="tel-power">240</strong><em>GW</em></div>
+        <div class="tel"><span>废热</span><strong id="tel-heat">120</strong><em>GW</em></div>
+        <div class="tel"><span>任务时间</span><strong id="tel-mission">0</strong><em>d</em></div>
+        <div class="tel"><span>剩余距离</span><strong id="tel-remaining">—</strong><em></em></div>
+      </section>
+
+      <section class="bars">
+        <div class="bar-row"><span>推进剂</span><div class="bar"><i id="bar-prop"></i></div><em id="bar-prop-v">100%</em></div>
+        <div class="bar-row"><span>热负荷</span><div class="bar"><i id="bar-heat"></i></div><em id="bar-heat-v">50%</em></div>
+        <div class="bar-row"><span>辐射剂量</span><div class="bar"><i id="bar-rad"></i></div><em id="bar-rad-v">0.0 Sv</em></div>
+        <div class="bar-row"><span>生保余量</span><div class="bar"><i id="bar-life"></i></div><em id="bar-life-v">100%</em></div>
+      </section>
+
+      <section class="section-card" id="section-card">
+        <div class="section-kicker">SELECTED SECTION</div>
+        <h3 id="section-name">指挥舰桥</h3>
+        <p id="section-desc">点击舰体上的分区标签，查看该分区的功能、质量与工程约束。</p>
+        <div class="section-specs" id="section-specs"></div>
+      </section>
+
+      <section class="log-block">
+        <div class="row-between"><span class="eyebrow">EVENT LOG</span><span class="mono" id="log-count">00</span></div>
+        <div id="event-log" class="event-log"></div>
+      </section>
+    </aside>
+
+    <footer id="timeline">
+      <div class="timeline-left">
+        <span class="eyebrow">MISSION TIMELINE</span>
+        <div class="timeline-date" id="timeline-date">2026-12-12</div>
+      </div>
+      <div class="timeline-main">
+        <div class="timeline-bar"><span id="timeline-progress"></span><i id="timeline-marker"></i></div>
+        <div class="timeline-labels">
+          <span>出发</span><span id="tl-accel">加速结束</span><span id="tl-coast">巡航结束</span><span>抵达</span>
+        </div>
+      </div>
+      <div class="timeline-right">
+        <div class="eta"><span>预计抵达</span><strong id="eta-value">—</strong></div>
+        <div class="eta"><span>任务进度</span><strong id="progress-value">0.0%</strong></div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div><span class="eyebrow">DATA & COORDINATES</span><h2>数据说明与坐标系统</h2></div>
+        <button class="ghost-btn" id="modal-close">关闭</button>
+      </div>
+      <div class="modal-body">
+        <h3>1. 恒星坐标</h3>
+        <p>星表为 69 颗命名亮星与近邻星的子集，采用 <strong>ICRS/J2000 赤道坐标</strong>（赤经、赤纬，度）与近似距离（光年）。来源包括 IAU WGSN 星名、Hipparcos/Gaia 视差与公开亮星表。它是手工整理的子集，不是完整巡天星表，也不是 HYG 全表；背景星为程序化生成的视觉星场。</p>
+        <h3>2. 行星坐标</h3>
+        <p>行星位置由 <strong>JPL/Standish 近似开普勒根数</strong>计算，转换为日心黄道 J2000，再旋转到赤道坐标。精度适合可视化与任务级演示（内行星角分量级），不用于导航。高精度任务请接 JPL Horizons。</p>
+        <h3>3. 视图比例</h3>
+        <p>舰体模式：1 场景单位 = 1 m。太阳系模式：1 AU = 30 场景单位。近邻星模式：1 光年 = 45 场景单位。天球模式：所有恒星放在半径 2,200 单位的球面上，<strong>角度位置真实，径向距离被压缩</strong>，仅用于观看。</p>
+        <h3>4. 任务模型</h3>
+        <p>参考聚变模式：推力 200 kN、比冲 1.0×10<sup>5</sup> s、干质量 150,000 t、推进剂 150,000 t、满载加速度 0.07 mg、最大 Δv 693 km/s。任务时间为“加速—巡航—减速”一维近似，忽略行星引力、轨道几何与推进剂剩余对推力的影响；真实轨道需要数值优化。</p>
+        <h3>5. 重要声明</h3>
+        <p>“羲和级”是《歼星舰的加工制造方法》中的虚构参考设计。本页面是概念工程与科学传播演示，不是武器系统，也不代表任何国家或机构的计划。</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+
+<style id="site-return-pill-style">
+/* 散作 · 返回胶囊（每个迁移入口注入；不参与原页面样式） */
+a.site-return-pill{position:fixed !important;left:14px !important;bottom:14px !important;z-index:2147483647 !important;display:inline-flex !important;align-items:center;gap:5px;padding:8px 13px !important;border-radius:999px !important;background:rgba(15,17,22,.84) !important;color:#f3ead8 !important;font:500 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif !important;letter-spacing:.02em;text-decoration:none !important;border:1px solid rgba(255,255,255,.22) !important;box-shadow:0 6px 20px rgba(0,0,0,.32) !important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:.94;transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+a.site-return-pill:hover{opacity:1 !important;transform:translateY(-1px);color:#fff !important;text-decoration:none !important}
+@media (max-width:640px){a.site-return-pill{left:10px !important;bottom:10px !important;padding:7px 11px !important;font-size:11px !important}}
+@media print{a.site-return-pill{display:none !important}}
+</style>
+<a class="site-return-pill" href="../../more.html" aria-label="返回范连璟的散作" title="返回 · 范连璟 · 散作">← 范连璟 · 散作</a>
+</body>
+</html>
+
+
+
+

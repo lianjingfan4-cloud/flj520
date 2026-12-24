@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>☠️ 海盗军团抢宝藏 · Mutiny</title>
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a1628;
+  font-family:'ZCOOL KuaiLe',sans-serif;user-select:none;-webkit-user-select:none}
+canvas{display:block;position:absolute;top:0;left:0;cursor:crosshair}
+
+/* ===== HUD ===== */
+#hud{position:fixed;top:10px;left:10px;right:10px;z-index:10;
+  display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap}
+#hud.hidden{display:none}
+.hud-box{background:rgba(20,30,50,0.85);backdrop-filter:blur(6px);
+  border:2px solid #d4a017;border-radius:12px;padding:8px 14px;
+  color:#f1c40f;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.4);
+  display:flex;align-items:center;gap:8px}
+.hud-box .ic{font-size:20px}
+.team-red{border-color:#e74c3c;color:#ff6b6b}
+.team-blue{border-color:#3498db;color:#74b9ff}
+.team-current{box-shadow:0 0 20px #ffd700,0 0 40px #ffd700;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 20px #ffd700}50%{box-shadow:0 0 35px #ffd700}}
+
+.turn-text{font-size:16px;font-weight:bold;letter-spacing:2px}
+
+/* ===== 武器栏 ===== */
+#weaponBar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
+  z-index:10;display:flex;gap:6px;padding:8px 12px;
+  background:rgba(20,30,50,0.9);border:2px solid #d4a017;border-radius:16px;
+  box-shadow:0 4px 16px rgba(0,0,0,0.5)}
+#weaponBar.hidden{display:none}
+.weapon-slot{width:54px;height:62px;border-radius:10px;
+  background:rgba(40,55,85,0.6);border:2px solid #555;
+  cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+  transition:all 0.15s;position:relative;pointer-events:auto}
+.weapon-slot:hover{transform:translateY(-3px);border-color:#d4a017}
+.weapon-slot.active{border-color:#ffd700;background:rgba(255,215,0,0.2);
+  box-shadow:0 0 12px #ffd700}
+.weapon-slot .icon{font-size:22px;line-height:1}
+.weapon-slot .name{font-size:9px;color:#ddd;white-space:nowrap}
+.weapon-slot .count{position:absolute;top:-4px;right:-4px;
+  background:#e74c3c;color:#fff;font-size:10px;font-weight:bold;
+  border-radius:8px;padding:1px 5px;min-width:16px;text-align:center}
+.weapon-slot .count.inf{background:#27ae60}
+
+/* ===== 提示文字 ===== */
+#hint{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+  z-index:10;background:rgba(20,30,50,0.85);border:1px solid #d4a017;
+  border-radius:20px;padding:6px 18px;color:#f1c40f;font-size:13px;
+  pointer-events:none;transition:opacity 0.3s;white-space:nowrap}
+#hint.hidden{opacity:0}
+
+/* ===== 菜单 ===== */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(10,15,30,0.85);
+  backdrop-filter:blur(8px);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:20px;pointer-events:auto}
+.overlay.hidden{display:none}
+.menu-card{background:linear-gradient(180deg,#2c1810 0%,#1a0d05 100%);
+  border:3px solid #d4a017;border-radius:24px;padding:40px 50px;text-align:center;
+  max-width:520px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,0.7)}
+.menu-card h1{font-size:38px;color:#f1c40f;text-shadow:3px 3px 0 #8b4513,0 0 20px #f1c40f;
+  letter-spacing:4px;margin-bottom:6px}
+.menu-card h2{font-size:28px;color:#e74c3c;margin-bottom:8px}
+.menu-card .sub{color:#d4a017;font-size:14px;margin-bottom:20px;line-height:1.5}
+.menu-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.btn{padding:12px 28px;border:none;border-radius:50px;
+  font-family:'ZCOOL KuaiLe';font-size:17px;color:#fff;cursor:pointer;
+  letter-spacing:2px;transition:all 0.2s;border:2px solid transparent}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn-red{background:linear-gradient(135deg,#e74c3c,#c0392b);box-shadow:0 4px 16px rgba(231,76,60,0.4)}
+.btn-blue{background:linear-gradient(135deg,#3498db,#2980b9);box-shadow:0 4px 16px rgba(52,152,219,0.4)}
+.btn-gold{background:linear-gradient(135deg,#f1c40f,#d4a017);color:#2c1810;box-shadow:0 4px 16px rgba(241,196,15,0.4)}
+.btn-green{background:linear-gradient(135deg,#27ae60,#229954);box-shadow:0 4px 16px rgba(39,174,96,0.4)}
+
+.level-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
+.level-btn{width:50px;height:50px;border-radius:10px;background:#3a2817;
+  border:2px solid #d4a017;color:#f1c40f;font-size:20px;font-weight:bold;
+  cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center}
+.level-btn:hover{background:#5a3827;transform:scale(1.1)}
+.level-btn.locked{opacity:0.4;cursor:not-allowed;border-color:#666}
+.level-btn.done{background:#27ae60;border-color:#2ecc71}
+
+.stats{color:#d4a017;font-size:14px;line-height:1.8;margin:10px 0}
+.instructions{color:#a89574;font-size:12px;line-height:1.7;text-align:left;
+  background:rgba(0,0,0,0.3);padding:10px 14px;border-radius:10px;margin-top:12px}
+.instructions b{color:#f1c40f}
+
+/* 爆炸特效叠加 */
+.explosion-fx{position:fixed;pointer-events:none;z-index:5;
+  font-size:60px;animation:explode 0.6s ease-out forwards}
+@keyframes explode{
+  0%{transform:translate(-50%,-50%) scale(0.3);opacity:1}
+  50%{transform:translate(-50%,-50%) scale(1.4);opacity:1}
+  100%{transform:translate(-50%,-50%) scale(2);opacity:0}
+}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" media="print" onload="this.media='all'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Cpath d='M8 23L16 8l8 15' fill='none' stroke='%23e6b566' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%23e6b566'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-box team-red" id="redBox">
+    <span class="ic">🏴‍☠️</span><span>红队</span>
+    <span id="redHP" style="font-weight:bold">100</span>
+  </div>
+  <div class="hud-box">
+    <span class="ic">⚔️</span>
+    <span class="turn-text" id="turnText">红队回合</span>
+    <span class="ic" id="turnIcon">🏴‍☠️</span>
+  </div>
+  <div class="hud-box team-blue" id="blueBox">
+    <span class="ic">⚓</span><span>蓝队</span>
+    <span id="blueHP" style="font-weight:bold">100</span>
+  </div>
+</div>
+
+<!-- 武器栏 -->
+<div id="weaponBar" class="hidden"></div>
+
+<!-- 提示 -->
+<div id="hint" class="hidden"></div>
+
+<!-- 主菜单 -->
+<div class="overlay" id="mainMenu">
+  <div class="menu-card">
+    <div style="font-size:70px;margin-bottom:4px">☠️</div>
+    <h1>海盗军团</h1>
+    <h2 style="font-size:22px;color:#f1c40f">抢宝藏 · Mutiny</h2>
+    <div class="sub">回合制抛物线策略对战</div>
+    <div class="menu-btns">
+      <button class="btn btn-red" onclick="showLevelSelect()">🎮 单人闯关</button>
+      <button class="btn btn-blue" onclick="startGame('pvp')">👥 双人对战</button>
+    </div>
+    <div class="instructions">
+      <b>🎯 操作：</b><br>
+      ① 点击己方海盗选中单位<br>
+      ② 在下方武器栏选择武器<br>
+      ③ 在海盗身上<b>按住鼠标向后拖拽</b>，松开发射<br>
+      ④ 拖拽方向的反向 = 发射方向，距离 = 力度<br>
+      ⑤ 把敌人炸飞或推入海中即可获胜！
+    </div>
+  </div>
+</div>
+
+<!-- 关卡选择 -->
+<div class="overlay hidden" id="levelMenu">
+  <div class="menu-card">
+    <h2 style="color:#f1c40f">🗺️ 选择关卡</h2>
+    <div class="sub">单人闯关模式 · 共 10 关</div>
+    <div class="level-grid" id="levelGrid"></div>
+    <button class="btn btn-gold" onclick="backToMain()">← 返回</button>
+  </div>
+</div>
+
+<!-- 结束画面 -->
+<div class="overlay hidden" id="endScreen">
+  <div class="menu-card">
+    <div style="font-size:70px;margin-bottom:6px" id="endIcon">🏆</div>
+    <h1 id="endTitle">胜利!</h1>
+    <div class="sub" id="endSub"></div>
+    <div class="stats" id="endStats"></div>
+    <div class="menu-btns">
+      <button class="btn btn-green" id="nextBtn" onclick="nextLevel()">下一关 →</button>
+      <button class="btn btn-red" onclick="restartLevel()">🔄 重来</button>
+      <button class="btn btn-gold" onclick="backToMain()">🏠 主菜单</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+//  ☠️ 海盗军团抢宝藏 - Mutiny Clone
+// ================================================================
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+let W, H, DPR;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W*DPR; canvas.height = H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+resize(); window.addEventListener('resize', resize);
+
+// ================================================================
+//  🗺️ 世界与关卡
+// ================================================================
+const WORLD_W = 1800;
+const WORLD_H = 1000;
+const WATER_Y = WORLD_H - 150;
+const GRAVITY = 0.35;
+const WIND_MAX = 0.05;
+
+const LEVELS = [
+  { name:'新手训练', redN:2, blueN:2, islands:[
+    {x:300,y:780,w:280,h:40},{x:1200,y:780,w:280,h:40}
+  ]},
+  { name:'双岛对峙', redN:2, blueN:2, islands:[
+    {x:200,y:780,w:300,h:40},{x:850,y:700,w:150,h:30},{x:1300,y:780,w:300,h:40}
+  ]},
+  { name:'三足鼎立', redN:3, blueN:3, islands:[
+    {x:180,y:800,w:260,h:40},{x:770,y:720,w:200,h:40},{x:1360,y:800,w:260,h:40}
+  ]},
+  { name:'高地优势', redN:3, blueN:3, islands:[
+    {x:250,y:820,w:260,h:40},{x:780,y:650,w:200,h:30},{x:1290,y:820,w:260,h:40}
+  ]},
+  { name:'狭路相逢', redN:3, blueN:3, islands:[
+    {x:350,y:800,w:320,h:40},{x:1130,y:800,w:320,h:40}
+  ]},
+  { name:'群岛迷宫', redN:3, blueN:4, islands:[
+    {x:150,y:820,w:200,h:35},{x:500,y:700,w:150,h:30},
+    {x:850,y:820,w:180,h:35},{x:1180,y:700,w:150,h:30},{x:1500,y:820,w:200,h:35}
+  ]},
+  { name:'悬崖之巅', redN:4, blueN:4, islands:[
+    {x:250,y:850,w:220,h:35},{x:650,y:700,w:180,h:30},
+    {x:1000,y:550,w:150,h:30},{x:1350,y:850,w:220,h:35}
+  ]},
+  { name:'海盗巢穴', redN:4, blueN:4, islands:[
+    {x:200,y:800,w:260,h:40},{x:780,y:800,w:220,h:40},{x:1340,y:800,w:260,h:40}
+  ]},
+  { name:'宝藏海湾', redN:4, blueN:5, islands:[
+    {x:150,y:830,w:240,h:40},{x:550,y:700,w:180,h:30},
+    {x:1000,y:700,w:180,h:30},{x:1400,y:830,w:240,h:40}
+  ]},
+  { name:'终局之战', redN:5, blueN:5, islands:[
+    {x:100,y:850,w:220,h:35},{x:450,y:700,w:160,h:30},
+    {x:800,y:600,w:160,h:30},{x:1150,y:700,w:160,h:30},{x:1480,y:850,w:220,h:35}
+  ]},
+];
+
+// ================================================================
+//  💣 武器系统
+// ================================================================
+const WEAPONS = [
+  { id:'bomb',   icon:'💣', name:'小炸药', desc:'基础投掷', dmg:30, radius:60, speed:16, bounce:0.3, fuse:null, count:Infinity },
+  { id:'bigbomb',icon:'🧨', name:'大炸药', desc:'威力巨大', dmg:55, radius:90, speed:14, bounce:0.2, fuse:null, count:3 },
+  { id:'rock',   icon:'🪨', name:'滚石',   desc:'沉重滚动', dmg:40, radius:50, speed:12, bounce:0.5, fuse:null, count:3, heavy:true },
+  { id:'banana', icon:'🍌', name:'香蕉弹', desc:'多次弹跳', dmg:35, radius:70, speed:15, bounce:0.8, fuse:'click', count:2 },
+  { id:'anchor', icon:'⚓', name:'船锚',   desc:'从天而降', dmg:50, radius:80, speed:0, bounce:0, fuse:null, count:2, drop:true },
+  { id:'cannon', icon:'🔫', name:'大炮',   desc:'远程轰击', dmg:45, radius:70, speed:26, bounce:0.2, fuse:null, count:2 },
+  { id:'time',   icon:'⏱️', name:'定时弹', desc:'延时爆炸', dmg:80, radius:130,speed:11, bounce:0.2, fuse:180, count:1 },
+  { id:'bird',   icon:'🕊️', name:'飞鸟',   desc:'空投鸟屎', dmg:25, radius:50, speed:8,  bounce:0, fuse:'bird', count:2 },
+];
+
+// ================================================================
+//  🎮 游戏状态
+// ================================================================
+let game = {
+  mode: null,          // 'pve' | 'pvp'
+  level: 0,
+  turn: 'red',         // 'red' | 'blue'
+  phase: 'selectUnit', // selectUnit, selectWeapon, aiming, firing, resolving, aiTurn, turnEnd, over
+  pirates: [],
+  projectiles: [],
+  particles: [],
+  islands: [],
+  camera: { x: 0, y: 0, zoom: 1 },
+  selected: null,      // 当前选中的海盗
+  weapon: null,        // 当前选中的武器索引
+  weaponAmmo: {},      // 当前回合队伍的弹药
+  aim: null,           // {startX,startY,cx,cy}
+  wind: 0,
+  turnCount: 0,
+  shakeTimer: 0,
+  shakeIntensity: 0,
+  winner: null,
+  unlockedLevels: parseInt(localStorage.getItem('mutinyUnlocked')||'1'),
+};
+
+// ================================================================
+//  👤 海盗
+// ================================================================
+function makePirate(team, x, y, isCaptain=false){
+  return {
+    team, x, y,
+    vx: 0, vy: 0,
+    hp: isCaptain ? 120 : 80,
+    maxHp: isCaptain ? 120 : 80,
+    radius: 22,
+    onGround: false,
+    alive: true,
+    captain: isCaptain,
+    hatColor: team === 'red' ? '#c0392b' : '#2980b9',
+    skinTone: '#f5c6a0',
+    facing: team === 'red' ? 1 : -1,
+    flash: 0,
+    name: isCaptain ? '船长' : '海盗',
+    animPhase: Math.random() * Math.PI * 2,
+  };
+}
+
+// ================================================================
+//  🎬 初始化关卡
+// ================================================================
+function startGame(mode, levelIdx=0){
+  document.getElementById('mainMenu').classList.add('hidden');
+  document.getElementById('levelMenu').classList.add('hidden');
+  document.getElementById('endScreen').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('weaponBar').classList.remove('hidden');
+
+  game.mode = mode;
+  game.level = levelIdx;
+  game.turn = 'red';
+  game.phase = 'selectUnit';
+  game.pirates = [];
+  game.projectiles = [];
+  game.particles = [];
+  game.selected = null;
+  game.weapon = null;
+  game.turnCount = 0;
+  game.winner = null;
+  game.wind = (Math.random()-0.5) * WIND_MAX * 2;
+
+  const lvl = LEVELS[levelIdx];
+  game.islands = lvl.islands.map(i => ({...i}));
+
+  // 放置海盗
+  const leftIslands = game.islands.filter(i => i.x < WORLD_W/2);
+  const rightIslands = game.islands.filter(i => i.x >= WORLD_W/2);
+
+  placeTeam('red', lvl.redN, leftIslands);
+  placeTeam('blue', lvl.blueN, rightIslands);
+
+  resetAmmo('red');
+  resetAmmo('blue');
+  buildWeaponBar();
+  updateHUD();
+
+  // 相机居中
+  game.camera.x = (WORLD_W - W) / 2;
+  game.camera.y = Math.max(0, (WORLD_H - H) / 2 - 50);
+
+  showHint(`第 ${levelIdx+1} 关 · ${lvl.name} — 点击红队海盗开始`);
+  if (game.turn === 'blue' && game.mode === 'pve') {
+    setTimeout(doAITurn, 800);
+  }
+}
+
+function placeTeam(team, count, islands){
+  if (islands.length === 0) return;
+  for (let i = 0; i < count; i++){
+    const isl = islands[i % islands.length];
+    const spacing = isl.w / (Math.ceil(count / islands.length) + 1);
+    const idx = Math.floor(i / islands.length);
+    const x = isl.x + spacing * (idx + 1);
+    const y = isl.y - 22;
+    const p = makePirate(team, x, y, i === 0);
+    game.pirates.push(p);
+  }
+}
+
+function resetAmmo(team){
+  game.weaponAmmo = {};
+  WEAPONS.forEach(w => game.weaponAmmo[w.id] = w.count);
+}
+
+// ================================================================
+//  🎯 回合逻辑
+// ================================================================
+function nextTurn(){
+  // 检查胜负
+  const redAlive = game.pirates.filter(p => p.team==='red' && p.alive).length;
+  const blueAlive = game.pirates.filter(p => p.team==='blue' && p.alive).length;
+
+  if (redAlive === 0){ endGame('blue'); return; }
+  if (blueAlive === 0){ endGame('red'); return; }
+
+  // 切换队伍
+  game.turn = game.turn === 'red' ? 'blue' : 'red';
+  game.turnCount++;
+  game.selected = null;
+  game.weapon = null;
+  game.aim = null;
+  resetAmmo(game.turn);
+  game.wind = (Math.random()-0.5) * WIND_MAX * 2;
+
+  game.phase = 'selectUnit';
+  updateHUD();
+  buildWeaponBar();
+
+  if (game.mode === 'pve' && game.turn === 'blue') {
+    showHint('🤖 蓝队 AI 思考中...');
+    setTimeout(doAITurn, 900);
+  } else {
+    showHint(`${game.turn==='red'?'🏴‍☠️ 红队':'⚓ 蓝队'}的回合 · 选择海盗`);
+  }
+}
+
+function endGame(winner){
+  game.phase = 'over';
+  game.winner = winner;
+  document.getElementById('endScreen').classList.remove('hidden');
+  document.getElementById('endIcon').textContent = winner==='red' ? '🏴‍☠️' : '⚓';
+  document.getElementById('endTitle').textContent = winner==='red' ? '红队胜利!' : '蓝队胜利!';
+
+  if (game.mode === 'pve') {
+    if (winner === 'red') {
+      document.getElementById('endSub').textContent = '恭喜！你击败了蓝队海盗！';
+      // 解锁下一关
+      if (game.level + 2 > game.unlockedLevels) {
+        game.unlockedLevels = Math.min(LEVELS.length, game.level + 2);
+        localStorage.setItem('mutinyUnlocked', game.unlockedLevels);
+      }
+      document.getElementById('nextBtn').style.display = game.level < LEVELS.length - 1 ? 'inline-block' : 'none';
+    } else {
+      document.getElementById('endSub').textContent = '蓝队海盗笑到了最后...';
+      document.getElementById('nextBtn').style.display = 'none';
+    }
+  } else {
+    document.getElementById('endSub').textContent = '精彩的对决！';
+    document.getElementById('nextBtn').style.display = 'none';
+  }
+
+  const redAlive = game.pirates.filter(p => p.team==='red' && p.alive).length;
+  const blueAlive = game.pirates.filter(p => p.team==='blue' && p.alive).length;
+  document.getElementById('endStats').innerHTML =
+    `⚔️ 回合数: <b>${game.turnCount}</b><br>`+
+    `🏴‍☠️ 红队存活: <b>${redAlive}</b><br>`+
+    `⚓ 蓝队存活: <b>${blueAlive}</b>`;
+}
+
+// ================================================================
+//  🤖 AI 逻辑
+// ================================================================
+function doAITurn(){
+  if (game.phase === 'over') return;
+  game.phase = 'aiTurn';
+
+  const allies = game.pirates.filter(p => p.team==='blue' && p.alive);
+  const enemies = game.pirates.filter(p => p.team==='red' && p.alive);
+  if (allies.length === 0 || enemies.length === 0) { nextTurn(); return; }
+
+  // 选择射击者（随机）
+  const shooter = allies[Math.floor(Math.random()*allies.length)];
+  // 选择目标（最近的敌人，加点随机）
+  let target = enemies[0], minD = Infinity;
+  enemies.forEach(e => {
+    const d = Math.hypot(e.x-shooter.x, e.y-shooter.y) + Math.random()*100;
+    if (d < minD) { minD = d; target = e; }
+  });
+
+  game.selected = shooter;
+
+  // 选武器（随机，有弹药的）
+  const avail = WEAPONS.filter(w => game.weaponAmmo[w.id] > 0);
+  const weapon = avail[Math.floor(Math.random()*avail.length)];
+  game.weapon = WEAPONS.indexOf(weapon);
+
+  // 计算抛物线（带误差）
+  setTimeout(() => {
+    const dx = target.x - shooter.x;
+    const dy = target.y - shooter.y;
+    const dist = Math.hypot(dx, dy);
+
+    // 估算力度和角度
+    let angle = Math.atan2(-Math.abs(dy) - 150, dx);
+    if (dx < 0) angle = Math.PI - angle;
+    // 添加随机误差
+    angle += (Math.random()-0.5) * 0.25;
+
+    let power = Math.min(1, dist / 500) + (Math.random()-0.5) * 0.15;
+    power = Math.max(0.3, Math.min(1, power));
+
+    // 模拟拖拽
+    const dragX = shooter.x - Math.cos(angle) * power * 150;
+    const dragY = shooter.y - Math.sin(angle) * power * 150;
+
+    game.aim = { startX: shooter.x, startY: shooter.y, cx: dragX, cy: dragY };
+    setTimeout(() => releaseShot(), 600);
+  }, 500);
+}
+
+// ================================================================
+//  💥 物理与射击
+// ================================================================
+function releaseShot(){
+  if (!game.selected || game.weapon === null || !game.aim) return;
+  const shooter = game.selected;
+  const w = WEAPONS[game.weapon];
+  const { startX, startY, cx, cy } = game.aim;
+
+  const dx = startX - cx;
+  const dy = startY - cy;
+  const power = Math.min(1, Math.hypot(dx, dy) / 200);
+
+  let vx, vy;
+  if (w.drop) {
+    // 船锚：从正上方落下
+    vx = 0; vy = 0;
+    game.projectiles.push({
+      x: targetXFromAim(), y: -50,
+      vx: 0, vy: 0,
+      weapon: w, team: game.turn,
+      gravity: 0.5,
+      life: 300,
+      dropped: true,
+    });
+  } else if (w.fuse === 'bird') {
+    // 飞鸟：慢速飞行，点击释放鸟屎
+    const angle = Math.atan2(dy, dx);
+    vx = Math.cos(angle) * w.speed * power;
+    vy = Math.sin(angle) * w.speed * power;
+    game.projectiles.push({
+      x: shooter.x, y: shooter.y - 20,
+      vx, vy,
+      weapon: w, team: game.turn,
+      gravity: 0,
+      life: 400,
+      bird: true,
+      clickable: true,
+    });
+  } else {
+    const angle = Math.atan2(dy, dx);
+    vx = Math.cos(angle) * w.speed * power;
+    vy = Math.sin(angle) * w.speed * power;
+    game.projectiles.push({
+      x: shooter.x, y: shooter.y - 20,
+      vx, vy,
+      weapon: w, team: game.turn,
+      gravity: GRAVITY,
+      life: 400,
+      fuse: w.fuse,
+      fuseTimer: typeof w.fuse === 'number' ? w.fuse : null,
+    });
+  }
+
+  game.weaponAmmo[w.id]--;
+  game.phase = 'firing';
+  game.aim = null;
+  updateHUD();
+  buildWeaponBar();
+}
+
+function targetXFromAim(){
+  // 船锚瞄准点：根据拖拽方向的反向计算
+  if (!game.aim) return game.selected.x;
+  const { startX, startY, cx, cy } = game.aim;
+  const dx = startX - cx;
+  const dy = startY - cy;
+  const power = Math.min(1, Math.hypot(dx, dy) / 200);
+  return game.selected.x + Math.sign(dx) * power * 400;
+}
+
+function updateProjectiles(){
+  for (let i = game.projectiles.length - 1; i >= 0; i--) {
+    const p = game.projectiles[i];
+    p.life--;
+
+    if (p.bird && p.clickable) {
+      // 飞鸟保持飞行
+      p.x += p.vx;
+      p.y += p.vy;
+      // 飞出屏幕或被点击引爆
+      if (p.x < -100 || p.x > WORLD_W+100 || p.life <= 0) {
+        game.projectiles.splice(i, 1);
+        maybeEndResolving();
+      }
+      continue;
+    }
+
+    if (p.dropped) {
+      p.vy += p.gravity;
+      p.y += p.vy;
+    } else {
+      p.vx += game.wind;
+      p.vy += p.gravity;
+      p.x += p.vx;
+      p.y += p.vy;
+    }
+
+    // 定时弹
+    if (p.fuseTimer !== null) {
+      p.fuseTimer--;
+      if (p.fuseTimer <= 0) {
+        explodeAt(p.x, p.y, p.weapon);
+        game.projectiles.splice(i, 1);
+        continue;
+      }
+      // 落地后静止
+      if (p.onGround) { p.vx = 0; p.vy = 0; }
+    }
+
+    // 岛屿碰撞
+    let bounced = false;
+    for (const isl of game.islands) {
+      if (p.x > isl.x && p.x < isl.x + isl.w) {
+        // 顶部
+        if (p.y > isl.y - 5 && p.y < isl.y + 15 && p.vy > 0) {
+          p.y = isl.y;
+          if (p.weapon.bounce > 0 && !p.dropped) {
+            p.vy *= -p.weapon.bounce;
+            p.vx *= 0.7;
+            if (Math.abs(p.vy) < 1) { p.vy = 0; p.onGround = true; }
+          } else {
+            p.vy = 0; p.vx *= 0.5;
+            p.onGround = true;
+          }
+          bounced = true;
+          break;
+        }
+      }
+      // 侧面
+      if (p.y > isl.y && p.y < isl.y + isl.h) {
+        if (p.x > isl.x - 3 && p.x < isl.x + 5 && p.vx > 0) {
+          p.x = isl.x; p.vx *= -p.weapon.bounce;
+        }
+        if (p.x < isl.x + isl.w + 3 && p.x > isl.x + isl.w - 5 && p.vx < 0) {
+          p.x = isl.x + isl.w; p.vx *= -p.weapon.bounce;
+        }
+      }
+    }
+
+    // 海盗碰撞
+    for (const pir of game.pirates) {
+      if (!pir.alive) continue;
+      const d = Math.hypot(p.x - pir.x, p.y - pir.y);
+      if (d < pir.radius + 8) {
+        if (p.fuse === 'click') {
+          // 香蕉弹：碰到即爆
+          explodeAt(p.x, p.y, p.weapon);
+          game.projectiles.splice(i, 1);
+          bounced = true; break;
+        } else if (!p.dropped || p.vy > 2) {
+          explodeAt(p.x, p.y, p.weapon);
+          game.projectiles.splice(i, 1);
+          bounced = true; break;
+        }
+      }
+    }
+    if (bounced) continue;
+
+    // 水面 / 出界
+    if (p.y > WATER_Y) {
+      // 落水爆炸（如果有爆炸效果）
+      if (p.weapon.radius > 0 && !p.dropped) {
+        explodeAt(p.x, WATER_Y, p.weapon);
+      }
+      splashParticles(p.x, WATER_Y);
+      game.projectiles.splice(i, 1);
+      continue;
+    }
+    if (p.x < -200 || p.x > WORLD_W + 200 || p.y < -500) {
+      game.projectiles.splice(i, 1);
+      continue;
+    }
+
+    if (p.life <= 0) {
+      if (p.weapon.radius > 0) explodeAt(p.x, p.y, p.weapon);
+      game.projectiles.splice(i, 1);
+    }
+  }
+}
+
+function explodeAt(x, y, weapon){
+  // 伤害范围内所有海盗
+  for (const p of game.pirates) {
+    if (!p.alive) continue;
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d < weapon.radius) {
+      const dmgMult = 1 - (d / weapon.radius) * 0.6;
+      const dmg = Math.round(weapon.dmg * dmgMult);
+      damagePirate(p, dmg);
+      // 击飞
+      if (d > 0.1) {
+        const push = (1 - d/weapon.radius) * 12;
+        p.vx += ((p.x - x) / d) * push;
+        p.vy += ((p.y - y) / d) * push - 4;
+        p.onGround = false;
+      }
+    }
+  }
+
+  // 爆炸粒子
+  explosionParticles(x, y, weapon.radius);
+  // 屏幕震动
+  game.shakeTimer = 20;
+  game.shakeIntensity = Math.min(15, weapon.radius / 8);
+  // 浮动 emoji
+  spawnExplosionFX(x, y);
+}
+
+function damagePirate(p, dmg){
+  p.hp -= dmg;
+  p.flash = 15;
+  floatText(p.x, p.y - 30, `-${dmg}`, '#ff4757');
+  if (p.hp <= 0) {
+    p.alive = false;
+    // 死亡特效
+    for (let i = 0; i < 20; i++) {
+      game.particles.push({
+        x: p.x, y: p.y,
+        vx: (Math.random()-0.5)*6, vy: (Math.random()-0.5)*6 - 3,
+        life: 60, color: p.hatColor, size: 3, gravity: 0.2,
+      });
+    }
+    floatText(p.x, p.y - 50, '💀', '#fff', 36);
+  }
+}
+
+function updatePiratePhysics(){
+  let anyMoving = false;
+  for (const p of game.pirates) {
+    if (!p.alive) continue;
+    p.vy += GRAVITY;
+    p.vx += game.wind * 0.3;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vx *= 0.98;
+    p.vy *= 0.995;
+
+    p.onGround = false;
+    // 岛屿碰撞
+    for (const isl of game.islands) {
+      if (p.x + p.radius > isl.x && p.x - p.radius < isl.x + isl.w) {
+        if (p.y + p.radius > isl.y && p.y + p.radius < isl.y + isl.h + 20 && p.vy > 0) {
+          p.y = isl.y - p.radius;
+          if (Math.abs(p.vy) > 5) {
+            // 高处坠落伤害
+            if (p.vy > 15) damagePirate(p, Math.round((p.vy - 15) * 3));
+          }
+          p.vy *= -0.25;
+          if (Math.abs(p.vy) < 1.5) p.vy = 0;
+          p.vx *= 0.75;
+          if (Math.abs(p.vx) < 0.2) p.vx = 0;
+          p.onGround = true;
+        }
+      }
+    }
+
+    // 水面
+    if (p.y > WATER_Y + 30) {
+      p.alive = false;
+      splashParticles(p.x, WATER_Y);
+      floatText(p.x, WATER_Y - 30, '💀 落水!', '#74b9ff', 28);
+    }
+
+    // 边界
+    if (p.x < p.radius) { p.x = p.radius; p.vx *= -0.3; }
+    if (p.x > WORLD_W - p.radius) { p.x = WORLD_W - p.radius; p.vx *= -0.3; }
+
+    if (Math.abs(p.vx) > 0.3 || Math.abs(p.vy) > 0.3 || !p.onGround) anyMoving = true;
+    if (p.flash > 0) p.flash--;
+    p.animPhase += 0.05;
+  }
+  return anyMoving;
+}
+
+function maybeEndResolving(){
+  if (game.phase !== 'resolving' && game.phase !== 'firing') return;
+  if (game.projectiles.length === 0) {
+    // 检查海盗是否都静止
+    setTimeout(() => {
+      const moving = updatePiratePhysics();
+      if (!moving) {
+        nextTurn();
+      } else {
+        // 继续等待
+        waitResolve();
+      }
+    }, 100);
+  } else {
+    waitResolve();
+  }
+}
+
+function waitResolve(){
+  game.phase = 'resolving';
+  setTimeout(() => {
+    updatePiratePhysics();
+    maybeEndResolving();
+  }, 50);
+}
+
+// ================================================================
+//  🎨 渲染
+// ================================================================
+function render(){
+  // 天空
+  const skyG = ctx.createLinearGradient(0,0,0,H);
+  skyG.addColorStop(0, '#1a3a5c');
+  skyG.addColorStop(0.4, '#3a6b8c');
+  skyG.addColorStop(0.7, '#f4a261');
+  skyG.addColorStop(1, '#e76f51');
+  ctx.fillStyle = skyG;
+  ctx.fillRect(0,0,W,H);
+
+  // 太阳
+  const sunX = W * 0.8, sunY = H * 0.2;
+  ctx.fillStyle = 'rgba(255,230,150,0.15)';
+  ctx.beginPath(); ctx.arc(sunX, sunY, 100, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,240,200,0.4)';
+  ctx.beginPath(); ctx.arc(sunX, sunY, 50, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff8e7';
+  ctx.beginPath(); ctx.arc(sunX, sunY, 30, 0, Math.PI*2); ctx.fill();
+
+  // 云
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  for (let i = 0; i < 6; i++) {
+    const cx = ((i * 347 + game.turnCount * 5) % (W + 200)) - 100;
+    const cy = 50 + (i * 83) % 150;
+    drawCloud(cx, cy, 40 + i * 10);
+  }
+
+  // 应用相机和震动
+  ctx.save();
+  let shakeX = 0, shakeY = 0;
+  if (game.shakeTimer > 0) {
+    game.shakeTimer--;
+    shakeX = (Math.random()-0.5) * game.shakeIntensity;
+    shakeY = (Math.random()-0.5) * game.shakeIntensity;
+    game.shakeIntensity *= 0.9;
+  }
+  ctx.translate(-game.camera.x + shakeX, -game.camera.y + shakeY);
+
+  // 水面（在世界坐标）
+  drawWater();
+
+  // 岛屿
+  for (const isl of game.islands) drawIsland(isl);
+
+  // 海盗
+  for (const p of game.pirates) if (p.alive) drawPirate(p);
+
+  // 抛物线预览
+  if (game.aim && game.weapon !== null && game.selected) {
+    drawAimPreview();
+  }
+
+  // 选中高亮
+  if (game.selected && game.selected.alive) {
+    drawSelectionRing(game.selected);
+  }
+
+  // 抛射物
+  for (const p of game.projectiles) drawProjectile(p);
+
+  // 粒子
+  for (const pt of game.particles) {
+    ctx.globalAlpha = pt.life / pt.maxLife;
+    ctx.fillStyle = pt.color;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, pt.size * (pt.life / pt.maxLife), 0, Math.PI*2);
+    ctx.fill();
+    if (pt.text) {
+      ctx.font = `bold ${pt.size * 3}px "ZCOOL KuaiLe"`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pt.color;
+      ctx.fillText(pt.text, pt.x, pt.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.restore();
+
+  // 风向指示
+  drawWindIndicator();
+}
+
+function drawCloud(x,y,w){
+  ctx.beginPath();
+  ctx.arc(x,y,w*0.4,0,Math.PI*2);
+  ctx.arc(x+w*0.3,y-w*0.1,w*0.5,0,Math.PI*2);
+  ctx.arc(x+w*0.6,y,w*0.4,0,Math.PI*2);
+  ctx.fill();
+}
+
+function drawWater(){
+  // 深水
+  const wg = ctx.createLinearGradient(0, WATER_Y, 0, WORLD_H);
+  wg.addColorStop(0, '#1e5a8a');
+  wg.addColorStop(0.5, '#0d3a5f');
+  wg.addColorStop(1, '#051a2e');
+  ctx.fillStyle = wg;
+  ctx.fillRect(0, WATER_Y, WORLD_W, WORLD_H - WATER_Y);
+
+  // 波浪
+  ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let x = 0; x <= WORLD_W; x += 10) {
+    const y = WATER_Y + Math.sin((x + game.turnCount * 20) * 0.03) * 4;
+    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // 反光
+  ctx.fillStyle = 'rgba(255,255,255,0.1)';
+  for (let i = 0; i < 30; i++) {
+    const rx = (i * 73 + game.turnCount * 8) % WORLD_W;
+    const ry = WATER_Y + 20 + (i * 47) % 100;
+    ctx.fillRect(rx, ry, 30, 2);
+  }
+}
+
+function drawIsland(isl){
+  // 阴影
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.fillRect(isl.x + 6, isl.y + isl.h, isl.w, 10);
+
+  // 岛身（泥土）
+  const grad = ctx.createLinearGradient(0, isl.y, 0, isl.y + isl.h);
+  grad.addColorStop(0, '#8b6f47');
+  grad.addColorStop(1, '#5a4628');
+  ctx.fillStyle = grad;
+  roundRect(isl.x, isl.y + 8, isl.w, isl.h - 8, 6);
+  ctx.fill();
+
+  // 草地顶部
+  ctx.fillStyle = '#4a8c3a';
+  roundRect(isl.x - 4, isl.y, isl.w + 8, 14, 7);
+  ctx.fill();
+  ctx.fillStyle = '#5aaa4a';
+  roundRect(isl.x, isl.y - 2, isl.w, 10, 5);
+  ctx.fill();
+
+  // 小草
+  ctx.strokeStyle = '#6cc45a';
+  ctx.lineWidth = 1.5;
+  for (let gx = isl.x + 10; gx < isl.x + isl.w - 10; gx += 15) {
+    ctx.beginPath();
+    ctx.moveTo(gx, isl.y - 2);
+    ctx.quadraticCurveTo(gx + 3, isl.y - 10, gx + 1, isl.y - 12);
+    ctx.stroke();
+  }
+
+  // 棕榈树（偶尔）
+  if (isl.w > 150) {
+    drawPalmTree(isl.x + isl.w * 0.15, isl.y);
+    if (isl.w > 220) drawPalmTree(isl.x + isl.w * 0.85, isl.y);
+  }
+}
+
+function drawPalmTree(x, baseY){
+  // 树干
+  ctx.strokeStyle = '#6a4428';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(x, baseY);
+  ctx.quadraticCurveTo(x + 8, baseY - 30, x + 4, baseY - 60);
+  ctx.stroke();
+  // 叶子
+  ctx.fillStyle = '#3a7a2a';
+  for (let i = 0; i < 5; i++) {
+    const a = (Math.PI * 2 / 5) * i - Math.PI/2;
+    ctx.beginPath();
+    ctx.ellipse(x + 4 + Math.cos(a) * 15, baseY - 60 + Math.sin(a) * 8, 18, 6, a, 0, Math.PI*2);
+    ctx.fill();
+  }
+  // 椰子
+  ctx.fillStyle = '#5a3817';
+  ctx.beginPath(); ctx.arc(x + 2, baseY - 58, 3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 8, baseY - 56, 3, 0, Math.PI*2); ctx.fill();
+}
+
+function drawPirate(p){
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  const facing = p.facing;
+
+  // 闪白（受伤）
+  const flashOn = p.flash > 0 && p.flash % 4 < 2;
+
+  // 身体（上下晃动）
+  const bob = Math.sin(p.animPhase * 2) * 1.5;
+
+  // 阴影
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(0, p.radius - 2, p.radius * 0.8, 4, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // 腿
+  ctx.fillStyle = flashOn ? '#fff' : '#3a2817';
+  ctx.fillRect(-8 * facing, 8 + bob, 5, 14);
+  ctx.fillRect(3 * facing, 8 + bob, 5, 14);
+
+  // 身体
+  const bodyGrad = ctx.createLinearGradient(-12, -8, 12, 10);
+  bodyGrad.addColorStop(0, flashOn ? '#fff' : '#fff');
+  bodyGrad.addColorStop(1, flashOn ? '#fff' : '#ddd');
+  ctx.fillStyle = bodyGrad;
+  roundRectPath(-12, -8 + bob, 24, 20, 5);
+  ctx.fill();
+
+  // 腰带
+  ctx.fillStyle = flashOn ? '#fff' : '#2c1810';
+  ctx.fillRect(-12, 6 + bob, 24, 4);
+  // 皮带扣
+  ctx.fillStyle = flashOn ? '#fff' : '#ffd700';
+  ctx.fillRect(-2, 6 + bob, 4, 4);
+
+  // 手臂
+  ctx.fillStyle = flashOn ? '#fff' : p.skinTone;
+  ctx.beginPath();
+  ctx.ellipse(-13, 2 + bob, 4, 6, -0.3, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(13, 2 + bob, 4, 6, 0.3, 0, Math.PI*2);
+  ctx.fill();
+
+  // 头
+  ctx.fillStyle = flashOn ? '#fff' : p.skinTone;
+  ctx.beginPath();
+  ctx.arc(0, -16 + bob, 11, 0, Math.PI*2);
+  ctx.fill();
+
+  // 胡子
+  ctx.fillStyle = flashOn ? '#fff' : '#3a2817';
+  ctx.beginPath();
+  ctx.arc(0, -10 + bob, 7, 0, Math.PI);
+  ctx.fill();
+
+  // 眼罩
+  ctx.fillStyle = flashOn ? '#fff' : '#000';
+  ctx.beginPath();
+  ctx.arc(-4 * facing, -18 + bob, 3.5, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-8 * facing, -20 + bob);
+  ctx.lineTo(2 * facing, -16 + bob);
+  ctx.stroke();
+
+  // 另一只眼
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(4 * facing, -18 + bob, 2.5, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.arc(4 * facing + facing, -18 + bob, 1.3, 0, Math.PI*2);
+  ctx.fill();
+
+  // 帽子
+  ctx.fillStyle = flashOn ? '#fff' : p.hatColor;
+  ctx.beginPath();
+  ctx.moveTo(-14, -24 + bob);
+  ctx.lineTo(14, -24 + bob);
+  ctx.lineTo(10, -34 + bob);
+  ctx.lineTo(-10, -34 + bob);
+  ctx.closePath();
+  ctx.fill();
+  // 帽子边缘
+  ctx.fillRect(-16, -25 + bob, 32, 3);
+  // 骷髅标志
+  ctx.fillStyle = flashOn ? '#fff' : '#fff';
+  ctx.beginPath();
+  ctx.arc(0, -30 + bob, 3, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = flashOn ? '#fff' : p.hatColor;
+  ctx.beginPath();
+  ctx.arc(-1, -31 + bob, 0.8, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath();
+  ctx.arc(1, -31 + bob, 0.8, 0, Math.PI*2); ctx.fill();
+
+  // 船长皇冠
+  if (p.captain) {
+    ctx.fillStyle = flashOn ? '#fff' : '#ffd700';
+    ctx.beginPath();
+    ctx.moveTo(-8, -34 + bob);
+    ctx.lineTo(-6, -40 + bob);
+    ctx.lineTo(-2, -36 + bob);
+    ctx.lineTo(2, -42 + bob);
+    ctx.lineTo(6, -36 + bob);
+    ctx.lineTo(8, -34 + bob);
+    ctx.closePath();
+    ctx.fill();
+    // 宝石
+    ctx.fillStyle = '#e74c3c';
+    ctx.beginPath(); ctx.arc(0, -37 + bob, 1.5, 0, Math.PI*2); ctx.fill();
+  }
+
+  ctx.restore();
+
+  // HP 条
+  if (p.hp < p.maxHp) {
+    const bw = 36, bh = 5;
+    const bx = p.x - bw/2, by = p.y - p.radius - 48;
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+    const hpPct = Math.max(0, p.hp / p.maxHp);
+    ctx.fillStyle = hpPct > 0.5 ? '#2ecc71' : hpPct > 0.25 ? '#f39c12' : '#e74c3c';
+    ctx.fillRect(bx, by, bw * hpPct, bh);
+  }
+
+  // 名字标签
+  if (p === game.selected) {
+    ctx.fillStyle = '#ffd700';
+    ctx.font = 'bold 12px "ZCOOL KuaiLe"';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.name, p.x, p.y - p.radius - 52);
+  }
+}
+
+function drawSelectionRing(p){
+  const t = performance.now() * 0.003;
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.radius + 8 + Math.sin(t) * 2, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,215,0,0.3)';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.radius + 12 + Math.sin(t) * 2, 0, Math.PI*2);
+  ctx.stroke();
+}
+
+function drawProjectile(p){
+  ctx.save();
+  ctx.translate(p.x, p.y);
+
+  if (p.bird) {
+    // 飞鸟
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 12, 7, 0, 0, Math.PI*2);
+    ctx.fill();
+    // 翅膀
+    const wing = Math.sin(performance.now() * 0.02) * 0.5;
+    ctx.fillStyle = '#ddd';
+    ctx.save();
+    ctx.rotate(wing);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-10, -10, -15, -3);
+    ctx.quadraticCurveTo(-8, 0, 0, 0);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.rotate(-wing);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(10, -10, 15, -3);
+    ctx.quadraticCurveTo(8, 0, 0, 0);
+    ctx.fill();
+    ctx.restore();
+    // 喙
+    ctx.fillStyle = '#f39c12';
+    ctx.beginPath();
+    ctx.moveTo(p.vx > 0 ? 10 : -10, 0);
+    ctx.lineTo(p.vx > 0 ? 15 : -15, -1);
+    ctx.lineTo(p.vx > 0 ? 15 : -15, 2);
+    ctx.closePath();
+    ctx.fill();
+    // 眼
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.arc(p.vx > 0 ? 6 : -6, -2, 1.2, 0, Math.PI*2);
+    ctx.fill();
+  } else if (p.weapon.id === 'anchor') {
+    ctx.font = '32px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⚓', 0, 0);
+  } else if (p.weapon.id === 'rock') {
+    ctx.fillStyle = '#6b6b6b';
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#888';
+    ctx.beginPath();
+    ctx.arc(-3, -3, 3, 0, Math.PI*2);
+    ctx.fill();
+  } else if (p.weapon.id === 'banana') {
+    ctx.font = '24px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.save();
+    ctx.rotate(performance.now() * 0.01);
+    ctx.fillText('🍌', 0, 0);
+    ctx.restore();
+  } else if (p.weapon.id === 'time') {
+    ctx.font = '24px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⏱️', 0, 0);
+    // 倒计时
+    if (p.fuseTimer !== null) {
+      ctx.fillStyle = '#ff4757';
+      ctx.font = 'bold 14px "ZCOOL KuaiLe"';
+      ctx.fillText(Math.ceil(p.fuseTimer/60), 0, -20);
+    }
+  } else {
+    // 默认炸弹
+    ctx.fillStyle = '#2c1810';
+    ctx.beginPath();
+    ctx.arc(0, 0, 8, 0, Math.PI*2);
+    ctx.fill();
+    // 火花
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(6, -6);
+    ctx.lineTo(10, -10);
+    ctx.stroke();
+    ctx.fillStyle = '#ff6b00';
+    ctx.beginPath();
+    ctx.arc(10, -10, 3 + Math.random() * 2, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawAimPreview(){
+  const shooter = game.selected;
+  const w = WEAPONS[game.weapon];
+  const { startX, startY, cx, cy } = game.aim;
+
+  // 拖拽指示线（反向显示发射方向）
+  ctx.strokeStyle = 'rgba(255,215,0,0.8)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([8, 4]);
+  ctx.beginPath();
+  ctx.moveTo(shooter.x, shooter.y);
+  ctx.lineTo(cx, cy);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 力度条
+  const dx = startX - cx;
+  const dy = startY - cy;
+  const power = Math.min(1, Math.hypot(dx, dy) / 200);
+
+  // 力度圈
+  ctx.strokeStyle = `rgba(255, ${255*(1-power)}, 0, 0.6)`;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(shooter.x, shooter.y, 25 + power * 30, 0, Math.PI*2);
+  ctx.stroke();
+
+  // 抛物线预览
+  if (!w.drop && w.fuse !== 'bird') {
+    const angle = Math.atan2(dy, dx);
+    let vx = Math.cos(angle) * w.speed * power;
+    let vy = Math.sin(angle) * w.speed * power;
+    let px = shooter.x, py = shooter.y - 20;
+
+    ctx.strokeStyle = 'rgba(255,215,0,0.5)';
+    ctx.setLineDash([4, 6]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    for (let i = 0; i < 60; i++) {
+      vx += game.wind;
+      vy += w.id === 'bird' ? 0 : GRAVITY;
+      px += vx; py += vy;
+      if (py > WATER_Y) break;
+      ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else if (w.drop) {
+    // 船锚：显示落点
+    const tx = targetXFromAim();
+    ctx.strokeStyle = 'rgba(255,100,100,0.6)';
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tx, -50);
+    ctx.lineTo(tx, WATER_Y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // 目标圆
+    ctx.fillStyle = 'rgba(255,100,100,0.3)';
+    ctx.beginPath();
+    ctx.arc(tx, WATER_Y, w.radius, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  // 力度数字
+  ctx.fillStyle = '#ffd700';
+  ctx.font = 'bold 16px "ZCOOL KuaiLe"';
+  ctx.textAlign = 'center';
+  ctx.fillText(Math.round(power * 100) + '%', cx, cy - 15);
+}
+
+function drawWindIndicator(){
+  if (game.phase === 'over' || game.turnCount === 0) return;
+  const cx = W - 80, cy = 50;
+  ctx.fillStyle = 'rgba(20,30,50,0.7)';
+  roundRect(cx - 50, cy - 25, 100, 50, 10);
+  ctx.fill();
+  ctx.strokeStyle = '#d4a017';
+  ctx.lineWidth = 2;
+  roundRect(cx - 50, cy - 25, 100, 50, 10);
+  ctx.stroke();
+
+  ctx.fillStyle = '#f1c40f';
+  ctx.font = '11px "ZCOOL KuaiLe"';
+  ctx.textAlign = 'center';
+  ctx.fillText('风向', cx, cy - 10);
+
+  const windPx = game.wind / WIND_MAX * 30;
+  ctx.strokeStyle = '#74b9ff';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + 8);
+  ctx.lineTo(cx + windPx, cy + 8);
+  ctx.stroke();
+  // 箭头
+  if (Math.abs(windPx) > 2) {
+    const dir = Math.sign(windPx);
+    ctx.beginPath();
+    ctx.moveTo(cx + windPx, cy + 8);
+    ctx.lineTo(cx + windPx - dir * 6, cy + 3);
+    ctx.lineTo(cx + windPx - dir * 6, cy + 13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#74b9ff';
+    ctx.fill();
+  }
+}
+
+// ================================================================
+//  ✨ 粒子与特效
+// ================================================================
+function explosionParticles(x, y, radius){
+  const colors = ['#ff4757','#ffa502','#ffdd59','#ffffff','#ff6b81'];
+  for (let i = 0; i < 30; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 2 + Math.random() * 5;
+    game.particles.push({
+      x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 2,
+      life: 40 + Math.random() * 20, maxLife: 60,
+      size: 3 + Math.random() * 4,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      gravity: 0.15,
+    });
+  }
+  // 烟
+  for (let i = 0; i < 15; i++) {
+    game.particles.push({
+      x, y,
+      vx: (Math.random()-0.5)*2, vy: -1 - Math.random()*2,
+      life: 80 + Math.random() * 40, maxLife: 120,
+      size: 8 + Math.random() * 8,
+      color: 'rgba(60,60,60,0.5)',
+      gravity: -0.05,
+    });
+  }
+}
+
+function splashParticles(x, y){
+  for (let i = 0; i < 20; i++) {
+    const a = -Math.PI * Math.random();
+    const sp = 2 + Math.random() * 4;
+    game.particles.push({
+      x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp,
+      life: 30 + Math.random() * 20, maxLife: 50,
+      size: 2 + Math.random() * 3,
+      color: '#74b9ff',
+      gravity: 0.3,
+    });
+  }
+}
+
+function floatText(x, y, text, color, size = 18){
+  game.particles.push({
+    x, y, vx: 0, vy: -1.5, life: 60, maxLife: 60,
+    size: size / 3, color, text,
+    gravity: 0,
+  });
+}
+
+function spawnExplosionFX(worldX, worldY){
+  // 用屏幕坐标创建 CSS 动画
+  const sx = worldX - game.camera.x;
+  const sy = worldY - game.camera.y;
+  const el = document.createElement('div');
+  el.className = 'explosion-fx';
+  el.textContent = '💥';
+  el.style.left = sx + 'px';
+  el.style.top = sy + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 600);
+}
+
+// ================================================================
+//  🖱️ 输入
+// ================================================================
+let mouse = { x: 0, y: 0, worldX: 0, worldY: 0, down: false };
+
+canvas.addEventListener('mousemove', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  mouse.worldX = e.clientX + game.camera.x;
+  mouse.worldY = e.clientY + game.camera.y;
+  if (game.aim) { game.aim.cx = mouse.worldX; game.aim.cy = mouse.worldY; }
+});
+
+canvas.addEventListener('mousedown', e => {
+  mouse.down = true;
+  mouse.worldX = e.clientX + game.camera.x;
+  mouse.worldY = e.clientY + game.camera.y;
+
+  if (game.phase === 'over' || game.phase === 'aiTurn') return;
+
+  // 检查是否点击了飞鸟（引爆）
+  for (const p of game.projectiles) {
+    if (p.bird && p.clickable) {
+      const d = Math.hypot(p.x - mouse.worldX, p.y - mouse.worldY);
+      if (d < 30) {
+        // 引爆鸟屎
+        explodeAt(p.x, p.y + 20, p.weapon);
+        p.clickable = false;
+        p.bird = false;
+        p.gravity = GRAVITY;
+        p.vy = 0;
+        return;
+      }
+    }
+  }
+
+  // 选择单位阶段
+  if (game.phase === 'selectUnit' || game.phase === 'selectWeapon') {
+    // 点击海盗
+    for (const p of game.pirates) {
+      if (!p.alive || p.team !== game.turn) continue;
+      const d = Math.hypot(p.x - mouse.worldX, p.y - mouse.worldY);
+      if (d < p.radius + 10) {
+        game.selected = p;
+        game.phase = 'selectWeapon';
+        showHint('🎯 选择武器，然后在海盗身上拖拽发射');
+        return;
+      }
+    }
+  }
+
+  // 已开始拖拽
+  if (game.phase === 'selectWeapon' && game.selected && game.weapon !== null) {
+    const d = Math.hypot(game.selected.x - mouse.worldX, game.selected.y - mouse.worldY);
+    if (d < 80) {
+      game.aim = { startX: mouse.worldX, startY: mouse.worldY, cx: mouse.worldX, cy: mouse.worldY };
+      game.phase = 'aiming';
+    }
+  }
+});
+
+canvas.addEventListener('mouseup', e => {
+  mouse.down = false;
+  if (game.phase === 'aiming' && game.aim) {
+    releaseShot();
+  }
+});
+
+// 触摸支持
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const t = e.touches[0];
+  canvas.dispatchEvent(new MouseEvent('mousedown', { clientX: t.clientX, clientY: t.clientY }));
+}, { passive: false });
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  const t = e.touches[0];
+  canvas.dispatchEvent(new MouseEvent('mousemove', { clientX: t.clientX, clientY: t.clientY }));
+}, { passive: false });
+canvas.addEventListener('touchend', e => {
+  canvas.dispatchEvent(new MouseEvent('mouseup', {}));
+});
+
+// 键盘：WASD 移动相机
+const keysDown = {};
+window.addEventListener('keydown', e => { keysDown[e.key.toLowerCase()] = true; });
+window.addEventListener('keyup', e => { keysDown[e.key.toLowerCase()] = false; });
+
+function updateCamera(){
+  const sp = 8;
+  if (keysDown['w'] || keysDown['arrowup']) game.camera.y -= sp;
+  if (keysDown['s'] || keysDown['arrowdown']) game.camera.y += sp;
+  if (keysDown['a'] || keysDown['arrowleft']) game.camera.x -= sp;
+  if (keysDown['d'] || keysDown['arrowright']) game.camera.x += sp;
+  game.camera.x = Math.max(0, Math.min(WORLD_W - W, game.camera.x));
+  game.camera.y = Math.max(-100, Math.min(WORLD_H - H + 100, game.camera.y));
+
+  // 鼠标在世界上更新（用于拖拽中移动相机）
+  if (game.aim) {
+    game.aim.cx = mouse.x + game.camera.x;
+    game.aim.cy = mouse.y + game.camera.y;
+  }
+}
+
+// ================================================================
+//  📊 HUD
+// ================================================================
+function updateHUD(){
+  const redHP = game.pirates.filter(p => p.team==='red' && p.alive).reduce((s,p) => s + Math.max(0,p.hp), 0);
+  const blueHP = game.pirates.filter(p => p.team==='blue' && p.alive).reduce((s,p) => s + Math.max(0,p.hp), 0);
+  document.getElementById('redHP').textContent = redHP;
+  document.getElementById('blueHP').textContent = blueHP;
+  document.getElementById('turnText').textContent = game.turn === 'red' ? '红队回合' : '蓝队回合';
+  document.getElementById('turnIcon').textContent = game.turn === 'red' ? '🏴‍☠️' : '⚓';
+
+  document.getElementById('redBox').classList.toggle('team-current', game.turn === 'red');
+  document.getElementById('blueBox').classList.toggle('team-current', game.turn === 'blue');
+}
+
+function buildWeaponBar(){
+  const bar = document.getElementById('weaponBar');
+  bar.innerHTML = '';
+  WEAPONS.forEach((w, i) => {
+    const count = game.weaponAmmo[w.id];
+    if (count === 0) return;
+    const slot = document.createElement('div');
+    slot.className = 'weapon-slot' + (game.weapon === i ? ' active' : '');
+    slot.innerHTML = `
+      <span class="icon">${w.icon}</span>
+      <span class="name">${w.name}</span>
+      <span class="count ${count === Infinity ? 'inf' : ''}">${count === Infinity ? '∞' : count}</span>
+    `;
+    slot.title = `${w.name}: ${w.desc}\n伤害:${w.dmg} 范围:${w.radius}`;
+    slot.onclick = () => {
+      game.weapon = i;
+      buildWeaponBar();
+      if (game.selected) showHint(`已选择 ${w.icon} ${w.name} — 在海盗身上拖拽发射`);
+    };
+    bar.appendChild(slot);
+  });
+}
+
+function showHint(text){
+  const el = document.getElementById('hint');
+  el.textContent = text;
+  el.classList.remove('hidden');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.add('hidden'), 4000);
+}
+
+// ================================================================
+//  📐 工具
+// ================================================================
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath(); ctx.fill();
+}
+function roundRectPath(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+
+// ================================================================
+//  🏠 菜单
+// ================================================================
+function showLevelSelect(){
+  document.getElementById('mainMenu').classList.add('hidden');
+  document.getElementById('levelMenu').classList.remove('hidden');
+  const grid = document.getElementById('levelGrid');
+  grid.innerHTML = '';
+  LEVELS.forEach((lvl, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'level-btn';
+    if (i + 1 > game.unlockedLevels) btn.classList.add('locked');
+    btn.textContent = i + 1;
+    btn.title = `${lvl.name} · 红${lvl.redN} vs 蓝${lvl.blueN}`;
+    btn.onclick = () => {
+      if (i + 1 > game.unlockedLevels) return;
+      startGame('pve', i);
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function backToMain(){
+  document.getElementById('mainMenu').classList.remove('hidden');
+  document.getElementById('levelMenu').classList.add('hidden');
+  document.getElementById('endScreen').classList.add('hidden');
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('weaponBar').classList.add('hidden');
+  game.phase = 'over';
+}
+
+function nextLevel(){
+  if (game.level < LEVELS.length - 1) startGame('pve', game.level + 1);
+}
+function restartLevel(){
+  startGame(game.mode, game.level);
+}
+
+// ================================================================
+//  🔁 主循环
+// ================================================================
+function loop(){
+  updateCamera();
+  if (game.phase !== 'over') {
+    // 物理更新
+    updatePiratePhysics();
+    updateProjectiles();
+    // 粒子
+    for (let i = game.particles.length - 1; i >= 0; i--) {
+      const pt = game.particles[i];
+      pt.x += pt.vx; pt.y += pt.vy;
+      pt.vy += pt.gravity || 0;
+      pt.vx *= 0.98;
+      pt.life--;
+      if (pt.life <= 0) game.particles.splice(i, 1);
+    }
+    // 检查抛射物清空后结束
+    if (game.phase === 'firing' && game.projectiles.length === 0) {
+      game.phase = 'resolving';
+      setTimeout(() => maybeEndResolving(), 300);
+    }
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+
+// 初始
+game.particles = [];
+loop();
+
+</script>
+</body>
+</html>

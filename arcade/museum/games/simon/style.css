@@ -1,0 +1,49 @@
+/* 记忆序列 · 专用样式 */
+.simon-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  width: min(86vw, 400px);
+}
+.simon-board {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+.simon-pad {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 255, 255, .12);
+  cursor: pointer;
+  font-family: inherit;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  opacity: .62;
+  transition: transform .09s, opacity .09s, box-shadow .09s;
+  -webkit-tap-highlight-color: transparent;
+}
+.simon-pad:active { transform: scale(.97); }
+.simon-pad.p0 { background: linear-gradient(160deg, #ff8080, #dc2626); }
+.simon-pad.p1 { background: linear-gradient(160deg, #6ee7a8, #16a34a); }
+.simon-pad.p2 { background: linear-gradient(160deg, #7dd3fc, #2563eb); }
+.simon-pad.p3 { background: linear-gradient(160deg, #fde68a, #ca8a04); }
+.simon-pad.lit {
+  opacity: 1;
+  transform: scale(1.05);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .3), 0 0 26px rgba(255, 255, 255, .35);
+}
+.simon-num { font-size: 22px; font-weight: 800; line-height: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+.simon-name { font-size: 12px; opacity: .85; }
+.simon-tip {
+  min-height: 22px;
+  font-size: 14px;
+  color: var(--mg-ink-dim);
+  text-align: center;
+}

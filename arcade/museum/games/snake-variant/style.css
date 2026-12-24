@@ -1,0 +1,2 @@
+/* 极速贪吃蛇 · 专用样式（几乎全部由 shared/common.css 提供） */
+.mg-canvas { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }

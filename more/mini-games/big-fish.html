@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🐟 大鱼吃小鱼 · 海底进化</title>
+<style>
+  
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#001a2e;
+    font-family:'ZCOOL KuaiLe',sans-serif;user-select:none;-webkit-user-select:none}
+  canvas{display:block;position:absolute;top:0;left:0}
+
+  #hud{position:fixed;top:12px;left:12px;right:12px;z-index:10;
+    display:flex;gap:10px;align-items:center;pointer-events:none;flex-wrap:wrap}
+  .pill{background:rgba(0,30,60,0.6);backdrop-filter:blur(10px);
+    border:1px solid rgba(100,200,255,0.25);border-radius:30px;
+    padding:6px 14px;display:flex;align-items:center;gap:6px;color:#fff;font-size:14px}
+  .pill .ic{font-size:18px}
+  .pill .vl{font-weight:bold;min-width:20px;color:#7ee8fa}
+
+  .xp-wrap{flex:1;min-width:120px;max-width:300px;background:rgba(0,30,60,0.6);
+    backdrop-filter:blur(10px);border:1px solid rgba(100,200,255,0.25);
+    border-radius:30px;padding:6px 12px}
+  .xp-track{height:10px;background:rgba(255,255,255,0.1);border-radius:5px;overflow:hidden;position:relative}
+  .xp-fill{height:100%;border-radius:5px;
+    background:linear-gradient(90deg,#00e5ff,#7ee8fa,#ffd700);
+    transition:width 0.3s;box-shadow:0 0 10px #7ee8fa}
+  .xp-text{font-size:11px;color:#aaddff;text-align:center;margin-top:2px}
+
+  /* 开始/结束弹窗 */
+  .overlay{position:fixed;inset:0;z-index:20;background:rgba(0,10,25,0.7);
+    backdrop-filter:blur(8px);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;pointer-events:auto;padding:20px}
+  .overlay.hidden{display:none}
+  .card{background:linear-gradient(180deg,rgba(10,40,80,0.95),rgba(5,20,45,0.95));
+    border:2px solid rgba(100,200,255,0.3);border-radius:24px;
+    padding:32px 36px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.6);
+    max-width:420px;width:92%}
+  .card h1{font-size:32px;margin-bottom:6px;
+    background:linear-gradient(135deg,#00e5ff,#7ee8fa,#ffd700);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    letter-spacing:3px}
+  .card h2{font-size:26px;color:#ff7a9a;margin-bottom:6px}
+  .card p{color:#aaddff;font-size:13px;margin-bottom:14px;line-height:1.6}
+  .card .stats{color:#7ee8fa;font-size:14px;line-height:1.8;margin-bottom:16px}
+  .btn{display:inline-block;padding:12px 32px;border:none;border-radius:50px;
+    font-family:'ZCOOL KuaiLe';font-size:18px;color:#fff;cursor:pointer;
+    letter-spacing:2px;margin:4px;transition:all 0.2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-go{background:linear-gradient(135deg,#00b4d8,#0077b6);
+    box-shadow:0 4px 20px rgba(0,180,216,0.4)}
+  .btn-amber{background:linear-gradient(135deg,#f59e0b,#d97706);
+    box-shadow:0 4px 20px rgba(245,158,11,0.4)}
+
+  .fish-list{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;
+    margin:10px 0;font-size:18px;line-height:1.2}
+
+  .hint{color:#668899;font-size:11px;margin-top:10px;line-height:1.6}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" media="print" onload="this.media='all'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Cpath d='M8 23L16 8l8 15' fill='none' stroke='%23e6b566' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%23e6b566'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="pill"><span class="ic">🎯</span>Lv.<span class="vl" id="lvlText">1</span></div>
+  <div class="pill"><span class="ic">🐟</span><span class="vl" id="scoreText">0</span></div>
+  <div class="xp-wrap">
+    <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    <div class="xp-text" id="xpText">0 / 50 XP</div>
+  </div>
+  <div class="pill"><span class="ic">🏆</span>最高Lv.<span class="vl" id="bestText">1</span></div>
+</div>
+
+<!-- 开始界面 -->
+<div class="overlay" id="startOverlay">
+  <div class="card">
+    <div style="font-size:56px;margin-bottom:4px">🐠🦈🐳</div>
+    <h1>海底进化</h1>
+    <p>从一条小鱼开始<br>吞噬海底万物，进化为深海巨物</p>
+    <div class="fish-list">
+      <span>🐟</span><span>🐠</span><span>🐡</span><span>🦐</span><span>🦑</span>
+      <span>🐙</span><span>🐢</span><span>🐬</span><span>🦭</span><span>🐊</span>
+      <span>🦈</span><span>🐋</span><span>🐳</span><span>🐉</span><span>👹</span>
+    </div>
+    <button class="btn btn-go" onclick="startGame()">开始进化 🌊</button>
+    <div class="hint">
+      ⌨️ <b>W A S D</b> 或 <b>方向键</b> 控制游动<br>
+      🦠 吃掉<b>浮游生物 (Lv.0)</b> 攒经验升级<br>
+      ✅ 吃掉比你小的鱼 → 长经验升级<br>
+      ❌ 碰到比你大的鱼 → 游戏结束<br>
+      🏆 升到 15 级即可封神
+    </div>
+  </div>
+</div>
+
+<!-- 结束界面 -->
+<div class="overlay hidden" id="endOverlay">
+  <div class="card">
+    <div style="font-size:56px;margin-bottom:4px" id="endIcon">💀</div>
+    <h2 id="endTitle">被吞噬了...</h2>
+    <p id="endSub">深海太危险了，下次小心点吧！</p>
+    <div class="stats" id="endStats"></div>
+    <button class="btn btn-amber" onclick="startGame()">再来一次 🔄</button>
+  </div>
+</div>
+
+<script>
+// ================================================================
+//  🐟 大鱼吃小鱼 · 海底进化
+// ================================================================
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+let W, H, DPR;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+resize(); window.addEventListener('resize', resize);
+
+// ===== 键盘控制（WASD / 方向键）=====
+const keys = { w: false, a: false, s: false, d: false };
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'w' || k === 'arrowup')    { keys.w = true; e.preventDefault(); }
+  if (k === 'a' || k === 'arrowleft')  { keys.a = true; e.preventDefault(); }
+  if (k === 's' || k === 'arrowdown')  { keys.s = true; e.preventDefault(); }
+  if (k === 'd' || k === 'arrowright') { keys.d = true; e.preventDefault(); }
+});
+window.addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'w' || k === 'arrowup')    keys.w = false;
+  if (k === 'a' || k === 'arrowleft')  keys.a = false;
+  if (k === 's' || k === 'arrowdown')  keys.s = false;
+  if (k === 'd' || k === 'arrowright') keys.d = false;
+});
+// 失焦时清空按键（防止粘键）
+window.addEventListener('blur', () => { keys.w = keys.a = keys.s = keys.d = false; });
+
+// ================================================================
+//  🐟 鱼类等级定义（索引 = 等级，0~15 共 16 级）
+//  Lv.0 是浮游生物，Lv.1 起为玩家进化路线
+// ================================================================
+const FISH_TIERS = [
+  // lv 0: 浮游生物（玩家初始可吃的基础食物）
+  { name:'浮游生物', emoji:'🦠', body:'#a8dadc', accent:'#f1faee', size:0.45, speed:0.6, xp:2,   pattern:'plain' },
+  // lv 1: 鱼苗（玩家初始等级）
+  { name:'鱼苗',   emoji:'🐟', body:'#c9d6df', accent:'#8899a6', size:1.0,  speed:1.6,  xp:5,   pattern:'plain' },
+  { name:'热带小鱼',emoji:'🐠', body:'#ff9a76', accent:'#ffc857', size:1.2,  speed:1.7,  xp:8,   pattern:'stripes' },
+  { name:'小丑鱼',  emoji:'🐠', body:'#ff6b35', accent:'#ffffff', size:1.4,  speed:1.6,  xp:12,  pattern:'bands' },
+  { name:'河豚',    emoji:'🐡', body:'#f4d35e', accent:'#7b2cbf', size:1.7,  speed:1.3,  xp:18,  pattern:'dots' },
+  { name:'虾',      emoji:'🦐', body:'#ff6b6b', accent:'#ffc8a2', size:1.9,  speed:2.0,  xp:25,  pattern:'segments' },
+  { name:'水母',    emoji:'🪼', body:'#c77dff', accent:'#e0aaff', size:2.2,  speed:0.9,  xp:35,  pattern:'jelly' },
+  { name:'章鱼',    emoji:'🐙', body:'#e76f51', accent:'#f4a261', size:2.6,  speed:1.4,  xp:50,  pattern:'tentacles' },
+  { name:'海龟',    emoji:'🐢', body:'#52b788', accent:'#d4a373', size:3.0,  speed:1.1,  xp:70,  pattern:'shell' },
+  { name:'海豚',    emoji:'🐬', body:'#48cae4', accent:'#caf0f8', size:3.5,  speed:2.2,  xp:100, pattern:'belly' },
+  { name:'海豹',    emoji:'🦭', body:'#9d8189', accent:'#f8edeb', size:4.0,  speed:1.5,  xp:140, pattern:'belly' },
+  { name:'剑鱼',    emoji:'🗡️', body:'#1d3557', accent:'#a8dadc', size:4.6,  speed:2.6,  xp:200, pattern:'sword' },
+  { name:'鳄鱼',    emoji:'🐊', body:'#386641', accent:'#f4d35e', size:5.2,  speed:1.8,  xp:280, pattern:'scales' },
+  { name:'鲨鱼',    emoji:'🦈', body:'#6c757d', accent:'#ffffff', size:6.0,  speed:2.4,  xp:400, pattern:'shark' },
+  { name:'巨鲸',    emoji:'🐋', body:'#3a506b', accent:'#e0e1dd', size:7.2,  speed:1.4,  xp:600, pattern:'whale' },
+  { name:'海神',    emoji:'🐉', body:'#9d4edd', accent:'#ffd700', size:8.5,  speed:1.6,  xp:1000,pattern:'god' },
+];
+
+// 等级经验需求（升级到下一级的XP）
+const XP_TABLE = [
+  0,       // lv1
+  50,      // lv1→2
+  120,     // lv2→3
+  220,
+  360,
+  550,
+  800,
+  1120,
+  1520,
+  2000,
+  2600,
+  3350,
+  4300,
+  5500,
+  7000,    // lv14→15
+  9999,    // 封顶
+];
+
+// ===== 状态 =====
+let game = null;
+let bestLevel = parseInt(localStorage.getItem('fishBest') || '1');
+document.getElementById('bestText').textContent = bestLevel;
+
+function newGame(){
+  game = {
+    frame: 0,
+    running: false,
+    // 世界相机
+    camX: 0, camY: 0,
+    // 玩家
+    player: {
+      x: 0, y: 0,
+      vx: 0, vy: 0,
+      level: 1,
+      xp: 0,
+      size: 28,       // 当前大小（像素半径）
+      targetSize: 28,
+      dir: 1,         // 朝向
+      tailPhase: 0,
+      score: 0,       // 吃鱼总数
+      eatenThisLife: 0,
+      flash: 0,
+    },
+    // 鱼类
+    fishes: [],
+    // 气泡
+    bubbles: [],
+    // 海藻（装饰）
+    seaweeds: [],
+    // 珊瑚
+    corals: [],
+    // 光斑
+    rays: [],
+    // 浮游物
+    plankton: [],
+    // 粒子
+    particles: [],
+    // 浮字
+    floats: [],
+    // 升级光效
+    levelUpGlow: 0,
+    time: 0,
+  };
+  // 初始化玩家大小
+  game.player.size = 28 * FISH_TIERS[game.player.level].size;
+  game.player.targetSize = game.player.size;
+
+  // 生成装饰
+  for (let i = 0; i < 40; i++) {
+    game.seaweeds.push({
+      x: (Math.random()-0.5) * 4000,
+      baseY: 1200 + Math.random() * 200,
+      h: 80 + Math.random() * 120,
+      phase: Math.random() * Math.PI * 2,
+      color: ['#2d6a4f','#40916c','#52b788','#74c69d'][Math.floor(Math.random()*4)],
+    });
+  }
+  for (let i = 0; i < 25; i++) {
+    game.corals.push({
+      x: (Math.random()-0.5) * 4000,
+      y: 1200 + Math.random() * 150,
+      type: Math.floor(Math.random() * 4),
+      color: ['#ff6b9d','#ffd93d','#ff8c42','#c06c84','#f67280'][Math.floor(Math.random()*5)],
+      size: 20 + Math.random() * 25,
+    });
+  }
+  for (let i = 0; i < 8; i++) {
+    game.rays.push({
+      x: (Math.random()-0.5) * 3000,
+      w: 40 + Math.random() * 80,
+      phase: Math.random() * Math.PI * 2,
+    });
+  }
+  for (let i = 0; i < 60; i++) {
+    game.plankton.push({
+      x: (Math.random()-0.5) * 3000,
+      y: (Math.random()-0.5) * 1500,
+      size: 1 + Math.random() * 2.5,
+      alpha: 0.2 + Math.random() * 0.4,
+    });
+  }
+
+  // 初始鱼群
+  for (let i = 0; i < 35; i++) spawnFish();
+}
+
+// ===== 生成鱼 =====
+function spawnFish(near = false){
+  const p = game.player;
+  const playerLv = p.level;
+  let lv;
+  const roll = Math.random();
+
+  // 浮游生物（Lv.0）：始终大量刷新，低等级时占比更高
+  // Lv.1 时 60% 是浮游，等级越高浮游占比越低
+  const lv0Chance = Math.max(0.15, 0.6 - (playerLv - 1) * 0.04);
+  if (roll < lv0Chance) {
+    lv = 0;
+  } else if (roll < lv0Chance + 0.35) {
+    // 比玩家低 1~3 级（不低于 1）
+    lv = Math.max(1, playerLv - 1 - Math.floor(Math.random() * Math.min(3, playerLv - 1)));
+  } else if (roll < lv0Chance + 0.65) {
+    // 同级或高 1
+    lv = Math.min(15, playerLv + Math.floor(Math.random() * 2));
+  } else {
+    // 比玩家高（危险）
+    lv = Math.min(15, playerLv + 1 + Math.floor(Math.random() * 3));
+  }
+
+  const tier = FISH_TIERS[lv];
+  const baseSize = 28;
+  const size = baseSize * tier.size;
+
+  // 位置：在玩家周围，但不要太近
+  let x, y, attempts = 0;
+  do {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 400 + Math.random() * 600;
+    x = p.x + Math.cos(angle) * dist;
+    y = p.y + Math.sin(angle) * dist;
+    attempts++;
+  } while (y > 1200 && attempts < 5); // 避开海底
+
+  const fish = {
+    x, y,
+    vx: (Math.random() - 0.5) * 1.5,
+    vy: (Math.random() - 0.5) * 0.5,
+    level: lv,
+    size,
+    baseSize: size,
+    tier,
+    dir: Math.sign(fishDir(x, p.x)) || 1,
+    tailPhase: Math.random() * Math.PI * 2,
+    alive: true,
+    ai: 'wander',   // wander / chase / flee
+    aiTimer: 0,
+    wanderAngle: Math.random() * Math.PI * 2,
+    spawnTime: game.frame,
+    flash: 0,
+  };
+  fish.dir = fish.vx >= 0 ? 1 : -1;
+  game.fishes.push(fish);
+}
+
+function fishDir(a, b){ return b > a ? 1 : -1; }
+
+// ===== 主循环 =====
+function update(){
+  if (!game || !game.running) return;
+  game.frame++;
+  game.time += 0.016;
+
+  const p = game.player;
+
+  // 玩家移动（WASD / 方向键 加速度控制）
+  const maxSpeed = 4.5 + p.level * 0.18;
+  const accel = 0.55;
+  let ax = 0, ay = 0;
+  if (keys.a) ax -= 1;
+  if (keys.d) ax += 1;
+  if (keys.w) ay -= 1;
+  if (keys.s) ay += 1;
+  const aLen = Math.hypot(ax, ay);
+  if (aLen > 0) {
+    ax = (ax / aLen) * accel;
+    ay = (ay / aLen) * accel;
+    p.vx += ax;
+    p.vy += ay;
+    if (Math.abs(p.vx) > 0.3) p.dir = p.vx > 0 ? 1 : -1;
+  }
+  // 阻尼（水阻力）
+  p.vx *= 0.93;
+  p.vy *= 0.93;
+  // 限速
+  const v = Math.hypot(p.vx, p.vy);
+  if (v > maxSpeed) {
+    p.vx *= maxSpeed / v;
+    p.vy *= maxSpeed / v;
+  }
+  // 极小速度归零（避免漂）
+  if (Math.abs(p.vx) < 0.05) p.vx = 0;
+  if (Math.abs(p.vy) < 0.05) p.vy = 0;
+
+  p.x += p.vx;
+  p.y += p.vy;
+  // 限制在海底范围
+  p.y = Math.min(p.y, 1150);
+  p.y = Math.max(p.y, -500);
+
+  p.tailPhase += 0.25 + Math.hypot(p.vx, p.vy) * 0.1;
+  // 大小平滑
+  p.size += (p.targetSize - p.size) * 0.08;
+  if (p.flash > 0) p.flash--;
+
+  // 相机平滑跟随
+  const targetCamX = p.x - W / 2;
+  const targetCamY = p.y - H / 2;
+  game.camX += (targetCamX - game.camX) * 0.1;
+  game.camY += (targetCamY - game.camY) * 0.1;
+
+  // 鱼的 AI
+  for (const f of game.fishes) {
+    if (!f.alive) continue;
+    const dpx = p.x - f.x;
+    const dpy = p.y - f.y;
+    const dp = Math.hypot(dpx, dpy);
+    f.tailPhase += 0.15 + Math.hypot(f.vx, f.vy) * 0.15;
+
+    const mySize = f.baseSize;
+    const playerSize = p.size;
+
+    // AI 决策
+    if (f.aiTimer-- <= 0) {
+      f.aiTimer = 60 + Math.random() * 60;
+      if (dp < 400 && f.level < p.level) {
+        f.ai = 'flee';
+      } else if (dp < 350 && f.level > p.level + 1) {
+        f.ai = 'chase';
+      } else {
+        f.ai = 'wander';
+        f.wanderAngle = Math.random() * Math.PI * 2;
+      }
+    }
+
+    const spd = f.tier.speed;
+    if (f.ai === 'flee') {
+      // 远离玩家
+      if (dp > 1) { f.vx += (-dpx / dp) * 0.15 * spd; f.vy += (-dpy / dp) * 0.1 * spd; }
+    } else if (f.ai === 'chase') {
+      if (dp > 1) { f.vx += (dpx / dp) * 0.08 * spd; f.vy += (dpy / dp) * 0.06 * spd; }
+    } else {
+      // wander
+      f.vx += Math.cos(f.wanderAngle) * 0.03 * spd;
+      f.vy += Math.sin(f.wanderAngle) * 0.02 * spd;
+      // 保持在海底
+      if (f.y > 1100) f.vy -= 0.05;
+      if (f.y < -400) f.vy += 0.05;
+    }
+
+    // 限速
+    const maxV = 1.5 * spd;
+    const v = Math.hypot(f.vx, f.vy);
+    if (v > maxV) { f.vx *= maxV / v; f.vy *= maxV / v; }
+    f.vx *= 0.96; f.vy *= 0.96;
+
+    f.x += f.vx; f.y += f.vy;
+    if (Math.abs(f.vx) > 0.1) f.dir = f.vx > 0 ? 1 : -1;
+
+    if (f.flash > 0) f.flash--;
+
+    // 碰撞检测 — 和玩家
+    const collide = (p.size + f.baseSize) * 0.6;
+    if (dp < collide) {
+      if (f.level < p.level) {
+        // 吃掉
+        eatFish(f);
+      } else if (f.level > p.level) {
+        // 被吃
+        gameOver('被 ' + f.tier.name + '(Lv.' + f.level + ') 吞噬');
+        return;
+      } else {
+        // 同级：弹开
+        if (dp > 0.1) {
+          f.vx += (f.x - p.x) / dp * 2;
+          f.vy += (f.y - p.y) / dp * 2;
+          p.vx += (p.x - f.x) / dp * 1;
+          p.vy += (p.y - f.y) / dp * 1;
+        }
+      }
+    }
+  }
+
+  // 清理死亡和远离的鱼
+  game.fishes = game.fishes.filter(f => {
+    if (!f.alive) return false;
+    const dist2 = Math.hypot(f.x - p.x, f.y - p.y);
+    if (dist2 > 1500 && game.frame - f.spawnTime > 300) return false;
+    return true;
+  });
+
+  // 补充鱼群
+  while (game.fishes.length < 35) spawnFish();
+
+  // 气泡
+  if (Math.random() < 0.15) {
+    game.bubbles.push({
+      x: game.camX + Math.random() * W,
+      y: game.camY + H + 20,
+      size: 2 + Math.random() * 6,
+      speed: 0.5 + Math.random() * 1.5,
+      life: 400,
+      wobble: Math.random() * Math.PI * 2,
+    });
+  }
+  for (const b of game.bubbles) {
+    b.y -= b.speed;
+    b.x += Math.sin(game.time * 2 + b.wobble) * 0.5;
+    b.life--;
+  }
+  game.bubbles = game.bubbles.filter(b => b.life > 0 && b.y > game.camY - 50);
+
+  // 粒子
+  for (const pt of game.particles) {
+    pt.x += pt.vx; pt.y += pt.vy;
+    pt.vx *= 0.95; pt.vy *= 0.95;
+    pt.life--;
+  }
+  game.particles = game.particles.filter(p => p.life > 0);
+
+  // 浮字
+  for (const ft of game.floats) {
+    ft.y -= 1;
+    ft.life--;
+  }
+  game.floats = game.floats.filter(f => f.life > 0);
+
+  if (game.levelUpGlow > 0) game.levelUpGlow *= 0.92;
+
+  updateHUD();
+}
+
+// ===== 吃鱼 =====
+function eatFish(f){
+  const p = game.player;
+  f.alive = false;
+  const gained = f.tier.xp;
+  p.xp += gained;
+  p.score++;
+  p.eatenThisLife++;
+  p.flash = 15;
+
+  // 粒子
+  for (let i = 0; i < 12; i++) {
+    game.particles.push({
+      x: f.x, y: f.y,
+      vx: (Math.random()-0.5)*4, vy: (Math.random()-0.5)*4,
+      life: 30 + Math.random() * 20,
+      color: f.tier.body,
+      size: 3 + Math.random() * 3,
+    });
+  }
+  // 浮字
+  game.floats.push({
+    x: f.x, y: f.y, text: '+' + gained + ' XP', life: 50, color: '#ffd700',
+  });
+
+  // 升级判定
+  while (p.level < 15 && p.xp >= XP_TABLE[p.level]) {
+    p.xp -= XP_TABLE[p.level];
+    p.level++;
+    onLevelUp();
+  }
+  if (p.level >= 15) p.xp = 0;
+
+  // 更新目标大小
+  p.targetSize = 28 * FISH_TIERS[p.level].size;
+}
+
+function onLevelUp(){
+  const p = game.player;
+  game.levelUpGlow = 1;
+  // 大粒子
+  for (let i = 0; i < 30; i++) {
+    const a = Math.random() * Math.PI * 2;
+    game.particles.push({
+      x: p.x, y: p.y,
+      vx: Math.cos(a) * (3 + Math.random() * 4),
+      vy: Math.sin(a) * (3 + Math.random() * 4),
+      life: 60 + Math.random() * 30,
+      color: ['#ffd700','#ff9a3c','#7ee8fa','#ffffff'][Math.floor(Math.random()*4)],
+      size: 3 + Math.random() * 4,
+    });
+  }
+  // 浮字
+  game.floats.push({
+    x: p.x, y: p.y - 40,
+    text: '⬆ Lv.' + p.level + ' ' + FISH_TIERS[p.level].name,
+    life: 100, color: '#ffd700', big: true,
+  });
+  // 最佳
+  if (p.level > bestLevel) {
+    bestLevel = p.level;
+    localStorage.setItem('fishBest', bestLevel);
+    document.getElementById('bestText').textContent = bestLevel;
+  }
+  // 封神
+  if (p.level >= 15) {
+    setTimeout(() => gameOver('🎉 封神！你成为了海神！', true), 800);
+  }
+}
+
+// ===== 游戏结束 =====
+function gameOver(reason, isWin = false){
+  game.running = false;
+  document.getElementById('endIcon').textContent = isWin ? '👑' : '💀';
+  document.getElementById('endTitle').textContent = isWin ? '封神成功！' : '被吞噬了...';
+  document.getElementById('endSub').textContent = isWin ? '你成为了海神，统治这片海底！' : reason;
+  document.getElementById('endStats').innerHTML =
+    `🐟 吃鱼数: <b>${game.player.score}</b><br>` +
+    `🎯 最终等级: <b>Lv.${game.player.level} ${FISH_TIERS[game.player.level].name}</b><br>` +
+    `🏆 最高纪录: <b>Lv.${bestLevel}</b>`;
+  document.getElementById('endOverlay').classList.remove('hidden');
+}
+
+function startGame(){
+  document.getElementById('startOverlay').classList.add('hidden');
+  document.getElementById('endOverlay').classList.add('hidden');
+  newGame();
+  game.running = true;
+}
+
+// ===== HUD 更新 =====
+function updateHUD(){
+  const p = game.player;
+  document.getElementById('lvlText').textContent = p.level;
+  document.getElementById('scoreText').textContent = p.score;
+  let pct = 0;
+  let xpText = '';
+  if (p.level >= 15) {
+    pct = 100; xpText = '🏆 已封神';
+  } else {
+    const need = XP_TABLE[p.level];
+    pct = (p.xp / need) * 100;
+    xpText = `${p.xp} / ${need} XP`;
+  }
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('xpText').textContent = xpText;
+}
+
+// ================================================================
+//  渲染
+// ================================================================
+function render(){
+  if (!game) return;
+
+  // 海底渐变背景
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#0a2540');
+  grad.addColorStop(0.3, '#0d3b66');
+  grad.addColorStop(0.6, '#11466f');
+  grad.addColorStop(1, '#082032');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.translate(-game.camX, -game.camY);
+
+  // 光柱
+  for (const r of game.rays) {
+    const a = 0.06 + Math.sin(game.time + r.phase) * 0.03;
+    ctx.fillStyle = `rgba(126, 232, 250, ${a})`;
+    ctx.beginPath();
+    ctx.moveTo(r.x - r.w/2, -600);
+    ctx.lineTo(r.x + r.w/2, -600);
+    ctx.lineTo(r.x + r.w * 1.5, 1300);
+    ctx.lineTo(r.x - r.w * 1.5, 1300);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 浮游物
+  ctx.fillStyle = 'rgba(255, 255, 220, 0.6)';
+  for (const p of game.plankton) {
+    ctx.globalAlpha = p.alpha;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // 海底
+  const seaFloorY = 1250;
+  const seaGrad = ctx.createLinearGradient(0, seaFloorY - 100, 0, seaFloorY + 200);
+  seaGrad.addColorStop(0, 'rgba(139, 90, 43, 0)');
+  seaGrad.addColorStop(0.5, 'rgba(90, 60, 30, 0.9)');
+  seaGrad.addColorStop(1, 'rgba(40, 25, 15, 1)');
+  ctx.fillStyle = seaGrad;
+  ctx.fillRect(game.camX - 100, seaFloorY - 100, W + 200, 500);
+
+  // 海底波纹
+  ctx.strokeStyle = 'rgba(139, 90, 43, 0.3)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 30; i++) {
+    const wx = (game.camX / 40 + i) * 80;
+    ctx.beginPath();
+    ctx.moveTo(wx - 40, seaFloorY + 10 + Math.sin(i * 0.8) * 3);
+    ctx.quadraticCurveTo(wx, seaFloorY + 5, wx + 40, seaFloorY + 10 + Math.sin(i * 0.8 + 1) * 3);
+    ctx.stroke();
+  }
+
+  // 珊瑚
+  for (const c of game.corals) {
+    if (Math.abs(c.x - game.camX - W/2) > W) continue;
+    drawCoral(c);
+  }
+
+  // 海藻
+  for (const s of game.seaweeds) {
+    if (Math.abs(s.x - game.camX - W/2) > W) continue;
+    drawSeaweed(s);
+  }
+
+  // 气泡
+  for (const b of game.bubbles) {
+    ctx.strokeStyle = 'rgba(200, 240, 255, 0.5)';
+    ctx.fillStyle = 'rgba(220, 245, 255, 0.15)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // 高光
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath();
+    ctx.arc(b.x - b.size * 0.3, b.y - b.size * 0.3, b.size * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 鱼（先画远处的，按 y 排序）
+  const sortedFishes = [...game.fishes].filter(f => f.alive).sort((a,b) => a.y - b.y);
+  for (const f of sortedFishes) {
+    if (Math.abs(f.x - game.camX - W/2) > W) continue;
+    if (Math.abs(f.y - game.camY - H/2) > H) continue;
+    drawFish(f);
+  }
+
+  // 玩家
+  drawFish(game.player, true);
+
+  // 粒子
+  for (const pt of game.particles) {
+    ctx.globalAlpha = pt.life / 50;
+    ctx.fillStyle = pt.color;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // 浮字
+  for (const ft of game.floats) {
+    ctx.globalAlpha = Math.min(1, ft.life / 30);
+    ctx.font = (ft.big ? 'bold 20px' : 'bold 14px') + ' "ZCOOL KuaiLe"';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#000';
+    ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.restore();
+
+  // 升级光效
+  if (game.levelUpGlow > 0.05) {
+    ctx.fillStyle = `rgba(255, 215, 0, ${game.levelUpGlow * 0.3})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // （WASD 控制，不需要光标指示）
+}
+
+// ===== 绘制鱼 =====
+function drawFish(f, isPlayer = false){
+  const tier = isPlayer ? FISH_TIERS[f.level] : f.tier;
+  const size = f.size;
+  const dir = f.dir;
+  const tailSwing = Math.sin(f.tailPhase) * 0.4;
+
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.scale(dir, 1);
+
+  // 被吃时闪烁
+  if (f.flash > 0 && f.flash % 4 < 2) {
+    ctx.globalAlpha = 0.5;
+  }
+
+  // 阴影
+  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  ctx.beginPath();
+  ctx.ellipse(0, size * 0.8, size * 0.8, size * 0.15, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 根据 pattern 画不同身体
+  const pat = tier.pattern;
+  drawFishBody(tier, size, tailSwing, pat);
+
+  // 玩家特殊光环
+  if (isPlayer) {
+    ctx.strokeStyle = `rgba(126, 232, 250, ${0.4 + Math.sin(game.time * 3) * 0.2})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size * 1.1, size * 0.55, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.globalAlpha = 1;
+
+  // 等级标签（非玩家）
+  if (!isPlayer) {
+    ctx.scale(dir, 1);  // 翻转回来
+    const lvColor = f.level < game.player.level ? '#52b788'
+                  : f.level === game.player.level ? '#ffd93d'
+                  : '#ff4757';
+    // 等级牌背景
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    const labelW = 30, labelH = 14;
+    roundRect(-labelW/2, -size - 18, labelW, labelH, 4);
+    ctx.fill();
+    ctx.fillStyle = lvColor;
+    ctx.font = 'bold 10px "ZCOOL KuaiLe"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Lv.' + f.level, 0, -size - 11);
+  }
+
+  ctx.restore();
+}
+
+// 画鱼身体（按 pattern 分支）
+function drawFishBody(tier, size, tailSwing, pat){
+  const bodyC = tier.body;
+  const accC = tier.accent;
+
+  // 尾巴
+  ctx.fillStyle = bodyC;
+  ctx.save();
+  ctx.translate(-size * 0.85, 0);
+  ctx.rotate(tailSwing);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(-size * 0.5, -size * 0.35);
+  ctx.quadraticCurveTo(-size * 0.3, 0, -size * 0.5, size * 0.35);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // 身体
+  ctx.fillStyle = bodyC;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, size, size * 0.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 花纹
+  drawFishPattern(pat, tier, size);
+
+  // 鳍（背鳍）
+  ctx.fillStyle = accC;
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.3, -size * 0.45);
+  ctx.quadraticCurveTo(0, -size * 0.8, size * 0.3, -size * 0.45);
+  ctx.closePath();
+  ctx.fill();
+
+  // 腹鳍
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.1, size * 0.35);
+  ctx.quadraticCurveTo(size * 0.1, size * 0.65, size * 0.3, size * 0.35);
+  ctx.closePath();
+  ctx.fill();
+
+  // 胸鳍（摆动）
+  ctx.save();
+  ctx.translate(size * 0.2, size * 0.15);
+  ctx.rotate(Math.sin(tailSwing * 2) * 0.3 + 0.3);
+  ctx.fillStyle = accC;
+  ctx.beginPath();
+  ctx.ellipse(0, size * 0.2, size * 0.15, size * 0.25, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 眼睛
+  const eyeX = size * 0.55, eyeY = -size * 0.1, eyeR = size * 0.12;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(eyeX, eyeY, eyeR, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.arc(eyeX + eyeR * 0.2, eyeY, eyeR * 0.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(eyeX + eyeR * 0.4, eyeY - eyeR * 0.3, eyeR * 0.2, 0, Math.PI * 2); ctx.fill();
+
+  // 嘴巴
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = Math.max(1, size * 0.02);
+  ctx.beginPath();
+  ctx.arc(size * 0.75, size * 0.1, size * 0.08, 0, Math.PI);
+  ctx.stroke();
+
+  // 特殊 pattern 的额外特征
+  if (pat === 'sword') {
+    ctx.fillStyle = bodyC;
+    ctx.beginPath();
+    ctx.moveTo(size, 0);
+    ctx.lineTo(size * 1.5, -size * 0.05);
+    ctx.lineTo(size * 1.5, size * 0.05);
+    ctx.closePath();
+    ctx.fill();
+  }
+  if (pat === 'god') {
+    // 角/皇冠
+    ctx.fillStyle = '#ffd700';
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.2, -size * 0.5);
+    ctx.lineTo(-size * 0.1, -size * 0.85);
+    ctx.lineTo(0, -size * 0.6);
+    ctx.lineTo(size * 0.1, -size * 0.85);
+    ctx.lineTo(size * 0.2, -size * 0.5);
+    ctx.closePath();
+    ctx.fill();
+    // 宝石
+    ctx.fillStyle = '#e74c3c';
+    ctx.beginPath(); ctx.arc(0, -size * 0.55, size * 0.05, 0, Math.PI * 2); ctx.fill();
+    // 光环
+    ctx.strokeStyle = 'rgba(255, 215, 0, 0.4)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size * 1.15, size * 0.6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
+function drawFishPattern(pat, tier, size){
+  const accC = tier.accent;
+  const bodyC = tier.body;
+  ctx.save();
+  // 用身体做裁剪
+  ctx.beginPath();
+  ctx.ellipse(0, 0, size, size * 0.5, 0, 0, Math.PI * 2);
+  ctx.clip();
+
+  switch (pat) {
+    case 'stripes':
+      ctx.fillStyle = accC;
+      for (let i = -3; i <= 3; i++) {
+        ctx.fillRect(i * size * 0.25 - size * 0.05, -size, size * 0.1, size * 2);
+      }
+      break;
+    case 'bands':
+      ctx.fillStyle = accC;
+      ctx.fillRect(-size * 0.3, -size, size * 0.12, size * 2);
+      ctx.fillRect(size * 0.1, -size, size * 0.12, size * 2);
+      break;
+    case 'dots':
+      ctx.fillStyle = accC;
+      for (let dx = -3; dx <= 3; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          ctx.beginPath();
+          ctx.arc(dx * size * 0.25, dy * size * 0.25, size * 0.06, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      break;
+    case 'segments':
+      ctx.strokeStyle = accC;
+      ctx.lineWidth = 2;
+      for (let i = -3; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * size * 0.25, -size);
+        ctx.lineTo(i * size * 0.25, size);
+        ctx.stroke();
+      }
+      break;
+    case 'jelly':
+      ctx.fillStyle = accC;
+      ctx.globalAlpha = 0.4;
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.arc(Math.cos(i) * size * 0.3, Math.sin(i) * size * 0.15, size * 0.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      break;
+    case 'tentacles':
+      // 章鱼吸盘
+      ctx.fillStyle = accC;
+      for (let dx = -2; dx <= 2; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          ctx.beginPath();
+          ctx.arc(dx * size * 0.3, dy * size * 0.25, size * 0.05, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      break;
+    case 'shell':
+      ctx.strokeStyle = accC;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(-size * 0.3, 0, size * 0.3 + i * size * 0.15, -1, 1);
+        ctx.stroke();
+      }
+      break;
+    case 'belly':
+      ctx.fillStyle = accC;
+      ctx.beginPath();
+      ctx.ellipse(0, size * 0.25, size * 0.95, size * 0.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    case 'shark':
+      ctx.fillStyle = accC;
+      ctx.beginPath();
+      ctx.ellipse(0, size * 0.28, size * 0.9, size * 0.22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    case 'scales':
+      ctx.strokeStyle = accC;
+      ctx.lineWidth = 1.5;
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -3; dx <= 3; dx++) {
+          const offset = dy % 2 ? size * 0.1 : 0;
+          ctx.beginPath();
+          ctx.arc(dx * size * 0.22 + offset, dy * size * 0.18, size * 0.12, 0, Math.PI);
+          ctx.stroke();
+        }
+      }
+      break;
+    case 'whale':
+      // 鲸鱼腹部纹路
+      ctx.strokeStyle = accC;
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.6, size * 0.1 + i * size * 0.07);
+        ctx.quadraticCurveTo(0, size * 0.2 + i * size * 0.07, size * 0.6, size * 0.1 + i * size * 0.07);
+        ctx.stroke();
+      }
+      break;
+    case 'sword':
+      // 条纹
+      ctx.fillStyle = accC;
+      ctx.globalAlpha = 0.3;
+      ctx.fillRect(-size, -size * 0.15, size * 2, size * 0.1);
+      ctx.globalAlpha = 1;
+      break;
+    case 'god':
+      // 鳞片+星光
+      ctx.fillStyle = '#ffd700';
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI * 2 / 8) * i;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * size * 0.5, Math.sin(a) * size * 0.25, size * 0.05, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+  }
+
+  ctx.restore();
+}
+
+// 绘制海藻
+function drawSeaweed(s){
+  ctx.strokeStyle = s.color;
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(s.x, s.baseY);
+  const segs = 8;
+  for (let i = 1; i <= segs; i++) {
+    const t = i / segs;
+    const sway = Math.sin(game.time * 1.5 + s.phase + t * 2) * 15 * t;
+    ctx.lineTo(s.x + sway, s.baseY - t * s.h);
+  }
+  ctx.stroke();
+
+  // 叶片
+  ctx.fillStyle = s.color;
+  for (let i = 2; i < segs; i += 2) {
+    const t = i / segs;
+    const sway = Math.sin(game.time * 1.5 + s.phase + t * 2) * 15 * t;
+    const lx = s.x + sway;
+    const ly = s.baseY - t * s.h;
+    ctx.beginPath();
+    ctx.ellipse(lx + 8, ly, 6, 3, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(lx - 8, ly, 6, 3, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// 绘制珊瑚
+function drawCoral(c){
+  ctx.fillStyle = c.color;
+  if (c.type === 0) {
+    // 分支珊瑚
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI - Math.PI / 2;
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.quadraticCurveTo(
+        c.x + Math.cos(a) * c.size * 0.5,
+        c.y - c.size * 0.8,
+        c.x + Math.cos(a) * c.size,
+        c.y - c.size
+      );
+      ctx.quadraticCurveTo(
+        c.x + Math.cos(a) * c.size * 0.5,
+        c.y - c.size * 0.5,
+        c.x, c.y
+      );
+      ctx.fill();
+    }
+  } else if (c.type === 1) {
+    // 圆形珊瑚
+    ctx.beginPath();
+    ctx.arc(c.x, c.y - c.size * 0.6, c.size * 0.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = lighten(c.color, 0.2);
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI * 2 / 6) * i;
+      ctx.beginPath();
+      ctx.arc(c.x + Math.cos(a) * c.size * 0.4, c.y - c.size * 0.6 + Math.sin(a) * c.size * 0.4, c.size * 0.15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (c.type === 2) {
+    // 扇形珊瑚
+    ctx.beginPath();
+    ctx.moveTo(c.x, c.y);
+    ctx.arc(c.x, c.y, c.size, -Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = lighten(c.color, 0.2);
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 8; i++) {
+      const a = -Math.PI + (i / 8) * Math.PI;
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(c.x + Math.cos(a) * c.size, c.y + Math.sin(a) * c.size);
+      ctx.stroke();
+    }
+  } else {
+    // 管状珊瑚
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.ellipse(c.x + i * c.size * 0.25, c.y - c.size * 0.5, c.size * 0.1, c.size * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function lighten(hex, amt){
+  let r, g, b;
+  if (hex.length === 4) {
+    r = parseInt(hex[1]+hex[1], 16);
+    g = parseInt(hex[2]+hex[2], 16);
+    b = parseInt(hex[3]+hex[3], 16);
+  } else {
+    r = parseInt(hex.slice(1,3), 16);
+    g = parseInt(hex.slice(3,5), 16);
+    b = parseInt(hex.slice(5,7), 16);
+  }
+  r = Math.min(255, r + Math.round(amt * 255));
+  g = Math.min(255, g + Math.round(amt * 255));
+  b = Math.min(255, b + Math.round(amt * 255));
+  return `rgb(${r},${g},${b})`;
+}
+
+function roundRect(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+// 主循环
+function loop(){
+  update();
+  render();
+  requestAnimationFrame(loop);
+}
+
+newGame();
+game.running = false;  // 等待点击开始
+document.getElementById('bestText').textContent = bestLevel;
+loop();
+
+</script>
+</body>
+</html>

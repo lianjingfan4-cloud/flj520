@@ -1,0 +1,79 @@
+/* 24 点 · 专用样式 */
+.p24-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(86vw, 440px);
+}
+.p24-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.p24-card {
+  font-family: inherit;
+  font-size: clamp(20px, 6vw, 28px);
+  font-weight: 800;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  border: 1px solid var(--mg-line);
+  background: linear-gradient(160deg, var(--mg-panel-2), var(--mg-panel));
+  color: var(--mg-ink);
+  cursor: pointer;
+  transition: var(--mg-speed);
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+.p24-card:hover { border-color: var(--mg-accent); transform: translateY(-2px); }
+.p24-card.used {
+  color: var(--mg-ink-dim);
+  opacity: .42;
+  border-style: dashed;
+  transform: none;
+}
+.p24-row { display: flex; gap: 8px; }
+.p24-input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mg-mono);
+  font-size: 16px;
+  padding: 9px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--mg-line);
+  background: var(--mg-panel-2);
+  color: var(--mg-ink);
+  outline: none;
+  transition: var(--mg-speed);
+}
+.p24-input:focus { border-color: var(--mg-accent); }
+.p24-ops {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.p24-op {
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--mg-line);
+  background: var(--mg-panel-2);
+  color: var(--mg-ink);
+  cursor: pointer;
+  transition: var(--mg-speed);
+  -webkit-tap-highlight-color: transparent;
+}
+.p24-op:hover { border-color: var(--mg-accent); }
+.p24-op:active { transform: scale(.95); }
+.p24-op-dim { color: var(--mg-ink-dim); font-size: 14px; font-weight: 600; }
+.p24-msg {
+  min-height: 20px;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--mg-ink-dim);
+}
+.p24-msg.warn { color: var(--mg-warn); }
+.p24-msg.answer { color: var(--mg-accent-2); font-family: var(--mg-mono); }
+.p24-tools { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }

@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>👻 闹鬼的房子 · 山间猎人小屋</title>
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0a15;
+  font-family:'ZCOOL KuaiLe',sans-serif;user-select:none;-webkit-user-select:none}
+canvas{display:block;cursor:none}
+
+/* HUD */
+#hud{position:fixed;top:0;left:0;right:0;z-index:20;pointer-events:none;
+  padding:8px 14px;display:flex;justify-content:space-between;align-items:flex-start}
+#hud.hidden{display:none}
+.hud-left,.hud-right{display:flex;flex-direction:column;gap:4px}
+.hp{background:rgba(5,5,20,0.85);border:1.5px solid #8b5cf6;border-radius:10px;
+  padding:4px 12px;color:#e2e8f0;font-size:13px;display:flex;align-items:center;gap:5px;
+  backdrop-filter:blur(6px)}
+.hp .ic{font-size:16px}
+
+/* 气氛条 */
+#ab{position:fixed;bottom:0;left:0;right:0;z-index:20;pointer-events:none;
+  padding:8px 16px 12px;background:linear-gradient(transparent,rgba(5,5,20,0.92))}
+#ab.hidden{display:none}
+.al{display:flex;justify-content:space-between;margin-bottom:3px}
+.an{color:#a78bfa;font-size:12px;letter-spacing:2px}
+.at{height:10px;background:rgba(255,255,255,0.06);border-radius:5px;overflow:hidden;
+  border:1px solid rgba(139,92,246,0.25)}
+.af{height:100%;border-radius:5px;transition:width 0.4s;width:0%}
+
+/* 附身提示 */
+#ph{position:fixed;bottom:46px;left:50%;transform:translateX(-50%);z-index:20;
+  background:rgba(5,5,20,0.92);border:1px solid #8b5cf6;border-radius:16px;
+  padding:5px 16px;color:#a78bfa;font-size:12px;opacity:0;transition:opacity 0.25s;
+  pointer-events:none;white-space:nowrap;backdrop-filter:blur(6px)}
+#ph.show{opacity:1}
+
+/* 菜单 */
+.ov{position:fixed;inset:0;z-index:50;
+  background:radial-gradient(ellipse at 50% 40%,#1a0f2e,#080412);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.ov.hidden{display:none}
+.cd{background:linear-gradient(180deg,#1f1338,#0d0820);border:2.5px solid #8b5cf6;
+  border-radius:22px;padding:28px 34px;text-align:center;max-width:500px;width:95%;
+  box-shadow:0 0 80px rgba(139,92,246,0.25)}
+.cd h1{font-size:36px;color:#c4b5fd;letter-spacing:4px;margin-bottom:2px;
+  text-shadow:0 0 40px #8b5cf6}
+.cd .sub{color:#7c3aed;font-size:13px;margin-bottom:14px;line-height:1.7}
+.bt{padding:11px 28px;border:2px solid #8b5cf6;border-radius:50px;background:transparent;
+  font-family:'ZCOOL KuaiLe';font-size:16px;color:#c4b5fd;cursor:pointer;
+  letter-spacing:3px;transition:all 0.2s}
+.bt:hover{background:#8b5cf6;color:#fff;box-shadow:0 0 35px #8b5cf6;transform:translateY(-2px)}
+.ct{background:rgba(0,0,0,0.35);padding:10px 12px;border-radius:10px;margin:10px 0;
+  font-size:11px;color:#cbd5e1;line-height:1.65;text-align:left}
+.ct b{color:#c4b5fd}
+
+/* 结果 */
+.es{color:#7c3aed;font-size:13px;line-height:1.8;margin:10px 0;
+  background:rgba(0,0,0,0.35);padding:10px 12px;border-radius:10px;text-align:left}
+.es b{color:#c4b5fd}
+.st{font-size:28px;margin:0 2px;opacity:0.25}.st.on{opacity:1;text-shadow:0 0 12px #fbbf24}
+
+/* 附身信息 */
+#pi{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:20;
+  background:rgba(5,5,20,0.92);border:1.5px solid #8b5cf6;border-radius:14px;
+  padding:5px 16px;color:#e2e8f0;font-size:13px;pointer-events:none;
+  display:none;backdrop-filter:blur(6px);text-align:center;
+  box-shadow:0 0 20px rgba(139,92,246,0.3)}
+#pi .nm{color:#c4b5fd;font-weight:bold}
+#pi .tip{font-size:10px;color:#7c3aed;margin-top:2px}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" media="print" onload="this.media='all'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Cpath d='M8 23L16 8l8 15' fill='none' stroke='%23e6b566' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%23e6b566'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="hud-left">
+    <div class="hp"><span class="ic">👤</span>访客: <b id="gc">25</b></div>
+    <div class="hp"><span class="ic">💀</span>吓死: <b id="dc" style="color:#f87171">0</b></div>
+    <div class="hp"><span class="ic">⏱️</span><span id="tm">0:00</span></div>
+  </div>
+  <div class="hud-right">
+    <div class="hp"><span class="ic">🌙</span>气氛 Lv.<b id="lv">1</b></div>
+  </div>
+</div>
+
+<div id="pi">
+  <span class="ic" id="pii">🪑</span> <span class="nm" id="pin">椅子</span>
+  <div class="tip">按 ← → ↑ ↓ 执行不同惊吓 · 空格脱离</div>
+</div>
+
+<div id="ab" class="hidden">
+  <div class="al">
+    <span class="an" id="amn">☁️ 宁静</span>
+    <span class="an" id="aml" style="font-size:10px;color:#6d28d9"></span>
+  </div>
+  <div class="at"><div class="af" id="amf"></div></div>
+</div>
+
+<div id="ph"></div>
+
+<div class="ov" id="menu">
+  <div class="cd">
+    <div style="font-size:62px;margin-bottom:6px">👻🏚️</div>
+    <h1>闹鬼的房子</h1>
+    <div class="sub">场景二 · 山间猎人小屋<br>北欧森林深处的猎人行宫，一群迷路者闯入了你的安宁...</div>
+    <button class="bt" onclick="startGame()">开始闹鬼 🌲</button>
+    <div class="ct">
+      <b>🎮 操控：</b><br>
+      <b>WASD / 方向键</b> — 幽灵飘动<br>
+      <b>空格</b> — 附身 / 脱离物品<br>
+      <b>↑↓←→</b>（附身后）— 四种不同惊吓动作<br><br>
+      <b>💡 核心：</b><br>
+      · 附身物品 → 惊吓人类 → 从大门赶走他们<br>
+      · 气氛值越高，惊吓能力越强<br>
+      · ⚠️ 过度惊吓 → 人会跳窗死亡（<b style="color:#f87171">扣分</b>）
+    </div>
+  </div>
+</div>
+
+<div class="ov hidden" id="end">
+  <div class="cd">
+    <div style="font-size:62px;margin-bottom:6px" id="ei">🏆</div>
+    <h1 id="et">清场完毕!</h1>
+    <div class="sub" id="eu"></div>
+    <div id="esr" style="margin:6px 0"></div>
+    <div class="es" id="ess"></div>
+    <div style="margin-top:12px"><button class="bt" onclick="startGame()">🔄 再来</button></div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+//  👻 闹鬼的房子 · 场景二 · 山间猎人小屋
+// ================================================================
+const cv = document.getElementById('c');
+const cx = cv.getContext('2d');
+let W, H;
+function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+resize(); addEventListener('resize', resize);
+
+// ================================================================
+//  房屋布局 - 更大更丰富
+// ================================================================
+const BLD = { x:0, w:1100, floors:[] };
+const FL_H = 190;
+const FLOOR_NAMES = ['1F 客厅·门廊','2F 卧室·武器室','3F 阁楼·标本室'];
+
+// 每层的房间分隔（x比例）
+const ROOMS = [
+  // 1F: 门廊 | 客厅 | 厨房
+  [{name:'门廊',x1:0,x2:0.22},{name:'客厅',x1:0.22,x2:0.62},{name:'厨房',x1:0.62,x2:1}],
+  // 2F: 卧室 | 走廊 | 武器室
+  [{name:'卧室',x1:0,x2:0.38},{name:'走廊',x1:0.38,x2:0.58},{name:'武器室',x1:0.58,x2:1}],
+  // 3F: 阁楼储物 | 标本室
+  [{name:'储物间',x1:0,x2:0.45},{name:'标本室',x1:0.45,x2:1}],
+];
+
+// 物品定义 - 丰富版
+const ITEMS = [
+  // === 1F 客厅/厨房/门廊 ===
+  {id:'fireplace', fl:0, rx:0.35, ry:0.62, icon:'🔥', name:'壁炉',       bs:16, w:60,h:50,
+    scares:[
+      {desc:'火焰变绿',act:'shake'},
+      {desc:'喷出诡异火焰',act:'burst'},
+      {desc:'火中浮现鬼脸！',act:'face'},
+    ]},
+  {id:'rug',       fl:0, rx:0.42, ry:0.85, icon:'🐻', name:'兽皮地毯',   bs:14, w:70,h:20,
+    scares:[
+      {desc:'地毯微微蠕动',act:'shake'},
+      {desc:'地毯卷起来了',act:'roll'},
+      {desc:'兽皮站起来了！',act:'alive'},
+    ]},
+  {id:'clock',     fl:0, rx:0.52, ry:0.30, icon:'🕰️', name:'壁钟',       bs:12, w:30,h:40,
+    scares:[
+      {desc:'时针倒转',act:'spin'},
+      {desc:'连续敲响13下',act:'shake'},
+      {desc:'钟面裂开露出血眼！',act:'face'},
+    ]},
+  {id:'table',     fl:0, rx:0.30, ry:0.78, icon:'🪑', name:'餐桌',       bs:10, w:65,h:30,
+    scares:[
+      {desc:'椅子自己移动',act:'shake'},
+      {desc:'餐具飞了起来',act:'burst'},
+      {desc:'桌子猛翻！',act:'flip'},
+    ]},
+  {id:'knife',     fl:0, rx:0.75, ry:0.50, icon:'🔪', name:'猎刀架',     bs:18, w:30,h:35,
+    scares:[
+      {desc:'刀子嗡嗡颤动',act:'shake'},
+      {desc:'一把刀飞出刀架',act:'burst'},
+      {desc:'所有刀飞起旋转！',act:'spin'},
+    ]},
+  {id:'pot',       fl:0, rx:0.82, ry:0.72, icon:'🍲', name:'大锅',       bs:10, w:40,h:35,
+    scares:[
+      {desc:'锅盖自己跳动',act:'shake'},
+      {desc:'锅里冒出绿色浓烟',act:'burst'},
+      {desc:'锅里伸出一只手！',act:'alive'},
+    ]},
+  {id:'candle1',   fl:0, rx:0.15, ry:0.45, icon:'🕯️', name:'烛台',       bs:8,  w:20,h:35,
+    scares:[
+      {desc:'烛光忽明忽暗',act:'flicker'},
+      {desc:'蜡烛全部熄灭',act:'dark'},
+      {desc:'烛火变成蓝色鬼火！',act:'face'},
+    ]},
+  {id:'boots',     fl:0, rx:0.08, ry:0.82, icon:'🥾', name:'猎靴',       bs:6,  w:25,h:20,
+    scares:[
+      {desc:'靴子轻微移动',act:'shake'},
+      {desc:'靴子自己走了起来',act:'walk'},
+      {desc:'靴子踢人！',act:'burst'},
+    ]},
+  // === 2F 卧室/武器室 ===
+  {id:'bed',       fl:1, rx:0.15, ry:0.55, icon:'🛏️', name:'木床',       bs:18, w:70,h:40,
+    scares:[
+      {desc:'被子微微抖动',act:'shake'},
+      {desc:'床自己弹跳',act:'bounce'},
+      {desc:'被子裹成人形坐起！',act:'alive'},
+    ]},
+  {id:'lamp',      fl:1, rx:0.30, ry:0.30, icon:'💡', name:'油灯',       bs:10, w:20,h:25,
+    scares:[
+      {desc:'灯光闪烁',act:'flicker'},
+      {desc:'灯泡爆裂',act:'burst'},
+      {desc:'灯里射出鬼影！',act:'face'},
+    ]},
+  {id:'window1',   fl:1, rx:0.48, ry:0.35, icon:'🪟', name:'走廊窗户',   bs:12, w:35,h:45,
+    scares:[
+      {desc:'窗帘自己飘动',act:'shake'},
+      {desc:'窗外出现人影',act:'face'},
+      {desc:'窗户猛然砸开！',act:'burst'},
+    ]},
+  {id:'deerhead',  fl:1, rx:0.68, ry:0.28, icon:'🦌', name:'鹿头标本',   bs:22, w:45,h:40,
+    scares:[
+      {desc:'鹿眼珠转动',act:'shake'},
+      {desc:'鹿头张嘴了',act:'alive'},
+      {desc:'鹿头嘶吼扑向人！',act:'lunge'},
+    ]},
+  {id:'crossbow',  fl:1, rx:0.78, ry:0.55, icon:'🏹', name:'弩',         bs:20, w:35,h:25,
+    scares:[
+      {desc:'弩弦自己绷紧',act:'shake'},
+      {desc:'弩自动上弦瞄准人',act:'aim'},
+      {desc:'弩射出幽灵箭！',act:'burst'},
+    ]},
+  {id:'shield',    fl:1, rx:0.88, ry:0.40, icon:'🛡️', name:'盾牌',       bs:14, w:30,h:40,
+    scares:[
+      {desc:'盾牌晃动',act:'shake'},
+      {desc:'盾牌从墙上掉下',act:'flip'},
+      {desc:'盾牌飞起旋转劈砍！',act:'spin'},
+    ]},
+  {id:'chest',     fl:1, rx:0.22, ry:0.78, icon:'📦', name:'木箱',       bs:8,  w:40,h:30,
+    scares:[
+      {desc:'箱盖吱嘎作响',act:'shake'},
+      {desc:'箱子自己打开',act:'flip'},
+      {desc:'箱子里爬出蜘蛛群！',act:'burst'},
+    ]},
+  // === 3F 阁楼/标本室 ===
+  {id:'wolf',      fl:2, rx:0.60, ry:0.55, icon:'🐺', name:'狼标本',     bs:25, w:55,h:40,
+    scares:[
+      {desc:'狼眼发出红光',act:'glow'},
+      {desc:'狼嘴张合发出低吼',act:'alive'},
+      {desc:'狼标本活了扑向人！',act:'lunge'},
+    ]},
+  {id:'foxfur',    fl:2, rx:0.75, ry:0.70, icon:'🦊', name:'狐皮挂毯',   bs:16, w:40,h:35,
+    scares:[
+      {desc:'狐皮微微颤动',act:'shake'},
+      {desc:'狐皮飘了起来',act:'float'},
+      {desc:'狐皮裹住最近的人！',act:'wrap'},
+    ]},
+  {id:'skull',     fl:2, rx:0.82, ry:0.45, icon:'💀', name:'骷髅头',     bs:20, w:25,h:30,
+    scares:[
+      {desc:'骷髅的下巴抖动',act:'shake'},
+      {desc:'骷髅眼眶发光',act:'glow'},
+      {desc:'骷髅发出狂笑！',act:'alive'},
+    ]},
+  {id:'trunk',     fl:2, rx:0.20, ry:0.60, icon:'🧳', name:'旧皮箱',     bs:10, w:40,h:28,
+    scares:[
+      {desc:'皮箱搭扣弹开',act:'shake'},
+      {desc:'皮箱自己滑动',act:'walk'},
+      {desc:'皮箱里飞出蝙蝠！',act:'burst'},
+    ]},
+  {id:'mirror',    fl:2, rx:0.35, ry:0.38, icon:'🪞', name:'老镜子',     bs:22, w:30,h:45,
+    scares:[
+      {desc:'镜面起雾',act:'shake'},
+      {desc:'倒影不同步',act:'flicker'},
+      {desc:'镜中出现恐怖鬼脸！',act:'face'},
+    ]},
+  {id:'cobweb',    fl:2, rx:0.12, ry:0.25, icon:'🕸️', name:'蜘蛛网',     bs:8,  w:40,h:30,
+    scares:[
+      {desc:'蛛网颤动',act:'shake'},
+      {desc:'蜘蛛从网上落下',act:'burst'},
+      {desc:'巨型蜘蛛显形！',act:'alive'},
+    ]},
+];
+
+const ATMO = ['☁️ 宁静','🌫️ 沉寂','😰 不安','❓ 诡异','😨 恐慌','👁️ 窥视','💀 凶兆','🔥 末日'];
+const ATMO_C = ['#94a3b8','#8b5cf6','#6366f1','#3b82f6','#eab308','#f97316','#ef4444','#dc2626'];
+
+// 人类类型
+const HTYPES = [
+  {type:'woman', courage:28, speed:1.6, bodyC:'#f472b6', headC:'#fde68a'},
+  {type:'man',   courage:48, speed:1.4, bodyC:'#60a5fa', headC:'#fcd34d'},
+  {type:'child', courage:18, speed:2.0, bodyC:'#34d399', headC:'#fde68a', small:true},
+  {type:'tough', courage:65, speed:1.1, bodyC:'#a78bfa', headC:'#d4d4d8'},
+];
+
+// ================================================================
+//  游戏状态
+// ================================================================
+let G = null;
+const keys = {};
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  if(!G || G.state !== 'playing') return;
+  if(e.code === 'Space'){
+    if(G.gh.poss) unpossess();
+    else if(G.nearIt) possess(G.nearIt);
+  }
+  if(G.gh.poss){
+    const dirs = {ArrowUp:0,KeyW:0,ArrowDown:1,KeyS:1,ArrowLeft:2,KeyA:2,ArrowRight:3,KeyD:3};
+    if(dirs[e.code] !== undefined) doScare(G.gh.poss, dirs[e.code]);
+  }
+});
+addEventListener('keyup', e => keys[e.code] = false);
+addEventListener('blur', () => { for(const k in keys) keys[k]=false; });
+
+// ================================================================
+//  初始化
+// ================================================================
+function calcLayout(){
+  BLD.x = (W - BLD.w) / 2;
+  const total = FLOOR_NAMES.length * FL_H;
+  const base = (H - total) / 2 + 30;
+  BLD.floors = [];
+  for(let i = 0; i < FLOOR_NAMES.length; i++){
+    BLD.floors.push({ id:i, name:FLOOR_NAMES[i], y: base + (FLOOR_NAMES.length-1-i)*FL_H });
+  }
+}
+
+function startGame(){
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('end').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('ab').classList.remove('hidden');
+  calcLayout();
+
+  G = {
+    gh:{ x:BLD.x+BLD.w/2, y:BLD.floors[2].y+FL_H/2, vx:0,vy:0, poss:null },
+    items: ITEMS.map(it => ({
+      ...it, x: BLD.x + it.rx*BLD.w, y: BLD.floors[it.fl].y + it.ry*FL_H,
+      cd:0, anim:0, animAct:null,
+      sx:0,sy:0, glow:0, rot:0, scaleY:1, projX:0,projY:0,projLife:0,projIcon:'',
+    })),
+    humans:[], particles:[], floats:[],
+    atmo:0, atmoLv:0,
+    left:25, dead:0, escaped:0,
+    time:0, frame:0, state:'playing', nearIt:null,
+  };
+  spawnHumans(25);
+  updateHUD();
+  updateAtmo();
+}
+
+function spawnHumans(n){
+  for(let i=0;i<n;i++){
+    const fl = Math.floor(Math.random()*3);
+    const f = BLD.floors[fl];
+    const t = HTYPES[Math.floor(Math.random()*HTYPES.length)];
+    G.humans.push({
+      ...t, x: BLD.x+50+Math.random()*(BLD.w-100), y: f.y+FL_H-32, floor:fl,
+      vx:0, panic:0, panicDecay:0.012,
+      state:'idle', facing: Math.random()>.5?1:-1,
+      stTimer: 80+Math.random()*200,
+      alive:true, escaped:false,
+      anim:Math.random()*Math.PI*2, sweat:0,
+      // 随机闲逛目标
+      wanderTarget: null, wanderCd: 60+Math.random()*120,
+    });
+  }
+}
+
+// ================================================================
+//  附身
+// ================================================================
+function possess(it){
+  G.gh.poss = it; G.gh.x = it.x; G.gh.y = it.y;
+  document.getElementById('pi').style.display = 'block';
+  document.getElementById('pii').textContent = it.icon;
+  document.getElementById('pin').textContent = it.name;
+}
+function unpossess(){
+  const it = G.gh.poss;
+  G.gh.x = it.x; G.gh.y = it.y-25; G.gh.poss = null;
+  document.getElementById('pi').style.display = 'none';
+}
+
+// ================================================================
+//  惊吓
+// ================================================================
+function doScare(it, dir){
+  if(it.cd > 0) return;
+  const maxLv = G.atmoLv < 3 ? 0 : G.atmoLv < 6 ? 1 : 2;
+  const lv = Math.min(maxLv, 2);
+  const sc = it.scares[lv];
+  const power = it.bs * (1 + lv*0.9);
+  it.cd = 50 + lv*20;
+  it.anim = 40 + lv*20;
+  it.animAct = sc.act;
+  it.glow = 1;
+
+  // 根据动作设置特殊动画参数
+  if(sc.act==='shake') it.sx = 5+lv*3;
+  if(sc.act==='spin') it.rot = 1;
+  if(sc.act==='flip') it.scaleY = -1;
+  if(sc.act==='bounce') it.sy = -15;
+  if(sc.act==='burst' || sc.act==='alive' || sc.act==='lunge'){
+    // 抛射物效果
+    const icons = {burst:'💥',alive:'👹',lunge:'🐺',wrap:'🦊'};
+    for(let i=0;i<(lv+1)*3;i++){
+      const a = Math.random()*Math.PI*2;
+      G.particles.push({
+        x:it.x, y:it.y, vx:Math.cos(a)*(3+lv*2), vy:Math.sin(a)*(3+lv*2)-2,
+        life:30+lv*10, color:ATMO_C[G.atmoLv], size:3+Math.random()*3, gravity:0.1,
+        icon: Math.random()<0.15 ? (icons[sc.act]||'✨') : null,
+      });
+    }
+  }
+  if(sc.act==='face' || sc.act==='glow'){
+    it.glow = 2;
+    // 鬼脸/发光粒子
+    for(let i=0;i<8;i++){
+      G.particles.push({
+        x:it.x+(Math.random()-.5)*30, y:it.y+(Math.random()-.5)*30,
+        vx:(Math.random()-.5)*1.5, vy:-1-Math.random()*2,
+        life:40, color:'#dc2626', size:2+Math.random()*2, gravity:-0.03,
+        icon: Math.random()<0.3 ? '👁️' : null,
+      });
+    }
+  }
+  if(sc.act==='walk' || sc.act==='float'){
+    it.projX = (dir===2?-1:dir===3?1:(Math.random()>.5?1:-1)) * 2;
+    it.projY = sc.act==='float' ? -1 : 0;
+    it.projLife = 40;
+  }
+  if(sc.act==='flicker' || sc.act==='dark'){
+    G._flicker = 30 + lv*15;
+  }
+
+  // 浮字
+  G.floats.push({ x:it.x, y:it.y-35, text:sc.desc, life:70, color:ATMO_C[Math.min(7,G.atmoLv+lv)], size:12+lv*2 });
+
+  // 惊吓范围内人类
+  const rad = 130 + lv*55;
+  for(const h of G.humans){
+    if(!h.alive || h.escaped) continue;
+    const d = Math.hypot(h.x-it.x, h.y-it.y);
+    if(d < rad && h.floor === it.fl){
+      scareHuman(h, power*(1 - d/rad*0.4), it);
+    }
+  }
+
+  addAtmo(power*0.18);
+}
+
+function addAtmo(v){
+  G.atmo = Math.min(100, G.atmo+v);
+  G.atmoLv = Math.min(7, Math.floor(G.atmo/12.5));
+  updateAtmo();
+}
+
+function scareHuman(h, power, it){
+  h.panic = Math.min(100, h.panic + power/(h.courage/25));
+  h.sweat = Math.min(1, h.sweat+0.35);
+  h.wanderCd = 200; // 打断闲逛
+
+  if(h.panic >= 92){
+    if(h.floor > 0 && Math.random()<0.25){
+      killHuman(h);
+    } else {
+      h.state = 'fleeing'; h.facing = h.x < it.x ? -1 : 1;
+    }
+  } else if(h.panic >= 55){
+    h.state = 'running'; h.facing = h.x < it.x ? -1 : 1;
+  } else if(h.panic >= 25){
+    h.state = 'nervous'; h.facing = h.x < it.x ? -1 : 1;
+  } else {
+    h.stTimer = 20; h.facing = h.x < it.x ? -1 : 1;
+  }
+}
+
+function killHuman(h){
+  h.alive = false; G.dead++; G.left--;
+  for(let i=0;i<18;i++){
+    G.particles.push({
+      x:h.x, y:h.y, vx:(Math.random()-.5)*5, vy:-2-Math.random()*4,
+      life:35, color:'#f87171', size:3, gravity:0.2,
+    });
+  }
+  G.floats.push({ x:h.x, y:h.y-45, text:'💀 跳窗了!', life:80, color:'#f87171', size:16 });
+  updateHUD(); checkWin();
+}
+
+function escapeHuman(h){
+  h.escaped = true; h.alive = false; G.escaped++; G.left--;
+  G.floats.push({ x:h.x, y:h.y-30, text:'🏃 逃走了!', life:60, color:'#34d399', size:14 });
+  updateHUD(); checkWin();
+}
+
+function checkWin(){ if(G.left<=0){ G.state='won'; setTimeout(showEnd,800); } }
+
+// ================================================================
+//  更新
+// ================================================================
+function update(){
+  if(!G||G.state!=='playing') return;
+  G.frame++; G.time++;
+
+  // 幽灵移动
+  if(!G.gh.poss){
+    let mx=0,my=0;
+    if(keys.KeyW||keys.ArrowUp) my=-1;
+    if(keys.KeyS||keys.ArrowDown) my=1;
+    if(keys.KeyA||keys.ArrowLeft) mx=-1;
+    if(keys.KeyD||keys.ArrowRight) mx=1;
+    const l=Math.hypot(mx,my); if(l>0){mx/=l;my/=l;}
+    G.gh.vx+=mx*0.7; G.gh.vy+=my*0.7;
+    G.gh.vx*=0.82; G.gh.vy*=0.82;
+    G.gh.x+=G.gh.vx; G.gh.y+=G.gh.vy;
+    // 限制范围
+    const minY = BLD.floors[2].y-20, maxY = BLD.floors[0].y+FL_H+20;
+    G.gh.x = Math.max(BLD.x-20, Math.min(BLD.x+BLD.w+20, G.gh.x));
+    G.gh.y = Math.max(minY, Math.min(maxY, G.gh.y));
+
+    // 检测附近物品
+    G.nearIt = null;
+    let md = 45;
+    for(const it of G.items){
+      const d = Math.hypot(it.x-G.gh.x, it.y-G.gh.y);
+      if(d<md){md=d;G.nearIt=it;}
+    }
+    const ph = document.getElementById('ph');
+    if(G.nearIt){
+      ph.textContent = `空格附身 ${G.nearIt.icon} ${G.nearIt.name}`;
+      ph.classList.add('show');
+    } else ph.classList.remove('show');
+  }
+
+  // 物品动画更新
+  for(const it of G.items){
+    if(it.cd>0) it.cd--;
+    if(it.anim>0){
+      it.anim--;
+      if(it.sx > 0) it.sx *= 0.92;
+      if(Math.abs(it.rot) > 0.01) it.rot *= (it.anim > 0 ? 1 : 0.9);
+      if(it.scaleY < 0 && it.anim <= 0) it.scaleY = 1;
+      if(it.sy < 0){ it.sy += 1; if(it.sy > 0) it.sy = 0; }
+    } else {
+      it.sx=0; it.rot=0; it.scaleY=1; it.sy=0; it.animAct=null;
+    }
+    if(it.glow > 0) it.glow *= 0.96;
+    if(it.projLife > 0){
+      it.x += it.projX; it.y += it.projY;
+      it.projLife--;
+      if(it.projLife<=0){ it.projX=0;it.projY=0; }
+    }
+  }
+
+  // 闪烁效果
+  if(G._flicker && G._flicker > 0) G._flicker--;
+
+  // 人类AI
+  for(const h of G.humans){
+    if(!h.alive || h.escaped) continue;
+    h.anim += 0.08;
+
+    // 恐慌衰减
+    h.panic = Math.max(0, h.panic - h.panicDecay);
+    h.sweat = Math.max(0, h.sweat - 0.003);
+
+    // 状态计时
+    h.stTimer--;
+    if(h.stTimer <= 0){
+      if(h.panic < 15) h.state = 'idle';
+      h.stTimer = 80 + Math.random()*150;
+    }
+
+    // ====== 随机闲逛 ======
+    h.wanderCd--;
+    if(h.state === 'idle' && h.wanderCd <= 0){
+      h.wanderCd = 100 + Math.random()*200;
+      // 选一个同层随机目标点
+      h.wanderTarget = BLD.x + 60 + Math.random()*(BLD.w-120);
+      h.state = 'wander';
+      h.facing = h.wanderTarget > h.x ? 1 : -1;
+      h.stTimer = 150 + Math.random()*100;
+    }
+
+    // 移动速度
+    let spd = 0;
+    switch(h.state){
+      case 'idle': spd = 0; break;
+      case 'wander': spd = h.speed * 0.35; break;
+      case 'nervous': spd = h.speed * 0.8; break;
+      case 'running': spd = h.speed * 1.5; break;
+      case 'fleeing': spd = h.speed * 2.5; break;
+    }
+
+    // 闲逛到达目标
+    if(h.state === 'wander' && h.wanderTarget !== null){
+      if(Math.abs(h.x - h.wanderTarget) < 10){
+        h.state = 'idle';
+        h.wanderTarget = null;
+        h.facing = Math.random()>.5?1:-1;
+      }
+    }
+
+    h.x += h.facing * spd;
+
+    // 逃跑/紧张时碰墙→下楼
+    if(h.state === 'running' || h.state === 'fleeing' || h.state === 'nervous'){
+      if(h.x < BLD.x + 25){
+        if(h.floor > 0){
+          h.floor--; h.y = BLD.floors[h.floor].y + FL_H - 32; h.facing = 1;
+        } else {
+          escapeHuman(h); continue;
+        }
+      }
+      if(h.x > BLD.x + BLD.w - 25){
+        if(h.floor > 0){
+          h.floor--; h.y = BLD.floors[h.floor].y + FL_H - 32; h.facing = -1;
+        } else { h.facing = -1; }
+      }
+    } else {
+      // 普通限制在楼层内
+      if(h.x < BLD.x+25){ h.x=BLD.x+25; h.facing=1; }
+      if(h.x > BLD.x+BLD.w-25){ h.x=BLD.x+BLD.w-25; h.facing=-1; }
+    }
+    h.y = BLD.floors[h.floor].y + FL_H - 32;
+  }
+
+  // 粒子
+  for(let i=G.particles.length-1;i>=0;i--){
+    const p=G.particles[i];
+    p.x+=p.vx; p.y+=p.vy; p.vy+=(p.gravity||0);
+    p.vx*=0.97; p.life--;
+    if(p.life<=0) G.particles.splice(i,1);
+  }
+  // 浮字
+  for(let i=G.floats.length-1;i>=0;i--){
+    G.floats[i].y-=0.5; G.floats[i].life--;
+    if(G.floats[i].life<=0) G.floats.splice(i,1);
+  }
+
+  // 气氛自然衰减
+  if(G.frame%180===0 && G.atmo>0){
+    G.atmo=Math.max(0,G.atmo-0.6);
+    G.atmoLv=Math.min(7,Math.floor(G.atmo/12.5));
+    updateAtmo();
+  }
+
+  if(G.frame%60===0) updateHUD();
+}
+
+// ================================================================
+//  渲染
+// ================================================================
+function render(){
+  // 天空
+  const sg = cx.createLinearGradient(0,0,0,H);
+  sg.addColorStop(0,'#0c1222');
+  sg.addColorStop(0.45,'#162032');
+  sg.addColorStop(0.7,'#1a3048');
+  sg.addColorStop(1,'#0f1a12');
+  cx.fillStyle = sg;
+  cx.fillRect(0,0,W,H);
+
+  // 星星
+  cx.fillStyle = 'rgba(255,255,240,0.55)';
+  for(let i=0;i<60;i++){
+    const sx = (i*157.3+(G?.frame||0)*0.008)%W;
+    const sy = (i*89.7)%(H*0.45);
+    const tw = 0.3+0.7*Math.abs(Math.sin((G?.frame||0)*0.012+i*2.1));
+    cx.globalAlpha = tw*0.5;
+    cx.beginPath(); cx.arc(sx,sy,1.2,0,Math.PI*2); cx.fill();
+  }
+  cx.globalAlpha = 1;
+
+  // 月亮
+  cx.fillStyle='rgba(255,250,215,0.08)';
+  cx.beginPath(); cx.arc(W*.82,H*.1,55,0,Math.PI*2); cx.fill();
+  cx.fillStyle='rgba(255,252,230,0.2)';
+  cx.beginPath(); cx.arc(W*.82,H*.1,32,0,Math.PI*2); cx.fill();
+
+  if(!G) return;
+
+  // 远景松树
+  drawForest();
+
+  // 地面
+  const groundY = BLD.floors[0].y + FL_H;
+  cx.fillStyle = '#1a2e1a';
+  cx.fillRect(0, groundY, W, H - groundY);
+  // 雪地纹理
+  cx.fillStyle = 'rgba(255,255,255,0.06)';
+  for(let i=0;i<40;i++){
+    cx.fillRect(BLD.x-200+(i*43)%1400, groundY+5+(i*17)%30, 25+Math.random()*20, 2);
+  }
+
+  // 别墅
+  drawBuilding();
+
+  // 物品
+  for(const it of G.items) drawItem(it);
+
+  // 人类
+  for(const h of G.humans) if(h.alive && !h.escaped) drawHuman(h);
+
+  // 幽灵
+  if(!G.gh.poss) drawGhost();
+
+  // 闪烁效果
+  if(G._flicker && G._flicker > 0 && G._flicker%4<2){
+    cx.fillStyle = 'rgba(0,0,0,0.4)';
+    cx.fillRect(BLD.x, BLD.floors[2].y, BLD.w, FL_H*3);
+  }
+
+  // 粒子
+  for(const p of G.particles){
+    cx.globalAlpha = Math.min(1, p.life/20);
+    if(p.icon){
+      cx.font = `${8+p.size*2}px serif`;
+      cx.textAlign='center'; cx.textBaseline='middle';
+      cx.fillText(p.icon, p.x, p.y);
+    } else {
+      cx.fillStyle = p.color;
+      cx.beginPath(); cx.arc(p.x,p.y,p.size*(p.life/30),0,Math.PI*2); cx.fill();
+    }
+  }
+  cx.globalAlpha = 1;
+
+  // 浮字
+  for(const f of G.floats){
+    cx.globalAlpha = Math.min(1, f.life/25);
+    cx.font = `bold ${f.size}px "ZCOOL KuaiLe"`;
+    cx.textAlign='center';
+    cx.fillStyle='rgba(0,0,0,0.6)'; cx.fillText(f.text,f.x+1.5,f.y+1.5);
+    cx.fillStyle=f.color; cx.fillText(f.text,f.x,f.y);
+  }
+  cx.globalAlpha = 1;
+}
+
+function drawForest(){
+  // 远处松树
+  cx.fillStyle = '#0a1a0a';
+  const baseY = BLD.floors[0].y + FL_H;
+  for(let i=0;i<25;i++){
+    const tx = (i*67)%(W+100)-50;
+    const th = 60+Math.random()*80;
+    cx.beginPath();
+    cx.moveTo(tx, baseY);
+    cx.lineTo(tx+10, baseY-th);
+    cx.lineTo(tx+20, baseY);
+    cx.fill();
+  }
+  cx.fillStyle = '#0f250f';
+  for(let i=0;i<15;i++){
+    const tx = (i*97+30)%(W+100)-50;
+    const th = 80+Math.random()*60;
+    cx.beginPath();
+    cx.moveTo(tx, baseY);
+    cx.lineTo(tx+14, baseY-th);
+    cx.lineTo(tx+28, baseY);
+    cx.fill();
+  }
+}
+
+function drawBuilding(){
+  const bx=BLD.x, bw=BLD.w;
+
+  for(let i=0;i<BLD.floors.length;i++){
+    const f=BLD.floors[i];
+    const fy=f.y;
+
+    // 木墙
+    const wg = cx.createLinearGradient(bx,fy,bx,fy+FL_H);
+    wg.addColorStop(0,'#5a3a20');
+    wg.addColorStop(0.5,'#4a2a15');
+    wg.addColorStop(1,'#3a1a0a');
+    cx.fillStyle = wg;
+    cx.fillRect(bx,fy,bw,FL_H);
+
+    // 木板纹理
+    cx.strokeStyle = 'rgba(0,0,0,0.15)';
+    cx.lineWidth = 1;
+    for(let y=fy+20;y<fy+FL_H;y+=25){
+      cx.beginPath(); cx.moveTo(bx,y); cx.lineTo(bx+bw,y); cx.stroke();
+    }
+    // 竖纹
+    cx.strokeStyle = 'rgba(80,50,20,0.2)';
+    for(let x=bx+30;x<bx+bw;x+=60){
+      cx.beginPath(); cx.moveTo(x,fy); cx.lineTo(x,fy+FL_H); cx.stroke();
+    }
+
+    // 地板
+    cx.fillStyle = '#6a4a30';
+    cx.fillRect(bx,fy+FL_H-10,bw,10);
+    cx.fillStyle = '#7a5a3a';
+    cx.fillRect(bx,fy+FL_H-12,bw,3);
+
+    // 房间分隔墙
+    const rooms = ROOMS[i];
+    for(let r=1;r<rooms.length;r++){
+      const rx = bx + rooms[r].x1 * bw;
+      cx.fillStyle = '#3a2010';
+      cx.fillRect(rx-3,fy,6,FL_H);
+      // 门洞
+      cx.fillStyle = '#2a1505';
+      cx.fillRect(rx-18,fy+FL_H-70,36,70);
+      cx.fillStyle = '#4a3020';
+      cx.fillRect(rx-16,fy+FL_H-68,32,68);
+    }
+
+    // 房间名标签
+    cx.font = '9px "ZCOOL KuaiLe"';
+    cx.fillStyle = 'rgba(200,180,140,0.35)';
+    cx.textAlign = 'left';
+    rooms.forEach(rm => {
+      cx.fillText(rm.name, bx + rm.x1*bw + 8, fy+14);
+    });
+
+    // 窗户
+    if(i>0){
+      const ww=38, wh=52;
+      const wps = i===1 ? [0.12,0.48,0.85] : [0.25,0.70];
+      wps.forEach(p => {
+        const wx=bx+p*bw-ww/2, wy=fy+28;
+        // 窗框
+        cx.fillStyle='#2a1505';
+        cx.fillRect(wx-4,wy-4,ww+8,wh+8);
+        // 玻璃
+        cx.fillStyle='#0c1830';
+        cx.fillRect(wx,wy,ww,wh);
+        // 十字格
+        cx.strokeStyle='#5a4030';
+        cx.lineWidth=3;
+        cx.beginPath();
+        cx.moveTo(wx+ww/2,wy); cx.lineTo(wx+ww/2,wy+wh);
+        cx.moveTo(wx,wy+wh/2); cx.lineTo(wx+ww,wy+wh/2);
+        cx.stroke();
+        // 月光反光
+        cx.fillStyle='rgba(180,200,255,0.06)';
+        cx.fillRect(wx,wy,ww/2,wh/2);
+      });
+    }
+
+    // 楼梯
+    if(i<BLD.floors.length-1){
+      cx.fillStyle = '#7a5a3a';
+      // 左侧
+      for(let s=0;s<7;s++) cx.fillRect(bx+8,fy-s*5,22,5);
+      // 右侧
+      for(let s=0;s<7;s++) cx.fillRect(bx+bw-30,fy-s*5,22,5);
+    }
+
+    // 1F大门
+    if(i===0){
+      cx.fillStyle='#3a2010';
+      cx.fillRect(bx+4,fy+FL_H-80,50,80);
+      cx.fillStyle='#5a3a20';
+      cx.fillRect(bx+7,fy+FL_H-77,44,77);
+      cx.fillStyle='#fbbf24';
+      cx.beginPath(); cx.arc(bx+43,fy+FL_H-40,3.5,0,Math.PI*2); cx.fill();
+      cx.fillStyle='#34d399';
+      cx.font='bold 9px "ZCOOL KuaiLe"'; cx.textAlign='center';
+      cx.fillText('EXIT',bx+29,fy+FL_H-83);
+    }
+  }
+
+  // 屋顶
+  const topY = BLD.floors[2].y;
+  cx.fillStyle='#3a2010';
+  cx.beginPath();
+  cx.moveTo(bx-20,topY);
+  cx.lineTo(bx+bw/2,topY-55);
+  cx.lineTo(bx+bw+20,topY);
+  cx.closePath();
+  cx.fill();
+  cx.strokeStyle='#2a1505'; cx.lineWidth=3; cx.stroke();
+  // 烟囱
+  cx.fillStyle='#4a3a2a';
+  cx.fillRect(bx+bw*0.7,topY-75,28,40);
+  cx.fillStyle='#5a4a3a';
+  cx.fillRect(bx+bw*0.7-3,topY-78,34,8);
+  // 鹿角装饰
+  cx.font='28px serif'; cx.textAlign='center';
+  cx.fillText('🦌', bx+bw/2, topY-20);
+
+  // 墙角装饰
+  cx.font='16px serif';
+  cx.fillText('🪵',bx-10,BLD.floors[0].y+FL_H-5);
+  cx.fillText('🪓',bx+bw+10,BLD.floors[0].y+FL_H-15);
+  cx.fillText('🌲',bx-35,BLD.floors[0].y+FL_H-20);
+  cx.fillText('🌲',bx+bw+30,BLD.floors[0].y+FL_H-25);
+  // 院子雪人
+  cx.font='30px serif';
+  cx.fillText('⛄',bx+bw+60,BLD.floors[0].y+FL_H-10);
+}
+
+function drawItem(it){
+  const x = it.x + (it.sx>0.5 ? (Math.random()-.5)*it.sx : 0);
+  const y = it.y + it.sy;
+  const possessed = G.gh.poss === it;
+
+  // 附身光环
+  if(possessed){
+    const pulse = Math.sin(G.frame*0.08)*0.15;
+    cx.fillStyle = `rgba(139,92,246,${0.12+pulse})`;
+    cx.beginPath(); cx.arc(x,y,38,0,Math.PI*2); cx.fill();
+    cx.strokeStyle='#8b5cf6'; cx.lineWidth=1.5;
+    cx.setLineDash([4,4]);
+    cx.beginPath(); cx.arc(x,y,38,0,Math.PI*2); cx.stroke();
+    cx.setLineDash([]);
+  }
+
+  // 惊吓发光
+  if(it.glow > 0.05){
+    const gc = it.animAct==='face'||it.animAct==='glow' ? 'rgba(220,38,38,' : 'rgba(139,92,246,';
+    cx.fillStyle = gc+(it.glow*0.3)+')';
+    cx.beginPath(); cx.arc(x,y,30+it.glow*10,0,Math.PI*2); cx.fill();
+  }
+
+  // 图标（带动画变换）
+  cx.save();
+  cx.translate(x,y);
+  if(it.rot) cx.rotate(G.frame * it.rot * 0.3);
+  cx.scale(1, it.scaleY);
+
+  // 尺寸（附身时略大）
+  const sz = possessed ? 30 : 26;
+  cx.font = `${sz}px serif`;
+  cx.textAlign='center'; cx.textBaseline='middle';
+
+  // 惊吓时替换图标（鬼脸等）
+  let icon = it.icon;
+  if(it.anim>0){
+    if(it.animAct==='face' && it.anim > 15) icon = '👻';
+    if(it.animAct==='alive' && it.anim > 10) icon = '👹';
+    if(it.animAct==='lunge' && it.anim > 10) icon = it.icon==='🐺' ? '🐺' : '💀';
+  }
+  cx.fillText(icon, 0, 0);
+  cx.restore();
+
+  // 附近提示环
+  if(G.nearIt===it && !G.gh.poss){
+    cx.strokeStyle='rgba(167,139,250,0.45)';
+    cx.lineWidth=1.5;
+    const pulse=Math.sin(G.frame*0.1)*3;
+    cx.beginPath(); cx.arc(x,y,26+pulse,0,Math.PI*2); cx.stroke();
+  }
+}
+
+function drawHuman(h){
+  const y = h.y;
+  const bob = (h.state!=='idle') ? Math.sin(h.anim*3)*2 : 0;
+  const isSmall = h.small;
+  const sc = isSmall ? 0.75 : 1;
+
+  cx.save();
+  cx.translate(h.x, y+bob);
+  cx.scale(h.facing*sc, sc);
+
+  // 汗
+  if(h.sweat > 0.08){
+    cx.fillStyle=`rgba(96,165,250,${h.sweat})`;
+    cx.beginPath(); cx.arc(9,-24,2.5,0,Math.PI*2); cx.fill();
+    if(h.sweat > 0.4){
+      cx.beginPath(); cx.arc(-8,-22,2,0,Math.PI*2); cx.fill();
+    }
+  }
+
+  // 身体
+  cx.fillStyle = h.bodyC;
+  cx.fillRect(-7,-6,14,20);
+  // 领口
+  cx.fillStyle = 'rgba(0,0,0,0.2)';
+  cx.fillRect(-5,-6,10,4);
+
+  // 头
+  cx.fillStyle = h.headC;
+  cx.beginPath(); cx.arc(0,-16,10,0,Math.PI*2); cx.fill();
+  // 头发
+  cx.fillStyle = h.type==='tough' ? '#6b7280' : h.type==='woman' ? '#92400e' : '#44403c';
+  cx.beginPath(); cx.arc(0,-20,9,Math.PI,0); cx.fill();
+  if(h.type==='woman'){
+    cx.fillRect(-9,-20,18,14);
+  }
+
+  // 表情
+  cx.fillStyle='#1e293b';
+  if(h.panic < 25){
+    cx.beginPath(); cx.arc(-3,-17,1.5,0,Math.PI*2); cx.fill();
+    cx.beginPath(); cx.arc(3,-17,1.5,0,Math.PI*2); cx.fill();
+    cx.strokeStyle='#1e293b'; cx.lineWidth=1;
+    cx.beginPath(); cx.arc(0,-12,2.5,0,Math.PI); cx.stroke();
+  } else if(h.panic < 55){
+    cx.beginPath(); cx.arc(-3,-17,2,0,Math.PI*2); cx.fill();
+    cx.beginPath(); cx.arc(3,-17,2,0,Math.PI*2); cx.fill();
+    cx.strokeStyle='#1e293b'; cx.lineWidth=1;
+    cx.beginPath(); cx.arc(0,-12,2,Math.PI,0); cx.stroke();
+  } else {
+    // 恐惧大眼
+    cx.fillStyle='#fff';
+    cx.beginPath(); cx.arc(-3,-17,3,0,Math.PI*2); cx.fill();
+    cx.beginPath(); cx.arc(3,-17,3,0,Math.PI*2); cx.fill();
+    cx.fillStyle='#1e293b';
+    cx.beginPath(); cx.arc(-3,-17,1.5,0,Math.PI*2); cx.fill();
+    cx.beginPath(); cx.arc(3,-17,1.5,0,Math.PI*2); cx.fill();
+    // 尖叫嘴
+    cx.fillStyle='#1e293b';
+    cx.beginPath(); cx.ellipse(0,-11,3,4.5,0,0,Math.PI*2); cx.fill();
+  }
+
+  // 手臂
+  cx.fillStyle = h.headC;
+  const armSwing = (h.state!=='idle') ? Math.sin(h.anim*3)*0.5 : 0;
+  cx.save(); cx.translate(-8,0); cx.rotate(-0.3+armSwing);
+  cx.fillRect(-2,0,4,12); cx.restore();
+  cx.save(); cx.translate(8,0); cx.rotate(0.3-armSwing);
+  cx.fillRect(-2,0,4,12); cx.restore();
+
+  // 腿
+  cx.fillStyle = '#44403c';
+  const legSwing = (h.state!=='idle') ? Math.sin(h.anim*3)*0.45 : 0;
+  cx.save(); cx.translate(-3,14); cx.rotate(legSwing);
+  cx.fillRect(-2.5,0,5,11); cx.restore();
+  cx.save(); cx.translate(3,14); cx.rotate(-legSwing);
+  cx.fillRect(-2.5,0,5,11); cx.restore();
+
+  // 恐慌条
+  cx.restore();
+  if(h.panic > 8){
+    const bw=26, bh=3;
+    cx.fillStyle='rgba(0,0,0,0.45)';
+    cx.fillRect(h.x-bw/2,y-33,bw,bh);
+    cx.fillStyle = h.panic>60?'#f87171':h.panic>30?'#fbbf24':'#34d399';
+    cx.fillRect(h.x-bw/2,y-33,bw*(h.panic/100),bh);
+  }
+}
+
+function drawGhost(){
+  const g=G.gh;
+  const t=G.frame*0.05;
+  const bobY=Math.sin(t)*6;
+
+  cx.save();
+  cx.translate(g.x, g.y+bobY);
+  cx.globalAlpha = 0.75+Math.sin(t*3)*0.1;
+
+  // 光环
+  cx.fillStyle=`rgba(139,92,246,${0.06+Math.sin(t*2)*0.03})`;
+  cx.beginPath(); cx.arc(0,0,32,0,Math.PI*2); cx.fill();
+
+  // 尾巴
+  cx.fillStyle='#e2e8f0';
+  cx.beginPath();
+  cx.moveTo(-11,5);
+  cx.quadraticCurveTo(-13,20,-7+Math.sin(t*2)*3,24);
+  cx.quadraticCurveTo(0,16,7+Math.sin(t*2+1)*3,24);
+  cx.quadraticCurveTo(13,20,11,5);
+  cx.closePath(); cx.fill();
+
+  // 身体
+  cx.fillStyle='#e2e8f0';
+  cx.beginPath(); cx.arc(0,-3,15,0,Math.PI*2); cx.fill();
+
+  // 眼睛
+  cx.fillStyle='#334155';
+  cx.beginPath(); cx.arc(-5,-5,3.5,0,Math.PI*2); cx.fill();
+  cx.beginPath(); cx.arc(5,-5,3.5,0,Math.PI*2); cx.fill();
+  cx.fillStyle='#fff';
+  cx.beginPath(); cx.arc(-4,-6,1.3,0,Math.PI*2); cx.fill();
+  cx.beginPath(); cx.arc(6,-6,1.3,0,Math.PI*2); cx.fill();
+
+  // 嘴巴
+  cx.fillStyle='#334155';
+  cx.beginPath(); cx.arc(0,2,3.5,0,Math.PI); cx.fill();
+
+  // 腮红
+  cx.fillStyle='rgba(248,113,113,0.35)';
+  cx.beginPath(); cx.ellipse(-9,0,3.5,2,0,0,Math.PI*2); cx.fill();
+  cx.beginPath(); cx.ellipse(9,0,3.5,2,0,0,Math.PI*2); cx.fill();
+
+  cx.globalAlpha=1;
+  cx.restore();
+}
+
+// ================================================================
+//  HUD
+// ================================================================
+function updateHUD(){
+  if(!G) return;
+  document.getElementById('gc').textContent=G.left;
+  document.getElementById('dc').textContent=G.dead;
+  const sec=Math.floor(G.time/60);
+  document.getElementById('tm').textContent=`${Math.floor(sec/60)}:${(sec%60).toString().padStart(2,'0')}`;
+  document.getElementById('lv').textContent=G.atmoLv+1;
+}
+function updateAtmo(){
+  document.getElementById('amf').style.width=G.atmo+'%';
+  document.getElementById('amf').style.background=`linear-gradient(90deg,${ATMO_C[Math.max(0,G.atmoLv-1)]},${ATMO_C[G.atmoLv]})`;
+  document.getElementById('amn').textContent=ATMO[G.atmoLv];
+}
+
+function showEnd(){
+  document.getElementById('end').classList.remove('hidden');
+  const sec=Math.floor(G.time/60);
+  const ts=`${Math.floor(sec/60)}:${(sec%60).toString().padStart(2,'0')}`;
+  const stars = G.dead===0?3:G.dead<=2?2:1;
+  let sh='';
+  for(let i=0;i<3;i++) sh+=`<span class="st ${i<stars?'on':''}">⭐</span>`;
+  document.getElementById('esr').innerHTML=sh;
+  document.getElementById('ei').textContent=stars===3?'👻':stars===2?'🎃':'💀';
+  document.getElementById('et').textContent=stars===3?'完美清场!':stars===2?'任务完成!':'太暴力了...';
+  document.getElementById('eu').textContent=
+    stars===3?'🏆 友好幽灵！没有任何人受伤！':
+    stars===2?'还不错，但有人受伤了...':
+    '太多人跳窗了...你是恶灵吗？';
+  document.getElementById('ess').innerHTML=
+    `🏃 逃走: <b>${G.escaped}</b> · 💀 跳窗: <b style="color:#f87171">${G.dead}</b><br>⏱️ 用时: <b>${ts}</b> · 🌙 最高气氛: <b>Lv.${G.atmoLv+1} ${ATMO[G.atmoLv]}</b>`;
+}
+
+// ================================================================
+//  主循环
+// ================================================================
+function loop(){ update(); render(); requestAnimationFrame(loop); }
+loop();
+</script>
+</body>
+</html>

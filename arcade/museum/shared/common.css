@@ -1,0 +1,289 @@
+/* ============================================================
+   Mini Game Museum · shared/common.css
+   统一 UI：主题变量、游戏外壳(header/stats/stage/toolbar/overlay)
+   纯 CSS，无外部字体/图片。深浅色通过 <html data-theme="dark|light">
+   ============================================================ */
+
+:root {
+  --mg-radius: 14px;
+  --mg-radius-sm: 9px;
+  --mg-gap: 12px;
+  --mg-font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --mg-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+  --mg-accent: #6366f1;
+  --mg-accent-2: #22d3ee;
+  --mg-ok: #10b981;
+  --mg-warn: #f59e0b;
+  --mg-bad: #ef4444;
+  --mg-speed: .18s;
+}
+
+/* ---------- dark (default) ---------- */
+html[data-theme="dark"] {
+  --mg-bg: #0b1020;
+  --mg-bg-2: #121a33;
+  --mg-panel: #16203c;
+  --mg-panel-2: #1c2747;
+  --mg-line: #2a3760;
+  --mg-ink: #e8ecff;
+  --mg-ink-dim: #9aa6cc;
+  --mg-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  --mg-stage-bg: #060a16;
+}
+
+/* ---------- light ---------- */
+html[data-theme="light"] {
+  --mg-bg: #f2f4fb;
+  --mg-bg-2: #e7ebf9;
+  --mg-panel: #ffffff;
+  --mg-panel-2: #f6f8ff;
+  --mg-line: #d7def2;
+  --mg-ink: #1b2340;
+  --mg-ink-dim: #5b678c;
+  --mg-shadow: 0 8px 24px rgba(30, 41, 82, .14);
+  --mg-stage-bg: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--mg-font);
+  background:
+    radial-gradient(1200px 600px at 15% -10%, color-mix(in srgb, var(--mg-accent) 22%, transparent), transparent 60%),
+    radial-gradient(900px 500px at 95% 0%, color-mix(in srgb, var(--mg-accent-2) 18%, transparent), transparent 55%),
+    var(--mg-bg);
+  color: var(--mg-ink);
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+/* ============ 游戏外壳 ============ */
+.mg-app {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 10px 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100%;
+}
+
+.mg-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-line);
+  border-radius: var(--mg-radius);
+  box-shadow: var(--mg-shadow);
+}
+
+.mg-back {
+  text-decoration: none;
+  color: var(--mg-ink-dim);
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: var(--mg-radius-sm);
+  border: 1px solid var(--mg-line);
+  background: var(--mg-panel-2);
+  white-space: nowrap;
+  transition: var(--mg-speed);
+}
+.mg-back:hover { color: var(--mg-ink); border-color: var(--mg-accent); }
+
+.mg-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 17px;
+  flex: 1;
+  min-width: 0;
+}
+.mg-title .mg-emoji { font-size: 20px; line-height: 1; }
+.mg-title span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.mg-iconbtn {
+  border: 1px solid var(--mg-line);
+  background: var(--mg-panel-2);
+  color: var(--mg-ink);
+  border-radius: var(--mg-radius-sm);
+  width: 34px; height: 34px;
+  font-size: 16px;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: var(--mg-speed);
+}
+.mg-iconbtn:hover { border-color: var(--mg-accent); transform: translateY(-1px); }
+
+.mg-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-line);
+  border-radius: var(--mg-radius);
+}
+.mg-stat {
+  font-size: 13px;
+  color: var(--mg-ink-dim);
+  background: var(--mg-panel-2);
+  border: 1px solid var(--mg-line);
+  border-radius: 999px;
+  padding: 4px 11px;
+  white-space: nowrap;
+}
+.mg-stat b { color: var(--mg-ink); font-variant-numeric: tabular-nums; }
+.mg-stat.mg-hud { color: var(--mg-ink); }
+.mg-spacer { flex: 1 1 auto; }
+.mg-status { color: var(--mg-accent); border-color: color-mix(in srgb, var(--mg-accent) 45%, var(--mg-line)); }
+
+.mg-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mg-stage-bg);
+  border: 1px solid var(--mg-line);
+  border-radius: var(--mg-radius);
+  box-shadow: var(--mg-shadow);
+  padding: 10px;
+  min-height: 120px;
+  overflow: hidden;
+}
+
+.mg-canvas {
+  display: block;
+  width: auto; height: auto;
+  max-width: 100%;
+  max-height: 62vh;
+  border-radius: 10px;
+  background: var(--mg-stage-bg);
+  touch-action: none;
+  -webkit-user-select: none; user-select: none;
+}
+
+.mg-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.mg-btn {
+  appearance: none;
+  border: 1px solid var(--mg-line);
+  background: var(--mg-panel);
+  color: var(--mg-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: var(--mg-speed);
+  min-height: 40px;
+}
+.mg-btn:hover { border-color: var(--mg-accent); transform: translateY(-1px); }
+.mg-btn:active { transform: translateY(0); }
+.mg-btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+.mg-btn.mg-primary {
+  background: linear-gradient(135deg, var(--mg-accent), var(--mg-accent-2));
+  color: #fff;
+  border-color: transparent;
+}
+.mg-btn.mg-ghost { background: transparent; }
+
+/* ============ 覆盖层 / 弹窗 ============ */
+.mg-overlay {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--mg-stage-bg) 82%, transparent);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 20;
+  animation: mgFade .16s ease-out;
+}
+.mg-overlay[hidden] { display: none; }
+
+@keyframes mgFade { from { opacity: 0; } to { opacity: 1; } }
+
+.mg-dialog {
+  width: min(460px, 100%);
+  max-height: 76vh;
+  overflow: auto;
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-line);
+  border-radius: var(--mg-radius);
+  box-shadow: var(--mg-shadow);
+  padding: 18px;
+  text-align: center;
+}
+.mg-dialog h2 { margin: 2px 0 8px; font-size: 20px; }
+.mg-dialog p { color: var(--mg-ink-dim); font-size: 14px; line-height: 1.65; margin: 6px 0; }
+.mg-dialog .mg-big { font-size: 30px; font-weight: 800; color: var(--mg-accent); font-variant-numeric: tabular-nums; }
+.mg-dialog ul { text-align: left; color: var(--mg-ink-dim); font-size: 13.5px; line-height: 1.8; margin: 8px 0 12px; padding-left: 20px; }
+.mg-dialog kbd {
+  font-family: var(--mg-mono);
+  font-size: 12px;
+  background: var(--mg-panel-2);
+  border: 1px solid var(--mg-line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  padding: 1px 6px;
+  color: var(--mg-ink);
+}
+.mg-dialog .mg-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+
+.mg-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  background: var(--mg-panel);
+  color: var(--mg-ink);
+  border: 1px solid var(--mg-line);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  box-shadow: var(--mg-shadow);
+  z-index: 999;
+  pointer-events: none;
+  animation: mgToast 1.8s ease forwards;
+}
+@keyframes mgToast {
+  0% { opacity: 0; transform: translate(-50%, 8px); }
+  14% { opacity: 1; transform: translate(-50%, 0); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ============ 通用小组件（供各游戏复用） ============ */
+.mg-grid { display: grid; gap: 6px; }
+.mg-center { display: flex; align-items: center; justify-content: center; }
+.mg-muted { color: var(--mg-ink-dim); font-size: 13px; }
+.mg-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
+
+/* 移动端适配：页面不横向溢出 */
+@media (max-width: 640px) {
+  .mg-app { padding: 8px 8px 16px; gap: 8px; }
+  .mg-title { font-size: 15px; }
+  .mg-canvas { max-height: 56vh; }
+  .mg-btn { padding: 8px 13px; font-size: 13px; min-height: 38px; }
+  .mg-stat { font-size: 12px; padding: 3px 9px; }
+  .mg-dialog { padding: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001s !important; transition-duration: .001s !important; }
+}

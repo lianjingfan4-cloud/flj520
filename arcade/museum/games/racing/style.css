@@ -1,0 +1,2 @@
+/* 赛车 · 专用样式（布局与主题由 shared/common.css 提供） */
+.mg-canvas { border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }

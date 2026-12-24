@@ -1,0 +1,98 @@
+/* 开心农场 · 专用样式（DOM 田地网格 + 种子栏） */
+.farm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 420px);
+  align-items: center;
+}
+
+.farm-seeds {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+.farm-seed {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 62px;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.15;
+  color: var(--mg-ink);
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-line);
+  border-radius: var(--mg-radius-sm);
+  cursor: pointer;
+  transition: var(--mg-speed);
+  -webkit-tap-highlight-color: transparent;
+}
+.farm-seed:hover { border-color: var(--mg-accent); }
+.farm-seed.on {
+  border-color: var(--mg-accent);
+  background: linear-gradient(160deg, var(--mg-accent), var(--mg-accent-2));
+  color: #fff;
+}
+.farm-seed-emoji { font-size: 17px; }
+.farm-seed-cost { color: var(--mg-warn); font-weight: 700; }
+.farm-seed.on .farm-seed-cost { color: #ffe9a8; }
+
+.farm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+.farm-plot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(19px, 7vw, 30px);
+  background: var(--mg-panel-2);
+  border: 1px solid var(--mg-line);
+  border-radius: 10px;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.farm-plot.planted { background: #24304f; }
+.farm-plot.ripe {
+  border-color: var(--mg-ok);
+  box-shadow: 0 0 0 1px var(--mg-ok), 0 0 12px color-mix(in srgb, var(--mg-ok) 45%, transparent);
+  animation: farmPop 1.4s ease-in-out infinite;
+}
+@keyframes farmPop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.farm-plot-bar {
+  position: absolute;
+  left: 6px; right: 6px; bottom: 5px;
+  height: 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--mg-ink) 14%, transparent);
+  overflow: hidden;
+}
+.farm-plot-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--mg-accent-2), var(--mg-ok));
+}
+.farm-plot.ripe .farm-plot-bar { display: none; }
+
+.farm-tip {
+  font-size: 12px;
+  color: var(--mg-ink-dim);
+  text-align: center;
+  min-height: 16px;
+}

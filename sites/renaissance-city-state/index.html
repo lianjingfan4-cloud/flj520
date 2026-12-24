@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>复兴城邦 · 麦浪与城墙</title>
+<style>
+  :root{
+    --paper:#e9dcc0; --paper-2:#f2e8d2; --ink:#3a2a18; --ink-dim:#6b5540;
+    --gold:#a8842f; --gold-2:#c9a25a; --wood:#7a5230; --green:#4c6b3c;
+    --red:#8c2f2f; --line:#b09a6e;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:Georgia,"Times New Roman","Songti SC",SimSun,serif;
+    background:radial-gradient(ellipse at 50% -10%, #f6ecd6 0%, var(--paper) 55%, #d8c69d 100%);
+    color:var(--ink); min-height:100vh; padding:18px 16px 40px;
+  }
+  .wrap{max-width:1060px;margin:0 auto}
+  header.topbar{
+    border:2px solid var(--gold); outline:1px solid var(--gold-2); outline-offset:4px;
+    background:linear-gradient(180deg,var(--paper-2),var(--paper));
+    padding:14px 22px; display:flex; flex-wrap:wrap; gap:10px 26px; align-items:center;
+    box-shadow:0 6px 18px rgba(58,42,24,.18);
+  }
+  .title{font-size:24px;letter-spacing:6px;color:var(--wood);text-shadow:0 1px 0 #fff}
+  .title small{display:block;font-size:11px;letter-spacing:3px;color:var(--ink-dim);margin-top:2px}
+  .stat{font-size:15px;color:var(--ink)}
+  .stat b{color:var(--wood)}
+  .bar{height:12px;width:150px;border:1px solid var(--line);background:#fff8ea;position:relative}
+  .bar i{position:absolute;inset:0;transform-origin:left;background:var(--green)}
+  .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:22px}
+  .card{
+    border:1px solid var(--line);background:var(--paper-2);
+    padding:12px 14px;position:relative;box-shadow:0 3px 8px rgba(58,42,24,.15);
+  }
+  .card::before{content:"❦";position:absolute;top:6px;right:10px;color:var(--gold-2);font-size:14px}
+  .card h3{font-size:16px;color:var(--wood);letter-spacing:2px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px}
+  .card .desc{font-size:12.5px;color:var(--ink-dim);line-height:1.6;min-height:38px}
+  .card .cost{font-size:13px;margin:6px 0;color:var(--ink)}
+  .card .cost span{margin-right:8px}
+  .card button{
+    font-family:inherit;font-size:14px;letter-spacing:2px;padding:6px 0;width:100%;
+    border:1px solid var(--gold);background:linear-gradient(180deg,#f6e6c2,#e8d3a0);
+    color:var(--wood);cursor:pointer;transition:.15s;
+  }
+  .card button:hover{background:var(--gold-2);color:#fff}
+  .card button:disabled{opacity:.4;cursor:not-allowed;background:#e6dcc4;color:var(--ink-dim)}
+  .card .built{font-size:12px;color:var(--gold);margin-top:6px}
+  .card.hospital{border-bottom:3px solid #7c9c5c}
+  .actions{margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .actbtn{
+    font-family:inherit;font-size:15px;letter-spacing:2px;padding:10px 22px;cursor:pointer;
+    border:1px solid var(--wood);background:var(--wood);color:#f4e9cf;transition:.15s;
+  }
+  .actbtn:hover{opacity:.88}
+  .actbtn.end{background:var(--red);border-color:var(--red)}
+  .actbtn:disabled{opacity:.4;cursor:not-allowed}
+  .log{
+    margin-top:24px;border:1px solid var(--line);background:rgba(255,250,238,.7);
+    max-height:230px;overflow-y:auto;padding:12px 16px;font-size:14px;
+  }
+  .log h4{color:var(--wood);letter-spacing:4px;margin-bottom:8px;font-size:15px}
+  .log p{line-height:1.7;border-bottom:1px dashed #d8c69d;padding:3px 0;color:var(--ink)}
+  .log p.gold{color:var(--gold)}
+  .log p.bad{color:var(--red)}
+  .log p.good{color:var(--green)}
+  /* 事件弹窗 */
+  .veil{position:fixed;inset:0;background:rgba(40,28,14,.55);display:flex;align-items:center;justify-content:center;z-index:50}
+  .modal{
+    background:var(--paper);border:2px solid var(--gold);outline:1px solid var(--gold-2);outline-offset:4px;
+    max-width:520px;width:92%;padding:26px 30px;box-shadow:0 20px 60px rgba(0,0,0,.5);
+    text-align:center;
+  }
+  .modal .ev{font-size:44px}
+  .modal h3{font-size:22px;color:var(--wood);letter-spacing:4px;margin:8px 0 10px}
+  .modal p{font-size:15px;line-height:1.9;color:var(--ink);margin-bottom:18px}
+  .modal .opts{display:flex;flex-direction:column;gap:10px}
+  .modal button{
+    font-family:inherit;padding:10px 16px;font-size:15px;letter-spacing:2px;cursor:pointer;
+    border:1px solid var(--gold);background:linear-gradient(180deg,#f6e6c2,#e8d3a0);color:var(--wood);
+  }
+  .modal button:hover{background:var(--gold-2);color:#fff}
+  .endcard{max-width:560px;margin:60px auto;text-align:center}
+  .endcard h1{font-size:34px;letter-spacing:8px;color:var(--wood)}
+  .endcard .seal{margin:18px 0;font-size:52px}
+  footer{margin-top:26px;text-align:center;font-size:12px;color:var(--ink-dim);letter-spacing:2px}
+</style>
+<!-- deploy-static-a: inline favicon (avoids /favicon.ico 404) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307080a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23cfe3ef' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%238fb0c9'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="title">复兴城邦<small>麦浪与城墙 · 1530 意大利</small></div>
+    <span class="stat">📅 <b id="s-date">1530年 · 春</b> · 第 <b id="s-turn">1</b>/40 季</span>
+    <span class="stat">🌾 <b id="s-food">0</b></span>
+    <span class="stat">🪵 <b id="s-wood">0</b></span>
+    <span class="stat">🪨 <b id="s-stone">0</b></span>
+    <span class="stat">🪙 <b id="s-gold">0</b></span>
+    <span class="stat">👥 <b id="s-pop">0</b></span>
+    <span class="stat">😊 <span class="bar" style="width:90px;display:inline-block;vertical-align:-3px"><i id="bar-happy"></i></span><b id="s-happy">0</b></span>
+    <span class="stat">🏰 防御 <b id="s-def">0</b></span>
+  </header>
+
+  <section class="cols" id="builds"></section>
+
+  <section class="actions">
+    <button class="actbtn" id="b-recruit">🪖 招募民兵 · 3金</button>
+    <button class="actbtn" id="b-feast">🍷 举办宴会 · 4金</button>
+    <button class="actbtn end" id="b-end">⏳ 结束这一季</button>
+    <span id="hint" style="font-size:13px;color:var(--ink-dim)"></span>
+  </section>
+
+  <div class="log"><h4>城邦纪事</h4><div id="logbox"></div></div>
+
+  <footer>❦ 单文件离线 · 无外部资源 · 文艺复兴手稿风 · 数值规则见《游戏规则文档》❦</footer>
+</div>
+
+<script>
+"use strict";
+/* ================= 常量（平衡性调整入口；与 balance-sim.mjs 保持一致） ================= */
+const START = { food:20, wood:18, stone:8, gold:20, pop:12, happy:55, def:0 };
+const TURNS = 40, EVENT_RATE = 0.60, BELL_RATE = 0.45, FOOD_PER_POP = 1.25;
+const RECRUIT = { gold:4, pop:1, cap:40 };
+const FEAST  = { gold:5, happy:10 };
+const FAMINE = { pop:-3, happy:-15 };
+const MIGRANT = { every:8, food:15, pop:2, cap:40 };
+
+const BUILDS = {
+  farm:     { name:"农田", icon:"🌾", wood:4, gold:2, workers:2, out:{food:8},             max:5, desc:"播种小麦，每季 +8 粮（耗 2 工）" },
+  sawmill:  { name:"伐木场", icon:"🪓", wood:3, gold:1, workers:2, out:{wood:8},            max:3, desc:"砍伐林地，每季 +8 木（耗 2 工）" },
+  quarry:   { name:"采石场", icon:"⛏", wood:4, gold:2, workers:3, out:{stone:5},           max:3, desc:"开采石料，每季 +5 石（耗 3 工）" },
+  market:   { name:"市场", icon:"⚖", wood:5, gold:3, workers:2, out:{gold:7},              max:3, desc:"商贾云集，每季 +7 金（耗 2 工）" },
+  mill:     { name:"磨坊", icon:"⚙", wood:3, stone:1, workers:0, foodMul:1.25,             max:1, desc:"粮食产出 ×1.25（不耗工）" },
+  wall:     { name:"城墙", icon:"🏰", wood:6, stone:4, workers:0, def:3,                    max:99,desc:"防御 +3，威慑强盗" },
+  belltower:{ name:"钟楼", icon:"🕰", wood:5, stone:3, gold:4, workers:1, happy:4, rate:.45, max:1, desc:"每季 +4 民心；事件率 60%→45%（耗 1 工）" },
+  hospital: { name:"医院", icon:"⚕", wood:6, gold:4, workers:2, max:1, desc:"黑死病人口损失减半（耗 2 工）" },
+};
+
+const EVENTS = [
+  { id:"wolves",   icon:"🐺", w:2, late:1.8, text:"狼群夜袭羊圈与谷仓！", opts:[
+      { label:"③ 付 7 金请猎手驱赶", cost:{gold:7}, fx:{} },
+      { label:"① 任其骚扰（损失 12 粮）", fx:{food:-12} } ] },
+  { id:"bandits",  icon:"💰", w:2, late:1.8, text:"一伙强盗劫掠城郊！", opts:[
+      { label:"① 依城墙抵御", fx:"bandit" },
+      { label:"①② 集结民兵迎战", fx:{pop:-3} } ] },
+  { id:"plague",   icon:"☠", w:1, late:1.8, text:"黑死病蔓延，城中人人自危…", opts:[
+      { label:"① 封城隔离（损失较重，民心-8）", fx:"plague" },
+      { label:"② 听天由命（损失更重，民心-4）", fx:"plague2" } ] },
+  { id:"famine",   icon:"🌫", w:1.5, late:1.8, text:"罕见的歉收之年，粮仓见底。", opts:[
+      { label:"① 饥饿的村庄", fx:{food:-16} } ] },
+  { id:"harvest",  icon:"☀", w:1.5, text:"多年未见的丰收！麦浪掩过了城墙。", opts:[
+      { label:"① 分享喜悦", fx:{food:18}, happy:+4 } ] },
+  { id:"fire",     icon:"🔥", w:1, late:1.8, text:"作坊失火，怒火舔噬木料。", opts:[
+      { label:"① 灭火", fx:"fire" } ] },
+  { id:"patron",   icon:"🎨", w:1, text:"路过的美第奇门客赞许你的城邦。", opts:[
+      { label:"① 款待贵客", fx:{gold:14}, happy:+6 } ] },
+  { id:"refugees", icon:"🧳", w:1, text:"成群流民叩响城门。", opts:[
+      { label:"①① 收留（+3 人口，-10 粮）", fx:{pop:3, food:-10} },
+      { label:"①② 拒绝", fx:{happy:-8} } ] },
+  { id:"merchants",icon:"🐫", w:1, text:"远方的商队带来东方货品。", opts:[
+      { label:"① 做生意", fx:{gold:10} } ] },
+];
+
+/* ================= 状态 ================= */
+let S = null;
+const SEASONS = ["春","夏","秋","冬"];
+function newGame(){
+  return { turn:1, res:{...START}, pop:START.pop, happy:START.happy, def:START.def,
+           counts:{ farm:0,sawmill:0,quarry:0,market:0,mill:0,wall:0,belltower:0,hospital:0 },
+           over:false, perfect:false, reason:"" };
+}
+/* ================= 数值核心 ================= */
+function workersNeeded(){ let n=0; for(const k of Object.keys(BUILDS)) n += BUILDS[k].workers*(S.counts[k]||0); return n; }
+function produce(){
+  const need = workersNeeded();
+  const eff = need>0 ? Math.min(1, Math.max(0.2, S.pop/need)) : 1;
+  const mul = S.happy < 45 ? 0.75 : 1;
+  const out = { food:0, wood:0, stone:0, gold:0 };
+  for(const k of Object.keys(BUILDS)){
+    const b=BUILDS[k], c=S.counts[k]||0; if(!c) continue;
+    if(b.out) for(const r of Object.keys(b.out)) out[r] += b.out[r]*c*eff*mul;
+  }
+  if(S.counts.mill>0) out.food *= 1.25;
+  out.food = Math.round(out.food);
+  for(const r of Object.keys(out)) out[r] = Math.floor(out[r]+0.001);
+  out.food = Math.round(out.food); // 磨坊后取整
+  return out;
+}
+function migrate(){ if(S.turn % MIGRANT.every === 0 && S.res.food > MIGRANT.food && S.pop < MIGRANT.cap){
+  const add=Math.min(MIGRANT.pop, MIGRANT.cap-S.pop); S.pop+=add; log(`村外来客定居：人口 +${add}（因粮仓丰盈）`,"good"); } }
+function seasonEnd(){
+  if(S.over) return;
+  let out = produce();
+  S.res.food += out.food; S.res.wood += out.wood; S.res.stone += out.stone; S.res.gold += out.gold;
+  if(S.counts.belltower>0) S.happy = Math.min(100, S.happy + 4);
+  if(S.happy < 20 && S.turn%4===0){ S.pop = Math.max(0,S.pop-1); log("民心涣散，有人背井离乡…","bad"); }
+  S.res.food -= S.pop * FOOD_PER_POP;
+  if(S.res.food < 0){
+    const lose = Math.min(S.pop, -FAMINE.pop);
+    S.pop = Math.max(0, S.pop - lose); S.happy = Math.max(0, S.happy + FAMINE.happy); S.res.food = 0;
+    log(`大饥荒！${lose} 人饿死，民心受创。`,"bad");
+  }
+  migrate();
+  // ---- 蛮族围攻（固定死线） ----
+  if(S.turn===26){ siegeModal(26); }
+  if(S.turn===34){ siegeModal(34); }
+  const rate = S.counts.belltower>0 ? BELL_RATE : EVENT_RATE;
+  if(Math.random() < rate) rollEvent();
+  S.turn++;
+  if(S.pop<=0){ S.over=true; S.reason="城邦再无子民，审判日降临。"; return; }
+  if(S.turn > TURNS){
+    S.over = true;
+    S.perfect = S.def>=8 && S.pop>=38 && S.happy>=80;
+    S.reason = S.perfect ? "城墙高耸、人丁兴旺、民心向荣——完美的复兴城邦！"
+              : "你撑过了十载风雨，城邦在乱世中苟存。";
+  }
+}
+function siegeModal(turn){
+  const strong = turn===26 ? S.def>=6 : S.def>=8;
+  const title = turn===26 ? "蛮族初袭" : "大军压境";
+  if(strong){
+    S.res.gold = Math.max(0, S.res.gold - (turn===26?10:15));
+    showInfo(`🎺 ${title} —— 城墙之上旌旗猎猎！守卫战耗去 ${turn===26?10:15} 金币，城邦安然无恙。`);
+  } else {
+    const lose = turn===26 ? 3 : 5;
+    S.pop = Math.max(0, S.pop - lose);
+    S.res.gold = Math.max(0, S.res.gold - (turn===26?12:15));
+    if(turn===34) S.happy = Math.max(0, S.happy-10);
+    showInfo(`🌋 ${title} —— 城墙残破，${lose} 名守军殉难，金银被掠去 ${turn===26?12:15}！（下一季务必加高城墙）`);
+  }
+}
+function showInfo(text){
+  const veil=document.createElement("div"); veil.className="veil";
+  const m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="ev">🛡</div><h3>城邦战报</h3><p>${text}</p><div class="opts"><button>继续</button></div>`;
+  const b=m.querySelector("button");
+  b.onclick=()=>{ veil.remove(); log(text.replace(/<[^>]+>/g,""), S.pop<=0?"bad":"gold"); render(); checkEnd(); };
+  veil.appendChild(m); document.body.appendChild(veil);
+}
+/* 事件（含选项） */
+function rollEvent(){
+  const pool=[]; let tw=0;
+  for(const e of EVENTS){ const w=e.w*(S.turn>20&&e.late?e.late:1); pool.push({e,w}); tw+=w; }
+  let r=Math.random()*tw, pick=pool[pool.length-1].e;
+  for(const p of pool){ if(r<p.w){ pick=p.e; break; } r-=p.w; }
+  showEvent(pick);
+}
+function applyFx(fx, happyExtra){
+  if(typeof fx==="string") return fx; // 需要特殊逻辑
+  for(const k of Object.keys(fx)){ if(S.res[k]!==undefined) S.res[k]+=fx[k]; else if(k==="pop") S.pop=Math.max(0,S.pop+fx[k]); }
+  if(happyExtra) S.happy = Math.min(100, Math.max(0, S.happy+happyExtra));
+  return "";
+}
+function resolveSpecial(id){
+  if(id==="bandit"){ const loss=Math.max(0,11-S.def); S.res.gold=Math.max(0,S.res.gold-loss); return `城民据墙而守，损失 ${loss} 金币。`; }
+  if(id==="plague"){ const mul=S.counts.hospital>0?0.08:0.16; const lose=Math.max(1,Math.round(S.pop*mul)); S.pop=Math.max(0,S.pop-lose); S.happy=Math.min(100,Math.max(0,S.happy-8)); return `封城隔离：瘟疫仍夺走 ${lose} 条性命（医院已减半），民心-8。`; }
+  if(id==="plague2"){ const mul=S.counts.hospital>0?0.12:0.24; const lose=Math.max(1,Math.round(S.pop*mul)); S.pop=Math.max(0,S.pop-lose); S.happy=Math.min(100,Math.max(0,S.happy-4)); return `听天由命：瘟疫夺走 ${lose} 条性命，民心-4。`; }
+  if(id==="fire"){ const l= S.counts.sawmill>0 ? -3 : -8; S.res.wood=Math.max(0,S.res.wood+l); return `木料损失 ${-l}。`; }
+  return "";
+}
+
+/* ================= 渲染 ================= */
+const $ = s => document.querySelector(s);
+function log(t, cls){ const d=document.createElement("p"); if(cls) d.className=cls; d.textContent=t; $("#logbox").appendChild(d); $("#logbox").scrollTop=1e5; }
+function render(){
+  $("#s-date").textContent = `${1530+Math.floor((S.turn-1)/4)}年 · ${SEASONS[(S.turn-1)%4]}`;
+  $("#s-turn").textContent = S.turn;
+  $("#s-food").textContent = S.res.food; $("#s-wood").textContent=S.res.wood;
+  $("#s-stone").textContent=S.res.stone; $("#s-gold").textContent=S.res.gold;
+  $("#s-pop").textContent = S.pop; $("#s-happy").textContent = S.happy;
+  $("#s-def").textContent = S.def;
+  $("#bar-happy").style.transform = `scaleX(${S.happy/100})`;
+  $(".bar").lastChild; // noop
+  const hb = document.querySelector(".bar i"); hb.style.transform=`scaleX(${S.happy/100})`;
+  hb.style.background = S.happy<45 ? "var(--red)" : "var(--green)";
+  renderBuilds(); renderActions();
+}
+function afford(b){ return S.res.wood>=b.wood && S.res.stone>=(b.stone||0) && S.res.gold>=(b.gold||0); }
+function renderBuilds(){
+  const box=$("#builds"); box.innerHTML="";
+  for(const k of Object.keys(BUILDS)){
+    const b=BUILDS[k]; const c=S.counts[k]||0; const full=c>=b.max;
+    const d=document.createElement("div"); d.className="card";
+    let cost=`<span>${b.wood>0?"🪵"+b.wood:""}</span><span>${b.stone>0?"🪨"+b.stone:""}</span><span>${b.gold>0?"🪙"+b.gold:""}</span>`;
+    d.innerHTML = `<h3>${b.icon} ${b.name}</h3><div class="desc">${b.desc}</div><div class="cost">${cost}</div>
+      <button class="buildbtn">${full?"已达上限":"建造"}</button>
+      <div class="built">已建 ${c}/${b.max}</div>`;
+    const btn=d.querySelector("button");
+    btn.disabled = full || !afford(b) || S.over;
+    btn.onclick = ()=>{
+      if(S.over) return;
+      S.res.wood-=b.wood; S.res.stone-=b.stone||0; S.res.gold-=b.gold||0;
+      S.counts[k]++; if(b.def) S.def+=b.def;
+      log(`建造完成：${b.name}${b.def?`（防御+${b.def}）`:""}`,"gold");
+      render();
+    };
+    box.appendChild(d);
+  }
+}
+function renderActions(){
+  $("#b-recruit").disabled = S.over || S.res.gold<RECRUIT.gold || S.pop>=RECRUIT.cap;
+  $("#b-feast").disabled = S.over || S.res.gold<FEAST.gold;
+  $("#b-end").disabled = S.over;
+  $("#hint").textContent = S.over ? "" : "先建造/行动，再「结束这一季」结算生产与事件";
+}
+function showEvent(e){
+  if(S.over) return;
+  const veil=document.createElement("div"); veil.className="veil";
+  const m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="ev">${e.icon}</div><h3>${e.text}</h3><p id="ev-desc"></p><div class="opts"></div>`;
+  const opts=m.querySelector(".opts");
+  // 预判选项可负担性描述
+  e.opts.forEach((o,i)=>{
+    let label=o.label;
+    if(o.cost){ const c=o.cost; const ok=S.res.gold>=c.gold&&S.res.wood>=c.wood; label=`${o.label}${ok?"":"　(资源不足)"}`; }
+    const btn=document.createElement("button"); btn.textContent=label;
+    btn.onclick=()=>{
+      veil.remove();
+      if(o.cost){ S.res.gold-=o.cost.gold||0; S.res.wood-=o.cost.wood||0; }
+      let msg;
+      if(typeof o.fx==="string") msg=resolveSpecial(o.fx);
+      else msg=applyFx(o.fx,o.happyExtra);
+      log(`【${e.text}】${label.replace(/^\S+ /,"")} —— ${msg||"城邦安渡。"}`,"bad");
+      if(S.pop<=0){ S.over=true; S.reason="城邦再无子民，审判日降临。"; }
+      render(); checkEnd();
+    };
+    opts.appendChild(btn);
+  });
+  veil.appendChild(m); document.body.appendChild(veil);
+}
+function checkEnd(){
+  if(S.over){
+    const box=document.createElement("div"); box.className="veil";
+    box.innerHTML=`<div class="endcard"><h1>${S.perfect?"★ 完美胜利 ★":S.pop>0?"胜利":"败北"}</h1>
+      <div class="seal">${S.perfect?"⚜":S.pop>0?"🏛":"💀"}</div>
+      <p style="font-size:16px;line-height:2">${S.reason}<br>人口 ${S.pop} · 民心 ${S.happy} · 防御 ${S.def}<br>坚持了 ${Math.min(S.turn-1,TURNS)} 季</p>
+      <button style="font-family:inherit;padding:10px 30px;font-size:16px;border:1px solid var(--gold);background:var(--gold-2);color:#fff;cursor:pointer" onclick="location.reload()">再来一局</button></div>`;
+    document.body.appendChild(box);
+  }
+}
+/* ================= 事件绑定 ================= */
+document.addEventListener("DOMContentLoaded", ()=>{
+  S=newGame();
+  $("#b-recruit").onclick=()=>{ if(S.over||S.res.gold<RECRUIT.gold) return; S.res.gold-=RECRUIT.gold; S.pop=Math.min(RECRUIT.cap,S.pop+RECRUIT.pop); log("民兵入伍：人口 +1","good"); render(); };
+  $("#b-feast").onclick=()=>{ if(S.over||S.res.gold<FEAST.gold) return; S.res.gold-=FEAST.gold; S.happy=Math.min(100,S.happy+FEAST.happy); log("宴会歌舞，民心 +12","good"); render(); };
+  $("#b-end").onclick=()=>{ seasonEnd(); render(); checkEnd(); };
+  render(); log("新历 1530 年春，你受领了这座临海的城邦。","gold");
+});
+</script>
+
+<!-- deploy-static-a: return pill -->
+<style id="site-return-pill-style">
+  .site-return-pill {
+    position: fixed !important; left: 14px !important; bottom: 14px !important;
+    top: auto !important; right: auto !important;
+    z-index: 2147483647 !important;
+    box-sizing: border-box !important; display: inline-flex !important;
+    align-items: center !important; justify-content: center !important;
+    width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important;
+    max-width: calc(100vw - 28px) !important; margin: 0 !important;
+    padding: 8px 14px !important;
+    border: 1px solid rgba(255, 255, 255, .26) !important;
+    border-radius: 999px !important;
+    background: rgba(9, 12, 18, .82) !important;
+    color: #f3f6fa !important; -webkit-text-fill-color: currentColor !important;
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "JetBrains Mono", ui-monospace, monospace !important;
+    font-size: 12px !important; font-weight: 500 !important; line-height: 1.3 !important;
+    letter-spacing: .06em !important; text-align: left !important;
+    text-decoration: none !important; text-transform: none !important; text-indent: 0 !important;
+    text-shadow: none !important; white-space: nowrap !important;
+    opacity: 1 !important; visibility: visible !important; overflow: visible !important;
+    transform: none !important; filter: none !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(125%) !important;
+    backdrop-filter: blur(12px) saturate(125%) !important;
+    pointer-events: auto !important; cursor: pointer !important;
+    transition: background-color .2s ease, border-color .2s ease, transform .2s ease !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .site-return-pill:hover {
+    background: rgba(20, 27, 38, .94) !important;
+    border-color: rgba(255, 255, 255, .48) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+  }
+  .site-return-pill:focus-visible {
+    outline: 2px solid #a9c7df !important;
+    outline-offset: 3px !important;
+  }
+  @media (max-width: 640px) {
+    .site-return-pill {
+      left: 10px !important; bottom: 10px !important;
+      max-width: calc(100vw - 20px) !important;
+      padding: 6px 11px !important; font-size: 11px !important;
+    }
+  }
+  @media print { .site-return-pill { display: none !important; } }
+</style>
+<a class="site-return-pill" href="../../projects.html" aria-label="返回范连璟的项目档案">← 范连璟 · 项目</a>
+</body>
+</html>

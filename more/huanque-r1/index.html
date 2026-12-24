@@ -1,0 +1,350 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>环雀 R-1 · 筒形环翼柔性变截面无人机</title>
+<style>
+:root{
+  --bg:#06090e; --fg:#e9eef6; --dim:#8fa0b6; --faint:#5b6d84;
+  --a1:#3fd6e0; --a2:#ffa34d;
+  --line:rgba(233,238,246,.11); --line2:rgba(233,238,246,.24);
+  --panel:rgba(9,14,21,.82);
+  --r:10px; --s:8px;
+  --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Consolas,monospace;
+  --sans:"Inter",system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+#app{position:fixed;inset:0;overflow:hidden}
+canvas#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas#scene.dragging{cursor:grabbing}
+.bar{position:absolute;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;
+  gap:var(--s);padding:0 16px;background:linear-gradient(to bottom,rgba(6,9,14,.94),rgba(6,9,14,0));
+  border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:baseline;gap:9px;font-weight:640;letter-spacing:-.01em;font-size:15px}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--a1);box-shadow:0 0 12px var(--a1);align-self:center}
+.brand em{font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:var(--faint);text-transform:uppercase}
+.bar .spacer{flex:1}
+.tabs{display:flex;gap:2px;background:rgba(255,255,255,.04);padding:3px;border-radius:8px;border:1px solid var(--line)}
+.tab{appearance:none;border:0;background:transparent;color:var(--dim);font-family:var(--sans);
+  font-size:12px;padding:5px 12px;border-radius:6px;cursor:pointer;transition:.18s;white-space:nowrap}
+.tab:hover{color:var(--fg)}
+.tab[aria-selected="true"]{background:rgba(63,214,224,.14);color:var(--a1);box-shadow:inset 0 0 0 1px rgba(63,214,224,.28)}
+.bar .meta{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.panel{position:absolute;z-index:15;top:68px;width:272px;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--r);backdrop-filter:blur(14px);max-height:calc(100vh - 168px);overflow:auto;
+  box-shadow:0 18px 60px rgba(0,0,0,.55)}
+.panel::-webkit-scrollbar{width:6px}
+.panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.13);border-radius:3px}
+.panel.left{left:16px}
+.panel.right{right:16px;width:290px}
+.sec{padding:12px 14px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.kicker{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);
+  margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.kicker::after{content:"";flex:1;height:1px;background:var(--line)}
+.row{margin-bottom:11px}.row:last-child{margin-bottom:0}
+.row .lab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.row .lab span{font-size:11.5px;color:var(--dim)}
+.row .lab b{font-family:var(--mono);font-size:11px;color:var(--a1);font-weight:500;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;
+  background:linear-gradient(to right,var(--a1) var(--p,50%),rgba(255,255,255,.13) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5px;border-radius:50%;
+  background:#0b1119;border:2px solid var(--a1);box-shadow:0 0 0 3px rgba(63,214,224,.13)}
+input[type=range]:focus-visible{outline:2px solid var(--a1);outline-offset:4px;border-radius:4px}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.vbtn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--dim);
+  font-family:var(--sans);font-size:11px;padding:6px 4px;border-radius:6px;cursor:pointer;transition:.16s}
+.vbtn:hover{color:var(--fg);border-color:var(--line2)}
+.vbtn[aria-pressed="true"]{background:rgba(63,214,224,.13);color:var(--a1);border-color:rgba(63,214,224,.35)}
+.switch{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;user-select:none}
+.switch input{appearance:none;width:28px;height:16px;border-radius:9px;background:rgba(255,255,255,.14);
+  position:relative;cursor:pointer;transition:.2s;flex:none;border:0}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;
+  background:#9fb0c6;transition:.2s}
+.switch input:checked{background:rgba(63,214,224,.3)}
+.switch input:checked::after{transform:translateX(12px);background:var(--a1)}
+.switch span{font-size:11.5px;color:var(--dim)}
+.legend{display:flex;flex-direction:column;gap:1px}
+.lg{display:flex;align-items:center;gap:9px;padding:4px 6px;border-radius:6px;cursor:pointer;border:1px solid transparent;
+  background:transparent;width:100%;text-align:left;color:var(--fg);font-family:var(--sans)}
+.lg:hover{background:rgba(255,255,255,.05)}
+.lg[data-on="1"]{background:rgba(63,214,224,.1);border-color:rgba(63,214,224,.3)}
+.lg i{width:8px;height:8px;border-radius:2px;flex:none;font-style:normal}
+.lg .n{font-size:11px;color:var(--dim);flex:1}
+.lg[data-on="1"] .n{color:var(--fg)}
+.stat{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.06)}
+.stat:last-child{border-bottom:0}
+.stat .k{font-size:11.5px;color:var(--dim)}
+.stat .v{font-family:var(--mono);font-size:12.5px;color:var(--fg);font-variant-numeric:tabular-nums}
+.stat .v u{text-decoration:none;color:var(--faint);font-size:9.5px;margin-left:2px}
+.stat .v.hi{color:var(--a1)}
+#sec2d{width:100%;height:96px;display:block;border-radius:7px;border:1px solid var(--line);
+  background:radial-gradient(ellipse at 50% 40%,rgba(63,214,224,.055),transparent 70%)}
+.strip{position:absolute;left:0;right:0;bottom:0;height:32px;z-index:15;display:flex;align-items:center;
+  justify-content:center;gap:18px;font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--faint);background:linear-gradient(to top,rgba(6,9,14,.9),transparent);pointer-events:none}
+.strip b{color:var(--dim);font-weight:500}
+body.still .bar,body.still .panel,body.still .strip{display:none!important}
+body.still #app{position:static}
+body.still canvas#scene{position:static;width:100vw;height:100vh}
+body.still{overflow:hidden}
+@media (max-width:1180px){ .panel.right{display:none} }
+@media (max-width:860px){
+  body{overflow:auto}
+  #app{position:relative;inset:auto;height:auto;overflow:visible;padding-top:56px}
+  canvas#scene{position:relative;height:56vh;inset:auto}
+  .panel{position:relative;top:auto;left:auto;right:auto;width:auto;max-height:none;margin:10px 12px 0;background:rgba(9,14,21,.95)}
+  .panel.right{display:block}
+  .bar .meta{display:none}
+  .strip{position:relative;height:auto;padding:12px;background:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms!important;animation-duration:.001ms!important}}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Cpath d='M8 23L16 8l8 15' fill='none' stroke='%23e6b566' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%23e6b566'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <header class="bar">
+    <div class="brand"><span class="dot"></span>环雀 R-1 <em>RingFinch</em></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-mode="glide" aria-selected="false">无动力滑翔</button>
+      <button class="tab" role="tab" data-mode="electric" aria-selected="true">电动对转</button>
+      <button class="tab" role="tab" data-mode="hybrid" aria-selected="false">油电混合</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="meta">筒形环翼 · 柔性变截面 · 对转涵道</div>
+  </header>
+
+  <aside class="panel left">
+    <div class="sec">
+      <div class="kicker">视角预设</div>
+      <div class="views">
+        <button class="vbtn" data-view="assembled" aria-pressed="true">总装</button>
+        <button class="vbtn" data-view="cut" aria-pressed="false">剖切看机构</button>
+        <button class="vbtn" data-view="mech" aria-pressed="false">作动器特写</button>
+        <button class="vbtn" data-view="explode" aria-pressed="false">爆炸分解</button>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="kicker">装配</div>
+      <div class="row">
+        <div class="lab"><span>分解程度</span><b id="v-explode">0%</b></div>
+        <input type="range" id="explode" min="0" max="100" value="0" step="1" aria-label="分解程度">
+      </div>
+      <div class="switch"><input type="checkbox" id="spin"><span>自动旋转</span></div>
+      <div class="switch"><input type="checkbox" id="struct" checked><span>显示内部结构</span></div>
+      <div class="switch"><input type="checkbox" id="cut" checked><span>剖切（去掉 90° 扇区）</span></div>
+      <div class="switch"><input type="checkbox" id="flow" checked><span>气流粒子</span></div>
+    </div>
+    <div class="sec">
+      <div class="kicker">柔性变截面</div>
+      <div class="row">
+        <div class="lab"><span>弯度 m</span><b id="v-camber">2.0 %c</b></div>
+        <input type="range" id="camber" min="0" max="8" value="2" step="0.2">
+      </div>
+      <div class="row">
+        <div class="lab"><span>相对厚度 t/c</span><b id="v-thick">12.0 %</b></div>
+        <input type="range" id="thick" min="8" max="15" value="12" step="0.5">
+      </div>
+      <div class="row">
+        <div class="lab"><span>后缘下偏 δ</span><b id="v-flap">0 °</b></div>
+        <input type="range" id="flap" min="-12" max="30" value="0" step="1">
+      </div>
+      <div class="row">
+        <div class="lab"><span>迎角 α</span><b id="v-alpha">4.0 °</b></div>
+        <input type="range" id="alpha" min="-2" max="12" value="4" step="0.5">
+      </div>
+    </div>
+    <div class="sec">
+      <div class="kicker">部件索引</div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </aside>
+
+  <aside class="panel right">
+    <div class="sec">
+      <div class="kicker">翼型截面 · 实时</div>
+      <canvas id="sec2d" width="540" height="200"></canvas>
+    </div>
+    <div class="sec">
+      <div class="kicker">气动解算</div>
+      <div class="stat"><span class="k">升力系数 C<sub>L</sub></span><span class="v hi" id="d-cl">—</span></div>
+      <div class="stat"><span class="k">阻力系数 C<sub>D</sub></span><span class="v" id="d-cd">—</span></div>
+      <div class="stat"><span class="k">升阻比 L/D</span><span class="v hi" id="d-ld">—</span></div>
+      <div class="stat"><span class="k">零升迎角</span><span class="v" id="d-al0">—</span></div>
+    </div>
+    <div class="sec">
+      <div class="kicker">平台 · <span id="mode-name">电动对转</span></div>
+      <div class="stat"><span class="k">起飞重量</span><span class="v" id="d-mtow">—</span></div>
+      <div class="stat"><span class="k">悬停功率</span><span class="v" id="d-phover">—</span></div>
+      <div class="stat"><span class="k">续航 / 航程</span><span class="v" id="d-end">—</span></div>
+      <div class="stat"><span class="k">推重比</span><span class="v" id="d-tw">—</span></div>
+    </div>
+  </aside>
+
+  <div class="strip">
+    <span><b>拖拽</b> 旋转</span><span><b>滚轮</b> 缩放</span><span><b>双击</b> 复位</span>
+    <span>截面几何实时重算，右侧同步解算</span>
+  </div>
+</div>
+
+<script>window.addEventListener("error",function(e){try{var g=document.getElementById("scene").getContext("2d");g.fillStyle="#ff5555";g.font="14px monospace";g.fillText("JS ERROR: "+e.message,16,30);g.fillText((e.filename||"")+":"+e.lineno,16,50);}catch(_){}});</script>`r`n<script src="js/model.js"></script>
+<script src="js/app.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const MODES = {
+  glide:    { name: "无动力滑翔", mtow: 21.0, phover: "—", end: "滑翔比 1:10", tw: "—" },
+  electric: { name: "电动对转", mtow: 33.4, phover: "4.74 kW", end: "37 min / 40 km", tw: "2.06" },
+  hybrid:   { name: "油电混合", mtow: 39.7, phover: "6.14 kW", end: "3.9 h / 252 km", tw: "1.73" }
+};
+
+function fill(sl){ const p=(sl.value-sl.min)/(sl.max-sl.min)*100; sl.style.setProperty("--p",p+"%"); }
+
+function drawSection(){
+  const sec = $("#sec2d"), c = sec.getContext("2d");
+  const W2 = sec.width, H2 = sec.height;
+  c.clearRect(0,0,W2,H2);
+  const prof = airfoilProfile(ui.m, 0.4, ui.t, 15, ui.flap, 0.70);
+  const pad = 30, sx0 = pad, sw = W2 - pad*2, scy = sw*2.0, cy0 = H2*0.55;
+  const P = q => [sx0 + q.x*sw, cy0 - q.y*scy];
+  c.strokeStyle="rgba(143,160,182,.3)"; c.setLineDash([3,4]); c.lineWidth=1;
+  c.beginPath(); c.moveTo(sx0,cy0); c.lineTo(sx0+sw,cy0); c.stroke(); c.setLineDash([]);
+  c.beginPath();
+  prof.forEach((q,i)=>{const p=P(q); i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);});
+  c.closePath();
+  const g = c.createLinearGradient(0,cy0-50,0,cy0+50);
+  g.addColorStop(0,"rgba(63,214,224,.22)"); g.addColorStop(1,"rgba(63,214,224,.04)");
+  c.fillStyle=g; c.fill(); c.strokeStyle="rgba(63,214,224,.85)"; c.lineWidth=1.3; c.stroke();
+  const cm = camberLineJS(ui.m,0.4,70,ui.flap,0.70);
+  c.beginPath();
+  for(let i=0;i<cm.xs.length;i++){const p=P({x:cm.xs[i],y:cm.zs[i]}); i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);}
+  c.strokeStyle="rgba(255,163,77,.85)"; c.lineWidth=1; c.stroke();
+  c.font="9px ui-monospace,monospace"; c.fillStyle="rgba(143,160,182,.9)";
+  c.fillText("m="+(ui.m*100).toFixed(1)+"%c", 4, 12);
+  c.fillText("t/c="+(ui.t*100).toFixed(0)+"%", 4, 24);
+  if(ui.flap) { c.fillStyle="rgba(255,163,77,.95)"; c.fillText("\u03b4="+ui.flap.toFixed(0)+"\u00b0", 4, 36); }
+}
+
+function updateReadout(){
+  const r = ringSolveJS(ui.alpha, ui.m, ui.t, ui.flap);
+  $("#d-cl").textContent = r.Cl.toFixed(3);
+  $("#d-cd").textContent = r.Cd.toFixed(4);
+  $("#d-ld").textContent = r.LD.toFixed(2);
+  $("#d-al0").textContent = r.aL0.toFixed(1)+"\u00b0";
+  const md = MODES[ui.mode];
+  $("#d-mtow").innerHTML = md.mtow.toFixed(1)+"<u>kg</u>";
+  $("#d-phover").textContent = md.phover;
+  $("#d-end").textContent = md.end;
+  $("#d-tw").textContent = md.tw;
+  $("#mode-name").textContent = md.name;
+  drawSection();
+}
+
+function bindUI(){
+  const api = window.__R1, cam = api.cam;
+  document.querySelectorAll(".vbtn").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const v = api.VIEWS[b.dataset.view];
+      if(!v) return;
+      document.querySelectorAll(".vbtn").forEach(x=>x.setAttribute("aria-pressed","false"));
+      b.setAttribute("aria-pressed","true");
+      cam.yaw=v.yaw; cam.pitch=v.pitch; cam.dist=v.dist; cam.tgt=v.tgt.slice();
+      ui.cut=v.cut; $("#cut").checked=ui.cut;
+      ui.explode=v.explode; $("#explode").value=ui.explode; $("#v-explode").textContent=ui.explode+"%";
+      fill($("#explode"));
+      api.rebuild(); api.render();
+    });
+  });
+  $("#explode").addEventListener("input", e=>{
+    ui.explode = +e.target.value; $("#v-explode").textContent = ui.explode+"%"; fill(e.target);
+  });
+  $("#camber").addEventListener("input", e=>{
+    ui.m = +e.target.value/100; $("#v-camber").textContent=(+e.target.value).toFixed(1)+" %c";
+    fill(e.target); api.rebuild(); updateReadout();
+  });
+  $("#thick").addEventListener("input", e=>{
+    ui.t = +e.target.value/100; $("#v-thick").textContent=(+e.target.value).toFixed(1)+" %";
+    fill(e.target); api.rebuild(); updateReadout();
+  });
+  $("#flap").addEventListener("input", e=>{
+    ui.flap = +e.target.value; $("#v-flap").textContent=ui.flap.toFixed(0)+" \u00b0";
+    fill(e.target); api.rebuild(); updateReadout();
+  });
+  $("#alpha").addEventListener("input", e=>{
+    ui.alpha = +e.target.value; $("#v-alpha").textContent=ui.alpha.toFixed(1)+" \u00b0";
+    fill(e.target); updateReadout();
+  });
+  $("#spin").addEventListener("change", e=>ui.spin=e.target.checked);
+  $("#flow").addEventListener("change", e=>ui.flow=e.target.checked);
+  $("#struct").addEventListener("change", e=>{ui.showStruct=e.target.checked; api.rebuild();});
+  $("#cut").addEventListener("change", e=>{ui.cut=e.target.checked; api.rebuild();});
+  document.querySelectorAll(".tab").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected","false"));
+      btn.setAttribute("aria-selected","true");
+      ui.mode = btn.dataset.mode;
+      api.rebuild(); updateReadout();
+    });
+  });
+  const LEGEND = [
+    {g:"skin",   n:"蒙皮（碳壳/柔性/后缘）", c:"#60707e"},
+    {g:"rib",    n:"翼肋（24 道）", c:"#929ca8"},
+    {g:"spar",   n:"前后梁（环形）", c:"#a8b0ba"},
+    {g:"act",    n:"作动器组（12 组）", c:"#c69454"},
+    {g:"stator", n:"静子叶片（翼型截面）", c:"#7c8896"},
+    {g:"propF",  n:"前桨（3 叶）", c:"#9caab8"},
+    {g:"propB",  n:"后桨（3 叶）", c:"#9caab8"},
+    {g:"hub",    n:"中央毂 / 双电机", c:"#5c6674"},
+    {g:"batt",   n:"电池模块", c:"#b07e48"},
+    {g:"gen",    n:"增程器（混合版）", c:"#707888"},
+    {g:"tank",   n:"燃油箱（混合版）", c:"#5c8c96"},
+    {g:"payload",n:"任务载荷舱", c:"#687080"}
+  ];
+  const lg = $("#legend");
+  LEGEND.forEach(it=>{
+    const b=document.createElement("button");
+    b.className="lg"; b.type="button"; b.dataset.on="0";
+    b.innerHTML='<i style="background:'+it.c+'"></i><span class="n">'+it.n+'</span>';
+    b.addEventListener("click",()=>{
+      const on = b.dataset.on==="1";
+      lg.querySelectorAll(".lg").forEach(x=>x.dataset.on="0");
+      b.dataset.on = on?"0":"1";
+      ui.highlight = on?null:it.g;
+    });
+    lg.appendChild(b);
+  });
+  const cv = $("#scene");
+  let drag=false, lx=0, ly=0;
+  cv.addEventListener("pointerdown", e=>{drag=true;lx=e.clientX;ly=e.clientY;cv.classList.add("dragging");cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener("pointermove", e=>{
+    if(!drag) return;
+    cam.yaw += (e.clientX-lx)*0.0062;
+    cam.pitch = clamp(cam.pitch+(e.clientY-ly)*0.0052, -0.75, 1.15);
+    lx=e.clientX; ly=e.clientY;
+  });
+  cv.addEventListener("pointerup", e=>{drag=false;cv.classList.remove("dragging");try{cv.releasePointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener("wheel", e=>{e.preventDefault(); cam.dist=clamp(cam.dist*(1+Math.sign(e.deltaY)*0.085),1.0,7.5);},{passive:false});
+  cv.addEventListener("dblclick", ()=>{cam.yaw=0.42;cam.pitch=0.24;cam.dist=2.95;cam.tgt=[0,0,0];});
+  document.querySelectorAll('input[type=range]').forEach(fill);
+  updateReadout();
+}
+window.__R1.boot();
+</script>
+
+<style id="site-return-pill-style">
+/* 散作 · 返回胶囊（每个迁移入口注入；不参与原页面样式） */
+a.site-return-pill{position:fixed !important;left:14px !important;bottom:14px !important;z-index:2147483647 !important;display:inline-flex !important;align-items:center;gap:5px;padding:8px 13px !important;border-radius:999px !important;background:rgba(15,17,22,.84) !important;color:#f3ead8 !important;font:500 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif !important;letter-spacing:.02em;text-decoration:none !important;border:1px solid rgba(255,255,255,.22) !important;box-shadow:0 6px 20px rgba(0,0,0,.32) !important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:.94;transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+a.site-return-pill:hover{opacity:1 !important;transform:translateY(-1px);color:#fff !important;text-decoration:none !important}
+@media (max-width:640px){a.site-return-pill{left:10px !important;bottom:10px !important;padding:7px 11px !important;font-size:11px !important}}
+@media print{a.site-return-pill{display:none !important}}
+</style>
+<a class="site-return-pill" href="../../more.html" aria-label="返回范连璟的散作" title="返回 · 范连璟 · 散作">← 范连璟 · 散作</a>
+</body>
+</html>
+

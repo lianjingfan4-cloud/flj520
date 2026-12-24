@@ -1,0 +1,2 @@
+/* 简化国际象棋 · 专用样式（棋盘全部绘制在 Canvas 上） */
+.gchess-canvas { cursor: pointer; }

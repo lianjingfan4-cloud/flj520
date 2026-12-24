@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>水波形态观测台 · Ripple Morphology Observatory</title>
+<style>
+:root{
+  --bg:#e9eae6;
+  --ink:#14181b;
+  --ink2:#5c666e;
+  --ink3:#8d959b;
+  --line:rgba(20,24,27,.11);
+  --line2:rgba(20,24,27,.06);
+  --glass:rgba(253,253,251,.74);
+  --glass2:rgba(253,253,251,.55);
+  --accent:#1d6f72;
+  --accent-soft:rgba(29,111,114,.10);
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","Songti TC",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+
+#ui{
+  position:fixed;inset:0;display:grid;
+  grid-template-columns:302px 1fr 344px;
+  grid-template-rows:1fr auto;gap:16px;padding:16px;
+  pointer-events:none;z-index:2;
+}
+.panel{
+  grid-row:1;pointer-events:auto;overflow:auto;overscroll-behavior:contain;
+  background:var(--glass);backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);
+  border:1px solid var(--line);border-radius:3px;
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 18px 46px -28px rgba(16,24,28,.5);
+}
+.panel::-webkit-scrollbar{width:8px}
+.panel::-webkit-scrollbar-thumb{background:rgba(20,24,27,.16);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+.panel::-webkit-scrollbar-track{background:transparent}
+
+#left{grid-column:1;grid-row:1;padding:18px 16px 22px}
+#right{grid-column:3;grid-row:1;padding:18px 16px 20px}
+
+.masthead{padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.masthead h1{font-size:16px;font-weight:600;letter-spacing:.06em}
+.masthead .sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);margin-top:5px}
+.masthead .meta{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-family:var(--mono);font-size:10px;color:var(--ink2)}
+
+.sect{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);margin:18px 0 9px;display:flex;justify-content:space-between;align-items:baseline}
+.sect .count{color:var(--accent)}
+
+.spec{
+  display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;
+  border-radius:2px;padding:9px 10px 10px;cursor:pointer;font:inherit;color:inherit;
+  transition:background .18s,border-color .18s,transform .18s;position:relative;
+}
+.spec+.spec{margin-top:1px}
+.spec:hover{background:rgba(255,255,255,.62);border-color:var(--line2)}
+.spec .row{display:flex;align-items:baseline;gap:8px}
+.spec .code{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--ink3);min-width:38px}
+.spec .nm{font-family:var(--serif);font-size:15.5px;letter-spacing:.04em}
+.spec .tg{margin-left:auto;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:var(--ink3);border:1px solid var(--line);padding:1px 5px;border-radius:1px;white-space:nowrap}
+.spec .ab{font-size:11px;line-height:1.55;color:var(--ink2);margin-top:4px;padding-left:46px}
+.spec[aria-selected="true"]{background:#fff;border-color:rgba(29,111,114,.35);box-shadow:0 6px 20px -16px rgba(16,24,28,.8)}
+.spec[aria-selected="true"] .code{color:var(--accent)}
+.spec[aria-selected="true"]:before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:2px;background:var(--accent)}
+.spec .del{position:absolute;right:7px;bottom:7px;font-family:var(--mono);font-size:10px;color:var(--ink3);opacity:0;border:none;background:none;cursor:pointer;padding:2px 4px}
+.spec:hover .del{opacity:1}
+.spec .del:hover{color:#a13a2f}
+
+.note{font-size:11px;line-height:1.7;color:var(--ink3);border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+.note b{font-weight:600;color:var(--ink2)}
+
+/* right panel */
+.cur .row{display:flex;align-items:baseline;gap:9px}
+.cur .code{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--accent)}
+.cur h2{font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:.05em}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.chip{font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:2px 6px;border:1px solid var(--line);border-radius:1px;color:var(--ink2);background:rgba(255,255,255,.5)}
+.chip.on{border-color:rgba(29,111,114,.4);color:var(--accent);background:var(--accent-soft)}
+
+.obs{font-family:var(--serif);font-size:12.8px;line-height:1.82;color:#22282b;text-align:justify;margin-top:12px;
+  padding:12px 13px;background:rgba(255,255,255,.55);border-left:2px solid rgba(29,111,114,.45);border-radius:0 2px 2px 0}
+.obs .lbl{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--ink3);margin-bottom:8px;text-transform:uppercase}
+
+.profwrap{margin-top:14px}
+.profhd{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;margin-bottom:6px}
+.profhd b{color:var(--accent);font-weight:500}
+#profile{width:100%;height:76px;display:block;background:rgba(255,255,255,.5);border:1px solid var(--line2);border-radius:2px}
+
+.ctrl{margin-top:11px}
+.ctrl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;letter-spacing:.04em}
+.ctrl .top .k{font-family:var(--mono);font-size:9.5px;color:var(--ink3);letter-spacing:.1em;margin-left:5px}
+.ctrl .top b{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--accent)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;cursor:pointer;margin-top:2px}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:rgba(20,24,27,.22)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;margin-top:-5px;border-radius:50%;background:#fff;border:1px solid rgba(20,24,27,.45);box-shadow:0 1px 4px rgba(16,24,28,.25)}
+input[type=range]::-moz-range-track{height:1px;background:rgba(20,24,27,.22)}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:1px solid rgba(20,24,27,.45)}
+input[type=range]:hover::-webkit-slider-thumb{border-color:var(--accent)}
+
+.readout{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:7px 12px}
+.readout div{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink2)}
+.readout div span:last-child{color:var(--ink)}
+
+.ptable{margin-top:14px;border:1px solid var(--line2);border-radius:2px;overflow:hidden}
+.ptable .h{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);padding:8px 10px;background:rgba(255,255,255,.5);border-bottom:1px solid var(--line2)}
+.ptable .l{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;padding:6px 10px;color:var(--ink2)}
+.ptable .l+.l{border-top:1px solid var(--line2)}
+.ptable .l b{font-weight:500;color:var(--ink)}
+
+/* bottom bar */
+#bar{
+  grid-column:1/-1;grid-row:2;pointer-events:auto;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:11px 14px;background:var(--glass2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--line);border-radius:3px;
+}
+#bar .grp{display:flex;align-items:center;gap:8px}
+#bar .grow{flex:1}
+input[type=text]{
+  font:inherit;font-size:12.5px;padding:7px 10px;width:190px;color:var(--ink);
+  background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:2px;outline:none;
+}
+input[type=text]:focus{border-color:rgba(29,111,114,.5)}
+input[type=text]::placeholder{color:var(--ink3)}
+.btn{
+  font:inherit;font-size:11.5px;letter-spacing:.04em;padding:7px 13px;cursor:pointer;color:var(--ink);
+  background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:2px;
+  transition:background .16s,border-color .16s,color .16s;white-space:nowrap;
+}
+.btn:hover{background:#fff;border-color:rgba(20,24,27,.24)}
+.btn:active{transform:translateY(.5px)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:#186a6d}
+.btn.on{background:var(--accent-soft);border-color:rgba(29,111,114,.45);color:var(--accent)}
+.hint{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--ink3);line-height:1.6}
+
+#toast{
+  position:fixed;left:50%;bottom:88px;transform:translate(-50%,10px);z-index:9;
+  background:rgba(20,24,27,.93);color:#f4f5f3;font-size:12px;letter-spacing:.04em;
+  padding:9px 15px;border-radius:2px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+  font-family:var(--mono);
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+#boot{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);transition:opacity .5s}
+#boot.gone{opacity:0;pointer-events:none}
+#boot .b{text-align:center}
+#boot .b .t{font-family:var(--serif);font-size:19px;letter-spacing:.2em}
+#boot .b .s{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--ink3);margin-top:10px;text-transform:uppercase}
+#boot .b .e{font-family:var(--mono);font-size:11px;color:#a13a2f;margin-top:14px;max-width:420px;line-height:1.7;display:none}
+
+#stamp{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:2;pointer-events:none;
+  font-family:var(--mono);font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:rgba(20,24,27,.32);
+}
+#mode{
+  position:fixed;left:50%;transform:translateX(-50%);top:22px;z-index:2;pointer-events:none;
+  font-family:var(--serif);font-size:12.5px;letter-spacing:.28em;color:rgba(20,24,27,.42);
+}
+
+@media (max-width:1180px){
+  #ui{grid-template-columns:262px 1fr 300px}
+  .spec .ab{display:none}
+}
+@media (max-width:900px){
+  #ui{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;gap:8px;padding:8px}
+  .panel{max-height:31vh}
+  #left{grid-column:1;grid-row:1}#right{grid-column:1;grid-row:3}
+  #bar{grid-column:1;grid-row:2;align-self:end;gap:6px;padding:8px}
+  #bar .hint{display:none}
+  #stamp,#mode{display:none}
+}
+</style>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="mode">水 波 形 态 观 测 台</div>
+<div id="stamp">ripple morphology observatory · gpu height-field · 16 384 quads</div>
+
+<div id="ui">
+  <aside class="panel" id="left">
+    <div class="masthead">
+      <h1>标本目录</h1>
+      <div class="sub">Specimen Catalogue / WM-<span id="yday">000</span></div>
+      <div class="meta"><span id="clock">--:--:--</span><span id="simres">SIM 256²</span></div>
+    </div>
+    <div class="sect">分类标本 <span class="count">06</span></div>
+    <div id="presetList"></div>
+    <div class="sect">自建标本 <span class="count" id="customCount">00</span></div>
+    <div id="customList"></div>
+    <div class="note">
+      <b>观测规程</b>：目录中每一条为独立水波形态标本，点击即载入其仿真参数与观测记录。
+      水面由 <b>128×128 四边形</b>网格构成，顶点位移与片元光影全部由波场实时求解，
+      多个扰动源按线性叠加原理互相干涉，壁面反射保留相位。
+      观测记录以厘米级实验水槽描述，仿真按归一化池面等比映射，波长、衰减与干涉比例保持一致。
+    </div>
+  </aside>
+
+  <aside class="panel" id="right">
+    <div class="cur">
+      <div class="row"><span class="code" id="curCode">R-01</span><h2 id="curName">檐雨初点</h2></div>
+      <div class="chips" id="curTags"></div>
+    </div>
+    <div class="obs"><span class="lbl">观测记录 / observation</span><div id="curText"></div></div>
+
+    <div class="profwrap">
+      <div class="profhd"><span>剖面读数 / section x = mid</span><b id="profMax">|h|max 0.000</b></div>
+      <canvas id="profile"></canvas>
+    </div>
+
+    <div class="sect" style="margin-top:20px">可调参数 <span class="count">live → shader</span></div>
+    <div id="sliders"></div>
+
+    <div class="ptable">
+      <div class="h">仿真参数提示 / shader hints</div>
+      <div id="paramTable"></div>
+    </div>
+
+    <div class="readout">
+      <div><span>波前速度</span><span id="ro-c">—</span></div>
+      <div><span>阻尼常数</span><span id="ro-tau">—</span></div>
+      <div><span>特征波长</span><span id="ro-lam">—</span></div>
+      <div><span>扰动源</span><span id="ro-src">—</span></div>
+      <div><span>累计扰动</span><span id="ro-hits">0</span></div>
+      <div><span>渲染</span><span id="ro-fps">—</span></div>
+    </div>
+  </aside>
+
+  <footer id="bar">
+    <div class="grp">
+      <input type="text" id="specName" placeholder="标本名称（留空自动生成）" maxlength="24">
+      <button class="btn pri" id="btnSave">另存为标本</button>
+    </div>
+    <div class="grp grow">
+      <button class="btn" id="btnPause">暂停扰动源</button>
+      <button class="btn" id="btnClear">抹平水面</button>
+      <button class="btn" id="btnReset">回到当前预设</button>
+      <button class="btn" id="btnAngle">俯视 / 斜视</button>
+    </div>
+    <div class="hint">
+      左键点击或拖拽水面 → 投放扰动源（可连续叠加干涉）<br>
+      右键拖拽旋转视角 · 滚轮缩放 · 触屏单指投波、双指转台
+    </div>
+  </footer>
+</div>
+
+<div id="toast"></div>
+<div id="boot"><div class="b">
+  <div class="t">水波形态观测台</div>
+  <div class="s">initialising height field solver</div>
+  <div class="e" id="bootErr"></div>
+</div></div>
+
+<script type="module">
+/* =======================================================================
+   水波形态观测台 — WebGL2 / Three.js
+   波场：GPU 上 ping-pong 求解二维波动方程 h'' = 2h - h' + C²∇²h（带速度阻尼）
+   几何：128×128 四边形网格，顶点按波场位移；片元做刻面法线、菲涅尔、折射、高光
+   ======================================================================= */
+
+const SIM_RES   = 256;    // 波场分辨率
+const GRID      = 128;    // 每边四边形数（每边顶点 = GRID+1）
+const POOL_SIZE = 6.0;    // 水面世界尺寸
+const STEPS     = 2;      // 每帧波场迭代次数
+
+/* -------------------------------- 标本数据 -------------------------------- */
+const PRESETS = [
+{
+  id:'R01', code:'R-01', name:'檐雨初点', tag:'涟漪',
+  tags:['涟漪','衰减环波'],
+  params:{ radius:0.045, speed:0.62, damping:0.020, strength:0.95, refr:0.38, spec:0.80, facet:0.25 },
+  abstract:'单点垂落，首圈独占能量，环宽随时间线性增胖',
+  text:'扰动来自单点垂落，半径约 3 mm 的浅坑在 0.1 s 内闭合，能量几乎全部交给第一圈波峰。波前以 0.26 m/s 推进，波长 3.4 cm，前四圈振幅按 0.62 的公比递减，其后转入黏性主导的指数衰减。相邻扰动源间隔大于两倍波长时波形互不察觉；间隔压缩到 5 cm 以内，峰线在交点叠成菱形高点，谷线同步加深，交角处相位错开半波长，留下短促的静止节点。边缘不发生反射，而是在池壁前 2 cm 铺成一层 0.3 mm 的平缓水膜，弥散带宽约 15%，环向曲率逐圈消失。',
+  sources:[
+    {x:0.50,y:0.44,mode:'drop',period:2.40,phase:0.0,amp:1.00,radius:0.048,jitter:0.00},
+    {x:0.33,y:0.66,mode:'drop',period:3.90,phase:1.4,amp:0.68,radius:0.042,jitter:0.09},
+    {x:0.70,y:0.62,mode:'drop',period:5.10,phase:2.6,amp:0.55,radius:0.038,jitter:0.10}
+  ]
+},
+{
+  id:'C01', code:'C-01', name:'对撞潮线', tag:'撞波',
+  tags:['撞波','交错干涉波'],
+  params:{ radius:0.155, speed:1.00, damping:0.011, strength:1.30, refr:0.52, spec:0.95, facet:0.18 },
+  abstract:'两列同速相向，瞬时倍幅后各自复原，壁前锁成驻波',
+  text:'两列波自相对方向推进，速度同为 0.28 m/s，相遇之前互不改形。撞面处振幅瞬时抬至两倍，峰线被压窄到原宽度的 0.7，随后两列各自穿过、形貌复原，只在重叠带留下三至四条驻定节点线。壁面反射保留相位，入射波与反射波在距壁四分之一波长处锁定为驻波，节点间距稳定为半波长，约 2.1 cm。衰减集中在撞击后的 0.8 s 内，振幅由峰值降至三成，剩余能量沿壁面平行方向滑移；边缘以 2–4 mm 的次生短波弥散收场。',
+  sources:[
+    {x:0.07,y:0.50,mode:'drop',period:2.80,phase:0.0,amp:1.15,radius:0.150,jitter:0.00},
+    {x:0.93,y:0.50,mode:'drop',period:2.80,phase:0.0,amp:1.15,radius:0.150,jitter:0.00},
+    {x:0.50,y:0.07,mode:'drop',period:4.20,phase:1.9,amp:0.90,radius:0.120,jitter:0.05}
+  ]
+},
+{
+  id:'I01', code:'I-01', name:'六源晶格', tag:'交错干涉波',
+  tags:['交错干涉波','涟漪'],
+  params:{ radius:0.045, speed:0.86, damping:0.006, strength:0.55, refr:0.44, spec:0.85, facet:0.22 },
+  abstract:'六点同相驱动，双曲加强线与消光线长期驻定',
+  text:'六个等强度扰动源按三角点阵排布，同频 4.4 Hz、初相一致。速 0.37 m/s、波长 8.4 cm，源间区域形成稳定的双曲条纹：加强线沿源连线中垂线辐射，消光线嵌于其间，条纹角间距随距离增大而收窄。整个干涉场在半径 40 cm 内几乎静止，只有条纹内部的相位在持续流动。阻尼极轻，衰减时间常数约 6 s，远场条纹对比度由 0.9 缓降至 0.3。边缘处条纹被壁面反射打散，成 1–2 cm 宽的颗粒状弥散带，节点线扭曲、断裂，再在他处重新合并。',
+  sources:(()=>{ const s=[]; const pts=[[0.5,0.5],[0.28,0.30],[0.72,0.30],[0.28,0.70],[0.72,0.70],[0.5,0.86]];
+    for(const p of pts) s.push({x:p[0],y:p[1],mode:'osc',period:0.60,phase:0,amp:1.10,radius:0.045,jitter:0});
+    return s; })()
+},
+{
+  id:'S01', code:'S-01', name:'厚层慢波', tag:'慢扩散波',
+  tags:['慢扩散波','撞波'],
+  params:{ radius:0.285, speed:0.28, damping:0.0035, strength:1.75, refr:0.62, spec:0.55, facet:0.12 },
+  abstract:'钝圆单峰，无锐利叠峰，相遇即合为一次更宽的隆起',
+  text:'扰动由一段宽约 6 cm 的缓慢下压产生，没有突出的初始波峰，波前呈钝圆形。速仅 0.09 m/s，波长 12 cm 以上，频散微弱，行进一米后仍保持单峰隆起。衰减近似线性，振幅每秒下降约 6%，到第 14 s 才余下一成。相邻波列相遇时不产生锐利叠峰，而是合并为一次更宽、更矮的隆起，交界曲率连续，几乎看不到节点。边缘弥散作一圈无方向的浅坡，坡宽扩展到波前的 0.4，最终与背景水位齐平，不留尾迹。',
+  sources:[
+    {x:0.50,y:0.50,mode:'drop',period:5.00,phase:0.0,amp:1.90,radius:0.285,jitter:0.00},
+    {x:0.26,y:0.30,mode:'drop',period:7.30,phase:2.2,amp:1.40,radius:0.240,jitter:0.06},
+    {x:0.76,y:0.68,mode:'drop',period:8.60,phase:4.1,amp:1.30,radius:0.220,jitter:0.06}
+  ]
+},
+{
+  id:'F01', code:'F-01', name:'急雨碎银', tag:'急促碎波',
+  tags:['急促碎波','涟漪'],
+  params:{ radius:0.032, speed:1.25, damping:0.038, strength:1.10, refr:0.28, spec:1.10, facet:0.32 },
+  abstract:'高频随机点源，峰线存活不足 0.2 s，呈颗粒织构',
+  text:'扰动源为高频随机点，平均每 0.15 s 新增一处，半径 4–7 mm。速 0.23 m/s，波长 1.8 cm，衰减极快，振幅在 0.5 s 内落到峰值的 12%，因此波列走不出 6 cm。多源密集使峰线连续破碎：局部高点存活不到 0.2 s，条纹没有固定方向，整体呈 3–8 mm 尺度的颗粒状织构。干涉以瞬时叠峰为主，节点几乎不驻留，只在两源连线中点闪一下即散。边缘呈锯齿状弥散，短波先消失，留下 1 mm 级细皱沿池壁游移，直至被水膜吞没。',
+  sources:[
+    {x:0.35,y:0.35,mode:'drop',period:0.42,phase:0.0,amp:1.00,radius:0.032,jitter:0.22},
+    {x:0.62,y:0.42,mode:'drop',period:0.55,phase:0.3,amp:0.95,radius:0.030,jitter:0.22},
+    {x:0.46,y:0.68,mode:'drop',period:0.47,phase:0.7,amp:1.05,radius:0.034,jitter:0.22},
+    {x:0.72,y:0.66,mode:'drop',period:0.61,phase:1.1,amp:0.90,radius:0.030,jitter:0.22}
+  ]
+},
+{
+  id:'D01', code:'D-01', name:'孤环余响', tag:'衰减环波',
+  tags:['衰减环波','涟漪'],
+  params:{ radius:0.058, speed:0.52, damping:0.0075, strength:1.40, refr:0.46, spec:0.90, facet:0.20 },
+  abstract:'一次干净冲击，首圈独行，环宽增胖与振幅同消长',
+  text:'一次干净的点冲击，扰动半径 1.2 cm，能量集中于首圈。速 0.24 m/s，环在 12 s 内推进 2.9 m；振幅按 exp(−t/3.1) 衰减，环宽同步由 4 mm 增至 11 mm，可见衰减来自黏性与几何扩散的共同作用。第二、三圈以 0.35 与 0.12 的相对振幅尾随，圈间距逐渐拉开，峰线曲率半径增大后趋近直线。与其他波列相遇时，交叠带出现周期约 0.9 s 的细密拍频条纹。边缘不以反射结束，而在池壁处铺展为一段缓慢回卷的水膜，环向轮廓在 0.6 s 内失去方向性。',
+  sources:[
+    {x:0.50,y:0.50,mode:'drop',period:3.40,phase:0.0,amp:1.20,radius:0.058,jitter:0.00},
+    {x:0.24,y:0.72,mode:'drop',period:6.10,phase:1.7,amp:0.95,radius:0.050,jitter:0.00}
+  ]
+}
+];
+
+const LS_KEY = 'ripple-observatory.specimens.v1';
+const CODES  = ['WM','RX','SP','FR','IC','DG','EL','OS','NV','QR'];
+
+/* -------------------------------- Three 载入 -------------------------------- */
+async function loadThree(){
+  /* deploy-b: Three.js 0.160.0 + OrbitControls are vendored locally (no CDN). */
+  const b = new URL('./vendor/', document.baseURI).href.replace(/\/$/, '');
+  try{
+    const T = await import(b + '/three.module.js');
+    let OC = null;
+    try{ ({ OrbitControls: OC } = await import(b + '/OrbitControls.js')); }catch(e){ OC = null; }
+    return { THREE:T, OrbitControls:OC };
+  }catch(e){
+    throw new Error('无法载入本地 Three.js 资源（vendor/three.module.js）。');
+  }
+}
+
+const { THREE, OrbitControls } = await loadThree().catch(err=>{
+  document.getElementById('bootErr').style.display='block';
+  document.getElementById('bootErr').textContent = String(err && err.message || err);
+  throw err;
+});
+
+/* -------------------------------- 着色器公共 -------------------------------- */
+const VS_FULL = `
+varying vec2 vUv;
+void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+/* 波场存储宏（在检测浮点渲染目标支持后选定，随材质一起前置）：
+   一张纹理两通道即完整状态 —— .r = 当前高度 h，.g = 上一帧高度 hp，
+   这样单张读、另一张写，绝不会出现同一纹理读写反馈。
+   f16 = 原值；u8 = 存 h+0.5 偏置（线性运算不受常数影响） */
+const HM_F = `
+#define unpackH(t) ((t).r)
+#define unpackP(t) ((t).g)
+#define pack2(h,hp) vec4((h), (hp), 0.0, 1.0)
+#define HT(t)      ((t).r)
+#define HCLAMP     0.92
+`;
+const HM_B = `
+#define unpackH(t) ((t).r - 0.5)
+#define unpackP(t) ((t).g - 0.5)
+#define pack2(h,hp) vec4((h) + 0.5, (hp) + 0.5, 0.0, 1.0)
+#define HT(t)      ((t).r - 0.5)
+#define HCLAMP     0.46
+`;
+let HM = HM_F;
+/* GLSL ES 3.00 下 Three 不再提供 gl_FragColor，片元需自行声明输出 */
+const FRAG_OUT = `layout(location = 0) out vec4 oColor;\n`;
+
+/* ------------------------------ 波场推进（波动方程） ------------------------------ */
+const FS_STEP = `
+uniform sampler2D uCur;
+uniform vec2  uTexel;
+uniform float uC2;      // (c·dt/dx)²  稳定条件 ≤ 0.5
+uniform float uDecay;   // 每步速度保持系数
+varying vec2 vUv;
+void main(){
+  vec2 u = vUv;
+  vec4 s = texture2D(uCur, u);
+  float c = unpackH(s);
+  float p = unpackP(s);
+  float l = unpackH(texture2D(uCur, u - vec2(uTexel.x, 0.0)));
+  float r = unpackH(texture2D(uCur, u + vec2(uTexel.x, 0.0)));
+  float d = unpackH(texture2D(uCur, u - vec2(0.0, uTexel.y)));
+  float e = unpackH(texture2D(uCur, u + vec2(0.0, uTexel.y)));
+  float lap = l + r + d + e - 4.0 * c;
+  float v   = (c - p) * uDecay;
+  float h   = c + v + uC2 * lap;
+  h = clamp(h, -HCLAMP, HCLAMP);
+  oColor = pack2(h, c);
+}`;
+
+/* --------------------------- 扰动注入（高斯附加，可叠加） --------------------------- */
+/* --------------------------- 扰动注入（高斯叠加，单 pass 多源） --------------------------- */
+const FS_SPLAT = `
+#define MAXS 8
+uniform vec4 uS[MAXS];     // xy = 中心, z = 幅度, w = 半径
+uniform int  uCount;
+varying vec2 vUv;
+void main(){
+  float acc = 0.0;
+  for(int i = 0; i < MAXS; i++){
+    if(i >= uCount) break;
+    vec4 s = uS[i];
+    float d = length(vUv - s.xy) / max(s.w, 0.004);
+    acc += s.z * exp(-d * d * 2.6) * smoothstep(1.05, 0.40, d);
+  }
+  oColor = vec4(acc, 0.0, 0.0, 1.0);
+}`;
+
+/* ------------------------------ 剖面采样 → 8bit ------------------------------ */
+const FS_PROF = `
+uniform sampler2D uCur;
+uniform vec2 uTexel;
+uniform float uSide;      // 0 = 沿 x 剖面, 1 = 沿 z 剖面
+uniform float uPos;
+varying vec2 vUv;
+void main(){
+  vec2 uv = (uSide < 0.5) ? vec2(vUv.x, uPos) : vec2(uPos, vUv.x);
+  float h = unpackH(texture2D(uCur, uv));
+  oColor = vec4(clamp(h * 0.45 + 0.5, 0.0, 1.0), 0.0, 0.0, 1.0);   // 剖面以 8bit 回读，0.45 增益换 ±1.1 量程
+}`;
+
+/* ---------------------------------- 水面 ---------------------------------- */
+const VS_WATER = `
+uniform sampler2D uHeight;
+uniform float uAmp;
+uniform float uTime;
+varying vec2  vSurf;
+varying vec3  vWorld;
+varying float vH;
+void main(){
+  vec2 sp = uv;
+  float h = HT(texture2D(uHeight, sp));
+  vec3 p = position;
+  p.y += h * uAmp;
+  vec4 wp = modelMatrix * vec4(p, 1.0);
+  vWorld = wp.xyz; vSurf = sp; vH = h;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}`;
+
+const FS_WATER = `
+uniform sampler2D uHeight;
+uniform vec3  uCam;
+uniform vec3  uSun;
+uniform float uTime;
+uniform vec2  uTexel;
+uniform float uAmp;
+uniform float uPool;
+uniform float uGrid;
+uniform float uSpec;
+uniform float uRefr;
+uniform float uFacet;
+uniform float uFres;
+uniform float uLineAmt;
+uniform vec3  uCursor;      // xy = 水面 uv, z = 可见度
+uniform vec3  uDeep;
+uniform vec3  uBody;
+uniform vec3  uCrest;
+uniform vec3  uAbsorb;      // 每单位水层的通道吸收系数
+uniform vec3  uSkyTop;
+uniform vec3  uSkyHor;
+uniform vec3  uSunTint;
+varying vec2  vSurf;
+varying vec3  vWorld;
+varying float vH;
+
+float hash21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+vec3 ACES(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+             mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+vec3 skyColor(vec3 d){
+  float y = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
+  vec3 c = mix(uSkyHor, uSkyTop, smoothstep(0.38, 0.95, y));
+  float s = pow(max(dot(d, uSun), 0.0), 42.0);
+  float g = pow(max(dot(d, uSun), 0.0), 5.0) * 0.22;
+  return c + (s + g) * uSunTint;
+}
+vec3 floorColor(vec2 u){
+  vec2 t = u * 24.0;
+  vec2 q = abs(fract(t) - 0.5) / max(fwidth(t), vec2(1e-4));
+  float tile = 1.0 - (1.0 - smoothstep(0.55, 1.6, min(q.x, q.y))) * 0.42;
+  float d = length(u - 0.5);
+  vec3 base = vec3(0.480, 0.560, 0.580);
+  float grime = vnoise(u * 46.0) * 0.35 + vnoise(u * 128.0) * 0.25;
+  base *= 0.94 + grime * 0.14;
+  base *= mix(1.0, 0.70, smoothstep(0.18, 0.70, d));
+  return base * tile;
+}
+void main(){
+  vec2 tx = uTexel;
+  float h  = HT(texture2D(uHeight, vSurf));
+  float hR = HT(texture2D(uHeight, vSurf + vec2(tx.x, 0.0)));
+  float hL = HT(texture2D(uHeight, vSurf - vec2(tx.x, 0.0)));
+  float hU = HT(texture2D(uHeight, vSurf + vec2(0.0, tx.y)));
+  float hD = HT(texture2D(uHeight, vSurf - vec2(0.0, tx.y)));
+  vec2 grad = vec2(hR - hL, hU - hD) / (2.0 * tx.x);
+  vec3 V = normalize(uCam - vWorld);
+  float K = uAmp / uPool * 1.75;
+
+  // 平滑法线（中心差分）
+  vec3 nS = normalize(vec3(-grad.x * K, 1.0, -grad.y * K));
+  // 刻面法线：在同一 quad 内取相同中心 → 四边形结构显形
+  vec2 cc = (floor(vSurf * uGrid) + 0.5) / uGrid;
+  float g2 = 1.0 / uGrid;
+  float fR = HT(texture2D(uHeight, vec2(clamp(cc.x + g2, tx.x, 1.0 - tx.x), cc.y)));
+  float fL = HT(texture2D(uHeight, vec2(clamp(cc.x - g2, tx.x, 1.0 - tx.x), cc.y)));
+  float fU = HT(texture2D(uHeight, vec2(cc.x, clamp(cc.y + g2, tx.y, 1.0 - tx.y))));
+  float fD = HT(texture2D(uHeight, vec2(cc.x, clamp(cc.y - g2, tx.y, 1.0 - tx.y))));
+  vec2 fg = vec2(fR - fL, fU - fD) / (2.0 * g2);
+  vec3 nF = normalize(vec3(-fg.x * K, 1.0, -fg.y * K));
+  vec3 N = normalize(mix(nS, nF, clamp(uFacet, 0.0, 1.0)));
+
+  // 极微弱的环境皱（保持静止水面仍有活性）
+  float idle = 1.0 - smoothstep(0.0, 0.05, abs(grad.x) + abs(grad.y));
+  float w1 = vnoise(vWorld.xz * 5.5 + uTime * 0.11) - 0.5;
+  float w2 = vnoise(vWorld.xz * 15.0 - uTime * 0.08) - 0.5;
+  N = normalize(N + vec3(w1, 0.0, w2) * 0.010 * (0.35 + 0.65 * idle));
+
+  float lap = hR + hL + hU + hD - 4.0 * h;
+  float ao  = clamp(1.0 + lap * 0.30, 0.80, 1.08);
+
+  vec3 L = uSun;
+  float ndl   = max(dot(N, L), 0.0);
+  float wrap  = clamp((dot(N, L) + 0.40) / 1.40, 0.0, 1.0);
+  vec3 Hh = normalize(V + L);
+  float ndh = max(dot(N, Hh), 0.0);
+  float spec  = pow(ndh, 220.0) * 0.95 + pow(ndh, 46.0) * 0.34 + pow(ndh, 11.0) * 0.09;
+  spec *= step(0.0, ndl);
+  float ndv = clamp(dot(N, V), 0.0, 1.0);
+  float F   = mix(0.020, 1.0, pow(1.0 - ndv, mix(3.2, 6.6, uFres))) * (0.42 + 0.58 * uFres);
+
+  // 折射：水下底面被波面弯折，带轻微色散
+  vec2 off = N.xz * uRefr * 0.155;
+  vec3 wat = vec3(0.0);
+  wat.r = floorColor(vSurf + off * 1.035).r;
+  wat.g = floorColor(vSurf + off * 1.000).g;
+  wat.b = floorColor(vSurf + off * 0.962).b;
+  float shade = clamp(0.82 + h * 1.05 + lap * 0.22, 0.22, 1.46);
+  wat *= shade * ao;
+  // 通道化吸收（Beer–Lambert）：视程越长、波谷越深，水层越厚；红最先衰减、蓝最后，留下青蓝水色
+  float dep  = clamp(-h * 0.90 + 0.32, 0.0, 1.0);
+  float vdep = clamp((length(uCam - vWorld) - 3.0) / 5.0, 0.0, 1.0);
+  float path = 0.42 + 0.55 * vdep + 0.30 * dep;
+  vec3  ab   = exp(-uAbsorb * path);
+  wat *= ab;
+  wat += uBody * ab.g * 0.34 + uDeep * dep * 0.30;   // 前向散射 + 深水底色
+
+  // 反射：程序化天空 + 软光
+  vec3 R = reflect(-V, N);
+  vec3 refl = skyColor(R);
+  vec3 col = mix(wat, refl, clamp(F, 0.0, 1.0));
+  col += uSunTint * spec * uSpec * 1.25;
+  col += uCrest * pow(max(vH, 0.0), 1.2) * 0.40 * wrap * ndl;
+  col += uBody * pow(clamp(-vH, 0.0, 1.0), 1.2) * 0.18;
+  // 冷色横向渐变：远端偏蓝、近端偏青，避免整池同色
+  col *= mix(vec3(1.035, 1.0, 0.955), vec3(0.945, 0.995, 1.055), clamp(vSurf.y, 0.0, 1.0));
+
+  // 网格刻线：quad 拼缝，随高度与菲涅尔被点亮，边缘淡出
+  vec2 gc = vSurf * uGrid;
+  vec2 qd = 0.5 - abs(fract(gc) - 0.5);
+  float lw = max(fwidth(gc.x), 0.006) * 1.15;
+  float line = 1.0 - smoothstep(0.0, lw, min(qd.x, qd.y));
+  float em = clamp(abs(vH) * 2.6 + 0.06 + F * 0.90, 0.0, 1.0);
+  vec3 seam = mix(col * 0.80, vec3(0.90, 0.96, 1.02) * (0.30 + em), 0.55);
+  col = mix(col, seam, line * clamp(uLineAmt, 0.0, 1.0));
+
+  // 光标预告环
+  float cd = length(vSurf - uCursor.xy);
+  float ring = smoothstep(0.0035, 0.0010, abs(cd - 0.026)) + smoothstep(0.0020, 0.0004, abs(cd - 0.0035));
+  col += vec3(0.95, 0.99, 1.0) * ring * uCursor.z * 0.35;
+
+  // 外缘渐隐，让网格边界不出现硬切
+  vec2 ee = min(vSurf, 1.0 - vSurf);
+  float ef = smoothstep(0.0, 0.030, min(ee.x, ee.y));
+  col *= mix(0.70, 1.0, ef);
+
+  col *= vec3(0.985, 1.0, 1.025);
+  col = ACES(col * 1.10);
+  oColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(0.4545)), 1.0);
+}`;
+
+/* -------------------------------- 背景 -------------------------------- */
+const FS_BG = `
+uniform vec3 uSkyTop;
+uniform vec3 uSkyHor;
+uniform vec3 uSunTint;
+uniform vec3 uSun;
+uniform vec2 uRes;
+uniform float uTime;
+varying vec2 vUv;
+float hash21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p){
+  vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+             mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+void main(){
+  float aspect = uRes.x / max(uRes.y, 1.0);
+  vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
+  vec3 col = mix(vec3(0.884, 0.892, 0.886), vec3(0.936, 0.942, 0.934), smoothstep(-0.5, 0.55, p.y));
+  col = mix(col, uSkyHor, 0.45 * smoothstep(0.35, -0.2, p.y));
+  col = mix(col, uSkyTop, 0.30 * smoothstep(0.20, 0.62, p.y));
+  float sun = pow(max(0.0, dot(normalize(vec3(p, 0.85)), uSun)), 8.0);
+  col += uSunTint * sun * 0.30;
+  float d = length(p);
+  col *= mix(1.0, 0.935, smoothstep(0.18, 0.85, d));
+  col *= 1.0 + (vnoise(p * 620.0) - 0.5) * 0.016;
+  oColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(0.4545)), 1.0);
+}`;
+
+/* -------------------------------- 渲染器 -------------------------------- */
+const canvas = document.getElementById('gl');
+function bootFail(msg){
+  const e = document.getElementById('bootErr');
+  if(e){ e.style.display = 'block'; e.textContent = msg; }
+  throw new Error(msg);
+}
+let renderer;
+try{
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false, powerPreference:'high-performance' });
+}catch(err){ bootFail('无法创建 WebGL 上下文：' + err.message); }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setClearColor(0x000000, 1);
+
+const gctx = renderer.getContext();
+/* ES 3.00：片元导数（网格刻线抗锯齿）与浮点渲染目标都依赖 WebGL2 */
+if(!renderer.capabilities.isWebGL2) bootFail('本观测台需要 WebGL2，当前浏览器仅提供 WebGL1。');
+const GLSL = THREE.GLSL3;
+const canFloatRT = !!(gctx.getExtension('EXT_color_buffer_float') || gctx.getExtension('EXT_color_buffer_half_float'));
+if(!canFloatRT) HM = HM_B;            // 回退：8bit 偏置编码（h + 0.5）
+const SIM_SCALE = canFloatRT ? 1.0 : 0.5;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+let camMode = 0;
+function setCamera(az, po, di){
+  const s = Math.sin(po), c = Math.cos(po);
+  camera.position.set(Math.sin(az) * s * di, c * di, Math.cos(az) * s * di);
+  camera.lookAt(0, 0, 0);
+}
+setCamera(0.62, 0.56, 8.4);
+
+const rtOpts = {
+  format: THREE.RGBAFormat,
+  type: canFloatRT ? THREE.HalfFloatType : THREE.UnsignedByteType,
+  minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+  wrapS: THREE.ClampToEdgeWrapping, wrapT: THREE.ClampToEdgeWrapping,
+  depthBuffer: false, stencilBuffer: false, generateMipmaps: false
+};
+let rtA = new THREE.WebGLRenderTarget(SIM_RES, SIM_RES, rtOpts);
+let rtB = new THREE.WebGLRenderTarget(SIM_RES, SIM_RES, rtOpts);
+document.getElementById('simres').textContent = 'SIM ' + SIM_RES + '² ' + (canFloatRT ? 'f16' : 'u8');
+
+/* 全屏四边形 pass */
+const quadGeo = new THREE.PlaneGeometry(2, 2);
+const ORTHO = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const passScene = new THREE.Scene();
+const passMesh = new THREE.Mesh(quadGeo, new THREE.MeshBasicMaterial());
+passMesh.frustumCulled = false;
+passScene.add(passMesh);
+
+function blankTex(){
+  const t = new THREE.DataTexture(new Uint8Array([128,128,128,255]), 1, 1, THREE.RGBAFormat);
+  t.needsUpdate = true; return t;
+}
+
+const matStep = new THREE.ShaderMaterial({
+  glslVersion: GLSL, vertexShader: VS_FULL, fragmentShader: FRAG_OUT + HM + FS_STEP,
+  uniforms:{ uCur:{value:null}, uTexel:{value:new THREE.Vector2(1/SIM_RES,1/SIM_RES)},
+             uC2:{value:0.25}, uDecay:{value:0.995} },
+  depthTest:false, depthWrite:false
+});
+const matSplat = new THREE.ShaderMaterial({
+  glslVersion: GLSL, vertexShader: VS_FULL, fragmentShader: FRAG_OUT + FS_SPLAT,
+  uniforms:{
+    uS:{ value: Array.from({length:8}, ()=> new THREE.Vector4(0.5,0.5,0,0.05)) },
+    uCount:{ value:0 }
+  },
+  depthTest:false, depthWrite:false, blending:THREE.AdditiveBlending, transparent:true
+});
+const matProf = new THREE.ShaderMaterial({
+  glslVersion: GLSL, vertexShader: VS_FULL, fragmentShader: FRAG_OUT + HM + FS_PROF,
+  uniforms:{ uCur:{value:null}, uTexel:{value:new THREE.Vector2(1/SIM_RES,1/SIM_RES)},
+             uSide:{value:0}, uPos:{value:0.5} },
+  depthTest:false, depthWrite:false
+});
+/* 抹平：直接写入静水值，避免 clear 颜色受色彩空间换算影响 */
+const matFill = new THREE.ShaderMaterial({
+  glslVersion: GLSL, vertexShader: VS_FULL, fragmentShader: FRAG_OUT + HM + '\nvoid main(){ oColor = pack2(0.0, 0.0); }',
+  uniforms:{}, depthTest:false, depthWrite:false
+});
+const profRT = new THREE.WebGLRenderTarget(SIM_RES, 1, {
+  format:THREE.RGBAFormat, type:THREE.UnsignedByteType,
+  minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter, depthBuffer:false, stencilBuffer:false, generateMipmaps:false
+});
+const profBuf = new Uint8Array(SIM_RES * 4);
+let profOK = true;
+let measuredLambda = 0;   // 剖面过零点实测波长（世界单位）
+
+/* 共享色彩 uniform */
+const C = (hex)=> new THREE.Color(hex).convertSRGBToLinear();
+const commonU = {
+  uSkyTop:{ value: C('#8ea6b6') },
+  uSkyHor:{ value: C('#dfe3e0') },
+  uSunTint:{ value: C('#fff3e2') },
+  uSun:{ value: new THREE.Vector3(0.42, 0.68, 0.60).normalize() }
+};
+const matBG = new THREE.ShaderMaterial({
+  glslVersion: GLSL, vertexShader: VS_FULL, fragmentShader: FRAG_OUT + FS_BG,
+  uniforms:{ ...commonU, uRes:{ value:new THREE.Vector2(1,1) }, uTime:{ value:0 } },
+  depthTest:false, depthWrite:false
+});
+const bgMesh = new THREE.Mesh(quadGeo, matBG);
+bgMesh.frustumCulled = false;
+bgMesh.renderOrder = -10;
+scene.add(bgMesh);
+
+/* 四边形网格水面 */
+function buildQuadGrid(n, size){
+  const vcount = (n + 1) * (n + 1);
+  const pos = new Float32Array(vcount * 3), uvs = new Float32Array(vcount * 2);
+  let k = 0, m = 0;
+  for(let j = 0; j <= n; j++){
+    for(let i = 0; i <= n; i++){
+      pos[k++] = (i / n - 0.5) * size;
+      pos[k++] = 0;
+      pos[k++] = (j / n - 0.5) * size;
+      uvs[m++] = i / n; uvs[m++] = j / n;
+    }
+  }
+  const idx = new Uint32Array(n * n * 6);
+  let o = 0;
+  for(let j = 0; j < n; j++){
+    for(let i = 0; i < n; i++){
+      const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1;
+      // 每个 quad 两个三角形：a-c-b, b-c-d
+      idx[o++] = a; idx[o++] = c; idx[o++] = b;
+      idx[o++] = b; idx[o++] = c; idx[o++] = d;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.computeBoundingSphere();
+  return g;
+}
+const matWater = new THREE.ShaderMaterial({
+  glslVersion: GLSL, vertexShader: HM + VS_WATER, fragmentShader: FRAG_OUT + HM + FS_WATER,
+  uniforms:{
+    uHeight:{ value:null }, uCam:{ value:new THREE.Vector3() },
+    uTime:{ value:0 }, uTexel:{ value:new THREE.Vector2(1/SIM_RES,1/SIM_RES) },
+    uAmp:{ value:0.30 }, uPool:{ value:POOL_SIZE }, uGrid:{ value:GRID },
+    uSpec:{ value:0.8 }, uRefr:{ value:0.38 }, uFacet:{ value:0.25 },
+    uFres:{ value:0.62 }, uLineAmt:{ value:0.13 },
+    uCursor:{ value:new THREE.Vector3(0.5,0.5,0) },
+    uDeep:{ value:C('#10333d') }, uBody:{ value:C('#2f7b80') }, uCrest:{ value:C('#9fd6cd') },
+    uAbsorb:{ value:new THREE.Vector3(2.80, 1.90, 1.38) },
+    ...commonU
+  },
+  side: THREE.DoubleSide
+});
+const water = new THREE.Mesh(buildQuadGrid(GRID, POOL_SIZE), matWater);
+water.frustumCulled = false;
+scene.add(water);
+
+/* -------------------------------- 参数与状态 -------------------------------- */
+const SLIDERS = [
+  { key:'speed',   label:'波速',   hint:'phase speed',   min:0.15, max:1.30, step:0.01, fmt:v=>v.toFixed(2)+' u/s' },
+  { key:'damping', label:'阻尼',   hint:'damping',       min:0.002,max:0.050,step:0.001,fmt:v=>v.toFixed(3) },
+  { key:'strength',label:'扰动强度', hint:'impulse amp',  min:0.20, max:2.00, step:0.01, fmt:v=>v.toFixed(2) },
+  { key:'radius',  label:'扰动半径', hint:'source radius', min:0.020,max:0.320,step:0.001,fmt:v=>v.toFixed(3) },
+  { key:'refr',    label:'折射强度', hint:'refraction',    min:0.05, max:0.80, step:0.01, fmt:v=>v.toFixed(2) },
+  { key:'spec',    label:'高光强度', hint:'specular',      min:0.20, max:1.40, step:0.01, fmt:v=>v.toFixed(2) },
+  { key:'facet',   label:'网格刻面', hint:'quad facet',    min:0.00, max:0.85, step:0.01, fmt:v=>v.toFixed(2) },
+  { key:'fres',    label:'菲涅尔',   hint:'fresnel',       min:0.15, max:1.00, step:0.01, fmt:v=>v.toFixed(2) }
+];
+const DEFAULTS = { radius:0.045, speed:0.62, damping:0.020, strength:0.95, refr:0.38, spec:0.80, facet:0.25, fres:0.62 };
+let P = { ...DEFAULTS };
+let sources = [];
+let curPreset = PRESETS[0];
+let curSpec = PRESETS[0];
+let paused = false, hits = 0, simTime = 0;
+let cursorUv = { x:0.5, y:0.5 }, cursorVis = 0, cursorTarget = 0;
+
+/* -------------------------------- UI 构建 -------------------------------- */
+const el = (id)=>document.getElementById(id);
+const presetList = el('presetList'), customList = el('customList'), sliderBox = el('sliders');
+const sliderInputs = {};
+
+for(const s of SLIDERS){
+  const wrap = document.createElement('div');
+  wrap.className = 'ctrl';
+  wrap.innerHTML = `<div class="top"><span>${s.label}<span class="k">${s.hint}</span></span><b data-v="${s.key}"></b></div>
+    <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" data-k="${s.key}">`;
+  sliderBox.appendChild(wrap);
+  const inp = wrap.querySelector('input'), out = wrap.querySelector('b');
+  sliderInputs[s.key] = { inp, out };
+  inp.addEventListener('input', ()=>{
+    P[s.key] = parseFloat(inp.value);
+    out.textContent = s.fmt(P[s.key]);
+    syncUniforms();
+  });
+}
+function syncSliders(){
+  for(const s of SLIDERS){
+    const { inp, out } = sliderInputs[s.key];
+    inp.value = P[s.key];
+    out.textContent = s.fmt(P[s.key]);
+  }
+}
+function syncUniforms(){
+  matWater.uniforms.uRefr.value = P.refr;
+  matWater.uniforms.uSpec.value = P.spec;
+  matWater.uniforms.uFacet.value = P.facet;
+  matWater.uniforms.uFres.value  = P.fres;
+  matWater.uniforms.uGrid.value  = GRID;
+}
+
+for(const p of PRESETS){
+  const b = document.createElement('button');
+  b.className = 'spec'; b.type = 'button'; b.dataset.id = p.id;
+  b.innerHTML = `<div class="row"><span class="code">${p.code}</span><span class="nm">${p.name}</span><span class="tg">${p.tag}</span></div>
+                 <div class="ab">${p.abstract}</div>`;
+  b.addEventListener('click', ()=>loadSpecimen(p, { clear:true, splash:true }));
+  presetList.appendChild(b);
+}
+
+/* -------------------------------- localStorage -------------------------------- */
+function loadCustom(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }catch(e){ return []; }
+}
+function saveCustom(list){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(list)); return true; }
+  catch(e){ toast('本地存储不可用，未能保存'); return false; }
+}
+let custom = loadCustom();
+function renderCustom(){
+  customList.innerHTML = '';
+  el('customCount').textContent = String(custom.length).padStart(2,'0');
+  if(!custom.length){
+    const d = document.createElement('div');
+    d.className = 'hint'; d.style.padding = '6px 10px';
+    d.textContent = '尚无自建标本。调好参数后在下方命名保存。';
+    customList.appendChild(d);
+  }
+  custom.forEach((s, i)=>{
+    const b = document.createElement('button');
+    b.className = 'spec'; b.type = 'button'; b.dataset.id = s.id;
+    b.innerHTML = `<div class="row"><span class="code">${s.code}</span><span class="nm">${esc(s.name)}</span><span class="tg">${esc(s.tag)}</span></div>
+      <div class="ab">${esc(s.abstract || '')}</div>
+      <span class="del" title="删除">✕</span>`;
+    b.addEventListener('click', (e)=>{
+      if(e.target.classList.contains('del')){
+        custom.splice(i,1); if(saveCustom(custom)) toast('已删除 ' + s.code);
+        renderCustom(); return;
+      }
+      loadSpecimen(s, { clear:true, splash:true, custom:true });
+    });
+    customList.appendChild(b);
+  });
+}
+function esc(t){ return String(t).replace(/[&<>"]/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
+
+/* -------------------------------- 载入标本 -------------------------------- */
+function makeCode(){
+  const a = CODES[Math.floor(Math.random()*CODES.length)];
+  return a + '-' + String(custom.length + 1).padStart(2,'0');
+}
+function loadSpecimen(sp, opt={}){
+  curSpec = sp;
+  curPreset = PRESETS.find(x=>x.id === sp.id) || sp;
+  P = { ...DEFAULTS, ...(sp.params||{}) };
+  sources = JSON.parse(JSON.stringify(sp.sources || curPreset.sources || []));
+  sources.forEach(s=>{ s.next = (s.phase||0) * 0.35; });
+  syncSliders(); syncUniforms();
+  el('curCode').textContent = (sp.code || 'WM-00');
+  el('curName').textContent = sp.name || '未命名标本';
+  el('curText').textContent = sp.text || '本条为自建标本，暂无观测记录文本。';
+  el('curTags').innerHTML = (sp.tags || [sp.tag||'自建']).map((t,i)=>`<span class="chip${i===0?' on':''}">${esc(t)}</span>`).join('');
+  document.querySelectorAll('.spec').forEach(b=>b.setAttribute('aria-selected', b.dataset.id === sp.id ? 'true':'false'));
+  if(opt.clear) clearField(!opt.splash);
+  if(opt.splash){
+    // 载入时先落三处扰动，让标本立刻显形
+    const spots = sources.slice(0,3);
+    spots.forEach((s,i)=> setTimeout(()=> splat(s.x, s.y, s.radius ?? P.radius, (s.amp||1)*0.8), 180*i));
+  }
+  updateParamTable();
+}
+function updateParamTable(){
+  const rows = [
+    ['扰动半径', P.radius.toFixed(3)], ['波速', P.speed.toFixed(2)],
+    ['阻尼', P.damping.toFixed(3)], ['折射强度', P.refr.toFixed(2)],
+    ['高光强度', P.spec.toFixed(2)], ['叠加增益', P.strength.toFixed(2)]
+  ];
+  el('paramTable').innerHTML = rows.map(r=>`<div class="l"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+}
+
+/* -------------------------------- 波场操作 -------------------------------- */
+function fullPass(mat, target){
+  renderer.setRenderTarget(target);
+  passMesh.material = mat;
+  renderer.render(passScene, ORTHO);
+  renderer.setRenderTarget(null);
+}
+function clearField(quiet){
+  fullPass(matFill, rtA);
+  fullPass(matFill, rtB);
+  if(!quiet) toast('水面已抹平');
+}
+const pending = [];
+function splat(x, y, radius, amp, impulse){
+  if(!amp) return;
+  pending.push([
+    Math.min(0.985, Math.max(0.015, x)),
+    Math.min(0.985, Math.max(0.015, y)),
+    amp * SIM_SCALE * 0.12,
+    Math.max(0.012, radius)
+  ]);
+  if(impulse !== false) hits++;   // 连续振荡源不计入"累计扰动"
+}
+function flushSplats(){
+  const U = matSplat.uniforms.uS.value;
+  for(let i = 0; i < pending.length; i += 8){
+    const n = Math.min(8, pending.length - i);
+    for(let k = 0; k < n; k++){ const s = pending[i + k]; U[k].set(s[0], s[1], s[2], s[3]); }
+    matSplat.uniforms.uCount.value = n;
+    fullPass(matSplat, rtA);      // 一次 pass 注入最多 8 个源
+  }
+  pending.length = 0;
+}
+
+/* -------------------------------- 指针交互 -------------------------------- */
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+function pointerToUv(cx, cy){
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const o = ray.ray.origin, d = ray.ray.direction;
+  if(Math.abs(d.y) < 1e-6) return null;
+  const t = -o.y / d.y;
+  if(t <= 0) return null;
+  const x = o.x + d.x * t, z = o.z + d.z * t;
+  return { x: x / POOL_SIZE + 0.5, y: z / POOL_SIZE + 0.5 };
+}
+let drawing = false, lastUv = null, downAt = 0, downPos = null;
+canvas.addEventListener('contextmenu', e=>e.preventDefault());
+canvas.addEventListener('pointerdown', e=>{
+  if(e.button !== 0 && e.pointerType === 'mouse') return;
+  if(e.pointerType === 'touch' && e.isPrimary === false) return;
+  const uv = pointerToUv(e.clientX, e.clientY); if(!uv) return;
+  drawing = true; lastUv = uv; downAt = performance.now(); downPos = { x:e.clientX, y:e.clientY };
+  cursorUv = uv; cursorTarget = 1;
+  splat(uv.x, uv.y, P.radius, P.strength);
+  try{ canvas.setPointerCapture(e.pointerId); }catch(err){ /* 合成事件无活动指针，忽略 */ }
+});
+canvas.addEventListener('pointermove', e=>{
+  const uv = pointerToUv(e.clientX, e.clientY);
+  if(uv){ cursorUv = uv; cursorTarget = 1; }
+  if(!drawing || !uv) return;
+  if(!lastUv || Math.hypot(uv.x - lastUv.x, uv.y - lastUv.y) > 0.018){
+    splat(uv.x, uv.y, P.radius * 0.55, P.strength * 0.42);
+    lastUv = uv;
+  }
+});
+const endDraw = ()=>{ drawing = false; lastUv = null; };
+canvas.addEventListener('pointerup', endDraw);
+canvas.addEventListener('pointercancel', endDraw);
+canvas.addEventListener('pointerleave', ()=>{ cursorTarget = 0; endDraw(); });
+canvas.addEventListener('wheel', ()=>{ cursorTarget = 0; }, { passive:true });
+
+/* -------------------------------- 相机控制 -------------------------------- */
+let controls = null;
+if(OrbitControls){
+  controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true; controls.dampingFactor = 0.07;
+  controls.minDistance = 2.4; controls.maxDistance = 13;
+  controls.maxPolarAngle = Math.PI * 0.475; controls.minPolarAngle = 0.06;
+  controls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+  controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE };
+  controls.enablePan = false;
+} else {
+  // 极简回退：右键拖拽转台
+  let dg = false, px = 0, py = 0, az = 0.62, po = 0.56, di = 8.4;
+  canvas.addEventListener('pointerdown', e=>{ if(e.button===2){ dg=true; px=e.clientX; py=e.clientY; } });
+  window.addEventListener('pointerup', ()=> dg=false);
+  window.addEventListener('pointermove', e=>{
+    if(!dg) return;
+    az -= (e.clientX-px)*0.006; po = Math.min(1.45, Math.max(0.08, po - (e.clientY-py)*0.005));
+    px = e.clientX; py = e.clientY; setCamera(az, po, di);
+  });
+  canvas.addEventListener('wheel', e=>{ di = Math.min(13, Math.max(2.4, di + e.deltaY*0.004)); setCamera(az,po,di); }, { passive:true });
+}
+
+/* -------------------------------- 剖面读数 -------------------------------- */
+const pcv = el('profile'), pctx = pcv.getContext('2d');
+function drawProfile(){
+  if(!profOK) return;
+  matProf.uniforms.uCur.value = rtA.texture;
+  fullPass(matProf, profRT);
+  try{ renderer.readRenderTargetPixels(profRT, 0, 0, SIM_RES, 1, profBuf); }
+  catch(e){ profOK = false; pcv.style.display='none'; return; }
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  const w = pcv.clientWidth, h = pcv.clientHeight;
+  if(pcv.width !== Math.round(w*dpr)){ pcv.width = Math.round(w*dpr); pcv.height = Math.round(h*dpr); }
+  pctx.setTransform(dpr,0,0,dpr,0,0);
+  pctx.clearRect(0,0,w,h);
+  const vals = new Float32Array(SIM_RES);
+  let mx = 0;
+  for(let i=0;i<SIM_RES;i++){ vals[i] = (profBuf[i*4]/255 - 0.5) / 0.8; mx = Math.max(mx, Math.abs(vals[i])); }
+  el('profMax').textContent = '|h|max ' + mx.toFixed(3);
+  // 过零点测波长：相邻过零间距 = 半波长
+  if(mx > 0.012){
+    let first = -1, last = -1, cross = 0;
+    for(let i = 1; i < SIM_RES; i++){
+      if((vals[i-1] < 0) !== (vals[i] < 0) && Math.abs(vals[i] - vals[i-1]) > 0.004){
+        if(last >= 0) cross++;
+        if(first < 0) first = i;
+        last = i;
+      }
+    }
+    measuredLambda = cross >= 1 ? 2 * (last - first) / cross / SIM_RES * POOL_SIZE : 0;
+  } else measuredLambda = 0;
+  const scale = Math.min(3.2, 0.42 / Math.max(mx, 0.05));
+  pctx.strokeStyle = 'rgba(20,24,27,.16)'; pctx.lineWidth = 1;
+  pctx.setLineDash([2,3]); pctx.beginPath(); pctx.moveTo(0,h/2); pctx.lineTo(w,h/2); pctx.stroke(); pctx.setLineDash([]);
+  pctx.beginPath();
+  for(let i=0;i<SIM_RES;i++){
+    const x = i/(SIM_RES-1)*w, y = h/2 - vals[i]*scale*h;
+    i ? pctx.lineTo(x,y) : pctx.moveTo(x,y);
+  }
+  pctx.lineTo(w,h/2); pctx.lineTo(0,h/2); pctx.closePath();
+  pctx.fillStyle = 'rgba(29,111,114,.13)'; pctx.fill();
+  pctx.beginPath();
+  for(let i=0;i<SIM_RES;i++){
+    const x = i/(SIM_RES-1)*w, y = h/2 - vals[i]*scale*h;
+    i ? pctx.lineTo(x,y) : pctx.moveTo(x,y);
+  }
+  pctx.strokeStyle = '#1d6f72'; pctx.lineWidth = 1.2; pctx.stroke();
+}
+
+/* -------------------------------- 主循环 -------------------------------- */
+function resize(){
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  matBG.uniforms.uRes.value.set(w, h);
+}
+window.addEventListener('resize', resize); resize();
+
+let last = performance.now(), fps = 60, acc = 0, frames = 0, profTick = 0;
+function frame(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  simTime += dt;
+
+  /* 扰动源 */
+  if(!paused){
+    for(const s of sources){
+      const rad = s.radius ?? P.radius;
+      if(s.mode === 'osc'){
+        const a = s.amp * Math.sin(simTime * Math.PI * 2 / s.period + (s.phase||0)) * (dt * 60) / STEPS;
+        let x = s.x, y = s.y;
+        if(s.jitter){ x += (Math.random()-0.5)*s.jitter; y += (Math.random()-0.5)*s.jitter; }
+        splat(x, y, rad, a, false);
+      } else {
+        s.next = (s.next || 0) - dt;
+        if(s.next <= 0){
+          s.next = s.period;
+          let x = s.x, y = s.y;
+          if(s.jitter){ x += (Math.random()-0.5)*s.jitter; y += (Math.random()-0.5)*s.jitter; }
+          splat(x, y, rad, (s.amp||1) * P.strength);
+        }
+      }
+    }
+  }
+
+  /* 波场推进 */
+  flushSplats();
+  const C2 = Math.min(0.45, 0.30 * P.speed * P.speed);
+  const dtScale = Math.min(2, dt * 60 / STEPS);
+  const decay = Math.pow(Math.max(0.9, 1 - 0.35 * P.damping), dtScale);
+  matStep.uniforms.uC2.value = C2;
+  matStep.uniforms.uDecay.value = decay;
+  for(let i = 0; i < STEPS; i++){
+    matStep.uniforms.uCur.value = rtA.texture;
+    fullPass(matStep, rtB);            // 读 rtA 写 rtB，无自反馈
+    const t = rtA; rtA = rtB; rtB = t; // 新场归位到 rtA
+  }
+
+  /* 绘制 */
+  matWater.uniforms.uHeight.value = rtA.texture;
+  matWater.uniforms.uTime.value = simTime;
+  matWater.uniforms.uCam.value.copy(camera.position);
+  cursorVis += (cursorTarget - cursorVis) * Math.min(1, dt * 7);
+  matWater.uniforms.uCursor.value.set(cursorUv.x, cursorUv.y, cursorVis);
+  matBG.uniforms.uTime.value = simTime;
+  if(controls) controls.update();
+  renderer.render(scene, camera);
+
+  /* 读数 */
+  acc += dt; frames++;
+  if(acc > 0.5){ fps = frames / acc; acc = 0; frames = 0; }
+  if(++profTick % 3 === 0) drawProfile();
+  el('ro-fps').textContent = fps.toFixed(0) + ' fps';
+  el('ro-c').textContent = (Math.sqrt(C2) * 120 * POOL_SIZE / SIM_RES).toFixed(2) + ' u/s';
+  el('ro-tau').textContent = (1 / (120 * 0.35 * P.damping)).toFixed(2) + ' s';
+  el('ro-lam').textContent = measuredLambda > 0.02 ? measuredLambda.toFixed(2) + ' u' : '—';
+  el('ro-src').textContent = sources.length + ' 处';
+  el('ro-hits').textContent = String(hits);
+  requestAnimationFrame(frame);
+}
+
+/* -------------------------------- 底栏动作 -------------------------------- */
+let toastTimer = null;
+function toast(msg){
+  const t = el('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=> t.classList.remove('show'), 2100);
+}
+el('btnSave').addEventListener('click', ()=>{
+  const raw = el('specName').value.trim();
+  const name = raw || (CODES[Math.floor(Math.random()*CODES.length)] + ' 样本 ' + String(custom.length+1).padStart(2,'0'));
+  const tag = el('curTags').querySelector('.chip')?.textContent || '自建';
+  const sp = {
+    id:'S' + Date.now(), code:makeCode(), name, tag, tags:[tag, '自建'],
+    params:{ ...P },
+    sources: JSON.parse(JSON.stringify(sources)),
+    abstract:'波速 ' + P.speed.toFixed(2) + ' · 阻尼 ' + P.damping.toFixed(3) + ' · 半径 ' + P.radius.toFixed(3),
+    text: el('curText').textContent.trim(),
+    savedAt: new Date().toISOString()
+  };
+  custom.push(sp);
+  if(saveCustom(custom)){ renderCustom(); loadSpecimen(sp, { clear:false }); toast('已存入本地标本库 · ' + sp.code); }
+  el('specName').value = '';
+});
+el('btnPause').addEventListener('click', (e)=>{
+  paused = !paused;
+  e.currentTarget.classList.toggle('on', paused);
+  e.currentTarget.textContent = paused ? '恢复扰动源' : '暂停扰动源';
+});
+el('btnClear').addEventListener('click', ()=> clearField(false));
+el('btnReset').addEventListener('click', ()=>{ loadSpecimen(curSpec, { clear:true, splash:true }); toast('已回到 ' + (curSpec.code||'当前') + ' 预设'); });
+el('btnAngle').addEventListener('click', ()=>{
+  camMode = 1 - camMode;
+  if(controls){
+    const t0 = performance.now(), from = camera.position.clone();
+    const to = new THREE.Vector3();
+    const az = 0.62, po = camMode ? 0.26 : 0.60, di = camMode ? 8.6 : 7.6;
+    to.set(Math.sin(az)*Math.sin(po)*di, Math.cos(po)*di, Math.cos(az)*Math.sin(po)*di);
+    controls.target.set(0,0,0);
+    (function tw(){
+      const k = Math.min(1, (performance.now()-t0)/700), e = k<0.5 ? 2*k*k : 1-Math.pow(-2*k+2,2)/2;
+      camera.position.lerpVectors(from, to, e); controls.update();
+      if(k < 1) requestAnimationFrame(tw);
+    })();
+  } else setCamera(0.62, camMode ? 0.26 : 0.60, camMode ? 8.6 : 7.6);
+});
+window.addEventListener('keydown', (e)=>{
+  if(e.target.tagName === 'INPUT') return;
+  const n = parseInt(e.key, 10);
+  if(n >= 1 && n <= 6) loadSpecimen(PRESETS[n-1], { clear:true, splash:true });
+  if(e.key === 'c') clearField(false);
+  if(e.key === ' '){ e.preventDefault(); el('btnPause').click(); }
+});
+
+/* 时钟 */
+setInterval(()=>{
+  const d = new Date();
+  el('clock').textContent = d.toTimeString().slice(0,8);
+  const s = new Date(d.getFullYear(), 0, 1);
+  el('yday').textContent = String(Math.floor((d - s) / 864e5) + 1).padStart(3,'0');
+}, 1000);
+
+/* -------------------------------- 启动 -------------------------------- */
+clearField(true);
+renderCustom();
+loadSpecimen(PRESETS[0], { clear:true, splash:true });
+requestAnimationFrame(frame);
+document.getElementById('boot').classList.add('gone');
+setTimeout(()=> document.getElementById('boot').remove(), 600);
+</script>
+<!-- site-return-pill:start -->
+<style id="site-return-pill-style">
+  .site-return-pill{position:fixed!important;left:14px!important;bottom:14px!important;z-index:2147483000!important;display:inline-flex!important;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:9px 15px!important;border-radius:999px!important;background:rgba(12,16,22,.82)!important;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 28px rgba(0,0,0,.3);color:#f6f1e7!important;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif!important;letter-spacing:.02em;text-decoration:none!important;text-transform:none!important;white-space:nowrap;backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px) saturate(120%);transition:background .18s ease,transform .18s ease,color .18s ease;box-sizing:border-box;text-shadow:none;}
+  .site-return-pill:hover{background:rgba(12,16,22,.95)!important;color:#ffd47a!important;transform:translateY(-1px);}
+  .site-return-pill:focus-visible{outline:2px solid #ffd47a;outline-offset:2px;}
+  @media (max-width:640px){.site-return-pill{left:10px!important;bottom:10px!important;padding:8px 12px!important;font-size:11px!important;}}
+</style>
+<a class="site-return-pill" id="site-return-pill" href="../../projects.html">← 范连璟 · 项目</a>
+<!-- site-return-pill:end -->
+</body>
+</html>

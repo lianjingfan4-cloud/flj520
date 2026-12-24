@@ -1,0 +1,110 @@
+{
+  "coordinate_system": "X=bow, Y=up, Z=starboard; unit=m",
+  "overall": {
+    "length_m": 1600,
+    "beam_m": 420,
+    "height_m": 240
+  },
+  "sections": [
+    {
+      "id": "bridge",
+      "name": "指挥舰桥",
+      "position": [
+        -560,
+        190,
+        0
+      ],
+      "description": "指挥层、星敏感器与通信桅杆；暴露于舰体上方，便于观测，但需要局部辐射屏蔽。"
+    },
+    {
+      "id": "reactor",
+      "name": "聚变动力舱",
+      "position": [
+        -690,
+        0,
+        0
+      ],
+      "description": "240 GW 聚变热源与直接能量转换；核心温度极高，依赖液滴散热器与磁约束。"
+    },
+    {
+      "id": "radiator",
+      "name": "散热翼",
+      "position": [
+        -300,
+        55,
+        480
+      ],
+      "description": "四级展开式液滴/板式散热翼，总面积约 1.13 km²（1200 K，120 GW 废热）。"
+    },
+    {
+      "id": "engine",
+      "name": "主推进阵列",
+      "position": [
+        -910,
+        0,
+        0
+      ],
+      "description": "6 台磁喷嘴，合计 200 kN；排气速度 1,000 km/s，满载加速度约 0.07 mg。"
+    },
+    {
+      "id": "habitat",
+      "name": "居住舱",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "description": "240 人长期居住的中央加压舱，含医疗、温室、公共空间与辐射安全区。"
+    },
+    {
+      "id": "dock",
+      "name": "机库与对接港",
+      "position": [
+        170,
+        -6,
+        220
+      ],
+      "description": "两侧机库/对接港，可停靠 30 m 级穿梭器；舱门与机械臂支持在轨维修。"
+    },
+    {
+      "id": "sensor",
+      "name": "传感器阵",
+      "position": [
+        320,
+        94,
+        0
+      ],
+      "description": "星敏感器、相控阵、通信天线与近防传感器；不设进攻性武器。"
+    },
+    {
+      "id": "armor",
+      "name": "装甲带",
+      "position": [
+        0,
+        4,
+        210
+      ],
+      "description": "Whipple 屏蔽 + 局部水/聚乙烯屏蔽；全船装甲质量约 24,000 t。"
+    },
+    {
+      "id": "tank",
+      "name": "推进剂储箱",
+      "position": [
+        -520,
+        0,
+        90
+      ],
+      "description": "液氢/氘储箱与零蒸发制冷回路；总推进剂 150,000 t。"
+    },
+    {
+      "id": "bow",
+      "name": "舰首与导航",
+      "position": [
+        800,
+        0,
+        0
+      ],
+      "description": "前向导航、避碰传感器与对接/牵引接口；舰首截面积小，利于装甲倾斜布置。"
+    }
+  ]
+}

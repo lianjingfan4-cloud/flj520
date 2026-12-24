@@ -1,0 +1,42 @@
+{
+  "puzzles": [
+    {
+      "id": "q1",
+      "label": "第 1 个盲盒",
+      "question": "我们第一次见面那天，我手里拿着什么？",
+      "answers": ["伞", "一把伞", "雨伞", "umbrella"],
+      "match": "loose",
+      "hints": ["那天下雨了", "黑色的，可以收起来的那种"],
+      "successText": "就是它。那天我其实在门口来回走了三圈才敢进去。",
+      "reward": {
+        "kind": "photo",
+        "src": "assets/photos/7c3f9a.jpg",
+        "alt": "第一次见面",
+        "title": "那张照片",
+        "caption": "后来这张我设过 3 次手机壁纸。",
+        "date": "2024-09-14"
+      }
+    },
+    {
+      "id": "q2",
+      "label": "第 2 个盲盒",
+      "question": "我最怕你说的哪三个字？",
+      "answers": ["随便吧", "随便", "都行"],
+      "match": "loose",
+      "hints": ["点菜时出现频率最高"],
+      "successText": "每次听到这三个字我脑子就死机。",
+      "reward": { "kind": "audio", "src": "assets/audio/2b81de.m4a", "title": "一段话，说给你听", "caption": "录了 7 遍。", "date": "2026-12-18" }
+    }
+  ],
+  "finale": {
+    "title": "专属生日页面",
+    "subtitle": "五只盲盒都开完了，剩下的都在这里",
+    "blessing": ["生日快乐。", "新的一岁，先照顾自己，再照顾别人。"],
+    "sign": "—— 一直在你的人",
+    "timelineSort": "date",
+    "praises": [
+      { "tag": "夸夸卡 No.01", "lines": ["你认真起来的样子，像把世界调成了静音。"] }
+    ],
+    "easterEgg": { "enabled": true, "hint": "右下角还藏了一颗小星星", "title": "被你找到了", "lines": ["第六个盲盒，不用答题。"] }
+  }
+}

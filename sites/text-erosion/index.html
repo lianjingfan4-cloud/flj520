@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>碑上光阴 · 文字磨损模拟器</title>
+<style>
+:root{
+  --bg:#0b0a09;
+  --panel:rgba(24,23,21,.86);
+  --line:rgba(255,255,255,.08);
+  --txt:#d3ccc2;
+  --dim:#8a8278;
+  --gold:#c9a86a;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--txt);overflow:hidden;
+  font:13px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+#brand{
+  position:fixed;left:22px;top:18px;z-index:5;pointer-events:none;
+  font-size:12px;letter-spacing:.34em;color:var(--dim);
+}
+#brand b{display:block;font-size:15px;letter-spacing:.2em;color:var(--txt);font-weight:600;margin-bottom:2px}
+
+#panel{
+  position:fixed;right:14px;top:14px;bottom:14px;width:296px;z-index:10;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px);
+  padding:16px 16px 22px;overflow-y:auto;overscroll-behavior:contain;
+  transition:transform .38s cubic-bezier(.4,0,.2,1),opacity .3s;
+}
+body.hide-panel #panel{transform:translateX(320px);opacity:0;pointer-events:none}
+#panel::-webkit-scrollbar{width:8px}
+#panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.11);border-radius:8px}
+#panel::-webkit-scrollbar-track{background:transparent}
+
+.sec{margin-bottom:18px}
+.phead{display:flex;align-items:center;justify-content:space-between;margin:-2px 0 16px;
+  font-size:10.5px;font-weight:600;letter-spacing:.26em;color:var(--dim);text-transform:uppercase}
+.phead button{flex:none;width:auto;padding:3px 10px;font-size:11px;letter-spacing:.06em;text-transform:none}
+
+.sec>h3{
+  margin:0 0 10px;font-size:10.5px;font-weight:600;letter-spacing:.26em;color:var(--dim);
+  text-transform:uppercase;display:flex;align-items:center;gap:8px;
+}
+.sec>h3::after{content:"";flex:1;height:1px;background:var(--line)}
+
+label.f{display:block;margin:0 0 11px;font-size:11.5px;color:var(--dim)}
+label.f span{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+label.f span b{font-weight:400}
+label.f span i{font-style:normal;color:var(--gold);font-variant-numeric:tabular-nums;font-size:11px}
+
+textarea,select{
+  width:100%;background:rgba(0,0,0,.32);color:var(--txt);border:1px solid var(--line);
+  border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px;resize:vertical;
+}
+textarea{min-height:74px;line-height:1.8;font-family:"KaiTi","STKaiti","楷体",serif}
+textarea:focus,select:focus{outline:none;border-color:rgba(201,168,106,.5)}
+select{appearance:none;-webkit-appearance:none;padding-right:26px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
+  background-position:calc(100% - 14px) 15px,calc(100% - 9px) 15px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+option{background:#1c1b19}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;cursor:ew-resize;margin:0;
+}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:rgba(255,255,255,.14)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4.5px;
+  border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(201,168,106,.16)}
+input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:rgba(255,255,255,.14)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--gold)}
+
+.row{display:flex;gap:7px;flex-wrap:wrap}
+button{
+  flex:1;min-width:0;background:rgba(255,255,255,.05);color:var(--txt);border:1px solid var(--line);
+  border-radius:8px;padding:8px 6px;font:inherit;font-size:12px;cursor:pointer;
+  transition:background .18s,border-color .18s,color .18s;white-space:nowrap;
+}
+button:hover{background:rgba(201,168,106,.12);border-color:rgba(201,168,106,.38);color:#f0e7d8}
+button:active{transform:translateY(1px)}
+button.on{background:rgba(201,168,106,.2);border-color:rgba(201,168,106,.55);color:#f6ecd9}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.chips button{padding:7px 2px;font-size:11px}
+
+.tog{display:flex;align-items:center;justify-content:space-between;margin:0 0 9px;font-size:12px;color:var(--txt);cursor:pointer}
+.tog input{display:none}
+.tog i{width:34px;height:18px;border-radius:10px;background:rgba(255,255,255,.13);position:relative;transition:background .2s;flex:none}
+.tog i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#b8b0a5;transition:transform .2s,background .2s}
+.tog input:checked+i{background:rgba(201,168,106,.4)}
+.tog input:checked+i::after{transform:translateX(16px);background:var(--gold)}
+
+.hint{font-size:11px;color:#6f6862;line-height:1.75;margin-top:2px}
+.hint kbd{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:4px;padding:0 4px;font:inherit;font-size:10px}
+
+#hud{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:6;
+  display:flex;align-items:center;gap:16px;padding:9px 18px;
+  background:rgba(18,17,16,.68);border:1px solid var(--line);border-radius:99px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:opacity .3s;
+}
+body.hide-hud #hud{opacity:0;pointer-events:none}
+#hud .num{font-size:19px;font-weight:600;color:#efe4d1;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#hud .num small{font-size:11px;color:var(--dim);font-weight:400;margin-left:3px}
+#hud .sep{width:1px;height:22px;background:var(--line)}
+#hud .stage{font-size:12px;color:var(--gold);letter-spacing:.16em;min-width:76px;text-align:center}
+#bar{width:150px;height:3px;border-radius:3px;background:rgba(255,255,255,.13);overflow:hidden}
+#bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7d6a4c,var(--gold));transition:width .1s linear}
+
+#tip{
+  position:fixed;z-index:20;pointer-events:none;opacity:0;transform:translate(-50%,-135%);
+  background:rgba(14,13,12,.94);border:1px solid rgba(201,168,106,.3);border-radius:8px;
+  padding:6px 10px;font-size:11.5px;color:#e6dcc9;white-space:nowrap;transition:opacity .14s;
+}
+#tip b{font-size:15px;color:#fff;margin-right:6px;font-family:"KaiTi","STKaiti",serif}
+#tip s{text-decoration:none;color:var(--gold);font-variant-numeric:tabular-nums}
+
+#reveal{
+  position:fixed;right:14px;top:14px;z-index:11;width:34px;height:34px;flex:none;
+  border-radius:9px;display:none;place-items:center;
+  background:var(--panel);border:1px solid var(--line);color:var(--dim);cursor:pointer;font-size:15px;
+}
+body.hide-panel #reveal{display:grid}
+
+@media (max-width:820px){
+  #panel{width:min(90vw,296px)}
+  #brand{font-size:10px;letter-spacing:.2em}
+  #hud{gap:10px;padding:8px 12px;font-size:11px}
+  #bar{width:80px}
+}
+</style>
+<link rel="icon" href="data:,">
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+
+<div id="brand"><b>碑 上 光 阴</b>TEXT EROSION SIMULATOR</div>
+<div id="reveal" title="显示面板">‹</div>
+
+<div id="hud">
+  <div class="num" id="age">0<small>年</small></div>
+  <div class="sep"></div>
+  <div class="stage" id="stage">新刻</div>
+  <div class="sep"></div>
+  <div id="bar"><i></i></div>
+</div>
+
+<div id="tip"></div>
+
+<aside id="panel">
+
+  <div class="phead"><span>碑 · 控制</span><button id="collapse" title="隐藏面板 (H)">收起</button></div>
+
+  <div class="sec">
+    <h3>碑文</h3>
+    <label class="f"><span>标题（碑额）</span></label>
+    <input id="title" type="text" value="春夜宴桃李园序" spellcheck="false"
+      style="width:100%;background:rgba(0,0,0,.32);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px;margin-bottom:10px">
+    <label class="f"><span>正文</span></label>
+    <textarea id="text" spellcheck="false">夫天地者，万物之逆旅也；光阴者，百代之过客也。</textarea>
+    <div class="row">
+      <button id="apply">重新镌刻碑文</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h3>时间</h3>
+    <label class="f"><span>流逝速率<i id="vSpeed">1.0×</i></span>
+      <input id="speed" type="range" min="0.1" max="6" step="0.1" value="1"></label>
+    <div class="row" style="margin-bottom:8px">
+      <button id="play" class="on">暂停</button>
+      <button id="recarve">重镌</button>
+      <button id="reset">归零</button>
+    </div>
+    <div class="chips">
+      <button data-u="0">新刻</button>
+      <button data-u="0.28">初老</button>
+      <button data-u="0.55">崩解</button>
+      <button data-u="0.8">残泐</button>
+      <button data-u="1">尽蚀</button>
+    </div>
+    <div class="hint">点击碑面上任意一字，可对该字施加一次局部剥落。</div>
+  </div>
+
+  <div class="sec">
+    <h3>形制</h3>
+    <div class="row" style="margin-bottom:11px">
+      <button id="orient" class="on">竖排 · 右起</button>
+    </div>
+    <label class="f"><span><b id="lLines">列数</b><i id="vLines">4</i></span>
+      <input id="lines" type="range" min="2" max="9" step="1" value="4"></label>
+    <label class="f"><span>字面率<i id="vSize">86%</i></span>
+      <input id="size" type="range" min="0.55" max="1" step="0.01" value="0.86"></label>
+    <label class="f"><span>书体</span>
+      <select id="font">
+        <option value="lishu">隶书 · 汉碑</option>
+        <option value="kaiti" selected>楷书 · 唐碑</option>
+        <option value="songti">宋体 · 刻本</option>
+        <option value="heiti">黑体 · 现代</option>
+      </select></label>
+  </div>
+
+  <div class="sec">
+    <h3>风化</h3>
+    <label class="f"><span>侵蚀强度<i id="vBias">0</i></span>
+      <input id="bias" type="range" min="-0.5" max="1.2" step="0.05" value="0"></label>
+    <label class="f"><span>石面斑驳<i id="vRough">1.0</i></span>
+      <input id="rough" type="range" min="0" max="2" step="0.05" value="1"></label>
+    <label class="f"><span>石色</span>
+      <select id="theme">
+        <option value="slate" selected>青灰 · 泰山石</option>
+        <option value="ochre">土黄 · 风化岩</option>
+        <option value="ink">墨黑 · 乌金拓</option>
+        <option value="bone">素白 · 汉白玉</option>
+      </select></label>
+    <label class="tog">柔化（风化毛边）<input id="soften" type="checkbox" checked><i></i></label>
+    <label class="tog">风沙粒子<input id="dust" type="checkbox" checked><i></i></label>
+    <label class="tog">残影（石之记忆）<input id="ghost" type="checkbox" checked><i></i></label>
+  </div>
+
+  <div class="sec">
+    <h3>输出</h3>
+    <div class="row">
+      <button id="shot">导出当前画面</button>
+    </div>
+    <div class="hint" style="margin-top:10px">
+      <kbd>空格</kbd> 播放／暂停 &nbsp; <kbd>R</kbd> 重镌 &nbsp; <kbd>1-5</kbd> 阶段 &nbsp; <kbd>H</kbd> 隐藏面板 &nbsp; <kbd>F</kbd> 全屏
+    </div>
+  </div>
+
+</aside>
+
+<script>
+"use strict";
+/* ============================ 基础工具 ============================ */
+const clamp = (v,a,b)=> v<a?a:(v>b?b:v);
+const lerp  = (a,b,t)=> a+(b-a)*t;
+const TAU   = Math.PI*2;
+
+function makeRng(seed){
+  let t = (seed>>>0) || 1;
+  return ()=>{
+    t = (t + 0x6D2B79F5)>>>0;
+    let x = Math.imul(t ^ (t>>>15), 1 | t);
+    x = (x + Math.imul(x ^ (x>>>7), 61 | x)) ^ x;
+    return ((x ^ (x>>>14))>>>0) / 4294967296;
+  };
+}
+function hashStr(s){
+  let h = 2166136261>>>0;
+  for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h>>>0;
+}
+
+class Noise2D{
+  constructor(seed, size){
+    this.s = size;
+    const rnd = makeRng(seed);
+    this.g = new Float32Array(size*size);
+    for (let i=0;i<this.g.length;i++) this.g[i] = rnd();
+  }
+  at(x,y){
+    const s=this.s, g=this.g;
+    const xi=Math.floor(x), yi=Math.floor(y);
+    const tx=x-xi, ty=y-yi;
+    const u=tx*tx*(3-2*tx), v=ty*ty*(3-2*ty);
+    const x0=((xi%s)+s)%s, x1=(x0+1)%s, y0=((yi%s)+s)%s, y1=(y0+1)%s;
+    const a=g[y0*s+x0], b=g[y0*s+x1], c=g[y1*s+x0], d=g[y1*s+x1];
+    const top=a+(b-a)*u, bot=c+(d-c)*u;
+    return top+(bot-top)*v;
+  }
+  fbm(x,y,oct){
+    let amp=1, sum=0, norm=0, f=1;
+    for(let i=0;i<oct;i++){ sum+=amp*this.at(x*f,y*f); norm+=amp; amp*=0.5; f*=2.07; }
+    return sum/norm;
+  }
+}
+
+function separableBlur(src,w,h,r,passes){
+  const tmp = new Float32Array(src.length);
+  let a = src;
+  const span = 2*r+1;
+  for (let p=0;p<passes;p++){
+    for (let y=0;y<h;y++){
+      const row=y*w; let sum=0;
+      for (let k=-r;k<=r;k++) sum += a[row + clamp(k,0,w-1)];
+      for (let x=0;x<w;x++){
+        tmp[row+x] = sum/span;
+        sum += a[row+clamp(x+r+1,0,w-1)] - a[row+clamp(x-r,0,w-1)];
+      }
+    }
+    for (let x=0;x<w;x++){
+      let sum=0;
+      for (let k=-r;k<=r;k++) sum += tmp[clamp(k,0,h-1)*w+x];
+      for (let y=0;y<h;y++){
+        a[y*w+x] = sum/span;
+        sum += tmp[clamp(y+r+1,0,h-1)*w+x] - tmp[clamp(y-r,0,h-1)*w+x];
+      }
+    }
+  }
+  return a;
+}
+
+const LEVELS = 22;
+const cv = ()=> document.createElement('canvas');
+
+/* ============================ 主题 ============================ */
+const THEMES = {
+  slate:{ stone:[126,118,106], shade:[62,58,53],  light:[172,164,150], ink:[38,34,30],   ghost:[104,98,90],  page:[13,13,14], glow:[226,208,170] },
+  ochre:{ stone:[150,128,96],  shade:[86,68,48],  light:[196,176,140], ink:[62,42,26],   ghost:[128,108,80], page:[18,15,12], glow:[255,226,168] },
+  ink:  { stone:[54,52,50],    shade:[22,21,20],  light:[96,93,88],    ink:[196,190,178],ghost:[80,78,74],   page:[9,9,10],   glow:[214,226,240] },
+  bone: { stone:[206,200,188], shade:[150,144,134],light:[238,234,224],ink:[74,68,60],   ghost:[178,172,162],page:[24,23,22], glow:[255,250,236] }
+};
+const FONTS = {
+  lishu : { chain:'"LiSu","STLiti","隶书","KaiTi",serif', weight:'700' },
+  kaiti : { chain:'"KaiTi","STKaiti","楷体","Noto Serif SC",serif', weight:'400' },
+  songti: { chain:'"SimSun","Songti SC","NSimSun","宋体",serif', weight:'400' },
+  heiti : { chain:'"Microsoft YaHei","PingFang SC","SimHei",sans-serif', weight:'700' }
+};
+
+/* ============================ 状态 ============================ */
+const state = {
+  text: '夫天地者，万物之逆旅也；光阴者，百代之过客也。',
+  title: '春夜宴桃李园序',
+  orientation: 'vertical',
+  lines: 4,
+  sizeScale: 0.86,
+  fontKey: 'kaiti',
+  themeKey: 'slate',
+  speed: 1,
+  playing: true,
+  u: 0,
+  targetU: 0,
+  bias: 0,
+  rough: 1,
+  soften: true,
+  dust: true,
+  ghost: true,
+  maxAge: 1600,
+  glow: 0,
+  sweep: 0,
+  hover: -1
+};
+
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+const SUP_FILTER = (()=>{ try{ const c=cv().getContext('2d'); c.filter='blur(2px)'; return c.filter==='blur(2px)'; }catch(e){ return false; } })();
+
+let dpr = 1, VW = 0, VH = 0;
+let plate = null;       // {x,y,w,h}
+let plateCanvas = null; // baked stone
+let glyphs = [];
+let titleGlyphs = [];
+let allGlyphs = [];
+let particles = [];
+let air = [];
+
+/* ============================ 碑面烘焙 ============================ */
+function buildPlate(){
+  const W = plate.w, H = plate.h;
+  const c = cv(); c.width = Math.round(W*dpr); c.height = Math.round(H*dpr);
+  const g = c.getContext('2d');
+  g.setTransform(dpr,0,0,dpr,0,0);
+  const T = THEMES[state.themeKey];
+  const seed = hashStr(state.text + '|' + state.themeKey);
+  const nA = new Noise2D(seed, 512);
+  const nB = new Noise2D(seed^0x9e3779b9, 256);
+  const nC = new Noise2D(seed^0x85ebca6b, 128);
+
+  const s = 0.55, lw = Math.max(2,Math.round(W*s)), lh = Math.max(2,Math.round(H*s));
+  const oc = cv(); oc.width=lw; oc.height=lh;
+  const og = oc.getContext('2d');
+  const im = og.createImageData(lw,lh);
+  const px = im.data;
+  const rough = state.rough;
+  for (let y=0;y<lh;y++){
+    const v = y/lh;
+    for (let x=0;x<lw;x++){
+      const u = x/lw, i=(y*lw+x)<<2;
+      const blotch = nA.fbm(u*5.5, v*7.5, 5) - .5;
+      const mottle = nB.fbm(u*17, v*21, 3) - .5;
+      const grain  = nC.at(x*.93, y*.93) - .5;
+      let l = blotch*54*rough + mottle*24*rough + grain*16;
+      const band = Math.sin(v*11.0 + blotch*7) * 5 * rough;
+      l += band;
+      const dye = Math.pow(Math.max(0, nB.fbm(u*3.1, v*4.3, 3) - .48)*2.4, 1.6) * 26 * rough;
+      px[i]   = clamp(T.stone[0] + l - dye*0.55, 0, 255);
+      px[i+1] = clamp(T.stone[1] + l - dye*0.72, 0, 255);
+      px[i+2] = clamp(T.stone[2] + l - dye*0.95, 0, 255);
+      px[i+3] = 255;
+    }
+  }
+  og.putImageData(im,0,0);
+
+  g.save();
+  roundRect(g,0,0,W,H,Math.min(16,W*0.035));
+  g.clip();
+  g.imageSmoothingQuality='high';
+  g.drawImage(oc,0,0,W,H);
+
+  const lg = g.createLinearGradient(0,0,W*0.75,H);
+  lg.addColorStop(0,`rgba(${T.light.join(',')},.20)`);
+  lg.addColorStop(.42,'rgba(255,255,255,.03)');
+  lg.addColorStop(1,`rgba(${T.shade.join(',')},.34)`);
+  g.fillStyle=lg; g.fillRect(0,0,W,H);
+
+  const vg = g.createRadialGradient(W*.42,H*.36,Math.min(W,H)*.18, W*.5,H*.5,Math.max(W,H)*.78);
+  vg.addColorStop(0,'rgba(0,0,0,0)');
+  vg.addColorStop(1,`rgba(0,0,0,${T===THEMES.bone?0.20:0.46})`);
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+
+  const rnd = makeRng(seed ^ 0x51ed);
+  const cracks = 3 + Math.round(3*rough);
+  for (let k=0;k<cracks;k++){
+    let x = rnd()*W, y = rnd()*H;
+    let ang = rnd()*TAU;
+    const len = (0.12 + rnd()*0.4) * Math.max(W,H);
+    const pts=[[x,y]]; let walked=0;
+    while (walked < len){
+      ang += (rnd()-.5)*1.15;
+      const step = 6 + rnd()*16;
+      x += Math.cos(ang)*step; y += Math.sin(ang)*step; walked += step;
+      pts.push([x,y]);
+    }
+    g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
+    for (let i=1;i<pts.length;i++) g.lineTo(pts[i][0],pts[i][1]);
+    g.lineWidth = .6 + rnd()*1.4;
+    g.strokeStyle = `rgba(${T.shade.join(',')},${.13+rnd()*.15})`;
+    g.stroke();
+    g.lineWidth *= 3.2;
+    g.strokeStyle = `rgba(${T.light.join(',')},.13)`;
+    g.stroke();
+    if (rnd()<.6){
+      const j = 2 + Math.floor(rnd()*(pts.length-3));
+      g.beginPath(); g.moveTo(pts[j][0],pts[j][1]);
+      let bx=pts[j][0], by=pts[j][1], ba=ang+(rnd()<.5?1:-1)*(0.6+rnd()*0.9);
+      g.lineTo(bx+=Math.cos(ba)*22, by+=Math.sin(ba)*22);
+      g.lineTo(bx+=Math.cos(ba+.5)*16, by+=Math.sin(ba+.5)*16);
+      g.lineWidth=.7; g.strokeStyle=`rgba(${T.shade.join(',')},.17)`; g.stroke();
+    }
+  }
+
+  g.strokeStyle='rgba(255,255,255,.10)'; g.lineWidth=1;
+  roundRect(g,.5,.5,W-1,H-1,Math.min(16,W*0.035)); g.stroke();
+  g.restore();
+  return c;
+}
+function roundRect(g,x,y,w,h,r){
+  g.beginPath();
+  g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+  g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+  g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y);
+  g.closePath();
+}
+
+/* ============================ 字形位图 ============================ */
+let SN_BIG = null, SN_FINE = null, SEED_BASE = 1;
+
+function buildGlyphs(){
+  const raw = state.text.replace(/\s+/g,'');
+  const chars = [...raw];
+  SEED_BASE = hashStr(state.text + '|' + state.themeKey);
+  SN_BIG  = new Noise2D(SEED_BASE>>>0, 256);
+  SN_FINE = new Noise2D((SEED_BASE^0x27d4eb2f)>>>0, 128);
+  const vert = state.orientation === 'vertical';
+  const inner = innerBox();
+  const lines = clamp(state.lines, 2, 9);
+  const rows = Math.max(1, Math.ceil(chars.length / lines));
+  const adv = Math.min(inner.w / lines, inner.h / rows);
+  const colsUsed = Math.min(lines, Math.ceil(chars.length / rows));
+  const ox = inner.x + (inner.w - (vert ? colsUsed : Math.min(lines, chars.length)) * adv) / 2;
+  const oy = inner.y + (inner.h - (vert ? rows : Math.ceil(chars.length / lines)) * adv) / 2;
+  const base = adv * state.sizeScale / 1.36;
+  const T = THEMES[state.themeKey];
+  const F = FONTS[state.fontKey];
+
+  glyphs = chars.map((ch, k)=>{
+    const punct = /[，。、；：！？,.;:!?·—…（）()「」《》]/.test(ch);
+    let cx, cy, size = base * (punct ? 0.72 : 1), rot = 0;
+    if (vert){
+      const col = Math.floor(k / rows), row = k % rows;
+      cx = ox + colsUsed*adv - (col + .5) * adv;
+      cy = oy + (row + .5) * adv;
+      if (punct){
+        cx += adv*.16; cy -= adv*.20;
+        if (/[，,；;：:]/.test(ch)) rot = Math.PI/2;
+      }
+    } else {
+      const row = Math.floor(k / lines), col = k % lines;
+      cx = ox + (col + .5) * adv;
+      cy = oy + (row + .5) * adv;
+      if (punct) cy += size*.10;
+    }
+    const g = makeGlyph(ch, cx, cy, size, k, punct, F, T, base);
+    g.idx = k; g.rot = rot;
+    return g;
+  });
+
+  const tc = [...(state.title||'').replace(/\s+/g,'')];
+  titleGlyphs = [];
+  if (tc.length){
+    const m = frameMargin(), ib = innerBox();
+    const by = plate.y + m*1.15;
+    const band = { x: plate.x + m*1.2, y: by, w: plate.w - m*2.4, h: Math.max(18, ib.y - m*0.25 - by) };
+    const fs = Math.min(band.w/(tc.length*1.12), band.h/1.5, 46);
+    const step = fs*1.12;
+    tc.forEach((ch, i)=>{
+      const cx = band.x + band.w/2 + (i - (tc.length-1)/2) * step;
+      const g = makeGlyph(ch, cx, band.y + band.h*0.5, fs, 4000 + i, false, F, T, fs);
+      g.idx = -1 - i; g.rot = 0;
+      g.onset = 0.02 + g.onset*0.55;
+      titleGlyphs.push(g);
+    });
+  }
+  allGlyphs = glyphs.concat(titleGlyphs);
+}
+
+function makeGlyph(ch, cx, cy, size, k, punct, F, T, cellBase){
+  const pw = Math.max(6, Math.round(size * 1.36 * dpr));
+  const c = cv(); c.width = pw; c.height = pw;
+  const g = c.getContext('2d', { willReadFrequently:true });
+  g.clearRect(0,0,pw,pw);
+  g.font = `${F.weight} ${Math.round(size*dpr)}px ${F.chain}`;
+  g.textAlign='center'; g.textBaseline='middle';
+  g.fillStyle='#fff';
+  g.fillText(ch, pw/2, pw/2 + (punct ? 0 : pw*0.015));
+
+  const src = g.getImageData(0,0,pw,pw).data;
+  const N = pw*pw;
+  const alpha = new Float32Array(N);
+  for (let i=0;i<N;i++) alpha[i] = src[i*4+3]/255;
+
+  const smooth = separableBlur(Float32Array.from(alpha), pw, pw, Math.max(1, Math.round(pw*0.035)), 2);
+  const rnd = makeRng(SEED_BASE + k*7919);
+  const offX = rnd()*200, offY = rnd()*200;
+  const surv = new Float32Array(N);
+  const grain= new Float32Array(N);
+  const scale = (4.6 + (cellBase*dpr)/34) / pw;
+  let maxSurv = 0;
+  for (let y=0;y<pw;y++){
+    for (let x=0;x<pw;x++){
+      const i=y*pw+x;
+      if (alpha[i] <= 0.004){ surv[i] = -1; continue; }
+      const u = x*scale + offX, v = y*scale + offY;
+      const blob = SN_BIG.fbm(u, v, 2);
+      const n2 = SN_FINE.fbm(u*4.3 + offY, v*4.3 + offX, 3);
+      const wide = clamp((blob - .5) * 2.9 + .5, 0, 1);
+      grain[i] = n2;
+      const value = 0.80*wide + 0.26*n2 + 0.44*smooth[i] + 0.06*alpha[i];
+      surv[i] = value;
+      if (value > maxSurv) maxSurv = value;
+    }
+  }
+  if (maxSurv <= 0) maxSurv = 1;
+
+  const obj = {
+    ch, cx, cy, size, pw, cw: pw/dpr, punct, idx: 0, rot: 0,
+    alpha, surv, grain, maxSurv,
+    onset: 0.04 + rnd()*0.30,
+    hardness: rnd(),
+    p: 0, localAdd: 0, glow: 0,
+    slots: [ {lv:-1, canvas:cv(), ctx:null, data:null}, {lv:-1, canvas:cv(), ctx:null, data:null} ],
+    ghostCanvas: null, liteCanvas: null, T, F
+  };
+  obj.slots.forEach(s=>{ s.canvas.width=pw; s.canvas.height=pw; s.ctx=s.canvas.getContext('2d'); });
+  obj.ghostCanvas = tintBuffer(alpha, pw, T.ink, 120);
+  obj.liteCanvas  = tintBuffer(alpha, pw, T.light, 128);
+  return obj;
+}
+
+function tintBuffer(alpha, pw, color, aScale){
+  const c = cv(); c.width = pw; c.height = pw;
+  const g = c.getContext('2d');
+  const im = g.createImageData(pw,pw);
+  for (let i=0,n=alpha.length;i<n;i++){
+    const o=i<<2, a=alpha[i];
+    im.data[o]=color[0]; im.data[o+1]=color[1]; im.data[o+2]=color[2];
+    im.data[o+3]= a*aScale;
+  }
+  g.putImageData(im,0,0);
+  return c;
+}
+
+function renderLevel(g, lv, slot){
+  const p = lv/(LEVELS-1);
+  const thr = Math.pow(p, 0.82) * (g.maxSurv + 0.04);
+  const fe = Math.pow(clamp((p-0.12)*1.22, 0, 1), 0.95);
+  const T = g.T;
+  const cr = lerp(T.ink[0],T.ghost[0],fe), cg = lerp(T.ink[1],T.ghost[1],fe), cb = lerp(T.ink[2],T.ghost[2],fe);
+  if (!slot.data || slot.data.width !== g.pw) slot.data = slot.ctx.createImageData(g.pw,g.pw);
+  const px = slot.data.data;
+  const surv=g.surv, al=g.alpha, gr=g.grain;
+  for (let i=0,n=surv.length;i<n;i++){
+    const o=i<<2;
+    const sv = surv[i];
+    if (sv <= thr){ px[o+3]=0; continue; }
+    const a = al[i];
+    if (a <= 0.004){ px[o+3]=0; continue; }
+    const dEdge = sv - thr;
+    const mul = dEdge < 0.08 ? dEdge/0.08 : 1;
+    const v = (gr[i]-.5) * 36 * fe;
+    px[o]   = clamp(cr+v,0,255);
+    px[o+1] = clamp(cg+v,0,255);
+    px[o+2] = clamp(cb+v*1.1,0,255);
+    px[o+3] = a * mul * mul * 255;
+  }
+  slot.ctx.putImageData(slot.data,0,0);
+  slot.lv = lv;
+}
+
+function slotFor(g, lv, keepLv){
+  if (g.slots[0].lv === lv) return g.slots[0];
+  if (g.slots[1].lv === lv) return g.slots[1];
+  const victim = (g.slots[0].lv === keepLv) ? g.slots[1] : g.slots[0];
+  renderLevel(g, lv, victim);
+  return victim;
+}
+
+/* ============================ 布局 ============================ */
+function frameMargin(){ return plate ? Math.max(10, Math.min(plate.w, plate.h)*0.05) : 10; }
+function innerBox(){
+  if (!plate) return {x:0,y:0,w:1,h:1};
+  const m = frameMargin();
+  const padX = Math.max(m*1.5, plate.w*0.075);
+  const padTop = Math.max(m*2.6, plate.h*0.15);
+  const padBot = Math.max(m*1.1, plate.h*0.055);
+  return { x: plate.x+padX, y: plate.y+padTop, w: plate.w-padX*2, h: plate.h-padTop-padBot };
+}
+
+function layout(){
+  const w = window.innerWidth, h = window.innerHeight;
+  const panelOpen = !document.body.classList.contains('hide-panel') && w > 820;
+  const availW = w - (panelOpen ? 320 : 40) - 40;
+  const availH = h - 96;
+  const vert = state.orientation === 'vertical';
+  const aspect = vert ? 0.63 : 1.5;
+  let pw = availH * aspect, ph = availH;
+  if (pw > availW){ pw = availW; ph = pw / aspect; }
+  pw = Math.max(220, pw); ph = Math.max(200, ph);
+  const leftLimit = panelOpen ? 30 : 0;
+  plate = { x: leftLimit + (availW - pw)/2 + 20, y: (h - 56 - ph)/2 + 8, w: pw, h: ph };
+  plateCanvas = buildPlate();
+}
+
+function resize(){
+  const oldDpr = dpr;
+  const w = Math.max(0, window.innerWidth|0), h = Math.max(0, window.innerHeight|0);
+  if (w < 200 || h < 200) return;
+  VW = w; VH = h;
+  dpr = clamp(window.devicePixelRatio || 1, 1, 2.5);
+  canvas.width = Math.round(VW*dpr); canvas.height = Math.round(VH*dpr);
+  canvas.style.width = VW+'px'; canvas.style.height = VH+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  layout();
+  buildGlyphs();
+  initAir();
+  if (oldDpr !== dpr) particles.length = 0;
+}
+
+/* ============================ 粒子 ============================ */
+function spawnDust(g, amount){
+  const T = THEMES[state.themeKey];
+  for (let i=0;i<amount;i++){
+    const a = Math.random()*TAU, sp = 8 + Math.random()*46;
+    particles.push({
+      x: g.cx + (Math.random()-.5)*g.cw*.7,
+      y: g.cy + (Math.random()-.5)*g.cw*.7,
+      vx: Math.cos(a)*sp*0.4 + 12 + Math.random()*26,
+      vy: Math.sin(a)*sp*0.35 + 6 + Math.random()*22,
+      life: 0, ttl: .6 + Math.random()*1.5,
+      s: .7 + Math.random()*2.1,
+      c: Math.random()<.35 ? T.light : T.stone
+    });
+  }
+  if (particles.length > 1400) particles.splice(0, particles.length-1400);
+}
+function initAir(){
+  air = [];
+  if (!plate) return;
+  for (let i=0;i<90;i++) air.push(newAir(true));
+}
+function newAir(anywhere){
+  return {
+    x: plate ? (anywhere ? plate.x + Math.random()*plate.w*1.6 - plate.w*.3 : plate.x - plate.w*.25 - Math.random()*60) : 0,
+    y: plate ? plate.y - 20 + Math.random()*(plate.h+50) : 0,
+    z: .25 + Math.random()*.9,
+    ph: Math.random()*TAU,
+    s: .5 + Math.random()*1.6,
+    a: .05 + Math.random()*.28
+  };
+}
+
+/* ============================ 主循环 ============================ */
+let last = performance.now(), fps = 60, acc = 0, frames = 0;
+
+let _tally = 0;
+function frame(now){
+  let dt = (now - last)/1000; last = now;
+  if (dt > .12) dt = .12;
+  acc += dt; frames++;
+  if (acc > .5){ fps = frames/acc; acc = 0; frames = 0; }
+
+  if ((++_tally % 20) === 0 &&
+      (Math.abs(innerWidth - VW) > 1 || Math.abs(innerHeight - VH) > 1)) resize();
+  if (!VW || !VH) { requestAnimationFrame(frame); return; }
+
+  stepTime(dt);
+  draw(dt);
+  updateHud();
+  requestAnimationFrame(frame);
+}
+
+function stepTime(dt){
+  if (state.playing) state.targetU = Math.min(1, state.targetU + dt * state.speed / 165);
+  const diff = state.targetU - state.u;
+  const gap = Math.abs(diff);
+  const fwd = 0.07*Math.max(1, state.speed*0.8) + gap*1.7;
+  const back = 0.5 + gap*2.2;
+  const prev = state.u;
+  state.u = clamp(state.u + (diff >= 0 ? Math.min(diff, fwd*dt) : Math.max(diff, -back*dt)), 0, 1);
+  const du = state.u - prev;
+  if (du < -0.0005) state.glow = Math.min(1, state.glow + (-du)*9);
+  state.glow = Math.max(0, state.glow - dt*0.85);
+  if (state.sweep > 0) state.sweep = Math.max(0, state.sweep - dt/1.7);
+  if (state.playing && state.u >= 1) state.playing = false;
+
+  for (const g of allGlyphs){
+    const pu = clamp((state.u*1.30 - g.onset) / Math.max(.15, 1.30 - g.onset), 0, 1);
+    let p = Math.pow(pu, 0.75 + g.hardness*2.1);
+    if (state.bias) p = clamp(p * (1 + state.bias), 0, 1);
+    p = clamp(p + g.localAdd, 0, 1);
+    const dp = p - g.p;
+    if (dp < -0.001) g.glow = Math.min(1, g.glow + (-dp)*7);
+    g.glow = Math.max(0, g.glow - dt*0.7);
+    g.p = p;
+  }
+
+  for (let i=particles.length-1;i>=0;i--){
+    const p = particles[i];
+    p.life += dt;
+    if (p.life > p.ttl){ particles.splice(i,1); continue; }
+    p.vy += 118*dt;
+    p.vx += Math.sin(p.life*7 + p.y*.03)*20*dt;
+    p.vx *= (1 - 1.1*dt); p.vy *= (1 - 0.42*dt);
+    p.x += p.vx*dt; p.y += p.vy*dt;
+  }
+  if (state.dust){
+    for (const a of air){
+      a.x += (16 + 52*a.z) * dt;
+      a.y += Math.sin(now01()*0.7 + a.ph)*7*dt - 3*dt;
+      if (plate && a.x > plate.x + plate.w*1.45) Object.assign(a, newAir(false));
+    }
+  }
+}
+let _t0 = performance.now();
+function now01(){ return (performance.now()-_t0)/1000; }
+
+function draw(dt){
+  const T = THEMES[state.themeKey];
+  ctx.save();
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,VW,VH);
+
+  const bg = ctx.createRadialGradient(VW*.42,VH*.3,.05*VH, VW*.5,VH*.55, Math.max(VW,VH)*.85);
+  bg.addColorStop(0, `rgb(${T.page[0]+16},${T.page[1]+15},${T.page[2]+14})`);
+  bg.addColorStop(1, `rgb(${Math.max(0,T.page[0]-8)},${Math.max(0,T.page[1]-8)},${Math.max(0,T.page[2]-8)})`);
+  ctx.fillStyle = bg; ctx.fillRect(0,0,VW,VH);
+
+  if (plate && plateCanvas){
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.72)';
+    ctx.shadowBlur = Math.min(90, plate.h*.14);
+    ctx.shadowOffsetY = Math.min(34, plate.h*.05);
+    ctx.fillStyle = '#000';
+    roundRect(ctx, plate.x, plate.y, plate.w, plate.h, Math.min(16,plate.w*.035));
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    roundRect(ctx, plate.x, plate.y, plate.w, plate.h, Math.min(16,plate.w*.035));
+    ctx.clip();
+    ctx.drawImage(plateCanvas, plate.x, plate.y, plate.w, plate.h);
+    ctx.restore();
+    drawFrameMarks();
+
+    for (const g of allGlyphs) drawGlyph(g);
+    drawAir();
+    drawParticles();
+    drawSweep();
+  }
+  ctx.restore();
+}
+
+function clipPlate(){
+  roundRect(ctx, plate.x, plate.y, plate.w, plate.h, Math.min(16,plate.w*.035));
+  ctx.clip();
+}
+
+function drawFrameMarks(){
+  const T = THEMES[state.themeKey];
+  const m = frameMargin();
+  ctx.save();
+  ctx.lineWidth = Math.max(1, plate.w*0.004);
+  ctx.strokeStyle = `rgba(${T.shade.join(',')},.5)`;
+  ctx.strokeRect(plate.x+m, plate.y+m, plate.w-2*m, plate.h-2*m);
+  ctx.beginPath();
+  ctx.moveTo(plate.x+m, plate.y+m); ctx.lineTo(plate.x+plate.w-m, plate.y+m);
+  ctx.strokeStyle = `rgba(${T.light.join(',')},.22)`;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function blit(g, img, alpha, dx, dy, comp){
+  if (alpha <= 0.003) return;
+  ctx.save();
+  if (comp) ctx.globalCompositeOperation = comp;
+  ctx.globalAlpha = alpha;
+  if (g.rot){
+    ctx.translate(g.cx + (dx||0), g.cy + (dy||0));
+    ctx.rotate(g.rot);
+    ctx.drawImage(img, -g.cw/2, -g.cw/2, g.cw, g.cw);
+  } else {
+    ctx.drawImage(img, g.cx - g.cw/2 + (dx||0), g.cy - g.cw/2 + (dy||0), g.cw, g.cw);
+  }
+  ctx.restore();
+}
+
+function drawGlyph(g){
+  const fl = clamp(g.p,0,1) * (LEVELS-1);
+  const base = Math.floor(fl);
+  const frac = Math.min(1, fl - base);
+  const s0 = slotFor(g, base, base);
+  ctx.save();
+  const soft = state.soften && SUP_FILTER && g.p > 0.42;
+  if (soft) ctx.filter = `blur(${Math.min(4.5,(g.p-0.42)*5).toFixed(2)}px)`;
+
+  blit(g, g.liteCanvas, clamp(0.20*(1 - g.p*1.7), 0, .2), 1.1, 1.4);
+  if (state.ghost) blit(g, g.ghostCanvas, clamp((g.p-0.30)*0.42, 0, .38), 0, 0);
+
+  if (frac > 0.002){
+    const s1 = slotFor(g, Math.min(LEVELS-1, base+1), base);
+    if (s1 !== s0){ blit(g, s0.canvas, 1-frac); blit(g, s1.canvas, frac); }
+    else blit(g, s0.canvas, 1);
+  } else blit(g, s0.canvas, 1);
+
+  ctx.filter = 'none';
+  const gl = Math.max(g.glow, state.glow);
+  if (gl > 0.01){
+    blit(g, s0.canvas, gl*0.20, 0, 0, 'lighter');
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = gl*0.075;
+    ctx.fillStyle = `rgb(${g.T.glow.join(',')})`;
+    ctx.beginPath(); ctx.arc(g.cx, g.cy, g.cw*.42, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  if (state.hover >= 0 && state.hover === g.idx){
+    ctx.strokeStyle = 'rgba(201,168,106,.5)';
+    ctx.setLineDash([3,3]); ctx.lineWidth = 1;
+    ctx.strokeRect(g.cx-g.cw/2+.5, g.cy-g.cw/2+.5, g.cw-1, g.cw-1);
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+
+function drawAir(){
+  if (!state.dust || !air.length) return;
+  const T = THEMES[state.themeKey];
+  ctx.save();
+  clipPlate();
+  ctx.fillStyle = `rgb(${T.light.join(',')})`;
+  for (const a of air){
+    ctx.globalAlpha = a.a * a.z;
+    ctx.fillRect(a.x, a.y, a.s*a.z, a.s*a.z);
+  }
+  ctx.restore();
+}
+
+function drawParticles(){
+  if (!particles.length) return;
+  ctx.save();
+  clipPlate();
+  for (const p of particles){
+    const k = 1 - p.life/p.ttl;
+    ctx.globalAlpha = clamp(k,0,1) * .8;
+    ctx.fillStyle = `rgb(${p.c.join(',')})`;
+    ctx.fillRect(p.x, p.y, p.s, p.s);
+  }
+  ctx.restore();
+}
+function drawSweep(){
+  if (state.sweep <= 0) return;
+  const T = THEMES[state.themeKey];
+  const t = 1 - state.sweep;
+  const x = plate.x - plate.w*.45 + t * plate.w * 1.9;
+  ctx.save();
+  clipPlate();
+  ctx.globalCompositeOperation = 'lighter';
+  const lg = ctx.createLinearGradient(x-plate.w*.34, 0, x+plate.w*.34, 0);
+  lg.addColorStop(0, 'rgba(255,240,205,0)');
+  lg.addColorStop(.5, `rgba(${T.glow.join(',')},${(0.15*state.sweep).toFixed(3)})`);
+  lg.addColorStop(1, 'rgba(255,240,205,0)');
+  ctx.fillStyle = lg;
+  ctx.fillRect(plate.x, plate.y, plate.w, plate.h);
+  ctx.restore();
+}
+
+/* ============================ HUD ============================ */
+const $ = id => document.getElementById(id);
+const elAge = $('age'), elStage = $('stage'), elBar = $('bar').firstElementChild;
+
+function stageName(avg){
+  if (avg < .05) return '新刻';
+  if (avg < .22) return '初老';
+  if (avg < .42) return '剥落';
+  if (avg < .62) return '崩解';
+  if (avg < .82) return '残泐';
+  if (avg < .96) return '漫漶';
+  return '归于石土';
+}
+let hudT = 0;
+function updateHud(){
+  hudT++;
+  if (hudT % 5) return;
+  elAge.innerHTML = Math.round(state.u * state.maxAge).toLocaleString('en-US') + '<small>年</small>';
+  elBar.style.width = (state.u*100).toFixed(1) + '%';
+  let s = 0;
+  for (const g of glyphs) s += g.p;
+  elStage.textContent = glyphs.length ? stageName(s/glyphs.length) : '空碑';
+  elStage.title = Math.round(fps*10)/10 + ' fps · ' + glyphs.length + ' 字';
+}
+
+/* ============================ 交互 ============================ */
+const tip = $('tip');
+function pick(mx,my){
+  for (let i=glyphs.length-1;i>=0;i--){
+    const g = glyphs[i];
+    if (Math.abs(mx-g.cx) <= g.cw*.5 && Math.abs(my-g.cy) <= g.cw*.5) return i;
+  }
+  return -1;
+}
+canvas.addEventListener('pointermove', e=>{
+  const i = pick(e.clientX, e.clientY);
+  state.hover = i;
+  if (i >= 0){
+    const g = glyphs[i];
+    tip.style.opacity = 1;
+    tip.style.left = g.cx + 'px';
+    tip.style.top  = (g.cy - g.cw/2) + 'px';
+    tip.innerHTML = `<b>${g.ch}</b>磨损 <s>${Math.round(g.p*100)}%</s> · 笔画残存 <s>${Math.max(0,Math.round((1-g.p)*100))}%</s>`;
+    canvas.style.cursor = 'pointer';
+  } else {
+    tip.style.opacity = 0;
+    canvas.style.cursor = 'crosshair';
+  }
+});
+canvas.addEventListener('pointerleave', ()=>{ state.hover=-1; tip.style.opacity=0; });
+canvas.addEventListener('pointerdown', e=>{
+  const i = pick(e.clientX, e.clientY);
+  if (i < 0) return;
+  const g = glyphs[i];
+  g.localAdd = Math.min(.95, g.localAdd + .17);
+  spawnDust(g, 26);
+  state.hover = i;
+});
+
+$('apply').onclick = ()=>{
+  state.text = $('text').value.replace(/\s+/g,'') || state.text;
+  state.title = $('title').value;
+  buildGlyphs();
+  state.sweep = 1; state.glow = .8;
+};
+$('play').onclick = ()=> setPlay(!state.playing);
+function setPlay(v){
+  state.playing = v;
+  const b = $('play');
+  b.textContent = v ? '暂停' : '播放';
+  b.classList.toggle('on', v);
+}
+$('recarve').onclick = ()=>{
+  state.targetU = 0;
+  for (const g of allGlyphs) g.localAdd = 0;
+  state.sweep = 1;
+  setPlay(false);
+};
+$('reset').onclick = ()=>{
+  state.targetU = 0; state.u = 0; setPlay(false);
+  for (const g of allGlyphs){ g.localAdd = 0; g.p = 0; g.slots[0].lv=-1; g.slots[1].lv=-1; }
+  particles.length = 0;
+};
+document.querySelectorAll('.chips button').forEach(b=>{
+  b.onclick = ()=>{
+    state.targetU = parseFloat(b.dataset.u);
+    if (state.targetU > state.u) setPlay(false);
+    document.querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on', x===b));
+  };
+});
+$('orient').onclick = ()=>{
+  state.orientation = state.orientation === 'vertical' ? 'horizontal' : 'vertical';
+  const vert = state.orientation === 'vertical';
+  $('orient').textContent = vert ? '竖排 · 右起' : '横排 · 左起';
+  $('lLines').textContent = vert ? '列数' : '每行字数';
+  layout(); buildGlyphs();
+};
+bindRange('speed','speed', v=>{ state.speed=+v; $('vSpeed').textContent=(+v).toFixed(1)+'×'; });
+bindRange('lines','lines', v=>{ state.lines=+v; $('vLines').textContent=v; buildGlyphs(); });
+bindRange('size','sizeScale', v=>{ state.sizeScale=+v; $('vSize').textContent=Math.round(v*100)+'%'; buildGlyphs(); });
+bindRange('bias','bias', v=>{ state.bias=+v; $('vBias').textContent=(+v>=0?'+':'')+ (+v).toFixed(2); });
+bindRange('rough','rough', v=>{ state.rough=+v; $('vRough').textContent=(+v).toFixed(2); plateCanvas=buildPlate(); });
+function bindRange(id, key, fn){
+  const el = $(id);
+  el.addEventListener('input', ()=>{ fn(el.value); });
+}
+$('font').onchange = e=>{ state.fontKey = e.target.value; buildGlyphs(); };
+$('theme').onchange = e=>{
+  state.themeKey = e.target.value;
+  plateCanvas = buildPlate();
+  buildGlyphs();
+};
+$('soften').onchange = e=> state.soften = e.target.checked;
+$('dust').onchange = e=>{ state.dust = e.target.checked; if (state.dust) initAir(); else air=[]; };
+$('ghost').onchange = e=> state.ghost = e.target.checked;
+
+$('shot').onclick = ()=>{
+  const a = document.createElement('a');
+  a.download = `erosion-${Math.round(state.u*state.maxAge)}y.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+};
+function relayout(){ layout(); buildGlyphs(); }
+function setPanel(hidden){
+  document.body.classList.toggle('hide-panel', hidden);
+  clearTimeout(setPanel._t);
+  setPanel._t = setTimeout(relayout, 400);
+}
+$('reveal').onclick   = ()=> setPanel(false);
+$('collapse').onclick = ()=> setPanel(true);
+
+addEventListener('keydown', e=>{
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === ' '){ e.preventDefault(); setPlay(!state.playing); }
+  else if (k === 'r'){ $('recarve').click(); }
+  else if (k === 'h'){ setPanel(!document.body.classList.contains('hide-panel')); }
+  else if (k === 'f'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (k >= '1' && k <= '5'){
+    const b = document.querySelectorAll('.chips button')[+k-1];
+    if (b) b.click();
+  }
+});
+
+let rT;
+addEventListener('resize', ()=>{ clearTimeout(rT); rT = setTimeout(resize, 140); });
+
+/* ============================ 启动 ============================ */
+async function boot(){
+  state.text = $('text').value.replace(/\s+/g,'');
+  state.title = $('title').value;
+  const probes = FONTS[state.fontKey].chain.split(',').map(s=>s.trim().replace(/"/g,''))
+    .filter(p=>!/serif|sans-serif/.test(p));
+  try{
+    await Promise.race([
+      Promise.all(probes.map(p=>document.fonts.load(`700 40px "${p}"`))),
+      new Promise(r=>setTimeout(r,1200))
+    ]);
+    if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,600))]);
+  }catch(e){}
+  resize();
+  requestAnimationFrame(frame);
+}
+boot();
+</script>
+<!-- site-return-pill:start -->
+<style id="site-return-pill-style">
+  .site-return-pill{position:fixed!important;left:14px!important;bottom:14px!important;z-index:2147483000!important;display:inline-flex!important;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:9px 15px!important;border-radius:999px!important;background:rgba(12,16,22,.82)!important;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 28px rgba(0,0,0,.3);color:#f6f1e7!important;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif!important;letter-spacing:.02em;text-decoration:none!important;text-transform:none!important;white-space:nowrap;backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px) saturate(120%);transition:background .18s ease,transform .18s ease,color .18s ease;box-sizing:border-box;text-shadow:none;}
+  .site-return-pill:hover{background:rgba(12,16,22,.95)!important;color:#ffd47a!important;transform:translateY(-1px);}
+  .site-return-pill:focus-visible{outline:2px solid #ffd47a;outline-offset:2px;}
+  @media (max-width:640px){.site-return-pill{left:10px!important;bottom:10px!important;padding:8px 12px!important;font-size:11px!important;}}
+</style>
+<a class="site-return-pill" id="site-return-pill" href="../../projects.html">← 范连璟 · 项目</a>
+<!-- site-return-pill:end -->
+</body>
+</html>

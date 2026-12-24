@@ -1,0 +1,69 @@
+/* 扫雷 · 专用样式 */
+.gms { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.gms-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+.gms-toggle {
+  appearance: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mg-ink);
+  background: var(--mg-panel-2);
+  border: 1px solid var(--mg-line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  min-height: 34px;
+  cursor: pointer;
+  transition: var(--mg-speed);
+}
+.gms-toggle.on {
+  border-color: transparent;
+  color: #fff;
+  background: linear-gradient(135deg, var(--mg-warn), var(--mg-bad));
+}
+.gms-tip { font-size: 12px; color: var(--mg-ink-dim); }
+
+.gms-board {
+  width: min(86vw, 396px);
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  gap: 4px;
+  padding: 6px;
+  background: var(--mg-panel-2);
+  border: 1px solid var(--mg-line);
+  border-radius: 12px;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gms-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #39466f, #28325a);
+  color: var(--mg-ink);
+  font-weight: 800;
+  font-size: clamp(11px, 3.1vw, 17px);
+  line-height: 1;
+  cursor: pointer;
+}
+.gms-cell.open { background: rgba(127, 127, 127, .14); cursor: default; }
+.gms-cell.flag { background: linear-gradient(160deg, #40305c, #2b2140); }
+.gms-cell.mine { background: rgba(239, 68, 68, .3); }
+.gms-cell.boom { background: rgba(239, 68, 68, .6); }
+.gms-cell.cur { outline: 2px solid var(--mg-accent); outline-offset: 1px; }
+
+.gms-cell.n1 { color: #7dd3fc; }
+.gms-cell.n2 { color: #86efac; }
+.gms-cell.n3 { color: #fca5a5; }
+.gms-cell.n4 { color: #c4b5fd; }
+.gms-cell.n5 { color: #fdba74; }
+.gms-cell.n6 { color: #67e8f9; }
+.gms-cell.n7 { color: #f0abfc; }
+.gms-cell.n8 { color: #e5e7eb; }

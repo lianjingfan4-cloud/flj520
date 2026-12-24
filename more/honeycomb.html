@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>蜂窝芯层力学计算器 + 等效模型选择决策框架</title>
+    <!-- 引入MathJax用于显示数学公式 -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #1a2980 0%, #26d0ce 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 280px;
+            padding: 25px;
+            background-color: #f9f9f9;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .output-section {
+            flex: 2;
+            min-width: 400px;
+            padding: 25px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .decision-section {
+            margin-top: 20px;
+            padding: 25px;
+            background: linear-gradient(120deg, #f0f4fa 0%, #e9edf2 100%);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 5px solid #1a2980;
+        }
+        
+        h2 {
+            color: #1a2980;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #26d0ce;
+            display: inline-block;
+        }
+        
+        .input-group {
+            margin-bottom: 22px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e66;
+        }
+        
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #26d0ce;
+            outline: none;
+        }
+        
+        .unit {
+            color: #666;
+            font-size: 0.85rem;
+            margin-left: 5px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 8px;
+        }
+        
+        .checkbox-group label {
+            display: inline-flex;
+            align-items: center;
+            font-weight: normal;
+            gap: 8px;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 40px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            cursor: pointer;
+        }
+        
+        .checkbox-group label:hover {
+            background-color: #e1f3f5;
+            border-color: #26d0ce;
+        }
+        
+        button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, #1a2980 0%, #26d0ce 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+        }
+        
+        .recommendation-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 20px;
+            border-left: 6px solid #1a2980;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .rec-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1a2980;
+            margin-bottom: 12px;
+        }
+        
+        .rec-model {
+            background: #eef2fc;
+            padding: 8px 15px;
+            border-radius: 28px;
+            display: inline-block;
+            margin: 5px 8px 0 0;
+            font-weight: 600;
+            color: #0d47a1;
+        }
+        
+        .rec-note {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed #ccc;
+            color: #2c3e50;
+        }
+        
+        .threshold-hint {
+            font-size: 0.85rem;
+            background: #eef2fa;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            color: #2c3e66;
+        }
+        
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.95rem;
+        }
+        
+        .result-table th {
+            background: linear-gradient(90deg, #1a2980 0%, #26d0ce 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .result-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .result-table tr:hover {
+            background-color: #f9f9ff;
+        }
+        
+        .formula-display {
+            background-color: #f5f5f5;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 18px;
+            background-color: #f9f9f9;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 900px) {
+            .content {
+                flex-direction: column;
+            }
+            .checkbox-group label {
+                font-size: 0.85rem;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d10'/%3E%3Cpath d='M8 23L16 8l8 15' fill='none' stroke='%23e6b566' stroke-width='2'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%23e6b566'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>蜂窝夹层结构分析工具包</h1>
+        <p class="subtitle">Gibson理论计算 | 等效模型智能决策框架</p>
+    </header>
+    
+    <div class="content">
+        <!-- 左侧：输入参数区域 (原有Gibson计算) -->
+        <div class="input-section">
+            <h2>📐 蜂窝几何与材料</h2>
+            <div class="input-group">
+                <label for="l">蜂窝单元边长 l <span class="unit">(mm)</span></label>
+                <input type="number" id="l" step="0.1" min="0.1" value="5" placeholder="例如: 5">
+            </div>
+            <div class="input-group">
+                <label for="t">蜂窝壁厚度 t <span class="unit">(mm)</span></label>
+                <input type="number" id="t" step="0.01" min="0.01" value="0.2" placeholder="例如: 0.2">
+            </div>
+            <div class="input-group">
+                <label for="es">基体材料弹性模量 E<sub>s</sub> <span class="unit">(GPa)</span></label>
+                <input type="number" id="es" step="0.1" min="0.1" value="70" placeholder="例如: 70 (铝合金)">
+            </div>
+            <button class="calculate-btn" onclick="calculateParameters()">⚡ 计算 Gibson 力学参数</button>
+            <div class="formula-note" style="margin-top:20px;">
+                <p><strong>💡 提示：</strong> 下方决策框架将基于您选择的载荷类型和结构尺寸比值，自动推荐最优等效模型。</p>
+            </div>
+        </div>
+        
+        <!-- 右侧：Gibson结果展示 -->
+        <div class="output-section">
+            <h2>📊 等效力学参数 (Gibson公式)</h2>
+            <div class="result-container">
+                <table class="result-table" id="result-table-gibson">
+                    <thead>
+                        <tr><th>参数名称</th><th>符号</th><th>数值 (GPa / 无量纲)</th></tr>
+                    </thead>
+                    <tbody id="result-body">
+                        <tr><td colspan="3">等待输入计算...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="formula-display">
+                <p><strong>📐 关键公式</strong> — 基于 Gibson & Ashby 蜂窝固体理论[37]</p>
+                <p>\(E_{cx}^* = E_s \cdot \frac{4}{\sqrt3}(\frac{t}{l})^3\) &nbsp; \(|&nbsp; G_{xz}^* = E_s \cdot \frac14 \cdot \frac{t}{l}\) &nbsp; \(|&nbsp; \rho^*/\rho_s = \frac{2}{\sqrt3}\frac{t}{l}\)</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 新增板块：模型选择决策框架 -->
+    <div class="decision-section">
+        <h2>🧠 等效模型智能决策框架</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 30px; margin-top: 15px;">
+            <!-- 左边：载荷类型多选 -->
+            <div style="flex: 2; min-width: 240px;">
+                <label><strong>📌 载荷类型 (可多选)</strong></label>
+                <div class="checkbox-group" id="load-type-group">
+                    <label><input type="checkbox" value="outplane_comp"> 面外压缩 (Out-of-plane compression)</label>
+                    <label><input type="checkbox" value="shear_dom"> 剪切主导 (Shear-dominated, 短梁/纯剪切)</label>
+                    <label><input type="checkbox" value="bending_dom"> 长梁弯曲 (Bending-dominated, 弯曲主导)</label>
+                    <label><input type="checkbox" value="combined"> 多轴/组合载荷 (Combined loads)</label>
+                </div>
+                <div class="threshold-hint">
+                    💡 常见组合：弯曲+剪切 → 各向异性模型；纯压缩 → 泡沫金属；仅薄板弯曲 → 复合材料铺层。
+                </div>
+            </div>
+            <!-- 右边：几何比值与推荐按钮 -->
+            <div style="flex: 1.5; min-width: 220px;">
+                <div class="input-group">
+                    <label for="lhRatio">📏 面内特征尺寸 <em>L</em> / 结构总厚度 <em>H</em></label>
+                    <input type="number" id="lhRatio" step="0.5" value="25" placeholder="例如 25  (L/H > 20 为薄板)">
+                    <div class="threshold-hint">
+                        🔍 工程阈值参考：<strong>L/H &gt; 20</strong> (薄板，推荐壳等效) &nbsp;|&nbsp; 
+                        <strong>10 ~ 20</strong> (中厚板，权衡精度/效率) &nbsp;|&nbsp;
+                        <strong>&lt; 5</strong> (厚板，禁用铺层模型)
+                    </div>
+                </div>
+                <button id="recommendBtn">🎯 生成等效模型推荐</button>
+            </div>
+        </div>
+        
+        <!-- 推荐结果输出区域 -->
+        <div id="recommendationOutput" style="margin-top: 25px;">
+            <!-- 动态显示推荐结果 -->
+            <div class="recommendation-card" style="background:#ffffffcd;">
+                <div class="rec-title">📌 推荐结果</div>
+                <p style="color: #5a626e;">等待选择载荷类型并输入 L/H 比值后点击上方按钮...</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>基于 Gibson 理论 (Cellular Solids, 1997) 及 多工况等效对比研究 | 模型决策框架参照 4.5.4 节阈值体系</p>
+    </div>
+</div>
+
+<script>
+    // ======================= 原有 Gibson 计算功能 (保留并增强) =======================
+    function calculateParameters() {
+        const l = parseFloat(document.getElementById('l').value);
+        const t = parseFloat(document.getElementById('t').value);
+        const Es = parseFloat(document.getElementById('es').value);
+        
+        if (isNaN(l) || isNaN(t) || isNaN(Es) || l <= 0 || t <= 0 || Es <= 0) {
+            alert("请输入有效的正数参数 (边长, 壁厚, 弹性模量)");
+            return;
+        }
+        
+        const ratio = t / l;
+        const sqrt3 = Math.sqrt(3);
+        
+        const Ecx = Es * (4 / sqrt3) * Math.pow(ratio, 3);
+        const Ecz = Es * ratio * (2 / sqrt3);
+        const Gxy = Es * (sqrt3 / 8) * Math.pow(ratio, 3);
+        const Gxz = Es * (1/4) * ratio;
+        const Gyz = Es * (3/8) * ratio;
+        const relativeDensity = (2 / sqrt3) * ratio;
+        
+        const resultBody = document.getElementById('result-body');
+        resultBody.innerHTML = `
+            <tr><td>面内弹性模量 E<sub>cx</sub>* (E<sub>cy</sub>*)</td><td>E<sub>cx</sub><sup>*</sup></td><td>${Ecx.toExponential(4)} GPa</td></tr>
+            <tr><td>面外弹性模量 E<sub>cz</sub>*</td><td>E<sub>cz</sub><sup>*</sup></td><td>${Ecz.toExponential(4)} GPa</td></tr>
+            <tr><td>面内剪切模量 G<sub>xy</sub>*</td><td>G<sub>xy</sub><sup>*</sup></td><td>${Gxy.toExponential(4)} GPa</td></tr>
+            <tr><td>面外剪切模量 (L方向) G<sub>xz</sub>*</td><td>G<sub>xz</sub><sup>*</sup></td><td>${Gxz.toExponential(4)} GPa</td></tr>
+            <tr><td>面外剪切模量 (W方向) G<sub>yz</sub>*</td><td>G<sub>yz</sub><sup>*</sup></td><td>${Gyz.toExponential(4)} GPa</td></tr>
+            <tr><td>面内泊松比 ν<sub>12</sub>, ν<sub>21</sub></td><td>ν<sub>12</sub></td><td>≈ 0 (Gibson理论)</td></tr>
+            <tr><td>相对密度 ρ*/ρ<sub>s</sub></td><td>ρ<sup>*</sup>/ρ<sub>s</sub></td><td>${relativeDensity.toFixed(5)}</td></tr>
+            <tr><td>边长厚度比 l/t</td><td>l/t</td><td>${(l/t).toFixed(2)}</td></tr>
+        `;
+    }
+    
+    // ======================= 新增决策推荐引擎 =======================
+    function getRecommendations(lhRatio, loadTypesSet) {
+        // 预处理载荷类型
+        const isOutComp = loadTypesSet.has('outplane_comp');
+        const isShear = loadTypesSet.has('shear_dom');
+        const isBending = loadTypesSet.has('bending_dom');
+        const isCombined = loadTypesSet.has('combined');
+        const multipleLoads = (isOutComp + isShear + isBending + isCombined) > 1;
+        
+        let recommendations = [];   // 存储 { model, reason, caution, priority }
+        let globalNotes = [];
+        
+        // 几何厚度区间判断
+        let geomRegion = '';
+        if (lhRatio >= 20) geomRegion = 'thin';
+        else if (lhRatio >= 10 && lhRatio < 20) geomRegion = 'medium';
+        else if (lhRatio < 5) geomRegion = 'thick';
+        else geomRegion = 'transition'; // 5~10
+        
+        // ----- 基础规则：根据几何排除不适用模型 -----
+        const canUseComposite = (geomRegion !== 'thick');   // L/H<5 坚决不能用复合材料铺层
+        const preferSolidModels = (geomRegion === 'thick'); // 厚板优先精细化/各向异性
+        
+        // 辅助添加推荐 (防止重复)
+        function addModel(modelName, reason, caution, priorityLevel = 5) {
+            recommendations.push({ model: modelName, reason, caution, priority: priorityLevel });
+        }
+        
+        // 1） 面外压缩为主工况
+        if (isOutComp && (!isShear && !isBending) || (isOutComp && !multipleLoads)) {
+            if (geomRegion !== 'thick') {
+                addModel('🥇 泡沫金属等效模型', 
+                    '面外压缩工况下泡沫金属可压缩塑性本构与蜂窝芯层压实平台段高度吻合，塑性段误差可控制在3.5%以内，精度最优。',
+                    '注意：纯压缩时避免使用各向异性模型（塑性段误差>40%）；可搭配使用精细化模型校准参数。', 1);
+                addModel('✅ 各向异性等效模型 (备选)', 
+                    '若同时需获取面内应力分布可选用，但压缩刚度偏硬需校准。', 
+                    '务必通过Hill势参数校准屈服应力，否则平台段偏差较大。', 3);
+            } else {
+                addModel('🧪 精细化模型 (基准)', 
+                    '厚板(L/H<5)且面外压缩主导时，芯层局部屈曲及胞壁接触效应显著，等效模型误差增大，推荐直接使用精细化模型。',
+                    '计算成本高，但可捕捉褶皱与压实演化，建议采用子模型技术加速。', 1);
+                addModel('📐 各向异性等效模型 (校准后可用)', 
+                    '若必须使用等效模型，需依据短梁/压缩曲线反调塑性参数。', 
+                    '严禁使用复合材料铺层或泡沫模型（剪切误差>100%）。', 2);
+            }
+        }
+        // 2） 剪切主导工况(纯剪切或者弯曲为辅)
+        else if (isShear && !isOutComp && !isBending && !isCombined) {
+            if (geomRegion !== 'thick') {
+                addModel('🏅 各向异性等效模型 (强烈推荐)', 
+                    '正交各向异性本构通过独立的G13/G23捕捉芯层剪切各向异性，芯体剪切刚度误差<32%，屈服载荷误差<5%（优于泡沫模型）。',
+                    '需校准Hill塑性势参数（尤其是R13,R23）。薄板(L/H>20)时也可选用，但剪切主导时谨慎使用复合材料铺层。', 1);
+                if (canUseComposite && lhRatio >= 15) {
+                    addModel('⚡ 复合材料铺层模型 (仅限弯曲-剪切耦合轻载)', 
+                        '若主要关注整体变形且L/H较大，可近似估算，但芯层剪切应力分布缺失，不推荐用于强度校核。',
+                        '剪切应力集中区域误差可超90%，仅用于概念设计。', 4);
+                }
+            } else {
+                addModel('🔬 精细化模型 (唯一推荐)', 
+                    '厚板(L/H<5)且剪切主导，芯层剪切失效呈明显裂纹扩展，各向异性模型无法模拟贯穿裂纹，误差显著。',
+                    '必须细化芯层胞元以捕捉剪切带，建议采用壳单元精细化建模。', 1);
+            }
+        }
+        // 3） 长梁弯曲主导工况
+        else if (isBending && !isShear && !isOutComp && !isCombined) {
+            if (geomRegion === 'thin') {
+                addModel('🚀 复合材料铺层模型 (效率最优)', 
+                    'L/H > 20且纯弯曲主导，结构以面板膜应力为主，铺层壳单元计算效率提升2个数量级，误差<3%。',
+                    '仅适用于整体刚度、频率分析，不可用于芯层局部应力提取。', 1);
+                addModel('📊 各向异性等效模型 (备选精度)', 
+                    '若需芯层剪应力分布，可使用实体各向异性模型，但计算量增加。', 
+                    '弯曲工况下可直接采用Gibson弹性参数，塑性误差<7%。', 2);
+            } else if (geomRegion === 'medium') {
+                addModel('⚖️ 各向异性等效模型 (平衡之选)', 
+                    '中厚板(10≤L/H≤20)弯曲主导，各向异性模型兼顾芯层剪切与面板弯曲，刚度误差通常在5%以内。',
+                    '推荐采用实体单元建模，避免使用铺层模型（忽略芯层横向剪切导致刚度偏大）。', 1);
+                addModel('📈 精细化模型 (如需高精度)', 
+                    '关注局部屈曲或损伤起始时使用，但计算耗时约为等效模型的8~10倍。', 
+                    '可通过参数化脚本简化建模流程。', 3);
+            } else { // thick or transition
+                addModel('🔧 各向异性等效模型 (推荐)', 
+                    '厚板或L/H<10时弯曲仍以面板受力为主，各向异性模型可较好预测挠度，但芯层应力需谨慎。',
+                    '禁用复合材料铺层；可结合壳-实体耦合建模。', 1);
+            }
+        }
+        // 4） 多轴/组合载荷 或 混合类型
+        else if (isCombined || multipleLoads) {
+            if (geomRegion === 'thin' && (isBending || isShear)) {
+                addModel('🧩 各向异性等效模型 (最稳健)', 
+                    '组合载荷下各向异性本构能够同时响应压缩、剪切、弯曲分量，适应性最强。',
+                    '需通过多工况标定塑性参数，避免单一工况过拟合。', 1);
+                addModel('🎯 精细化模型 (验证基准)', 
+                    '对于关键结构设计，建议以精细化模型结果为验收标准，等效模型作为迭代工具。',
+                    '可参考4.5节对比框架进行误差评估。', 2);
+            } else {
+                addModel('⛓️ 精细化模型 (首选)', 
+                    '复杂载荷且非薄板(L/H<15)时，细观几何效应显著，等效模型极易失真，精细化模型可靠性更高。',
+                    '建议简化胞元数量（适当放大代表性体积单元）以平衡计算量。', 1);
+                addModel('📐 各向异性等效模型 (经验证后可用)', 
+                    '如计算资源紧张，可通过与精细化模型对比校准3~5个关键参数，用于趋势分析。',
+                    '避免直接使用Gibson初始值，必须修正Hill势。', 3);
+            }
+        }
+        
+        // 特殊全局补充说明 —— 根据几何区间的通用建议
+        if (geomRegion === 'thin' && (isShear || isCombined)) {
+            globalNotes.push('💡 薄板结构(L/H>20)受剪切/组合载荷时，复合材料铺层模型完全不适用（无法表征芯层剪切刚度），请优先选择各向异性实体模型。');
+        }
+        if (geomRegion === 'thick' && (isBending || isCombined)) {
+            globalNotes.push('⚠️ 厚板(L/H<5)结构弯曲/组合工况，芯层剪切变形与面板局部弯压耦合明显，精细化模型几乎不可替代。');
+        }
+        if (!isOutComp && !isShear && !isBending && !isCombined) {
+            recommendations = [];
+            return { recommendations: [], globalNotes: ['❓ 未选择任何载荷类型，请至少勾选一种载荷工况以便推荐。'] };
+        }
+        
+        // 去重并保留优先级高的推荐（按priority升序，取前2~3个不同模型）
+        const uniqueRec = [];
+        const modelNames = new Set();
+        recommendations.sort((a,b) => a.priority - b.priority);
+        for (let rec of recommendations) {
+            if (!modelNames.has(rec.model)) {
+                modelNames.add(rec.model);
+                uniqueRec.push(rec);
+                if (uniqueRec.length >= 2) break;
+            }
+        }
+        if (uniqueRec.length === 0 && recommendations.length > 0) uniqueRec.push(recommendations[0]);
+        
+        return { recommendations: uniqueRec, globalNotes };
+    }
+    
+    // 绑定推荐按钮事件 & 渲染输出
+    function updateRecommendation() {
+        // 获取几何比值
+        let lhRatio = parseFloat(document.getElementById('lhRatio').value);
+        if (isNaN(lhRatio) || lhRatio <= 0) lhRatio = 20;
+        // 获取选中的载荷类型
+        const checkboxes = document.querySelectorAll('#load-type-group input[type="checkbox"]');
+        const selectedLoads = new Set();
+        checkboxes.forEach(cb => { if (cb.checked) selectedLoads.add(cb.value); });
+        
+        const { recommendations, globalNotes } = getRecommendations(lhRatio, selectedLoads);
+        
+        const outputDiv = document.getElementById('recommendationOutput');
+        if (!recommendations.length && globalNotes.length === 0) {
+            outputDiv.innerHTML = `<div class="recommendation-card"><div class="rec-title">⚠️ 信息不足</div><p>请至少选择一种载荷类型并确保 L/H 有效，然后重新点击推荐。</p></div>`;
+            return;
+        }
+        
+        let html = `<div class="recommendation-card"><div class="rec-title">📌 等效模型推荐方案 (基于4.5.4决策框架)</div>`;
+        if (recommendations.length) {
+            html += `<div><strong>🎯 优先推荐：</strong></div>`;
+            for (let rec of recommendations) {
+                html += `<div style="margin: 12px 0;"><span class="rec-model">${rec.model}</span><br>`;
+                html += `<span style="font-size:0.95rem;">✓ ${rec.reason}</span><br>`;
+                html += `<span style="font-size:0.85rem; color:#9e6b1f;">⚠️ 注意事项：${rec.caution}</span></div>`;
+            }
+        } else {
+            html += `<p>暂无能匹配的具体模型，请调整载荷组合或几何参数。</p>`;
+        }
+        if (globalNotes.length) {
+            html += `<div class="rec-note"><strong>📘 通用提示</strong><ul style="margin-top:6px; margin-left:18px;">`;
+            globalNotes.forEach(note => { html += `<li>${note}</li>`; });
+            html += `</ul></div>`;
+        }
+        // 补充几何阈值现状
+        let lhDisplay = lhRatio.toFixed(2);
+        let regionDesc = '';
+        if (lhRatio >= 20) regionDesc = '薄板区间 (L/H ≥ 20)';
+        else if (lhRatio >= 10) regionDesc = '中厚板区间 (10 ≤ L/H < 20)';
+        else if (lhRatio < 5) regionDesc = '厚板区间 (L/H < 5)';
+        else regionDesc = '过渡区间 (5 ≤ L/H < 10)';
+        html += `<div class="rec-note"><strong>📐 当前几何工况：</strong> L/H = ${lhDisplay} → ${regionDesc}。${lhRatio<5?'❌ 复合材料铺层禁止使用。':(lhRatio>=20?'✅ 薄板可大胆使用壳单元铺层。':'⚠️ 建议综合载荷慎重选取。')}</div>`;
+        html += `<div class="rec-note" style="font-size:0.85rem;"><strong>📖 决策依据说明</strong><br>上述推荐基于本研究多工况仿真对比（面外压缩/剪切/弯曲）及几何阈值体系，具体参数校准流程参见第四章4.5节。</div>`;
+        html += `</div>`;
+        outputDiv.innerHTML = html;
+    }
+    
+    // 页面加载完成时，绑定按钮事件并初始化Gibson计算
+    document.addEventListener('DOMContentLoaded', function() {
+        calculateParameters();
+        const recommendBtn = document.getElementById('recommendBtn');
+        if (recommendBtn) recommendBtn.addEventListener('click', updateRecommendation);
+        // 初始推荐缺省展示一次 (基于默认勾选)
+        document.querySelectorAll('#load-type-group input[type="checkbox"]').forEach(cb => {
+            if (cb.value === 'bending_dom') cb.checked = true;  // 默认给一个示例弯曲工况
+        });
+        updateRecommendation();
+    });
+    
+    // 监听回车触发Gibson计算  (保留原有)
+    document.querySelectorAll('#l, #t, #es').forEach(inp => {
+        inp.addEventListener('keyup', (e) => { if(e.key === 'Enter') calculateParameters(); });
+    });
+</script>
+
+<style id="site-return-pill-style">
+/* 散作 · 返回胶囊（每个迁移入口注入；不参与原页面样式） */
+a.site-return-pill{position:fixed !important;left:14px !important;bottom:14px !important;z-index:2147483647 !important;display:inline-flex !important;align-items:center;gap:5px;padding:8px 13px !important;border-radius:999px !important;background:rgba(15,17,22,.84) !important;color:#f3ead8 !important;font:500 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif !important;letter-spacing:.02em;text-decoration:none !important;border:1px solid rgba(255,255,255,.22) !important;box-shadow:0 6px 20px rgba(0,0,0,.32) !important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:.94;transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+a.site-return-pill:hover{opacity:1 !important;transform:translateY(-1px);color:#fff !important;text-decoration:none !important}
+@media (max-width:640px){a.site-return-pill{left:10px !important;bottom:10px !important;padding:7px 11px !important;font-size:11px !important}}
+@media print{a.site-return-pill{display:none !important}}
+</style>
+<a class="site-return-pill" href="../more.html" aria-label="返回范连璟的散作" title="返回 · 范连璟 · 散作">← 范连璟 · 散作</a>
+</body>
+</html>

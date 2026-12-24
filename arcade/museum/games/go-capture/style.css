@@ -1,0 +1,2 @@
+/* 围棋吃子 · 专用样式（棋盘与按钮全部绘制在 Canvas 上） */
+.ggo-canvas { cursor: crosshair; }

@@ -1,0 +1,89 @@
+/* 猜数字 · 专用样式 */
+.gn-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(86vw, 420px);
+}
+.gn-range {
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--mg-ink-dim);
+}
+.gn-range b {
+  color: var(--mg-accent);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.gn-row { display: flex; gap: 8px; }
+.gn-input {
+  flex: 1;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 18px;
+  text-align: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--mg-line);
+  background: var(--mg-panel-2);
+  color: var(--mg-ink);
+  outline: none;
+  transition: var(--mg-speed);
+}
+.gn-input:focus { border-color: var(--mg-accent); }
+.gn-msg {
+  min-height: 20px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--mg-ink-dim);
+}
+.gn-msg.hi { color: var(--mg-warn); }
+.gn-msg.lo { color: var(--mg-accent-2); }
+.gn-msg.good { color: var(--mg-ok); font-weight: 700; }
+.gn-msg.warn { color: var(--mg-bad); }
+.gn-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.gn-key {
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--mg-line);
+  background: var(--mg-panel-2);
+  color: var(--mg-ink);
+  cursor: pointer;
+  transition: var(--mg-speed);
+  -webkit-tap-highlight-color: transparent;
+}
+.gn-key:hover { border-color: var(--mg-accent); }
+.gn-key:active { transform: scale(.95); }
+.gn-key-ok {
+  background: linear-gradient(135deg, var(--mg-accent), var(--mg-accent-2));
+  color: #fff;
+  border-color: transparent;
+}
+.gn-key-del { color: var(--mg-ink-dim); font-size: 15px; }
+.gn-hist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  max-height: 120px;
+  overflow-y: auto;
+}
+.gn-chip {
+  font-size: 13px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--mg-line);
+  background: var(--mg-panel-2);
+  color: var(--mg-ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+.gn-chip.hi { color: var(--mg-warn); }
+.gn-chip.lo { color: var(--mg-accent-2); }
+.gn-chip.win { color: #fff; background: var(--mg-ok); border-color: transparent; font-weight: 700; }

@@ -1,0 +1,43 @@
+/* 记忆翻牌 · 专用样式（3D 翻面卡片） */
+.mem-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: min(88vw, 380px);
+}
+.mem-card {
+  aspect-ratio: 1 / 1;
+  perspective: 700px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mem-inner {
+  position: relative;
+  width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .28s ease;
+}
+.mem-card.flipped .mem-inner { transform: rotateY(180deg); }
+.mem-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  font-size: clamp(20px, 7vw, 32px);
+}
+.mem-front {
+  background: var(--mg-panel-2);
+  border: 1px solid var(--mg-line);
+  color: var(--mg-ink-dim);
+}
+.mem-back {
+  background: linear-gradient(135deg, var(--mg-accent), var(--mg-accent-2));
+  transform: rotateY(180deg);
+  color: #fff;
+}
+.mem-card.matched { cursor: default; }
+.mem-card.matched .mem-inner { opacity: .5; }

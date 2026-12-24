@@ -1,0 +1,48 @@
+/* 黑白棋 · 专用样式 */
+.rev {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+.rev-board {
+  width: min(88vw, 420px);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  gap: 2px;
+  padding: 8px;
+  background: #14684a;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 12px;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, .35);
+}
+.rev-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 3px;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+.rev-cell .rev-disc {
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  background: transparent;
+  transition: width .12s ease, height .12s ease, background .12s ease;
+}
+.rev-cell.b .rev-disc { background: #181c26; box-shadow: inset 0 -2px 4px rgba(255, 255, 255, .25); }
+.rev-cell.w .rev-disc { background: #f3f6ff; box-shadow: inset 0 -2px 5px rgba(0, 0, 0, .28); }
+.rev-cell.legal { cursor: pointer; }
+.rev-cell.legal .rev-disc {
+  width: 30%;
+  height: 30%;
+  background: rgba(255, 255, 255, .5);
+  box-shadow: 0 0 7px rgba(255, 255, 255, .45);
+}
+.rev-cell.legal:hover { background: rgba(255, 255, 255, .14); }
+.rev-cell.last { box-shadow: inset 0 0 0 2px var(--mg-accent-2); }
+.rev-hint { font-size: 12.5px; color: var(--mg-ink-dim); text-align: center; }

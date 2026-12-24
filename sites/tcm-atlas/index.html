@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本草方剂 · 科学核查手册</title>
+<meta name="description" content="中药材分类库与传统方剂树，每一条都附现代医学评价：科学在哪、迷信在哪、有没有用。">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">本</span>
+    <div class="brand-text">
+      <h1 id="siteTitle">本草方剂 · 科学核查手册</h1>
+      <p id="siteSubtitle" class="subtitle"></p>
+    </div>
+  </div>
+
+  <nav class="parts" id="partTabs"></nav>
+
+  <div class="tools">
+    <div class="searchbox">
+      <input id="search" type="search" autocomplete="off" spellcheck="false"
+             placeholder="搜索药名、方名、功效、评语、拼音…（按 / 聚焦）" aria-label="搜索">
+      <span class="search-hint" id="searchHint"></span>
+      <button id="clearSearch" class="ghost-btn" title="清空搜索" aria-label="清空搜索">✕</button>
+    </div>
+    <button id="toggleTheme" class="ghost-btn" title="切换深浅色">◐</button>
+    <button id="openLegend" class="ghost-btn" title="评级说明与免责声明">说明</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      <span id="treeTitle" class="side-title"></span>
+      <span class="side-actions">
+        <button id="expandAll" class="mini-btn">展开</button>
+        <button id="collapseAll" class="mini-btn">折叠</button>
+      </span>
+    </div>
+    <div class="tree" id="tree"></div>
+
+    <div class="filters">
+      <div class="filter-row">
+        <span class="filter-label">证据等级</span>
+        <div class="chips" id="evChips"></div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">安全标记</span>
+        <div class="chips" id="safetyChips"></div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="riskOnly">
+        <span>只看有风险/争议的条目</span>
+      </label>
+    </div>
+  </aside>
+
+  <section class="list-pane" id="listPane">
+    <div class="list-head">
+      <div class="lh-text">
+        <h2 id="listTitle">条目</h2>
+        <span id="listMeta" class="list-meta"></span>
+      </div>
+      <div class="lh-tools">
+        <button id="clearCat" class="mini-btn" title="清除分类筛选" hidden>✕ 清除</button>
+        <select id="sortBy" class="mini-select" title="排序方式">
+          <option value="tree">分类序</option>
+          <option value="risk">风险优先</option>
+          <option value="name">按名称</option>
+        </select>
+        <button id="showFav" class="mini-btn" title="我的收藏">★ <span id="favCount" class="count"></span></button>
+        <button id="showRecent" class="mini-btn" title="最近查看">最近 <span id="recentCount" class="count"></span></button>
+      </div>
+    </div>
+    <ul class="list" id="list"></ul>
+    <p class="empty" id="listEmpty" hidden>没有匹配的条目。
+      <button id="resetFilters" class="mini-btn">清空搜索与筛选</button>
+    </p>
+  </section>
+
+  <section class="detail-pane" id="detailPane">
+    <div class="detail-inner" id="detail">
+      <div class="welcome">
+        <h2>怎么读这本手册</h2>
+        <p>左边是分类树：第一部分按《中药学》的功效分类收录药材，第二部分按《方剂学》分类收录传统方剂与民间方，第三部分是关于迷信与争议的方法论专题。</p>
+        <p>每个条目下方都有三块核查内容：<b>科学在哪</b>、<b>迷信在哪</b>、<b>有没有用</b>，并标注证据等级（A～E）与安全标记。等级是编辑判断，用来帮助阅读，不是用药建议。</p>
+        <p class="warn-line">含附子、乌头、马钱子、砒霜、朱砂、雄黄、雷公藤、含马兜铃酸药材的条目，请勿自行尝试。急危重症请立即就医。</p>
+        <div class="quick">
+          <button class="quick-btn" data-go="formula:angong">安宫牛黄丸能不能防中风？</button>
+          <button class="quick-btn" data-go="formula:zhuyou">祝由术为什么曾经属于医学？</button>
+          <button class="quick-btn" data-go="herb:chuanshanjia">穿山甲鳞片有什么成分？</button>
+          <button class="quick-btn" data-go="topic:emergency">哪些情况绝不能靠中药？</button>
+          <button class="quick-btn" data-go="topic:judge">怎么判断一个方子有没有用？</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="legendModal" hidden>
+  <div class="modal-card">
+    <button class="modal-close" id="closeLegend" aria-label="关闭">✕</button>
+    <div id="legendBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="data/meta.js"></script>
+<script src="data/herbs-01.js"></script>
+<script src="data/herbs-02.js"></script>
+<script src="data/herbs-03.js"></script>
+<script src="data/herbs-04.js"></script>
+<script src="data/herbs-05.js"></script>
+<script src="data/herbs-06.js"></script>
+<script src="data/herbs-07.js"></script>
+<script src="data/formulas-01.js"></script>
+<script src="data/formulas-02.js"></script>
+<script src="data/formulas-03.js"></script>
+<script src="data/formulas-04.js"></script>
+<script src="data/formulas-05.js"></script>
+<script src="data/formulas-06.js"></script>
+<script src="data/formulas-07.js"></script>
+<script src="data/topics.js"></script>
+<script src="js/naming.js"></script>
+<script src="js/app.js"></script>
+<!-- site-return-pill:start -->
+<style id="site-return-pill-style">
+  .site-return-pill{position:fixed!important;left:14px!important;bottom:14px!important;z-index:2147483000!important;display:inline-flex!important;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:9px 15px!important;border-radius:999px!important;background:rgba(12,16,22,.82)!important;border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 28px rgba(0,0,0,.3);color:#f6f1e7!important;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif!important;letter-spacing:.02em;text-decoration:none!important;text-transform:none!important;white-space:nowrap;backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px) saturate(120%);transition:background .18s ease,transform .18s ease,color .18s ease;box-sizing:border-box;text-shadow:none;}
+  .site-return-pill:hover{background:rgba(12,16,22,.95)!important;color:#ffd47a!important;transform:translateY(-1px);}
+  .site-return-pill:focus-visible{outline:2px solid #ffd47a;outline-offset:2px;}
+  @media (max-width:640px){.site-return-pill{left:10px!important;bottom:10px!important;padding:8px 12px!important;font-size:11px!important;}}
+</style>
+<a class="site-return-pill" id="site-return-pill" href="../../projects.html">← 范连璟 · 项目</a>
+<!-- site-return-pill:end -->
+</body>
+</html>

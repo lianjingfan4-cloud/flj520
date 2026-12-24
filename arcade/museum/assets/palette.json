@@ -1,0 +1,41 @@
+{
+  "name": "mini-game-museum",
+  "theme": {
+    "accent": "#6366f1",
+    "accent2": "#22d3ee",
+    "ok": "#10b981",
+    "warn": "#f59e0b",
+    "bad": "#ef4444"
+  },
+  "dark": {
+    "bg": "#0b1020",
+    "bg2": "#121a33",
+    "panel": "#16203c",
+    "panel2": "#1c2747",
+    "line": "#2a3760",
+    "ink": "#e8ecff",
+    "inkDim": "#9aa6cc",
+    "stage": "#060a16"
+  },
+  "light": {
+    "bg": "#f2f4fb",
+    "bg2": "#e7ebf9",
+    "panel": "#ffffff",
+    "panel2": "#f6f8ff",
+    "line": "#d7def2",
+    "ink": "#1b2340",
+    "inkDim": "#5b678c",
+    "stage": "#ffffff"
+  },
+  "gameBoards": {
+    "note": "棋盘/网格类游戏的推荐底色（Canvas 或 CSS 均可用）",
+    "boardBg": "#0a0f1f",
+    "cellEmpty": "rgba(255,255,255,0.06)",
+    "grid": "rgba(255,255,255,0.05)"
+  },
+  "puzzleTiles": {
+    "2": "#eee4da", "4": "#ede0c8", "8": "#f2b179", "16": "#f59563",
+    "32": "#f67c5f", "64": "#f65e3b", "128": "#edcf72", "256": "#edcc61",
+    "512": "#edc850", "1024": "#edc53f", "2048": "#edc22e", "super": "#3c3a32"
+  }
+}
