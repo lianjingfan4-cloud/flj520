@@ -1,0 +1,766 @@
+/* ============================================================
+   merit-shelf.css — 写作页最后一格「寸长片善」· 古风小书柜
+   ------------------------------------------------------------
+   只在 writing.html 加载。独立于 12 声部文案与封面流转：
+     · 一只小小的中世纪木书柜，六格，十本一排，共六十本；
+     · 书脊短名可握，悬停抽出一张「书签」；点开是羊皮纸借阅卡；
+     · 搜索 / 架别筛选 / 随便取一本 / 继续上次那本；
+     · 关键词可点（当作检索词），「把这本书带回家」= 下载原稿。
+   颜色：柜体与纸张自带固定古色（不随 60 套配色漂移），只借站点
+   的宋体 / 衬线 / 等宽字体与缓动；在浅色与深色页面上都成立。
+   ============================================================ */
+
+.cz-sec {
+  --cz-wood-0: #100a06;
+  --cz-wood-1: #1d120b;
+  --cz-wood-2: #2c1a10;
+  --cz-wood-3: #3d2717;
+  --cz-wood-4: #5a3a22;
+  --cz-wood-5: #76512f;
+  --cz-brass: #c7a05a;
+  --cz-brass-hi: #f3dda8;
+  --cz-brass-dk: #7d5b2c;
+  --cz-bone: #f1e4c8;
+  --cz-bone-dim: #cdbb99;
+  --cz-paper: #f2e7cf;
+  --cz-paper-2: #e9dcc0;
+  --cz-paper-3: #dfd0ae;
+  --cz-ink: #2b2016;
+  --cz-ink-soft: #63513b;
+  --cz-ink-faint: #8a765b;
+  --cz-rule: #b79d70;
+  --cz-seal: #8d2c21;
+  --cz-seal-deep: #611a12;
+  --cz-gold: #e2bd79;
+  --cz-shadow: rgba(8, 5, 2, .52);
+  --cz-h: 156px;           /* 一本立着的高度（桌面） */
+  --cz-ease: cubic-bezier(.22, .8, .22, 1);
+  position: relative;
+  scroll-margin-top: 92px;
+}
+
+/* 书柜的抽书层在 .wr 的层叠上下文里；开卡时把整页抬到导航之上，让遮罩盖住顶栏。 */
+html.cz-lock .wr { z-index: 10070; }
+
+/* ---------- 小标题 / 题跋 ---------- */
+.cz-head { max-width: 760px; }
+.cz-sec .cz-title {
+  font-family: var(--font-song);
+  font-weight: 600;
+  letter-spacing: .02em;
+  line-height: 1.34;
+  margin: 10px 0 12px;
+}
+.cz-sec .cz-title em { font-style: normal; color: var(--a1-t); white-space: normal; }
+.cz-sec .pg-note b { color: var(--fg); font-weight: 600; }
+.cz-sec .pg-note { max-width: 700px; }
+.cz-epigraph {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px;
+  margin: 16px 0 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 12px; letter-spacing: .26em; color: var(--fg-faint);
+}
+.cz-epigraph::before, .cz-epigraph::after {
+  content: ''; height: 1px; width: 30px; background: var(--line-strong); opacity: .8;
+}
+.cz-epigraph span + span::before { content: '·'; margin-right: 14px; opacity: .6; }
+
+/* ---------- 借阅登记条（检索 / 筛选 / 抽书） ---------- */
+.cz-tools {
+  position: relative;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+  margin: 22px 0 4px;
+  padding: 12px 14px 11px;
+  color: var(--cz-ink);
+  background:
+    radial-gradient(120% 160% at 0% 0%, rgba(255, 252, 240, .55), transparent 52%),
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(91, 68, 38, .028) 3px 4px),
+    linear-gradient(135deg, #f4ebd7 0%, #ecdfc5 58%, #e7d9bb 100%);
+  border: 1px solid #b59c73;
+  border-radius: 2px;
+  box-shadow: 0 1px 0 rgba(255, 250, 235, .5) inset, 0 8px 22px rgba(20, 12, 5, .14);
+  font-family: var(--font-song, "Noto Serif SC", serif);
+}
+.cz-tools::before, .cz-tools::after {
+  content: ''; position: absolute; top: -1px; width: 26px; height: 1px; background: var(--cz-seal);
+  opacity: .55;
+}
+.cz-tools::before { left: 14px; }
+.cz-tools::after { right: 14px; }
+.cz-field {
+  display: flex; align-items: center; gap: 7px;
+  min-height: 34px;
+  border-bottom: 1px solid rgba(91, 68, 38, .42);
+  transition: border-color .25s;
+}
+.cz-field:focus-within { border-bottom-color: var(--cz-seal); }
+.cz-flabel {
+  flex: none;
+  font-family: var(--font-mono, monospace);
+  font-size: 8.5px; letter-spacing: .18em; color: var(--cz-ink-faint);
+  text-transform: uppercase; white-space: nowrap;
+}
+.cz-field-q { flex: 1 1 250px; min-width: 190px; }
+.cz-field-q svg { flex: none; width: 13px; height: 13px; color: var(--cz-ink-soft); }
+.cz-field input, .cz-field select {
+  width: 100%; min-width: 0; border: 0; outline: 0; background: transparent;
+  color: var(--cz-ink); font-family: inherit; font-size: 12.5px; line-height: 1.6;
+  padding: 5px 0; border-radius: 0; appearance: none;
+}
+.cz-field input::placeholder { color: #948064; }
+.cz-field input::-webkit-search-cancel-button { display: none; }
+.cz-field select {
+  cursor: pointer; padding-right: 17px; min-width: 152px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 9 6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' fill='none' stroke='%236b5538' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 2px center;
+}
+.cz-field select option { color: #2b2016; background: #f0e4cb; }
+.cz-field select:focus-visible { outline: 2px solid var(--cz-seal); outline-offset: 2px; }
+.cz-clear {
+  flex: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(91, 68, 38, .13); color: var(--cz-ink-soft);
+  font-size: 14px; line-height: 18px; cursor: pointer;
+}
+.cz-clear:hover { background: var(--cz-seal); color: #f7ecd5; }
+.cz-clear[hidden] { display: none; }
+.cz-draw {
+  display: inline-flex; align-items: center; gap: 7px; flex: none;
+  min-height: 34px; padding: 7px 13px 6px;
+  border: 1px solid var(--cz-seal-deep); border-radius: 2px;
+  background: linear-gradient(180deg, #a63b2d 0%, #8d2c21 55%, #76231a 100%);
+  color: #f8eed8; font-family: var(--font-song, serif); font-size: 12px; letter-spacing: .06em;
+  box-shadow: inset 0 1px 0 rgba(255, 230, 190, .26), 0 2px 0 rgba(55, 18, 12, .45), 0 7px 14px rgba(85, 26, 18, .22);
+  cursor: pointer; transition: transform .25s var(--cz-ease), filter .25s, box-shadow .25s;
+}
+.cz-draw svg { width: 13px; height: 13px; }
+.cz-draw:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.cz-draw:active { transform: translateY(1px); box-shadow: inset 0 2px 5px rgba(40, 12, 8, .42); }
+.cz-draw:focus-visible, .cz-last:focus-visible, .cz-back:focus-visible, .cz-x:focus-visible,
+.cz-reset:focus-visible, .cz-kw:focus-visible, .cz-chip-btn:focus-visible {
+  outline: 2px solid var(--cz-seal); outline-offset: 3px;
+}
+.cz-draw:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.4); transform: none; }
+.cz-last {
+  flex: none; min-height: 34px; padding: 5px 10px;
+  border: 1px solid rgba(91, 68, 38, .36); border-radius: 2px;
+  background: transparent; color: var(--cz-ink-soft); font-family: inherit; font-size: 11px;
+  letter-spacing: .04em; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+}
+.cz-last::before { content: ''; width: 6px; height: 9px; background: var(--cz-seal); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); }
+.cz-last:hover { border-color: var(--cz-seal); color: var(--cz-seal-deep); }
+.cz-last[hidden] { display: none; }
+.cz-count {
+  margin: 0 0 0 auto; padding-left: 4px;
+  font-family: var(--font-mono, monospace); font-size: 8.5px; letter-spacing: .1em;
+  color: var(--cz-ink-faint); white-space: nowrap;
+}
+
+/* ---------- 书柜 ---------- */
+.cz-cabinet {
+  position: relative;
+  max-width: 880px;
+  margin: 22px auto 0;
+  padding: 0 18px 12px;
+  color: var(--cz-bone);
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .32) 0, transparent 5%, transparent 95%, rgba(0, 0, 0, .32) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 226, 180, .022) 0 2px, transparent 2px 7px, rgba(0, 0, 0, .045) 7px 9px),
+    linear-gradient(180deg, #3c2517 0%, #2c1a10 18%, #24150d 64%, #1b0f09 100%);
+  border: 1px solid #6e4a2b;
+  border-radius: 14px 14px 7px 7px;
+  box-shadow:
+    0 30px 60px -24px rgba(10, 6, 2, .6),
+    0 2px 0 rgba(255, 235, 195, .09) inset,
+    0 0 0 5px #1b1009,
+    0 0 0 6px #6f4b2b;
+  isolation: isolate;
+}
+.cz-cabinet[hidden] { display: none; }
+.cz-cabinet::before {
+  /* 内框细线 */
+  content: ''; position: absolute; inset: 7px 7px 6px; border: 1px solid rgba(231, 201, 143, .17);
+  border-radius: 9px 9px 5px 5px; pointer-events: none; z-index: 3;
+}
+
+/* 柜顶 · 山花与铜牌 */
+.cz-crest {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 16px;
+  height: 58px; margin: 0 -18px 8px; padding: 0 22px;
+  background:
+    radial-gradient(90% 130% at 50% 0%, rgba(240, 208, 150, .16), transparent 58%),
+    repeating-linear-gradient(90deg, rgba(255, 232, 188, .035) 0 1px, transparent 1px 9px),
+    linear-gradient(180deg, #4a2e1b 0%, #352014 55%, #24150d 100%);
+  border-radius: 13px 13px 0 0;
+  border-bottom: 1px solid #0d0805;
+  box-shadow: 0 3px 0 #0c0705, 0 8px 14px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 233, 190, .15);
+  overflow: hidden;
+}
+.cz-crest::before, .cz-crest::after {
+  content: ''; position: absolute; top: 12px; width: 32%; height: 34px; opacity: .55;
+  background:
+    radial-gradient(circle at 12px 17px, transparent 6px, var(--cz-wood-5) 6.5px, var(--cz-wood-5) 8px, transparent 8.5px),
+    radial-gradient(circle at 36px 17px, transparent 6px, var(--cz-wood-5) 6.5px, var(--cz-wood-5) 8px, transparent 8.5px),
+    radial-gradient(circle at 60px 17px, transparent 6px, var(--cz-wood-5) 6.5px, var(--cz-wood-5) 8px, transparent 8.5px);
+  background-repeat: repeat-x; background-size: 66px 34px;
+}
+.cz-crest::before { left: 0; mask-image: linear-gradient(90deg, #000, transparent); -webkit-mask-image: linear-gradient(90deg, #000, transparent); }
+.cz-crest::after { right: 0; mask-image: linear-gradient(-90deg, #000, transparent); -webkit-mask-image: linear-gradient(-90deg, #000, transparent); }
+.cz-crest-name {
+  position: relative; z-index: 1;
+  font-family: var(--font-song, serif); font-weight: 600; font-size: clamp(17px, 2.1vw, 22px);
+  letter-spacing: .36em; padding-left: .36em;
+  color: #f3dca7;
+  background: linear-gradient(180deg, #fff0c4 0%, #e4c17c 46%, #b98d4a 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(30, 15, 5, .8)) drop-shadow(0 0 9px rgba(240, 200, 120, .2));
+}
+.cz-crest-orn { position: relative; z-index: 1; color: var(--cz-brass); font-size: 15px; opacity: .82; }
+.cz-crest-orn:first-child { transform: scaleX(-1); }
+
+/* 柜内背板与层格 */
+.cz-shelves {
+  position: relative;
+  padding: 9px 10px 10px;
+  background:
+    radial-gradient(90% 80% at 50% 0%, rgba(255, 212, 140, .1), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(255, 224, 178, .03) 0 2px, transparent 2px 11px),
+    linear-gradient(180deg, #1c110b 0%, #120b07 100%);
+  border: 1px solid #090604;
+  border-radius: 3px;
+  box-shadow: inset 0 8px 18px rgba(0, 0, 0, .65), inset 0 0 0 1px rgba(230, 195, 130, .08);
+}
+.cz-shelf {
+  position: relative;
+  padding: 26px 8px 13px;
+  border-radius: 2px;
+  background:
+    radial-gradient(90% 90% at 50% 100%, rgba(218, 164, 92, .08), transparent 65%),
+    repeating-linear-gradient(90deg, rgba(255, 226, 180, .018) 0 1px, transparent 1px 6px),
+    linear-gradient(180deg, rgba(52, 32, 19, .58) 0%, rgba(28, 17, 11, .72) 100%);
+}
+.cz-shelf + .cz-shelf { margin-top: 4px; }
+.cz-shelf[hidden] { display: none; }
+.cz-shelf-top {
+  position: absolute; top: 6px; left: 11px; right: 11px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  pointer-events: none;
+}
+.cz-shelf-tag {
+  font-family: var(--font-song, serif);
+  font-size: 9.5px; letter-spacing: .13em; color: var(--cz-bone-dim);
+  padding: 1px 7px 2px 8px;
+  border: 1px solid rgba(214, 180, 118, .25);
+  border-radius: 1px;
+  background: rgba(12, 7, 4, .46);
+  box-shadow: inset 0 0 0 1px rgba(255, 232, 188, .04);
+}
+.cz-shelf-count {
+  font-family: var(--font-mono, monospace); font-size: 7.5px; letter-spacing: .14em;
+  color: rgba(235, 216, 180, .42);
+}
+.cz-books {
+  display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px; align-items: end;
+  min-height: calc(var(--cz-h) + 4px);
+  padding: 0 6px;
+}
+
+/* 木搁板（书脚下面） */
+.cz-books::after {
+  content: ''; grid-column: 1 / -1; height: 10px; margin-top: 6px;
+  background:
+    linear-gradient(180deg, #7e5630 0%, #5b3b21 22%, #342013 68%, #1b100a 100%);
+  border-radius: 2px;
+  box-shadow: 0 2px 0 #120a06, 0 7px 9px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 226, 172, .22);
+}
+
+/* 一本立着的书 —— 可点、可悬停、可被“抽出来” */
+.cz-book {
+  position: relative;
+  display: block; width: 100%; height: calc(var(--cz-h) * var(--bh, .96));
+  padding: 0; border: 0; border-radius: 3px 4px 2px 2px;
+  background: transparent; color: var(--cz-bone);
+  font-family: inherit; text-align: center; cursor: pointer;
+  transform-origin: 50% 100%;
+  transition: transform .32s var(--cz-ease), filter .3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.cz-book[hidden] { display: none; }
+.cz-spine {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  justify-content: space-between; gap: 3px;
+  width: 100%; height: 100%; padding: 11px 3px 8px;
+  border-radius: inherit; overflow: hidden;
+  background:
+    linear-gradient(90deg,
+      rgba(0, 0, 0, .46) 0%, rgba(0, 0, 0, .12) 10%, transparent 22%,
+      rgba(255, 236, 196, .12) 44%, rgba(0, 0, 0, .08) 62%, rgba(0, 0, 0, .45) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 228, 184, .024) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, var(--l1, #51251d) 0%, var(--l2, #29110d) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(244, 217, 162, .18),
+    inset 4px 0 6px rgba(0, 0, 0, .34), inset -4px 0 6px rgba(0, 0, 0, .42),
+    0 4px 6px rgba(0, 0, 0, .42);
+  transition: box-shadow .32s var(--cz-ease), filter .3s;
+}
+/* 书脊上下的金线 */
+.cz-spine::before, .cz-spine::after {
+  content: ''; flex: none; width: calc(100% - 8px); height: 4px;
+  border-top: 1px solid rgba(234, 199, 130, .62);
+  border-bottom: 1px solid rgba(234, 199, 130, .36);
+  opacity: .78;
+}
+.cz-spine::before { margin-bottom: 1px; }
+.cz-spine::after { margin-top: 1px; }
+.cz-btitle {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  writing-mode: vertical-rl; text-orientation: mixed;
+  font-family: var(--font-song, "Noto Serif SC", serif);
+  font-weight: 600; font-size: clamp(7.5px, calc(11.5px - max(0, var(--tlen, 4) - 4) * .42px), 11.5px);
+  line-height: 1.06; letter-spacing: .1em;
+  color: #f4e7cb;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .6), 0 0 10px rgba(0, 0, 0, .2);
+  white-space: nowrap;
+}
+.cz-bno {
+  flex: none;
+  font-family: var(--font-mono, monospace); font-size: 6.5px; letter-spacing: .06em;
+  color: rgba(236, 205, 144, .82); line-height: 1;
+}
+.cz-book:hover, .cz-book:focus-visible {
+  transform: translateY(-7px) rotate(-.5deg);
+  z-index: 5; outline: none;
+}
+.cz-book:hover .cz-spine, .cz-book:focus-visible .cz-spine {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 232, 180, .5),
+    inset 4px 0 6px rgba(0, 0, 0, .32), inset -4px 0 6px rgba(0, 0, 0, .4),
+    0 0 0 1px rgba(244, 215, 152, .34), 0 12px 20px rgba(0, 0, 0, .5), 0 0 26px rgba(235, 188, 104, .18);
+  filter: brightness(1.08);
+}
+.cz-book:focus-visible { outline: 2px solid var(--cz-brass-hi); outline-offset: 3px; }
+.cz-book.is-drawn .cz-spine { animation: cz-drawn .9s var(--cz-ease); }
+@keyframes cz-drawn {
+  0% { filter: brightness(1); }
+  28% { filter: brightness(1.35); box-shadow: 0 0 0 2px rgba(250, 222, 164, .7), 0 0 32px rgba(244, 198, 112, .6); }
+  100% { filter: brightness(1); }
+}
+/* 上次读到的书：一条暗红书签 */
+.cz-ribbon {
+  display: none; position: absolute; z-index: 6; top: -4px; right: 6px;
+  width: 7px; height: 24px; background: linear-gradient(180deg, #bb4434, var(--cz-seal-deep));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .5); pointer-events: none;
+}
+.cz-book.is-last .cz-ribbon { display: block; }
+
+/* 柜脚抽屉 */
+.cz-drawers { display: flex; gap: 10px; padding: 11px 5px 0; }
+.cz-drawer {
+  flex: 1; height: 25px; border-radius: 2px;
+  background:
+    linear-gradient(180deg, rgba(255, 231, 186, .08), transparent 42%),
+    linear-gradient(180deg, #5c3c24 0%, #3a2416 56%, #24150d 100%);
+  border: 1px solid #72502f; box-shadow: inset 0 0 0 1px rgba(255, 230, 180, .05), 0 2px 3px rgba(0, 0, 0, .45);
+  position: relative;
+}
+.cz-drawer::before {
+  content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 34px; height: 6px; border-radius: 4px;
+  background: linear-gradient(180deg, #f2d99c, #b48a4c 48%, #705126);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 252, 235, .55);
+}
+.cz-drawer::after {
+  content: ''; position: absolute; inset: 3px; border: 1px dashed rgba(255, 222, 164, .09); border-radius: 1px;
+}
+.cz-plaque {
+  text-align: center; padding: 9px 0 2px;
+  font-family: var(--font-mono, monospace); font-size: 7.5px; letter-spacing: .3em;
+  color: rgba(224, 197, 148, .48); text-transform: uppercase;
+}
+
+/* ---------- 空结果 ---------- */
+.cz-empty {
+  max-width: 880px; margin: 18px auto 0; padding: 26px 20px 24px;
+  text-align: center; color: var(--cz-ink);
+  background:
+    radial-gradient(100% 130% at 50% 0%, rgba(255, 252, 240, .6), transparent 60%),
+    linear-gradient(135deg, #f2e8d2, #e8dabd);
+  border: 1px solid #b59c73; border-radius: 2px;
+  box-shadow: 0 10px 26px rgba(20, 12, 5, .16);
+}
+.cz-empty[hidden] { display: none; }
+.cz-empty-orn { display: block; color: var(--cz-seal); font-size: 14px; margin-bottom: 8px; }
+.cz-empty p { margin: 0 auto 13px; font-size: 13px; line-height: 1.9; max-width: 460px; }
+.cz-reset {
+  padding: 7px 15px; border: 1px solid var(--cz-seal-deep); border-radius: 2px;
+  background: linear-gradient(180deg, #a63b2d, #7d261c); color: #f8eed8;
+  font-family: inherit; font-size: 11.5px; letter-spacing: .08em; cursor: pointer;
+}
+.cz-footnote {
+  max-width: 800px; margin: 18px auto 0; font-size: 11px; line-height: 1.95;
+  color: var(--fg-faint); text-align: center;
+}
+.cz-footnote a { color: var(--a1-t); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- 悬停书签 ---------- */
+.cz-tip {
+  position: fixed; z-index: 10050; width: min(318px, calc(100vw - 24px));
+  padding: 13px 15px 12px;
+  color: var(--cz-ink);
+  background:
+    radial-gradient(120% 150% at 0% 0%, rgba(255, 255, 245, .6), transparent 52%),
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(89, 65, 35, .025) 3px 4px),
+    linear-gradient(135deg, #f5edda 0%, #eee1c8 100%);
+  border: 1px solid #ab9166; border-radius: 2px;
+  box-shadow: 0 18px 42px rgba(6, 4, 2, .48), inset 0 0 0 1px rgba(255, 252, 235, .45), 0 0 0 1px rgba(60, 37, 16, .3);
+  pointer-events: none; opacity: 0; transform: translateY(5px);
+  transition: opacity .2s ease, transform .24s var(--cz-ease);
+  font-family: var(--font-song, "Noto Serif SC", serif);
+  font-size: 12px; line-height: 1.8;
+}
+.cz-tip.is-on { opacity: 1; transform: none; }
+.cz-tip::after {
+  content: ''; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px;
+  background: #eee1c8; border-right: 1px solid #ab9166; border-bottom: 1px solid #ab9166;
+  transform: translateX(-50%) rotate(45deg);
+}
+.cz-tip.is-above::after { bottom: auto; top: -6px; transform: translateX(-50%) rotate(225deg); }
+.cz-tip-k { font-family: var(--font-mono, monospace); font-size: 8px; letter-spacing: .15em; color: #8c5f2c; text-transform: uppercase; }
+.cz-tip-title { margin: 5px 0 5px; font-size: 14.5px; font-weight: 600; line-height: 1.55; color: #2b2016; }
+.cz-tip-brief { margin: 0; font-size: 11.5px; line-height: 1.85; color: #5e4c38; }
+.cz-tip-hint { margin-top: 7px; font-family: var(--font-mono, monospace); font-size: 8px; letter-spacing: .13em; color: var(--cz-seal); }
+
+/* ---------- 抽出来：羊皮纸借阅卡 ---------- */
+html.cz-lock, html.cz-lock body { overflow: hidden; }
+.cz-modal {
+  position: fixed; inset: 0; z-index: 10060;
+  display: grid; place-items: center;
+  padding: clamp(10px, 2.8vw, 32px);
+  font-family: var(--font-song, "Noto Serif SC", serif);
+  color: var(--cz-ink);
+}
+.cz-modal[hidden] { display: none !important; }
+.cz-modal-backdrop {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(70% 70% at 50% 36%, rgba(76, 49, 24, .45), rgba(7, 5, 3, .86)),
+    rgba(9, 6, 4, .78);
+  backdrop-filter: blur(5px) saturate(.85); -webkit-backdrop-filter: blur(5px) saturate(.85);
+  opacity: 0; transition: opacity .3s ease;
+}
+.cz-modal.open .cz-modal-backdrop { opacity: 1; }
+.cz-sheet {
+  position: relative; z-index: 1;
+  width: min(960px, 100%); max-height: min(88vh, 880px);
+  overflow: auto; overscroll-behavior: contain;
+  display: grid; grid-template-columns: 232px minmax(0, 1fr);
+  color: var(--cz-ink);
+  background:
+    radial-gradient(80% 90% at 100% 0%, rgba(255, 250, 232, .7), transparent 55%),
+    radial-gradient(70% 70% at 0% 100%, rgba(130, 88, 38, .12), transparent 62%),
+    repeating-linear-gradient(0deg, transparent 0 4px, rgba(86, 61, 30, .022) 4px 5px),
+    linear-gradient(135deg, #f5ecd9 0%, #efe2c8 55%, #e7d8b9 100%);
+  border: 1px solid #b39766;
+  border-radius: 3px;
+  box-shadow:
+    0 40px 90px -20px rgba(0, 0, 0, .72),
+    0 0 0 1px rgba(56, 34, 14, .55),
+    inset 0 0 80px rgba(116, 78, 32, .1);
+  opacity: 0; transform: translateY(18px) scale(.986);
+  transition: opacity .32s ease, transform .42s var(--cz-ease);
+  scrollbar-width: thin; scrollbar-color: #b49a70 transparent;
+}
+.cz-modal.open .cz-sheet { opacity: 1; transform: none; }
+.cz-sheet:focus { outline: none; }
+.cz-sheet::before {
+  content: ''; position: absolute; inset: 7px; border: 1px solid rgba(132, 99, 52, .28);
+  pointer-events: none; z-index: 0;
+}
+
+.cz-x {
+  position: absolute; top: 11px; right: 11px; z-index: 4;
+  width: 32px; height: 32px; padding: 0; border-radius: 50%;
+  border: 1px solid rgba(105, 78, 42, .45);
+  background: rgba(247, 239, 220, .78); color: #4f3b27;
+  font-family: Georgia, serif; font-size: 21px; line-height: 28px; text-align: center;
+  cursor: pointer; transition: background .2s, transform .2s, color .2s;
+}
+.cz-x:hover { background: var(--cz-seal); color: #f8eed8; transform: rotate(90deg); }
+.cz-x:focus-visible { outline: 2px solid var(--cz-seal); outline-offset: 3px; }
+
+/* 左侧：抽出来的那本书 */
+.cz-sheet-side {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 14px; padding: 40px 20px 24px;
+  background:
+    radial-gradient(90% 60% at 50% 10%, rgba(255, 216, 150, .12), transparent 64%),
+    repeating-linear-gradient(90deg, rgba(255, 226, 180, .026) 0 2px, transparent 2px 8px),
+    linear-gradient(165deg, #3b2516 0%, #26160e 55%, #180e08 100%);
+  border-right: 1px solid #b39766;
+  box-shadow: inset -14px 0 26px rgba(0, 0, 0, .25), inset 0 0 0 1px rgba(255, 224, 166, .06);
+  color: var(--cz-bone);
+}
+.cz-sheet-side::after {
+  content: ''; position: absolute; top: 0; bottom: 0; right: -2px; width: 3px;
+  background: linear-gradient(180deg, #d9b673, #7a572c 18%, #4b321a 52%, #d7b471 86%, #76522b);
+  opacity: .55;
+}
+.cz-cover {
+  position: relative; width: 150px; aspect-ratio: 2 / 3;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px 12px 16px;
+  color: #f3e7cd; text-align: center;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .38), transparent 14%, transparent 84%, rgba(0, 0, 0, .42)),
+    repeating-linear-gradient(0deg, rgba(255, 230, 184, .03) 0 1px, transparent 1px 5px),
+    linear-gradient(155deg, var(--l1, #5b2b22) 0%, var(--l2, #2a110d) 100%);
+  border-radius: 3px 4px 3px 3px;
+  box-shadow:
+    0 18px 30px rgba(0, 0, 0, .55), 0 0 0 1px rgba(244, 215, 160, .3),
+    inset 0 0 0 5px rgba(0, 0, 0, .14), inset 0 0 0 6px rgba(244, 215, 160, .26);
+  transform: rotate(-1.2deg); transform-origin: 50% 100%;
+}
+.cz-cover::before, .cz-cover::after {
+  content: ''; position: absolute; left: 14px; right: 14px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(239, 208, 150, .7), transparent);
+}
+.cz-cover::before { top: 17px; }
+.cz-cover::after { bottom: 17px; }
+.cz-cover-kicker {
+  position: absolute; top: 23px; left: 0; right: 0;
+  font-family: var(--font-mono, monospace); font-size: 6.5px; letter-spacing: .24em; color: rgba(241, 218, 175, .72);
+}
+.cz-cover-title {
+  flex: 0 1 auto; max-height: 68%; overflow: hidden;
+  writing-mode: vertical-rl; text-orientation: mixed;
+  font-family: var(--font-song, serif); font-size: 20px; line-height: 1.08;
+  letter-spacing: .14em; font-weight: 600; color: #f7ecd4;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .6);
+  padding: 4px 0;
+}
+.cz-cover-seal {
+  position: absolute; bottom: 23px; left: 50%; transform: translateX(-50%);
+  display: inline-block; padding: 3px 5px 2px;
+  border: 1px solid rgba(232, 180, 148, .58); color: #f1c9b2; border-radius: 1px;
+  font-family: var(--font-song, serif); font-size: 8px; letter-spacing: .14em; line-height: 1.2;
+  background: rgba(100, 24, 18, .55);
+}
+.cz-side-note {
+  display: flex; gap: 10px; align-items: baseline;
+  font-family: var(--font-mono, monospace); font-size: 8px; letter-spacing: .12em; color: rgba(238, 219, 179, .68);
+}
+.cz-side-note span + span::before { content: '·'; margin-right: 10px; opacity: .5; }
+.cz-side-hint {
+  margin-top: 2px; font-family: var(--font-song, serif); font-size: 10px; letter-spacing: .18em;
+  color: rgba(227, 202, 156, .5); text-align: center;
+}
+
+/* 右侧：借阅卡正文 */
+.cz-sheet-main {
+  position: relative; z-index: 1; min-width: 0;
+  padding: clamp(26px, 4vw, 44px) clamp(22px, 4vw, 48px) 22px;
+}
+.cz-mkicker {
+  margin: 0 0 9px; padding-right: 28px;
+  font-family: var(--font-mono, monospace); font-size: 8.5px; letter-spacing: .18em;
+  color: #8a5b29; text-transform: uppercase;
+}
+.cz-mtitle {
+  margin: 0 0 10px; padding-right: 26px;
+  font-family: var(--font-song, "Noto Serif SC", serif);
+  font-size: clamp(21px, 2.7vw, 30px); line-height: 1.5; font-weight: 600;
+  letter-spacing: .015em; color: #261b11; text-wrap: balance;
+}
+.cz-mauthor { margin: 0; font-size: 12px; letter-spacing: .05em; color: #5c4833; }
+.cz-msub {
+  margin: -4px 0 10px;
+  font-family: var(--font-serif, Instrument Serif, Georgia, serif);
+  font-size: 13px; line-height: 1.6; letter-spacing: .01em; color: #766044;
+}
+.cz-msub[hidden] { display: none; }
+.cz-mmeta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  margin-top: 12px;
+  font-family: var(--font-mono, monospace); font-size: 8px; letter-spacing: .06em;
+  color: #6c573e;
+}
+.cz-mmeta > span, .cz-chip-btn {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px;
+  border: 1px solid rgba(125, 94, 51, .28); border-radius: 1px; background: rgba(255, 250, 236, .36);
+  font-family: inherit; font-size: inherit; letter-spacing: inherit; color: inherit;
+}
+.cz-chip-btn { cursor: pointer; border-color: rgba(141, 44, 33, .35); color: #7c2b21; }
+.cz-chip-btn:hover { background: var(--cz-seal); color: #f8eed8; border-color: var(--cz-seal-deep); }
+.cz-chip-take {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px;
+  border: 1px solid rgba(141, 44, 33, .5); border-radius: 1px; background: rgba(141, 44, 33, .08);
+  color: #7c2b21; font-family: inherit; font-size: inherit; letter-spacing: inherit;
+  text-decoration: none; transition: background .2s, color .2s;
+}
+.cz-chip-take:hover { background: var(--cz-seal); color: #f8eed8; border-color: var(--cz-seal-deep); }
+.cz-chip-take:focus-visible { outline: 2px solid var(--cz-seal); outline-offset: 2px; }
+.cz-orrule {
+  display: flex; align-items: center; gap: 10px; margin: 18px 0 14px;
+  color: #9b7a4c; font-size: 10px;
+}
+.cz-orrule::before, .cz-orrule::after { content: ''; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, #b99f74); }
+.cz-orrule::after { background: linear-gradient(90deg, #b99f74, transparent); }
+.cz-abs-label {
+  margin: 0 0 7px;
+  font-family: var(--font-mono, monospace); font-size: 8px; letter-spacing: .22em; color: #8a5b29;
+}
+.cz-abstract {
+  margin: 0; font-size: 13.5px; line-height: 2.06; color: #34281c;
+  text-align: justify; text-justify: inter-ideograph;
+  white-space: pre-line;
+}
+.cz-abstract::first-letter { font-size: 1.5em; font-weight: 600; color: var(--cz-seal); margin-right: 1px; }
+.cz-kw-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; }
+.cz-kw-label {
+  flex: none; padding-top: 3px; font-family: var(--font-mono, monospace); font-size: 8px;
+  letter-spacing: .15em; color: #8a5b29; text-transform: uppercase;
+}
+.cz-keywords { display: flex; flex-wrap: wrap; gap: 6px; }
+.cz-kw {
+  padding: 3px 8px 2px; border: 1px dashed rgba(105, 78, 42, .45); border-radius: 1px;
+  background: rgba(255, 250, 236, .28); color: #58432d; font-family: inherit;
+  font-size: 10.5px; line-height: 1.55; cursor: pointer; transition: background .2s, color .2s, border-color .2s;
+}
+.cz-kw:hover { background: var(--cz-seal); border-color: var(--cz-seal-deep); color: #f9efd9; }
+.cz-actions {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 10px;
+  margin-top: 22px; padding-top: 17px;
+  border-top: 1px dashed rgba(122, 92, 51, .44);
+}
+.cz-take {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 48px; padding: 8px 16px 8px 13px;
+  border: 1px solid #4d1711; border-radius: 2px;
+  background: linear-gradient(180deg, #a53a2c 0%, #8b2b20 56%, #6f2118 100%);
+  color: #fbefd7; text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 233, 190, .24), 0 2px 0 #4a1710, 0 10px 20px rgba(88, 29, 20, .28);
+  transition: transform .2s var(--cz-ease), filter .2s;
+}
+.cz-take:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.cz-take:active { transform: translateY(1px); }
+.cz-take-ico {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 25px; height: 25px; border: 1px solid rgba(250, 230, 190, .45); border-radius: 50%;
+  font-family: Georgia, serif; font-size: 16px; line-height: 1;
+}
+.cz-take-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.cz-take-txt b { font-family: var(--font-song, serif); font-size: 13px; font-weight: 600; letter-spacing: .07em; }
+.cz-take-txt small { font-family: var(--font-mono, monospace); font-size: 7px; letter-spacing: .1em; opacity: .72; }
+.cz-alt, .cz-open {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 36px; padding: 6px 11px;
+  border: 1px solid rgba(110, 82, 46, .38); border-radius: 2px;
+  background: rgba(255, 250, 236, .3); color: #5a452e;
+  font-family: var(--font-song, serif); font-size: 10.5px; letter-spacing: .04em; text-decoration: none;
+  transition: border-color .2s, color .2s, background .2s;
+}
+.cz-alt { align-self: center; }
+.cz-open { align-self: center; border-style: dashed; }
+.cz-alt:hover, .cz-open:hover { border-color: var(--cz-seal); color: var(--cz-seal-deep); background: rgba(255, 249, 232, .7); }
+.cz-take-note { flex-basis: 100%; margin: 4px 0 0; font-size: 10px; line-height: 1.7; color: #7a654b; }
+.cz-sheet-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px;
+  margin-top: 20px; padding-top: 12px; border-top: 1px solid rgba(133, 102, 58, .26);
+  font-family: var(--font-mono, monospace); font-size: 7.5px; letter-spacing: .12em; color: #8e7a5d;
+}
+.cz-back {
+  padding: 4px 0; border: 0; background: transparent; color: #6d4e2e;
+  font-family: var(--font-song, serif); font-size: 11px; letter-spacing: .05em; cursor: pointer;
+}
+.cz-back:hover { color: var(--cz-seal); }
+.cz-sr {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 860px) {
+  .cz-sec { --cz-h: 136px; }
+  .cz-cabinet { padding-left: 12px; padding-right: 12px; }
+  .cz-crest { margin-left: -12px; margin-right: -12px; height: 50px; }
+  .cz-crest::before, .cz-crest::after { width: 24%; }
+  .cz-shelves { padding: 7px 6px 8px; }
+  .cz-shelf { padding: 24px 4px 10px; }
+  .cz-books { gap: 4px; padding: 0 2px; }
+  .cz-btitle { font-size: clamp(7px, calc(10.5px - max(0, var(--tlen, 4) - 4) * .36px), 10.5px); letter-spacing: .06em; }
+  .cz-bno { font-size: 6px; }
+}
+@media (max-width: 760px) {
+  .cz-sheet { grid-template-columns: 1fr; max-height: 90vh; }
+  .cz-sheet-side {
+    flex-direction: row; justify-content: flex-start; align-items: center; gap: 14px;
+    padding: 22px 20px 16px 22px; border-right: 0; border-bottom: 1px solid #b39766;
+  }
+  .cz-sheet-side::after {
+    top: auto; bottom: -2px; left: 0; right: 0; width: auto; height: 3px;
+    background: linear-gradient(90deg, #76522b, #d7b471 18%, #4b321a 55%, #d9b673 86%, #76522b);
+  }
+  .cz-cover { width: 74px; padding: 11px 7px 9px; flex: none; }
+  .cz-cover-kicker { display: none; }
+  .cz-cover-title { font-size: 12.5px; letter-spacing: .08em; }
+  .cz-cover-seal { bottom: 9px; font-size: 6px; padding: 2px 3px 1px; }
+  .cz-side-note { flex-direction: column; gap: 4px; align-items: flex-start; }
+  .cz-side-note span + span::before { display: none; }
+  .cz-side-hint { margin-top: 0; text-align: left; font-size: 9px; }
+  .cz-sheet-main { padding: 22px 20px 18px; }
+  .cz-mtitle { padding-right: 28px; }
+  .cz-abstract { font-size: 13px; line-height: 1.98; }
+  .cz-actions { gap: 8px; }
+  .cz-take { flex: 1 1 100%; justify-content: flex-start; }
+  .cz-alt, .cz-open { flex: 1 1 auto; justify-content: center; }
+}
+@media (max-width: 700px) {
+  .cz-tools { gap: 8px 10px; padding: 10px 11px; }
+  .cz-field-q { flex: 1 1 100%; min-width: 0; }
+  .cz-field-f { flex: 1 1 150px; min-width: 0; }
+  .cz-field select { min-width: 0; width: 100%; }
+  .cz-count { flex: 1 1 100%; margin: 0; padding: 4px 0 0; text-align: right; }
+  .cz-last { min-height: 32px; }
+  .cz-draw { min-height: 32px; padding: 6px 10px 5px; font-size: 11px; }
+  .cz-sec { --cz-h: 118px; }
+  .cz-books { min-height: calc(var(--cz-h) + 4px); gap: 3px; padding: 0; }
+  .cz-books::after { height: 8px; margin-top: 4px; }
+  .cz-shelf { padding: 22px 3px 8px; }
+  .cz-shelf-tag { font-size: 8px; letter-spacing: .08em; padding: 1px 5px 2px; }
+  .cz-shelf-count { font-size: 6.5px; }
+  .cz-btitle { font-size: clamp(6px, calc(8.2px - max(0, var(--tlen, 4) - 4) * .28px), 8.2px); letter-spacing: .02em; }
+  .cz-spine { padding: 8px 1px 6px; gap: 2px; }
+  .cz-spine::before, .cz-spine::after { height: 3px; width: calc(100% - 5px); }
+  .cz-bno { font-size: 5.5px; }
+  .cz-crest { height: 44px; gap: 10px; }
+  .cz-crest-name { font-size: 16px; letter-spacing: .3em; padding-left: .3em; }
+  .cz-crest-orn { font-size: 12px; }
+  .cz-ribbon { width: 5px; height: 17px; right: 3px; top: -2px; }
+  .cz-drawers { padding-top: 7px; }
+  .cz-drawer { height: 19px; }
+  .cz-drawer::before { width: 24px; height: 4px; }
+  .cz-plaque { padding-top: 6px; font-size: 6.5px; }
+}
+@media (max-width: 390px) {
+  .cz-sec { --cz-h: 108px; }
+  .cz-cabinet { margin-left: -4px; margin-right: -4px; }
+  .cz-shelf { padding-left: 2px; padding-right: 2px; }
+  .cz-btitle { font-size: clamp(5.6px, calc(7.6px - max(0, var(--tlen, 4) - 4) * .25px), 7.6px); }
+  .cz-cover { width: 62px; }
+  .cz-sheet-side { padding: 18px 16px 13px; }
+  .cz-sheet-main { padding: 18px 16px 16px; }
+  .cz-mtitle { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cz-book, .cz-spine, .cz-take, .cz-draw, .cz-x, .cz-tip, .cz-sheet, .cz-modal-backdrop, .cz-cover {
+    transition: none !important; animation: none !important;
+  }
+  .cz-book:hover, .cz-book:focus-visible { transform: none; }
+  .cz-book.is-drawn .cz-spine { animation: none; }
+  .cz-modal.open .cz-sheet { transform: none; }
+}
