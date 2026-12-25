@@ -421,7 +421,7 @@
   }
 
   /* ---------------- 整屏「AI 乐曲 · 现场」音乐舞台 ---------------- */
-  let stage = null, stageFrame = null, lastFocus = null;
+  let stage = null, stageFrame = null, lastFocus = null, stageRevealTimer = null;
 
   function injectStageCss() {
     if (document.getElementById('musicStageCss')) return;
@@ -507,12 +507,26 @@
       const close = stage.querySelector('.mstage-close');
       if (close) close.focus();
     });
+    /* 冷网络下音频/模块可能拖住 iframe 的 load 事件；只要琴房已经画出内容就先揭幕。 */
+    clearInterval(stageRevealTimer);
+    stageRevealTimer = setInterval(function () {
+      if (!stage || stage.hidden || stage.classList.contains('is-ready')) {
+        if (stage && stage.classList.contains('is-ready')) clearInterval(stageRevealTimer);
+        return;
+      }
+      try {
+        const d = stageFrame && stageFrame.contentDocument;
+        const root = d && d.getElementById('root');
+        if (root && root.innerText && root.innerText.trim().length > 12) stage.classList.add('is-ready');
+      } catch (err) { /* not same-origin yet */ }
+    }, 450);
   }
 
   function closeStage() {
     if (!stage || stage.hidden) return;
     stage.classList.remove('open');
     document.body.classList.remove('mstage-open');
+    clearInterval(stageRevealTimer);
     const f = stageFrame;
     setTimeout(function () {
       if (!stage.classList.contains('open')) {
