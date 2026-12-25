@@ -20,6 +20,28 @@
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent;
 }
+/* 斜体右缘修复（2026-12-25）：拆成 .fx-ch 后是 inline-block，
+   background-clip:text 只在各自盒子里铺渐变，斜体字向右探出的笔画/句号会被盒子切掉。
+   给渐变字加横向 padding（再用等量负 margin 抵消占位），让渐变漆面盖住整枚斜体字。
+   未拆分的渐变 em 也补一点尾距，避免最后一个字/标点被裁。 */
+.section-title em .fx-ch,
+.atlas-hero h1 em .fx-ch,
+.ab-body h2 em .fx-ch,
+.contact-title em .fx-ch,
+.quote-block blockquote em .fx-ch,
+.fx-grad .fx-ch,
+.fx-grad-on .fx-ch {
+  padding-inline: .18em;
+  margin-inline: -.18em;
+}
+.section-title em,
+.atlas-hero h1 em,
+.ab-body h2 em,
+.contact-title em,
+.quote-block blockquote em {
+  padding-inline-end: .12em;
+  margin-inline-end: -.12em;
+}
 
 /* ---------- ShinyText ---------- */
 .fx-shine-on {

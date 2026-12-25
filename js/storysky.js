@@ -478,7 +478,66 @@
     });
   }
 
-  function open(i) {
+  /* ------------------------------------------------------------
+     每日 5 篇故事（2026-12-25）
+     · 匿名访客每天可以打开 5 篇不同的故事（第一次打开算一篇；同一天重读已读过的免费）。
+     · 读满以后，再点星 / 抽一颗 / 点题目 / 点索引，都会先翻开「借钥帖」而不是故事。
+     · 星图、300 个题目、搜索、索引都还在，不受额度影响；只是「新打开一篇」要过门。
+     · 主人 / 无限制 / 被批准的访客按 AccessKit 的额度放行。
+     ------------------------------------------------------------ */
+  let gateBusy = false;
+
+  function seenToday(sid) {
+    const st = window.AccessKit && window.AccessKit.status();
+    return !!(sid && st && st.seen && st.seen.stories && st.seen.stories.indexOf(sid) >= 0);
+  }
+  function canOpenStory(i) {
+    const s = STORIES[i];
+    if (!s) return false;
+    const st = window.AccessKit && window.AccessKit.status();
+    if (!st) return false;
+    if (st.unlimited || st.admin) return true;
+    if (seenToday(s.id)) return true;
+    return !!(st.remaining && st.remaining.stories > 0);
+  }
+  function openGateStories() {
+    if (window.AccessKit) window.AccessKit.openGate('stories', { mode: 'stories' });
+  }
+  function reportDeniedStory(s) {
+    if (s && window.AccessKit && window.AccessKit.reportDenied) {
+      window.AccessKit.reportDenied('story_open', { storyId: s.id, title: s.t });
+    }
+  }
+  function open(i, opts) {
+    const s = STORIES[i];
+    if (!s) return Promise.resolve(false);
+    if (!window.AccessKit) { showStory(i); return Promise.resolve(true); }
+    if (!window.AccessKit.status()) {
+      return window.AccessKit.ready.then(function () { return open(i, opts); });
+    }
+    const st = window.AccessKit.status();
+    if (st.unlimited || st.admin || seenToday(s.id)) { showStory(i); return Promise.resolve(true); }
+    if (!st.remaining || st.remaining.stories <= 0) {
+      reportDeniedStory(s);
+      openGateStories();
+      return Promise.resolve(false);
+    }
+    if (gateBusy) return Promise.resolve(false);
+    gateBusy = true;
+    return window.AccessKit.use('stories', { storyId: s.id, title: s.t, path: location.pathname }).then(function (res) {
+      gateBusy = false;
+      if (res.allowed) { showStory(i); return true; }
+      if (res.error === 'limit') { openGateStories(); return false; }
+      if (res.error === 'rate_limited') {
+        if (window.Site) window.Site.toast(res.message || '翻得有点快，歇一会儿再读。');
+        return false;
+      }
+      if (window.Site) window.Site.toast(res.message || '星图暗了一下，稍后再点。');
+      return false;
+    });
+  }
+
+  function showStory(i) {
     active = i;
     const s = STORIES[i];
     if (!s) return;
@@ -503,8 +562,18 @@
   function openId(sid, opts) {
     const i = STORIES.findIndex(function (s) { return s.id === sid; });
     if (i < 0) return false;
-    open(i);
-    if (!opts || opts.scroll !== false) {
+    const p = open(i);
+    if (p && typeof p.then === 'function') {
+      p.then(function (ok) {
+        if (!ok || (opts && opts.scroll === false)) return;
+        const stage = document.querySelector('.st-stage');
+        const target = window.matchMedia('(max-width: 940px)').matches ? panel : stage;
+        if (target) {
+          const y = target.getBoundingClientRect().top + window.scrollY - 80;
+          window.scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' });
+        }
+      });
+    } else if (!opts || opts.scroll !== false) {
       const stage = document.querySelector('.st-stage');
       const target = window.matchMedia('(max-width: 940px)').matches ? panel : stage;
       if (target) {
@@ -551,6 +620,10 @@
 
   function drawRandom() {
     if (drawBusy) return;
+    if (window.AccessKit && !window.AccessKit.status()) {
+      window.AccessKit.ready.then(function () { drawRandom(); });
+      return;
+    }
     const pool = filteredIndexes();
     if (!pool.length) {
       if (window.Site) window.Site.toast(T('照这个条件，一颗星也没找到。换一个词再试试。', 'No star answers under this filter. Try another word.'));
@@ -560,6 +633,11 @@
     if (pool.length > 1) {
       let guard = 0;
       while (target === active && guard++ < 8) target = pool[Math.floor(Math.random() * pool.length)];
+    }
+    if (window.AccessKit && !canOpenStory(target)) {
+      reportDeniedStory(STORIES[target]);
+      openGateStories();
+      return;
     }
     if (reduce) {
       open(target);
@@ -762,7 +840,7 @@
   document.addEventListener('langchange', function () {
     countText();
     refreshColors();
-    if (active >= 0) open(active);
+    if (active >= 0) showStory(active);
     paintList();
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -786,6 +864,8 @@
     },
     last: function () {
       try { return localStorage.getItem(LAST_KEY) || ''; } catch (e) { return ''; }
-    }
+    },
+    quota: function () { return window.AccessKit ? window.AccessKit.status() : null; },
+    canOpen: function (i) { return canOpenStory(i); }
   };
 })();

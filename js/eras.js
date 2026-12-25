@@ -33,8 +33,8 @@
       k: { zh: '上海交大 · 航空航天学院', en: 'SJTU · SCHOOL OF AERONAUTICS' },
       t: { zh: '学飞行器设计', en: 'Learning to design flying craft' },
       b: {
-        zh: '排名 3/25，PRP 的铝合金棒，二十场活动，两千人次。第一次知道「把复杂的事做干净」有多难。',
-        en: 'Third of twenty-five; an aluminium rod for a PRP; twenty events and two thousand souls. The first time I learned how hard it is to make the tangled clean.'
+        zh: 'PRP 的铝合金棒，二十场活动，两千人次。第一次知道「把复杂的事做干净」有多难。',
+        en: 'An aluminium rod for a PRP; twenty events and two thousand souls. The first time I learned how hard it is to make the tangled clean.'
       },
       links: [
         { t: { zh: '履历', en: 'The ledger' }, h: 'index.html#record' },

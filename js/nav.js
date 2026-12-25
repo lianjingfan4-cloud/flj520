@@ -17,7 +17,8 @@
     { zh: '故事', en: 'STORIES', href: 'stories.html' },
     { zh: '图寻', en: 'GEO', href: 'guess.html' },
     { zh: '环游', en: 'VOYAGE', href: 'travel/index.html' },
-    { zh: '联系', en: 'PARLEY', href: 'index.html#contact' }
+    { zh: '联系', en: 'PARLEY', href: 'index.html#contact' },
+    { zh: '访册', en: 'GUESTBOOK', href: 'visits.html' }
   ];
 
   const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();

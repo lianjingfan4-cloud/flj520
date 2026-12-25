@@ -41,6 +41,265 @@
   let deck = [], groupAt = 0;
   let albumEl = null, tabsEl = null, colorBarEl = null, wallBarEl = null, albumBarEl = null;
 
+  /* ============================================================
+     每日照片额度（2026-12-25）
+     ------------------------------------------------------------
+     · 匿名访客每天 5 组，一组 3 张；第一组也算在 5 组里。
+     · 同一天里翻回已经看过的一组，不再扣（服务端按 3 张照片的组合去重）。
+     · 放大看照片（原大图）默认锁着，要一把 zoom 钥匙（或无限 / 主人）。
+     · 照片墙不绕过额度：普通访客只摆今天翻到过的照片（最多 5 组 = 15 张，
+       有额外额度则按 allowance×3）；无限制 / 主人才能看全部 9804 张。
+     · 画作 108 幅在下半页，不受这套额度影响。
+     ============================================================ */
+  let quota = null, quotaManaged = false, groupShown = false, navBusy = false;
+  let lockEl = null, wallBase = [];
+  const WALL_KEY = 'nova-atlas-wall';
+  const KEY_SVG = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+    '<circle cx="8.1" cy="8.1" r="4.35" stroke="currentColor" stroke-width="1.45"/><circle cx="8.1" cy="8.1" r="1.25" fill="currentColor"/>' +
+    '<path d="M11.3 11.3 20.2 20.2M16.6 16.6l2.1-2.1M19.1 19.1l1.8-1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+  function shDay() {
+    try { return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10); }
+    catch (e) { return ''; }
+  }
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+  function isUnlimited() { return !!(quota && (quota.unlimited || quota.admin)); }
+  function groupIndices(gi) {
+    const n = deck.length;
+    if (!n) return [];
+    const out = [];
+    for (let o = 0; o < 3; o++) {
+      const di = (gi * 3 + o) % n;
+      const idx = deck[di];
+      if (idx != null && allPhotos[idx]) out.push(idx);
+    }
+    return out;
+  }
+  function groupKeyFor(idxs) {
+    if (window.AccessKit && window.AccessKit.photoKey) return window.AccessKit.photoKey({ photos: idxs });
+    return ('p:' + idxs.map(String).sort().join(',')).slice(0, 180);
+  }
+  function readWallRecord(day) {
+    try {
+      const o = JSON.parse(lsGet(WALL_KEY) || 'null');
+      if (o && o.day === day && Array.isArray(o.photos)) return o.photos.filter(function (n) { return typeof n === 'number' && allPhotos[n]; });
+    } catch (e) { }
+    return [];
+  }
+  function syncWallBase() {
+    if (!quotaManaged || isUnlimited()) { wallBase = allPhotos.slice(); return; }
+    const day = (quota && quota.today) || shDay();
+    wallBase = readWallRecord(day).map(function (i) { return allPhotos[i]; }).filter(Boolean);
+  }
+  function recordShown(idxs) {
+    if (!quotaManaged || isUnlimited() || !idxs || !idxs.length) return;
+    const day = (quota && quota.today) || shDay();
+    let rec = readWallRecord(day);
+    idxs.forEach(function (i) { if (rec.indexOf(i) < 0) rec.push(i); });
+    if (rec.length > 600) rec = rec.slice(0, 600);
+    lsSet(WALL_KEY, JSON.stringify({ day: day, photos: rec }));
+    syncWallBase();
+  }
+  function ensureLockEl() {
+    if (lockEl && document.body.contains(lockEl)) return;
+    if (!albumEl) return;
+    lockEl = document.createElement('div');
+    lockEl.className = 'atlas-lock';
+    lockEl.id = 'atlasLock';
+    lockEl.hidden = true;
+    albumEl.parentNode.insertBefore(lockEl, albumEl.nextSibling);
+  }
+  function openPhotosGate() {
+    if (window.AccessKit) window.AccessKit.openGate('photos', { mode: 'photos' });
+  }
+  function paintLock() {
+    if (!albumEl) return;
+    ensureLockEl();
+    if (!lockEl) return;
+    if (!quotaManaged || !quota) { lockEl.hidden = true; return; }
+    if (isUnlimited()) { lockEl.hidden = true; lockEl.innerHTML = ''; return; }
+    const rem = quota.remaining ? quota.remaining.photos : 0;
+    if (rem > 0) { lockEl.hidden = true; lockEl.innerHTML = ''; return; }
+    const allow = (quota.allowance && quota.allowance.photos) || 5;
+    const pending = !!quota.pending;
+    const title = '今天的 ' + allow + ' 组看完了。' + (pending ? '借条已经递过去，等主人回信。' : '');
+    const body = pending
+      ? '主人会每天一封一封看。回信以后，这里会多一把钥匙和一行字；批下来就能再翻几组，也能把照片放大看了。'
+      : '用钥匙向主人申请多看一些，或者要一把无限制访问的钥匙；批下来以后，照片可以放大看，也能再翻几组。';
+    lockEl.innerHTML =
+      '<div class="atlas-lock-in">' +
+        '<span class="atlas-lock-seal" aria-hidden="true">' + KEY_SVG + '</span>' +
+        '<div class="atlas-lock-txt">' +
+          '<p class="atlas-lock-k">THE FIVE GROUPS · 今日的照片</p>' +
+          '<h3 class="atlas-lock-t">' + esc(title) + '</h3>' +
+          '<p class="atlas-lock-p">' + esc(body) + '</p>' +
+          '<div class="atlas-lock-btns">' +
+            '<button type="button" class="g-btn atlas-lock-b" data-atlas-key>' + (pending ? '看看借条' : '拿钥匙去问一问主人') + '</button>' +
+            '<a class="g-btn atlas-lock-l" href="#paintings">先去看画 · 108 幅不受限 →</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="atlas-lock-num" aria-hidden="true"><span>' + (quota.used ? quota.used.photos : allow) + '</span><i>/</i><span>' + allow + '</span><em>组 · 今日</em></div>' +
+      '</div>';
+    lockEl.hidden = false;
+    const b = lockEl.querySelector('[data-atlas-key]');
+    if (b) b.addEventListener('click', function () { if (window.AccessKit) window.AccessKit.openRequest({ gate: 'photos', mode: 'photos', trigger: b }); });
+    if (!groupShown) albumEl.classList.add('hide');
+  }
+  function refreshWallView() {
+    if (photoView !== 'wall' || !colorBarEl) return;
+    const cb = colorBarEl.querySelector('.cb.on');
+    const c = cb ? cb.getAttribute('data-c') : 'all';
+    wallPhotos = c === 'all' ? wallBase.slice() : wallBase.filter(function (p) { return inBucket(p, c); });
+    paintWall();
+  }
+  function onAccessChange(st) {
+    quota = st || quota;
+    if (!quota) return;
+    if (isUnlimited()) {
+      if (!groupShown && albumEl) {
+        groupShown = true; groupAt = 0;
+        albumEl.classList.remove('hide');
+        paintAlbum();
+      }
+      syncWallBase(); paintLock(); refreshWallView();
+      return;
+    }
+    syncWallBase(); paintLock(); refreshWallView();
+  }
+  function initQuota() {
+    quota = (window.AccessKit && window.AccessKit.status()) || quota;
+    if (!quota) { groupShown = true; paintAlbum(); return; }
+    ensureLockEl();
+    syncWallBase();
+    if (isUnlimited()) {
+      groupShown = true; groupAt = 0;
+      albumEl.classList.remove('hide');
+      paintAlbum(); paintLock(); refreshWallView();
+      return;
+    }
+    const rem = quota.remaining ? quota.remaining.photos : 0;
+    if (rem > 0) {
+      /* 第一组也算在 5 组里：先记账，再翻牌 */
+      const idxs = groupIndices(0);
+      const startLabel = ((quota.used && quota.used.photos) || 0) + 1;
+      window.AccessKit.use('photos', { group: startLabel, photos: idxs, path: location.pathname }).then(function (res) {
+        quota = window.AccessKit.status() || quota;
+        if (res.allowed) {
+          groupAt = 0; groupShown = true;
+          recordShown(idxs);
+          albumEl.classList.remove('hide');
+          paintAlbum(); paintLock(); refreshWallView();
+        } else {
+          groupShown = false;
+          paintLock();
+          if (res.error === 'rate_limited' && window.Site) window.Site.toast(res.message || '翻得有点快，歇一会儿再继续。');
+        }
+      });
+    } else {
+      groupShown = false;
+      paintLock();
+      if (photoView === 'wall') refreshWallView();
+    }
+  }
+  function startQuota() {
+    if (window.AccessKit && window.AccessKit.ready) {
+      quotaManaged = true;
+      if (albumEl) albumEl.innerHTML = '<p class="ga-credit">正在翻今天的钥匙…</p>';
+      window.AccessKit.ready.then(function (st) {
+        quota = st || window.AccessKit.status();
+        window.AccessKit.onChange(onAccessChange);
+        initQuota();
+      });
+    } else {
+      /* 没带上 access.js 时退回旧行为：全部可看（保证页面不坏） */
+      quotaManaged = false;
+      groupShown = true;
+      wallBase = allPhotos.slice();
+      paintAlbum();
+    }
+  }
+  function navigateTo(gi) {
+    if (navBusy) return;
+    const groups = photoGroups();
+    gi = ((gi % groups) + groups) % groups;
+    if (!quotaManaged) { groupAt = gi; paintAlbum(); return; }
+    const st = (window.AccessKit && window.AccessKit.status()) || quota;
+    const idxs = groupIndices(gi);
+    const key = groupKeyFor(idxs);
+    const seen = !!(st && st.seen && st.seen.photoGroups && st.seen.photoGroups.indexOf(key) >= 0);
+    if (seen) {
+      groupAt = gi; groupShown = true;
+      recordShown(idxs);
+      paintAlbum(); paintLock(); refreshWallView();
+      return;
+    }
+    const rem = st && st.remaining ? st.remaining.photos : 0;
+    if (!isUnlimited() && (rem === null || rem <= 0 || rem === undefined)) {
+      const deniedLabel = (st && st.used ? (st.used.photos || 0) : 0) + 1;
+      if (window.AccessKit.reportDenied) {
+        window.AccessKit.reportDenied('photo_group', { group: deniedLabel, photos: idxs, count: idxs.length });
+      }
+      openPhotosGate();
+      return;
+    }
+    navBusy = true;
+    const labelGroup = (st && st.used ? (st.used.photos || 0) : 0) + 1;
+    window.AccessKit.use('photos', { group: labelGroup, photos: idxs, groupKey: key, path: location.pathname }).then(function (res) {
+      navBusy = false;
+      quota = window.AccessKit.status() || quota;
+      if (res.allowed) {
+        groupAt = gi; groupShown = true;
+        recordShown(idxs);
+        albumEl.classList.remove('hide');
+        paintAlbum(); paintLock(); refreshWallView();
+      } else if (res.error === 'limit') {
+        paintLock();
+        openPhotosGate();
+      } else if (res.error === 'rate_limited') {
+        if (window.Site) window.Site.toast(res.message || '翻得有点快，歇一会儿再继续。');
+      } else if (window.Site) {
+        window.Site.toast(res.message || '门轴响了一下，稍后再翻。');
+      }
+    });
+  }
+  function requestLightbox(i, list) {
+    const p = list && list[i];
+    const realIdx = p ? allPhotos.indexOf(p) : i;
+    const photoId = pad(realIdx + 1);
+    if (!quotaManaged || !window.AccessKit) { openLightbox(i, list); return; }
+    if (!window.AccessKit.canZoom()) {
+      /* 还没借到放大钥匙：记一笔「想放大被门拦住」，直接开借钥帖，不去撞 403。 */
+      if (window.AccessKit.reportDenied) {
+        window.AccessKit.reportDenied('photo_zoom', { photoId: photoId, group: '' });
+      }
+      window.AccessKit.openRequest({ gate: 'zoom', mode: 'photos', wants: ['zoom'] });
+      return;
+    }
+    window.AccessKit.use('zoom', { photoId: photoId, path: location.pathname }).then(function (res) {
+      quota = window.AccessKit.status() || quota;
+      if (res.allowed) {
+        if (isUnlimited()) { openLightbox(i, list); return; }
+        /* 普通 / 只借到 zoom 的访客：大图里也只翻今天已经翻到的照片（相册当前组，或照片墙上的那些），
+           不在大图里绕过 5 组额度。 */
+        let limList = list || [];
+        if (photoView === 'album') limList = groupIndices(groupAt).map(function (k) { return allPhotos[k]; }).filter(Boolean);
+        else limList = wallPhotos && wallPhotos.length ? wallPhotos : limList;
+        let at = limList.indexOf(p);
+        if (at < 0) at = 0;
+        openLightbox(at, limList);
+        return;
+      }
+      if (res.error === 'zoom_locked') {
+        window.AccessKit.openRequest({ gate: 'zoom', mode: 'photos', wants: ['zoom'] });
+      } else if (res.error === 'rate_limited') {
+        if (window.Site) window.Site.toast(res.message || '翻得有点快，歇一会儿再继续。');
+      } else if (window.Site) {
+        window.Site.toast(res.message || '门轴响了一下，稍后再试。');
+      }
+    });
+  }
+
   function buildLightbox() {
     if (lightbox) return;
     lightbox = document.createElement('div');
@@ -117,20 +376,20 @@
       b.addEventListener('click', function () {
         const idx = parseInt(b.getAttribute('data-i'), 10);
         const hit = picks.find(function (x) { return x.i === idx; }) || picks[0];
-        // 在大图里可以按整副相册的顺序一张张翻（9804 张，共 9804 张）
-        openLightbox(hit.di, deck.map(function (k) { return allPhotos[k]; }));
+        // 在大图里可以按整副相册的顺序一张张翻（需要 zoom 钥匙；由 requestLightbox 把关）
+        requestLightbox(hit.di, deck.map(function (k) { return allPhotos[k]; }));
       });
     });
     const pv = albumEl.querySelector('#albumPrev');
     const nx = albumEl.querySelector('#albumNext');
     const sh = albumEl.querySelector('#albumShuffle');
-    if (pv) pv.addEventListener('click', function () { groupAt = (groupAt - 1 + photoGroups()) % photoGroups(); paintAlbum(); });
-    if (nx) nx.addEventListener('click', function () { groupAt = (groupAt + 1) % photoGroups(); paintAlbum(); });
+    if (pv) pv.addEventListener('click', function () { navigateTo(groupAt - 1); });
+    if (nx) nx.addEventListener('click', function () { navigateTo(groupAt + 1); });
     if (sh) sh.addEventListener('click', function () {
       const before = groupAt;
-      let tries = 0;
-      do { groupAt = Math.floor(Math.random() * photoGroups()); tries++; } while (groupAt === before && tries++ < 8 && photoGroups() > 1);
-      paintAlbum();
+      let tries = 0, gi = before;
+      do { gi = Math.floor(Math.random() * photoGroups()); tries++; } while (gi === before && tries++ < 8 && photoGroups() > 1);
+      navigateTo(gi);
     });
   }
 
@@ -152,20 +411,45 @@
       d.type = 'button';
       d.className = 'photo-tile has-img';
       d.innerHTML = '<img src="' + p.src + '" alt="照片 NO.' + pad(i + 1) + '" loading="lazy" decoding="async" /><span class="pt-cap">NO.' + pad(i + 1) + '</span>';
-      (function (idx, list) { d.addEventListener('click', function () { openLightbox(idx, list); }); })(i, wallPhotos);
+      (function (idx, list) { d.addEventListener('click', function () { requestLightbox(idx, list); }); })(i, wallPhotos);
       wall.appendChild(d);
     }
     shown = end;
     const more = $('morePhoto');
     if (more) more.hidden = shown >= wallPhotos.length;
     const wc = $('wallCount');
-    if (wc) wc.textContent = wallPhotos.length + ' 张 · 先摆上 ' + shown + ' 张';
+    if (wc) {
+      if (quotaManaged && !isUnlimited()) {
+        const filtered = wallPhotos.length !== wallBase.length;
+        wc.textContent = filtered
+          ? ('9804 张里，这个颜色今天有 ' + wallPhotos.length + ' 张')
+          : ('9804 张里，今天可看 ' + wallBase.length + ' 张 · 先摆上 ' + shown + ' 张');
+      } else {
+        wc.textContent = wallPhotos.length + ' 张 · 先摆上 ' + shown + ' 张';
+      }
+    }
   }
 
   function paintWall() {
     if (!wall) return;
     wall.innerHTML = '';
     shown = 0;
+    if (!wallPhotos.length) {
+      const lockedEmpty = quotaManaged && !isUnlimited() && wallBase.length === 0;
+      wall.innerHTML = lockedEmpty
+        ? '<div class="atlas-wall-empty"><span class="atlas-wall-empty-seal" aria-hidden="true">' + KEY_SVG + '</span>' +
+            '<p class="atlas-wall-empty-t">照片墙今天只摆你看过的照片。</p>' +
+            '<p class="atlas-wall-empty-p">今天的份额已经翻完了，墙先空着。明天再来，或者向主人借一把钥匙，把 9804 张都敞开看。</p>' +
+            '<button type="button" class="g-btn" id="wallKeyBtn">向主人借一把钥匙</button></div>'
+        : '<p class="st-empty">这种颜色今天还没翻到。换一种看看，或者等明天再来。</p>';
+      const wc = $('wallCount');
+      if (wc) wc.textContent = lockedEmpty ? '9804 张里，今天可看 0 张' : '0 张 · 先摆上 0 张';
+      const more = $('morePhoto');
+      if (more) more.hidden = true;
+      const wb = $('wallKeyBtn');
+      if (wb) wb.addEventListener('click', openPhotosGate);
+      return;
+    }
     addWallTiles();
   }
 
@@ -206,14 +490,18 @@
       b.addEventListener('click', function () {
         Array.prototype.forEach.call(colorBarEl.querySelectorAll('.cb'), function (x) { x.classList.remove('on'); });
         b.classList.add('on');
-        wallPhotos = allPhotos.filter(function (p) { return inBucket(p, b.getAttribute('data-c')); });
+        const c = b.getAttribute('data-c');
+        wallPhotos = c === 'all' ? wallBase.slice() : wallBase.filter(function (p) { return inBucket(p, c); });
         paintWall();
       });
     });
     const more = $('morePhoto');
     if (more) more.addEventListener('click', addWallTiles);
     const rp = $('randomPhoto');
-    if (rp) rp.addEventListener('click', function () { openLightbox(Math.floor(Math.random() * wallPhotos.length), wallPhotos); });
+    if (rp) rp.addEventListener('click', function () {
+      if (!wallPhotos.length) return;
+      requestLightbox(Math.floor(Math.random() * wallPhotos.length), wallPhotos);
+    });
 
     Array.prototype.forEach.call(tabsEl.querySelectorAll('.wt'), function (t) {
       t.addEventListener('click', function () {
@@ -225,15 +513,21 @@
         });
         const isAlbum = photoView === 'album';
         albumEl.classList.toggle('hide', !isAlbum);
+        if (lockEl) lockEl.classList.toggle('hide', !isAlbum);
         wall.classList.toggle('hide', isAlbum);
         colorBarEl.classList.toggle('hide', isAlbum);
         wallBarEl.classList.toggle('hide', isAlbum);
-        if (!isAlbum && !shown) paintWall();
+        if (!isAlbum) {
+          const cb = colorBarEl.querySelector('.cb.on');
+          const c = cb ? cb.getAttribute('data-c') : 'all';
+          wallPhotos = c === 'all' ? wallBase.slice() : wallBase.filter(function (p) { return inBucket(p, c); });
+          paintWall();
+        }
       });
     });
 
     shufflePhotos();
-    paintAlbum();
+    /* 先不翻牌：由 startQuota() 等 AccessKit 拿到今天的额度后，再决定翻第一组还是上锁 */
   }
 
   /* ============================================================
@@ -402,6 +696,7 @@
      启动
      ============================================================ */
   buildPhotos();
+  startQuota();
   buildGalleryUI();
   if (GALLERY.length) {
     gaDeck = shuffle(GALLERY.map(function (_, i) { return i; }));
@@ -432,6 +727,9 @@
     galleryCount: function () { return GALLERY.length; },
     group: function () { return { at: gaAt, total: gaGroups() }; },
     photoView: function () { return photoView; },
-    openGa: function (gi) { openGa(gi); }
+    openGa: function (gi) { openGa(gi); },
+    quota: function () { return quota; },
+    wallCount: function () { return wallBase.length; },
+    lockVisible: function () { return !!(lockEl && !lockEl.hidden); }
   };
 })();

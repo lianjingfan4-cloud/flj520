@@ -4,66 +4,23 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>拾趣 · 范连璟</title>
-<meta name="description" content="范连璟的拾趣：十三件能当场玩的小玩具，和一间手写的杂物间。" />
+<meta name="description" content="范连璟的拾趣：十九件能当场玩的小东西——从一隅花园、拼图、翻牌、轨道、球桌，到游戏厅、散作、项目试玩场、声音、AI 乐曲和换装工作室。" />
 <meta name="color-scheme" content="dark light" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%234b6bff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23b9c7ff'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
-<script src="js/look.js?v1pbdav"></script>
-<link rel="stylesheet" href="css/style.css?v1pbdav" />
-<link rel="stylesheet" href="css/main.css?v1pbdav" />
-<link rel="stylesheet" href="css/pages.css?v1pbdav" />
-<link rel="stylesheet" href="css/scene.css?v1pbdav" />
+<script src="js/look.js?v2y4jb6"></script>
+<link rel="stylesheet" href="css/style.css?v2y4jb6" />
+<link rel="stylesheet" href="css/main.css?v2y4jb6" />
+<link rel="stylesheet" href="css/pages.css?v2y4jb6" />
+<link rel="stylesheet" href="css/scene.css?v2y4jb6" />
+<link rel="stylesheet" href="css/fx.css?v2y4jb6" />
+<link rel="stylesheet" href="css/tree-r3.css?v2y4jb6" />
 <script>document.documentElement.classList.add('js');</script>
-<style>
-  .works-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 12px; margin-top: 22px;
-  }
-  .wk {
-    display: grid; gap: 9px; padding: 18px; border-radius: 4px; text-decoration: none;
-    border: 1px solid var(--card-line); background: color-mix(in srgb, var(--fg) 3%, transparent);
-    transition: border-color .3s var(--ease), transform .4s var(--ease-out), background-color .3s;
-  }
-  .wk:hover { border-color: var(--a1); transform: translateY(-3px); background: color-mix(in srgb, var(--fg) 6%, transparent); }
-  .wk .n { font-family: var(--font-mono); font-size: 9px; letter-spacing: .24em; color: var(--fg-faint); }
-  .wk h3 { font-family: var(--font-display); font-size: 19px; font-weight: var(--display-w); letter-spacing: -.01em; color: var(--fg); }
-  .wk p { font-size: 12px; line-height: 1.85; color: var(--fg-dim); }
-  .wk .go { font-family: var(--font-mono); font-size: 9px; letter-spacing: .18em; color: var(--a1-t); }
-
-  .book-card {
-    display: grid; grid-template-columns: 96px 1fr; gap: 22px; align-items: start;
-    padding: 24px; border: 1px solid var(--card-line); border-radius: 4px; margin-top: 20px;
-    text-decoration: none; color: inherit; transition: border-color .3s var(--ease);
-  }
-  .book-card:hover { border-color: var(--a3); }
-  .book-spine {
-    height: 150px; border-radius: 2px 6px 6px 2px;
-    background: linear-gradient(160deg, var(--a3), var(--a1));
-    box-shadow: inset -8px 0 14px -8px rgba(0,0,0,.6);
-    display: grid; place-items: center;
-    font-family: "Ma Shan Zheng", serif; font-size: 30px; color: var(--bg);
-  }
-  .book-card h3 { font-family: var(--font-display); font-size: 24px; margin-bottom: 6px; }
-  .book-card p { font-size: 12.5px; line-height: 1.95; color: var(--fg-dim); }
-
-  .works-more-band {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-    margin-top: 16px;
-  }
-  .wmb-link {
-    display: flex; flex-direction: column; gap: 5px; padding: 13px 15px 12px;
-    border: 1px dashed var(--line-strong); border-radius: 4px; text-decoration: none;
-    transition: border-color .28s var(--ease), background-color .28s;
-  }
-  .wmb-link:hover { border-color: var(--a1); background: color-mix(in srgb, var(--fg) 4%, transparent); }
-  .wmb-link i { font-style: normal; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .18em; color: var(--fg-faint); text-transform: uppercase; }
-  .wmb-link b { font-family: var(--font-display); font-size: 14px; font-weight: var(--display-w); color: var(--fg); }
-  .wmb-link span { font-family: var(--font-song); font-size: 11px; line-height: 1.75; color: var(--fg-dim); }
-  .wmb-link em { font-style: normal; font-family: var(--font-mono); font-size: 8px; letter-spacing: .12em; color: var(--a1-t); margin-top: 2px; }
-  @media (max-width: 760px) { .works-more-band { grid-template-columns: 1fr; } }
-</style>
-<link rel="stylesheet" href="css/fx.css?v1pbdav" />
+  <link rel="stylesheet" href="css/copy.css?v2y4jb6" data-copy-asset="css" />
+  <link rel="stylesheet" href="css/atelier-r3.css?v2y4jb6" />
+  <script src="js/atelier-r3.js?v2y4jb6" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -101,152 +58,293 @@
   </div>
 </header>
 
-
-
-<main id="main">
-  <section class="atlas-hero">
-    <p class="kicker" data-reveal>拾趣 · ODDMENTS</p>
-    <h1 data-reveal style="--i:1">这些年，我陆续做了些<em>能玩的小东西。</em></h1>
-    <p class="atlas-sub" data-reveal style="--i:2">
-      这里收着十三件单为这间屋子做的小玩具，在站里就能直接玩，不用跳到别处去。头一件「一隅花园」是把我以前做的电子养花手记整个搬进来的：选花、选盆、浇水、晒太阳，慢慢把露台养成一座小花园；原来的「玩」并进来了，一盆花和幼稚园成了这里的两件小游戏，环游则另开了自己的一页。末尾两件——明信片和色彩考古，是早就做好、却一直忘了在哪儿放门的小工具，这次也一起摆了出来。那些带着 GitHub 仓库的几件，连同站内的试玩入口，都归在「项目」页，不在这里重复。它们谈不上多精致，不过每一行都是自己写的，没有套模板。写下的长篇都放在「写作」页，用的笔名是「寒砚清」。
-    </p>
+<main id="main" class="tr-page">
+  <section class="tr-hero" aria-labelledby="worksTitle">
+    <p class="tr-kicker" data-reveal>拾趣 · ODDMENTS</p>
+    <div class="tr-hero-grid">
+      <div class="tr-hero-main">
+        <h1 id="worksTitle" data-reveal style="--i:1">这些年，我陆续做了些<br /><em>能玩的小东西。</em></h1>
+        <p class="tr-lede" data-reveal style="--i:2">十九件小玩具，点开就能玩，不用再跳去别处。前六件是这一回新搬进来的：游戏厅、散作、试玩场、声音、AI 乐曲和换装工作室；后面十三件一直在这儿，从一隅花园、拼图、翻牌，到轨道、球桌与时间胶囊。带仓库的项目归「项目」页，长篇归「写作」页。右边隐隐约约站着的，是换装间请来的十九位小客人。</p>
+      </div>
+      <aside class="tr-hero-side" aria-hidden="true">
+        <div class="tr-side-big">19</div>
+        <div class="tr-side-cap">件 · 都能当场玩</div>
+        <div class="tr-side-rule"></div>
+        <div class="tr-side-sub">新六件<br />旧十三件</div>
+      </aside>
+    </div>
+    <div class="tr-meta" data-reveal style="--i:3">
+      <div class="tr-meta-item"><b>19</b><span>件 · 都能当场玩</span></div>
+      <div class="tr-meta-item"><b>06</b><span>件新放上来的</span></div>
+      <div class="tr-meta-item"><b>13</b><span>件一直在的</span></div>
+      <div class="tr-meta-item"><b>19</b><span>位小客人</span></div>
+    </div>
   </section>
 
-  <div class="branch-wrap">
-    <nav class="branch-bar" aria-label="三个板块的分工">
-      <a href="works.html" aria-current="page"><b>拾趣</b><span>能当场玩的</span></a>
-      <a href="projects.html"><b>项目</b><span>做出来的 57 个</span></a>
-      <a href="ideas.html"><b>创意</b><span>还没做的想法</span></a>
-    </nav>
+  <div class="tr-body">
+    <div class="tr-rootbar">
+      <span class="tr-rootdot" aria-hidden="true"></span>
+      <span class="tr-rootname">根 · 拾趣</span>
+      <span class="tr-rootrule" aria-hidden="true"></span>
+      <span class="tr-rootmeta">2 枝 · 19 叶</span>
+    </div>
+
+    <section class="tr-group" aria-labelledby="branchNew">
+      <header class="tr-branch-head">
+        <span class="tr-node" aria-hidden="true"></span>
+        <p class="tr-branch-kicker"><span class="tr-branch-no">枝 01</span><span>新放上来的</span><span class="tr-count">6 件</span></p>
+        <h2 class="tr-branch-title" id="branchNew">这个月新搬进院子的六件</h2>
+        <p class="tr-branch-desc">游戏厅、散作、试玩场、声音、AI 乐曲和换装工作室，这回一起摆到了最前头。</p>
+      </header>
+      <div class="tr-group-body">
+        <div class="works-grid">
+          <a class="wk" href="arcade/index.html" data-work="arcade" style="--cutout:url('assets/cutouts/work-01.webp')">
+            <span class="wk-top"><span class="n">NO.01</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">新放上来的</span></span>
+            <div class="wk-copy">
+              <h3>游戏厅</h3>
+              <p>两套纯前端小游戏合集，打开就能玩：迷你游戏博物馆 51 款，鲸鱼游戏集 49 款。贪吃蛇、俄罗斯方块、扫雷、纸牌、塔防……一百款都在这儿，不用装什么。</p>
+            </div>
+            <span class="go">进游戏厅 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-01.webp');mask-image:url('assets/cutouts/work-01.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-01.webp" alt="" aria-hidden="true" data-cutout="01" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="more.html" data-work="more" style="--cutout:url('assets/cutouts/work-02.webp')">
+            <span class="wk-top"><span class="n">NO.02</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">新放上来的</span></span>
+            <div class="wk-copy">
+              <h3>散作</h3>
+              <p>陶艺工坊、环雀 R-1、五十星图、野果志、11 款小游戏，还有只留在盘里的项目。没编号的那些，也一并捡回来了。</p>
+            </div>
+            <span class="go">看散作 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-02.webp');mask-image:url('assets/cutouts/work-02.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-02.webp" alt="" aria-hidden="true" data-cutout="02" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="lab.html" data-work="lab" style="--cutout:url('assets/cutouts/work-03.webp')">
+            <span class="wk-top"><span class="n">NO.03</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">新放上来的</span></span>
+            <div class="wk-copy">
+              <h3>项目试玩场</h3>
+              <p>原本是 Python、MATLAB、Abaqus、小说与书稿的 17 个项目，拆成了能拨一拨、点一点的小实验：黑洞、气动、钢琴、狼人杀……</p>
+            </div>
+            <span class="go">去试玩场 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-03.webp');mask-image:url('assets/cutouts/work-03.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-03.webp" alt="" aria-hidden="true" data-cutout="03" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="voice.html" data-work="voice" style="--cutout:url('assets/cutouts/work-04.webp')">
+            <span class="wk-top"><span class="n">NO.04</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">新放上来的</span></span>
+            <div class="wk-copy">
+              <h3>范连璟的声音</h3>
+              <p>写一句 80 字以内的话，挑一种语气，用我的声线现场合成一段可以听、可以存的小录音。</p>
+            </div>
+            <span class="go">念给你听 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-04.webp');mask-image:url('assets/cutouts/work-04.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-04.webp" alt="" aria-hidden="true" data-cutout="04" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="music/index.html" data-work="music" style="--cutout:url('assets/cutouts/work-05.webp')">
+            <span class="wk-top"><span class="n">NO.05</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">新放上来的</span></span>
+            <div class="wk-copy">
+              <h3>AI 乐曲生成器</h3>
+              <p>钢琴、电音、爵士、疗愈（口弦 / 呼麦 / 颂钵）四个模块。写一句心情，现场生成、试听，还能导出 MIDI 与五线谱。</p>
+            </div>
+            <span class="go">去生成一首 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-05.webp');mask-image:url('assets/cutouts/work-05.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-05.webp" alt="" aria-hidden="true" data-cutout="05" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="dressup/index.html" data-work="dressup" style="--cutout:url('assets/cutouts/work-06.webp')">
+            <span class="wk-top"><span class="n">NO.06</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">新放上来的</span></span>
+            <div class="wk-copy">
+              <h3>洛克王国 · 换装工作室</h3>
+              <p>从衣饰、头饰到手持与整套搭配，拖拽、缩放、旋转、叠穿、随机一套，高清导出。换装间里的两千多件衣饰，都搬进了浏览器。</p>
+            </div>
+            <span class="go">去换一身 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-06.webp');mask-image:url('assets/cutouts/work-06.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-06.webp" alt="" aria-hidden="true" data-cutout="06" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="tr-group" aria-labelledby="branchOld">
+      <header class="tr-branch-head">
+        <span class="tr-node" aria-hidden="true"></span>
+        <p class="tr-branch-kicker"><span class="tr-branch-no">枝 02</span><span>一直在的</span><span class="tr-count">13 件</span></p>
+        <h2 class="tr-branch-title" id="branchOld">一直摆在这儿的十三件</h2>
+        <p class="tr-branch-desc">一隅花园、一盆花、幼稚园，还有拼图、翻牌、轨道、球桌、字体、胶囊、画册、明信片和色彩考古。</p>
+      </header>
+      <div class="tr-group-body">
+        <div class="works-grid">
+          <a class="wk" href="yiyu-garden/index.html" data-work="yiyu-garden-index-html" style="--cutout:url('assets/cutouts/work-07.webp')">
+            <span class="wk-top"><span class="n">NO.07</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">一直在的</span></span>
+            <div class="wk-copy">
+              <h3>一隅花园</h3>
+              <p>这是把我以前做的「一隅花园 · 电子养花手记」整个搬进来的：挑一株喜欢的花，选一只合适的盆，把它安在露台的一角；记得浇水、施肥、晒太阳，看它从种子慢慢长到开花。露台、空中阳台、玻璃温室、中式庭院，四处园子等你搬进去；花册里收着你养开过的每一种花。</p>
+            </div>
+            <span class="go">推门进园 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-07.webp');mask-image:url('assets/cutouts/work-07.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-07.webp" alt="" aria-hidden="true" data-cutout="07" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="play.html#garden" data-work="play-html-garden" style="--cutout:url('assets/cutouts/work-08.webp')">
+            <span class="wk-top"><span class="n">NO.08</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">一直在的</span></span>
+            <div class="wk-copy">
+              <h3>一盆花</h3>
+              <p>给一盆花浇水，等它发芽、长叶、结蕾、开花。晴雨和雪会帮一点忙，也会添一点乱；攒下的蛋能去换水，小鸡摸一摸还会下蛋。关掉页面也不打紧，下次打开，它还记得你浇到了哪儿。</p>
+            </div>
+            <span class="go">浇一会儿 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-08.webp');mask-image:url('assets/cutouts/work-08.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-08.webp" alt="" aria-hidden="true" data-cutout="08" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="play.html#doodle" data-work="play-html-doodle" style="--cutout:url('assets/cutouts/work-09.webp')">
+            <span class="wk-top"><span class="n">NO.09</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">一直在的</span></span>
+            <div class="wk-copy">
+              <h3>幼稚园</h3>
+              <p>一屋子小时候的简笔画：太阳、房子、火箭、山、猫、花、云和雨、星星。没有任务，也没什么规则，点一下，它们会轻轻抖一抖。就留个地方，给那时候画画的人。</p>
+            </div>
+            <span class="go">去看看 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-09.webp');mask-image:url('assets/cutouts/work-09.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-09.webp" alt="" aria-hidden="true" data-cutout="09" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="puzzle.html" data-work="puzzle-html" style="--cutout:url('assets/cutouts/work-10.webp')">
+            <span class="wk-top"><span class="n">NO.10</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">一直在的</span></span>
+            <div class="wk-copy">
+              <h3>拼图</h3>
+              <p>一张照片被切成了十二块，点两块就能互换位置，拼回原来的样子。拼得快一些，能攒下的露水也多一些。</p>
+            </div>
+            <span class="go">拼一张 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-10.webp');mask-image:url('assets/cutouts/work-10.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-10.webp" alt="" aria-hidden="true" data-cutout="10" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="memory.html" data-work="memory-html" style="--cutout:url('assets/cutouts/work-11.webp')">
+            <span class="wk-top"><span class="n">NO.11</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">一直在的</span></span>
+            <div class="wk-copy">
+              <h3>记忆翻牌</h3>
+              <p>十六张牌背朝上摊开，底下藏着八对一样的照片。每次翻开两张，对上了就留在外头，对不上再扣回去；记性好、手气也好，翻的次数就少一些，攒下的露水也多一些。</p>
+            </div>
+            <span class="go">翻牌 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-11.webp');mask-image:url('assets/cutouts/work-11.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-11.webp" alt="" aria-hidden="true" data-cutout="11" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="orbit.html" data-work="orbit-html" style="--cutout:url('assets/cutouts/work-12.webp')">
+            <span class="wk-top"><span class="n">NO.12</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">一直在的</span></span>
+            <div class="wk-copy">
+              <h3>轨道小课堂</h3>
+              <p>给卫星定好高度和初始速度，点一下发射，看它往哪儿去：慢一点会掉回地面，刚刚好就绕着地球画圆，再快些变成椭圆，到了 141% 就头也不回地飞走。拖动滑块的时候，高度、速度、远地点和近地点都在实时跟着变。</p>
+            </div>
+            <span class="go">发射 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-12.webp');mask-image:url('assets/cutouts/work-12.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-12.webp" alt="" aria-hidden="true" data-cutout="12" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="pong.html" data-work="pong-html" style="--cutout:url('assets/cutouts/work-13.webp')">
+            <span class="wk-top"><span class="n">NO.13</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">一直在的</span></span>
+            <div class="wk-copy">
+              <h3>乒乓球</h3>
+              <p>拖动挡板把球接回去，每接住一个，下一球就快一点。一共三条命，掉三次就结束；最高分会留在这页上，每拿 5 分还能攒下 1 滴露水。</p>
+            </div>
+            <span class="go">来一局 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-13.webp');mask-image:url('assets/cutouts/work-13.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-13.webp" alt="" aria-hidden="true" data-cutout="13" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="launch.html" data-work="launch-html" style="--cutout:url('assets/cutouts/work-14.webp')">
+            <span class="wk-top"><span class="n">NO.14</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">一直在的</span></span>
+            <div class="wk-copy">
+              <h3>发射窗口</h3>
+              <p>你能调的只有发射角度和推力。点火之后，把卫星推进那条虚线环里，蓝色的一段就是这次的窗口，得让它正好从那儿穿过去；多试几次，手感也就慢慢有了。</p>
+            </div>
+            <span class="go">点火 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-14.webp');mask-image:url('assets/cutouts/work-14.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-14.webp" alt="" aria-hidden="true" data-cutout="14" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="type-lab.html" data-work="type-lab-html" style="--cutout:url('assets/cutouts/work-15.webp')">
+            <span class="wk-top"><span class="n">NO.15</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">一直在的</span></span>
+            <div class="wk-copy">
+              <h3>字体实验室</h3>
+              <p>随便打几个字，十种字体就并排铺在眼前，高矮胖瘦、笔画粗细都不一样。站里能换的那十种风格，用的就是这十种字；还可以调字号，把两种风格左右分开，对着看同一段话。</p>
+            </div>
+            <span class="go">试试 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-15.webp');mask-image:url('assets/cutouts/work-15.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-15.webp" alt="" aria-hidden="true" data-cutout="15" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="capsule.html" data-work="capsule-html" style="--cutout:url('assets/cutouts/work-16.webp')">
+            <span class="wk-top"><span class="n">NO.16</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">一直在的</span></span>
+            <div class="wk-copy">
+              <h3>时间胶囊</h3>
+              <p>写一段话，挑一个日子，把它封起来。在那天到来之前，这里只会显示一串倒计时，连写下它的你自己也看不到里面的字；要等到那天，才能重新拆开。</p>
+            </div>
+            <span class="go">封一颗 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-16.webp');mask-image:url('assets/cutouts/work-16.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-16.webp" alt="" aria-hidden="true" data-cutout="16" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="print-atlas.html" data-work="print-atlas-html" style="--cutout:url('assets/cutouts/work-17.webp')">
+            <span class="wk-top"><span class="n">NO.17</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">一直在的</span></span>
+            <div class="wk-copy">
+              <h3>打印版画册</h3>
+              <p>九幅画排成一本小册子，一页只放一幅，可以一页页慢慢翻。想拿在手里的话，直接打印出来就行，也可以存成 PDF 带走。</p>
+            </div>
+            <span class="go">翻一册 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-17.webp');mask-image:url('assets/cutouts/work-17.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-17.webp" alt="" aria-hidden="true" data-cutout="17" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="postcard.html" data-work="postcard-html" style="--cutout:url('assets/cutouts/work-18.webp')">
+            <span class="wk-top"><span class="n">NO.18</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">一直在的</span></span>
+            <div class="wk-copy">
+              <h3>明信片</h3>
+              <p>从站里的照片中挑一张，写一句想写的话，署上名字，就生成一张 4×6 的明信片。看着顺眼，就把它存成一张图片带走。</p>
+            </div>
+            <span class="go">做一张 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-18.webp');mask-image:url('assets/cutouts/work-18.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-18.webp" alt="" aria-hidden="true" data-cutout="18" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+          <a class="wk" href="colors.html" data-work="colors-html" style="--cutout:url('assets/cutouts/work-19.webp')">
+            <span class="wk-top"><span class="n">NO.19</span><span class="wk-mark" aria-hidden="true"></span><span class="wk-branch">一直在的</span></span>
+            <div class="wk-copy">
+              <h3>色彩考古</h3>
+              <p>五个色系、每个色系十二种，一共六十种颜色，名字都是一个个起的。点任意一块，整站立刻换成它的样子；也顺手记着这些颜色当初为什么这样配。</p>
+            </div>
+            <span class="go">换一身 →</span>
+            <span class="wk-halo" aria-hidden="true"></span>
+            <span class="wk-ghost" aria-hidden="true" style="-webkit-mask-image:url('assets/cutouts/work-19.webp');mask-image:url('assets/cutouts/work-19.webp')"></span>
+            <img class="wk-guest" src="assets/cutouts/work-19.webp" alt="" aria-hidden="true" data-cutout="19" width="420" height="648" loading="lazy" decoding="async" />
+            <span class="wk-scrim" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <p class="tr-footnote">点哪一张，就直接进哪一件——没有第二层目录。右边的小客人，都是从换装间的衣橱里请来的；十九位，各自守着十九件小玩具。</p>
   </div>
-
-  <section class="section" style="padding-top: 8px">
-    <header class="section-head" data-reveal>
-      <p class="kicker">01 — HTML 作品</p>
-      <h2 class="section-title">下面这些，<em>都能当场玩。</em></h2>
-      <p class="section-note">每一个都是单独的 HTML 文件，打开就能用，不联网也行，不用再装什么。</p>
-    </header>
-
-    <div class="works-grid">
-      <a class="wk" href="yiyu-garden/index.html">
-        <span class="n">NO.01</span>
-        <h3>一隅花园</h3>
-        <p>这是把我以前做的「一隅花园 · 电子养花手记」整个搬进来的：挑一株喜欢的花，选一只合适的盆，把它安在露台的一角；记得浇水、施肥、晒太阳，看它从种子慢慢长到开花。露台、空中阳台、玻璃温室、中式庭院，四处园子等你搬进去；花册里收着你养开过的每一种花。</p>
-        <span class="go">推门进园 →</span>
-      </a>
-<a class="wk" href="play.html#garden">
-        <span class="n">NO.02</span>
-        <h3>一盆花</h3>
-        <p>给一盆花浇水，等它发芽、长叶、结蕾、开花。晴雨和雪会帮一点忙，也会添一点乱；攒下的蛋能去换水，小鸡摸一摸还会下蛋。关掉页面也不打紧，下次打开，它还记得你浇到了哪儿。</p>
-        <span class="go">浇一会儿 →</span>
-      </a>
-      <a class="wk" href="play.html#doodle">
-        <span class="n">NO.03</span>
-        <h3>幼稚园</h3>
-        <p>一屋子小时候的简笔画：太阳、房子、火箭、山、猫、花、云和雨、星星。没有任务，也没什么规则，点一下，它们会轻轻抖一抖。就留个地方，给那时候画画的人。</p>
-        <span class="go">去看看 →</span>
-      </a>
-<a class="wk" href="puzzle.html">
-        <span class="n">NO.04</span>
-        <h3>拼图</h3>
-        <p>一张照片被切成了十二块，点两块就能互换位置，拼回原来的样子。拼得快一些，能攒下的露水也多一些。</p>
-        <span class="go">拼一张 →</span>
-      </a>
-      <a class="wk" href="memory.html">
-        <span class="n">NO.05</span>
-        <h3>记忆翻牌</h3>
-        <p>十六张牌背朝上摊开，底下藏着八对一样的照片。每次翻开两张，对上了就留在外头，对不上再扣回去；记性好、手气也好，翻的次数就少一些，攒下的露水也多一些。</p>
-        <span class="go">翻牌 →</span>
-      </a>
-      <a class="wk" href="orbit.html">
-        <span class="n">NO.06</span>
-        <h3>轨道小课堂</h3>
-        <p>给卫星定好高度和初始速度，点一下发射，看它往哪儿去：慢一点会掉回地面，刚刚好就绕着地球画圆，再快些变成椭圆，到了 141% 就头也不回地飞走。拖动滑块的时候，高度、速度、远地点和近地点都在实时跟着变。</p>
-        <span class="go">发射 →</span>
-      </a>
-      <a class="wk" href="pong.html">
-        <span class="n">NO.07</span>
-        <h3>乒乓球</h3>
-        <p>拖动挡板把球接回去，每接住一个，下一球就快一点。一共三条命，掉三次就结束；最高分会留在这页上，每拿 5 分还能攒下 1 滴露水。</p>
-        <span class="go">来一局 →</span>
-      </a>
-      <a class="wk" href="launch.html">
-        <span class="n">NO.08</span>
-        <h3>发射窗口</h3>
-        <p>你能调的只有发射角度和推力。点火之后，把卫星推进那条虚线环里，蓝色的一段就是这次的窗口，得让它正好从那儿穿过去；多试几次，手感也就慢慢有了。</p>
-        <span class="go">点火 →</span>
-      </a>
-      <a class="wk" href="type-lab.html">
-        <span class="n">NO.09</span>
-        <h3>字体实验室</h3>
-        <p>随便打几个字，十种字体就并排铺在眼前，高矮胖瘦、笔画粗细都不一样。站里能换的那十种风格，用的就是这十种字；还可以调字号，把两种风格左右分开，对着看同一段话。</p>
-        <span class="go">试试 →</span>
-      </a>
-      <a class="wk" href="capsule.html">
-        <span class="n">NO.10</span>
-        <h3>时间胶囊</h3>
-        <p>写一段话，挑一个日子，把它封起来。在那天到来之前，这里只会显示一串倒计时，连写下它的你自己也看不到里面的字；要等到那天，才能重新拆开。</p>
-        <span class="go">封一颗 →</span>
-      </a>
-      <a class="wk" href="print-atlas.html">
-        <span class="n">NO.11</span>
-        <h3>打印版画册</h3>
-        <p>九幅画排成一本小册子，一页只放一幅，可以一页页慢慢翻。想拿在手里的话，直接打印出来就行，也可以存成 PDF 带走。</p>
-        <span class="go">翻一册 →</span>
-      </a>
-      <a class="wk" href="postcard.html">
-        <span class="n">NO.12</span>
-        <h3>明信片</h3>
-        <p>从站里的照片中挑一张，写一句想写的话，署上名字，就生成一张 4×6 的明信片。看着顺眼，就把它存成一张图片带走。</p>
-        <span class="go">做一张 →</span>
-      </a>
-      <a class="wk" href="colors.html">
-        <span class="n">NO.13</span>
-        <h3>色彩考古</h3>
-        <p>五个色系、每个色系十二种，一共六十种颜色，名字都是一个个起的。点任意一块，整站立刻换成它的样子；也顺手记着这些颜色当初为什么这样配。</p>
-        <span class="go">换一身 →</span>
-      </a>
-    </div>
-
-    <div class="works-more-band" data-reveal>
-      <a class="wmb-link" href="arcade/index.html">
-        <i>ARCADE · 100 款</i>
-        <b>迷你游戏博物馆 · 鲸鱼游戏集</b>
-        <span>两套纯前端小游戏合集，打开就玩：51 款 + 49 款，贪吃蛇、俄罗斯方块、扫雷、纸牌、塔防……</span>
-        <em>进游戏厅 →</em>
-      </a>
-      <a class="wmb-link" href="more.html">
-        <i>MORE · 盘里的散作</i>
-        <b>没编号的那些，也捡回来了</b>
-        <span>陶艺工坊、环雀 R-1、五十星图、野果志、11 款小游戏，还有只留在盘里的项目。</span>
-        <em>看散作 →</em>
-      </a>
-      <a class="wmb-link" href="lab.html">
-        <i>LAB · 17 个动手实验</i>
-        <b>项目试玩场</b>
-        <span>原本是 Python、MATLAB、Abaqus、小说与书稿的那 17 个项目，拆成了能拨一拨的小实验。</span>
-        <em>去试玩场 →</em>
-      </a>
-      <a class="wmb-link" href="voice.html">
-        <i>VOICE · 44 分钟录音</i>
-        <b>范连璟的声音</b>
-        <span>写一句 80 字以内的话，挑一种语气，用我的声线现场合成一段可以听、可以存的小录音。</span>
-        <em>念给你听 →</em>
-      </a>
-      <a class="wmb-link" href="music/index.html">
-        <i>MUSIC · 四个模块</i>
-        <b>AI 乐曲生成器</b>
-        <span>钢琴、电音、爵士、疗愈（口弦 / 呼麦 / 颂钵）——写一句心情，现场生成、试听、导出 MIDI 与五线谱。</span>
-        <em>去生成一首 →</em>
-      </a>
-      <a class="wmb-link" href="dressup/index.html">
-        <i>DRESS-UP · 8 类部件</i>
-        <b>洛克王国 · 换装工作室</b>
-        <span>整个换装工作室搬进了浏览器：拖拽、缩放、旋转、叠穿、随机一套，高清导出。</span>
-        <em>去换一身 →</em>
-      </a>
-    </div>
-  </section>
 
   <footer class="footer">
     <span>© 2026 范连璟 · 拾趣</span>
@@ -258,21 +356,25 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="wipe" id="wipe" aria-hidden="true"></div>
 
-<script src="js/scenes.js?v1pbdav"></script>
-<script src="js/scene.js?v1pbdav"></script>
-<script src="js/kernel.js?v1pbdav"></script>
-<script src="js/panel.js?v1pbdav"></script>
-<script src="js/nav.js?v1pbdav"></script>
-<script src="js/i18n.js?v1pbdav"></script>
-<script src="js/settings.js?v1pbdav"></script>
-<script src="js/music.js?v1pbdav"></script>
-<script src="js/fx.js?v1pbdav"></script>
-<script src="js/main.js?v1pbdav"></script>
-<script src="js/eggs.js?v1pbdav"></script>
-<script src="js/audio.js?v1pbdav"></script>
-<script src="js/interact.js?v1pbdav"></script>
-<script src="js/polish.js?v1pbdav"></script>
-<script src="js/fxkit.js?v1pbdav"></script>
-<script src="js/eras.js?v1pbdav"></script>
+<script src="js/scenes.js?v2y4jb6"></script>
+<script src="js/scene.js?v2y4jb6"></script>
+<script src="js/kernel.js?v2y4jb6"></script>
+<script src="js/panel.js?v2y4jb6"></script>
+<script src="js/nav.js?v2y4jb6"></script>
+<script src="js/i18n.js?v2y4jb6"></script>
+<script src="js/settings.js?v2y4jb6"></script>
+<script src="js/music.js?v2y4jb6"></script>
+<script src="js/fx.js?v2y4jb6"></script>
+<script src="js/main.js?v2y4jb6"></script>
+<script src="js/eggs.js?v2y4jb6"></script>
+<script src="js/audio.js?v2y4jb6"></script>
+<script src="js/interact.js?v2y4jb6"></script>
+<script src="js/polish.js?v2y4jb6"></script>
+<script src="js/copy-deck.js?v2y4jb6" data-copy-asset="deck"></script>
+<script src="js/copy-engine.js?v2y4jb6" data-copy-asset="engine"></script>
+<script src="js/fxkit.js?v2y4jb6"></script>
+<script src="js/eras.js?v2y4jb6"></script>
+<script src="js/services.js?v2y4jb6"></script>
+<script src="js/visits.js?v2y4jb6"></script>
 </body>
 </html>

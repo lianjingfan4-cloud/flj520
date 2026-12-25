@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<script src="js/look.js?v1pbdav"></script>
-<link rel="stylesheet" href="css/style.css?v1pbdav" />
-<link rel="stylesheet" href="css/main.css?v1pbdav" />
-<link rel="stylesheet" href="css/pages.css?v1pbdav" />
+<script src="js/look.js?v2y4jb6"></script>
+<link rel="stylesheet" href="css/style.css?v2y4jb6" />
+<link rel="stylesheet" href="css/main.css?v2y4jb6" />
+<link rel="stylesheet" href="css/pages.css?v2y4jb6" />
 <script>document.documentElement.classList.add('js');</script>
 <style>
   .wrap { position: relative; z-index: 2; max-width: 860px; margin: 0 auto; padding: clamp(88px,9vw,120px) clamp(16px,4vw,28px) 60px; }
@@ -50,7 +50,7 @@
   .tile span { position: absolute; z-index: 1; right: 3px; bottom: 2px; font-family: var(--font-mono); font-size: 8px; color: #fff; opacity: .45; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
   .msg { margin-top: 14px; font-size: 13px; color: var(--fg-dim); min-height: 22px; }
 </style>
-<link rel="stylesheet" href="css/fx.css?v1pbdav" />
+<link rel="stylesheet" href="css/fx.css?v2y4jb6" />
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"><div class="motif"><div class="m-grid"></div><div class="m-glow"></div></div><div class="vignette"></div></div>
@@ -84,18 +84,18 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/kernel.js?v1pbdav"></script>
-<script src="js/panel.js?v1pbdav"></script>
-<script src="js/nav.js?v1pbdav"></script>
-<script src="js/i18n.js?v1pbdav"></script>
-<script src="js/settings.js?v1pbdav"></script>
-<script src="js/music.js?v1pbdav"></script>
-<script src="js/fx.js?v1pbdav"></script>
-<script src="js/main.js?v1pbdav"></script>
-<script src="js/eggs.js?v1pbdav"></script>
-<script src="js/audio.js?v1pbdav"></script>
-<script src="js/photos.js?v1pbdav"></script>
-<script src="js/arcade.js?v1pbdav"></script>
+<script src="js/kernel.js?v2y4jb6"></script>
+<script src="js/panel.js?v2y4jb6"></script>
+<script src="js/nav.js?v2y4jb6"></script>
+<script src="js/i18n.js?v2y4jb6"></script>
+<script src="js/settings.js?v2y4jb6"></script>
+<script src="js/music.js?v2y4jb6"></script>
+<script src="js/fx.js?v2y4jb6"></script>
+<script src="js/main.js?v2y4jb6"></script>
+<script src="js/eggs.js?v2y4jb6"></script>
+<script src="js/audio.js?v2y4jb6"></script>
+<script src="js/photos.js?v2y4jb6"></script>
+<script src="js/arcade.js?v2y4jb6"></script>
 <script>
 (function () {
   'use strict';
@@ -241,7 +241,13 @@
     const w = window.open('', '_blank');
     if (!w) return;
     const ratio = (COLS / ROWS).toFixed(4);
-    w.document.write('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>原图 · 拼图 · 范连璟</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0e"><div style="width:min(92vw,calc(88vh * ' + ratio + '));aspect-ratio:' + COLS + ' / ' + ROWS + ';overflow:hidden;border-radius:4px"><img src="' + src + '" alt="" style="display:block;width:100%;height:100%;object-fit:cover"></div></body></html>');
+    w.document.write('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>原图 · 拼图 · 范连璟</title>
+  <link rel="stylesheet" href="css/copy.css?v2y4jb6" data-copy-asset="css" />
+  <link rel="stylesheet" href="css/atelier-r3.css?v2y4jb6" />
+  <script src="js/atelier-r3.js?v2y4jb6" defer></script>
+</head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0e"><div style="width:min(92vw,calc(88vh * ' + ratio + '));aspect-ratio:' + COLS + ' / ' + ROWS + ';overflow:hidden;border-radius:4px"><img src="' + src + '" alt="" style="display:block;width:100%;height:100%;object-fit:cover"></div><script src="js/services.js?v2y4jb6"></script>
+<script src="js/visits.js?v2y4jb6"></script>
+</body></html>');
     w.document.close();
   });
 
@@ -249,8 +255,10 @@
   start();
 })();
 </script>
-<script src="js/polish.js?v1pbdav"></script>
-<script src="js/fxkit.js?v1pbdav"></script>
-<script src="js/eras.js?v1pbdav"></script>
+<script src="js/polish.js?v2y4jb6"></script>
+<script src="js/copy-deck.js?v2y4jb6" data-copy-asset="deck"></script>
+<script src="js/copy-engine.js?v2y4jb6" data-copy-asset="engine"></script>
+<script src="js/fxkit.js?v2y4jb6"></script>
+<script src="js/eras.js?v2y4jb6"></script>
 </body>
 </html>

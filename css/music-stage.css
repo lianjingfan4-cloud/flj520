@@ -1,0 +1,220 @@
+/* ============================================================
+   music-stage.css — 右上角小喇叭打开的「AI 乐曲 · 现场」整屏大页面
+   2026-12-25。只用站点变量，跟随 60 套配色 / 10 种风格 / 日夜。
+   ============================================================ */
+
+body.mstage-open { overflow: hidden !important; }
+
+.mstage {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  display: flex;
+  background:
+    radial-gradient(70% 50% at 50% 0%, color-mix(in srgb, var(--a1) 16%, transparent), transparent 70%),
+    color-mix(in srgb, var(--bg) 96%, #000);
+  color: var(--fg);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .38s var(--ease, cubic-bezier(.22,.8,.22,1)), visibility 0s .38s;
+}
+.mstage[hidden] { display: none; }
+.mstage.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .38s var(--ease, cubic-bezier(.22,.8,.22,1)), visibility 0s;
+}
+.mstage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .35;
+  background-image: radial-gradient(color-mix(in srgb, var(--fg) 14%, transparent) .6px, transparent .7px);
+  background-size: 5px 5px;
+  mask-image: linear-gradient(180deg, #000, transparent 42%);
+}
+
+.mstage-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0 clamp(14px, 3vw, 42px);
+}
+
+.mstage-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 28px;
+  padding: clamp(16px, 2.2vw, 26px) 2px clamp(12px, 1.6vw, 18px);
+  border-bottom: 1px solid var(--line);
+}
+.mstage-kicker {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .2em;
+  color: var(--a1-t);
+  text-transform: uppercase;
+}
+.mstage-title {
+  margin: 0;
+  font-family: var(--font-serif, var(--font-display));
+  font-weight: 400;
+  font-size: clamp(28px, 3.4vw, 44px);
+  line-height: 1.06;
+  letter-spacing: -.02em;
+}
+.mstage-title em {
+  font-style: italic;
+  color: var(--a1-t);
+}
+.mstage-sub {
+  margin: 8px 0 0;
+  max-width: 64ch;
+  font-family: var(--font-song, var(--font-body));
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--fg-dim);
+}
+.mstage-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding-bottom: 3px;
+}
+.mstage-link,
+.mstage-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px;
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  color: var(--fg-dim);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .25s, color .25s, background .25s, transform .25s;
+}
+.mstage-link:hover,
+.mstage-close:hover {
+  border-color: var(--a1);
+  color: var(--a1-t);
+  background: color-mix(in srgb, var(--a1) 10%, transparent);
+  transform: translateY(-1px);
+}
+.mstage-close i { font-style: normal; }
+.mstage-close span {
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 300;
+  margin-top: -2px;
+}
+.mstage-link:focus-visible,
+.mstage-close:focus-visible {
+  outline: 2px solid var(--a1);
+  outline-offset: 3px;
+}
+
+.mstage-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: clamp(12px, 1.6vw, 18px);
+  border-radius: 18px 18px 0 0;
+  overflow: hidden;
+  background: #f6f4ef;
+  box-shadow: 0 -1px 0 var(--line), 0 30px 80px -40px rgba(0, 0, 0, .7);
+}
+.mstage-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #f6f4ef;
+  opacity: 0;
+  transition: opacity .45s ease .05s;
+}
+.mstage.is-ready .mstage-frame { opacity: 1; }
+
+.mstage-load {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #6b6257;
+  background:
+    radial-gradient(55% 65% at 50% 42%, #fffdf8, transparent 75%),
+    #f6f4ef;
+  font-family: var(--font-song, serif);
+  font-size: 13px;
+  letter-spacing: .06em;
+  transition: opacity .35s ease;
+}
+.mstage.is-ready .mstage-load { opacity: 0; pointer-events: none; }
+.mstage-load span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b98b52;
+  animation: mstagePulse 1.2s ease-in-out infinite;
+}
+.mstage-load span:nth-child(2) { animation-delay: .16s; }
+.mstage-load span:nth-child(3) { animation-delay: .32s; }
+.mstage-load i { font-style: normal; margin-left: 8px; }
+@keyframes mstagePulse {
+  0%, 100% { opacity: .22; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-4px); }
+}
+
+.mstage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  padding: 11px 3px 13px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: .1em;
+  color: var(--fg-faint, var(--fg-dim));
+}
+.mstage-foot i { font-style: normal; opacity: .45; }
+
+@media (max-width: 760px) {
+  .mstage-shell { padding: 0 10px; }
+  .mstage-bar { align-items: flex-start; gap: 10px; padding: 13px 2px 10px; }
+  .mstage-kicker { display: none; }
+  .mstage-title { font-size: 24px; letter-spacing: 0; }
+  .mstage-sub { display: none; }
+  .mstage-acts { gap: 6px; padding-top: 1px; }
+  .mstage-link { display: none; }
+  .mstage-close { height: 32px; padding: 0 12px; gap: 5px; }
+  .mstage-close i { display: none; }
+  .mstage-close span { font-size: 22px; margin-top: -3px; }
+  .mstage-body { margin-top: 10px; border-radius: 14px 14px 0 0; }
+  .mstage-foot { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mstage, .mstage-frame, .mstage-load { transition: none; }
+  .mstage-load span { animation: none; opacity: .7; }
+}
+
+@media print {
+  .mstage { display: none !important; }
+}

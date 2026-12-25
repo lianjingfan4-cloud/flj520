@@ -41,6 +41,7 @@
     'play':       { zh: '一盆花与幼稚园', en: 'GARDEN & DOODLES', section: 'works' },
     'yiyu-garden':{ zh: '一隅花园', en: 'GARDEN',   section: 'works' },
     'travel':     { zh: '环游',   en: 'VOYAGE',   section: 'travel' },
+    'visits':     { zh: '访册',   en: 'LEDGER',   section: 'other' },
     'replays':    { zh: '回放库', en: 'REPLAYS',  section: 'stories' },
     'label':      { zh: '标注',   en: 'LABEL',    section: 'other' },
     '404':        { zh: '走错了', en: 'LOST',     section: 'other' },

@@ -38,6 +38,7 @@
     '写作': 'Writings',
     '故事': 'Stories',
     '索引': 'Index',
+    '访册': 'Guestbook',
     '项目': 'Projects',
     '2026.12 · 新': '2026.12 · NEW',
     '十个主题仓库，五十七个子项目 —— 都收进了新的项目页。': 'Ten themed repositories, fifty-seven sub-projects — all gathered in the new projects page.',
@@ -55,7 +56,7 @@
 '环游': 'Voyage',
 
     /* ---------- 数字卡 ---------- */
-    '学积分排名 / 25': 'Rank in class / 25',
+    '张自己拍的照片': 'Photographs of mine',
     '牵头活动场次': 'Events led',
     '服务师生人次': 'Souls served',
     '行业实习总评': 'Internship grade',

@@ -1,0 +1,945 @@
+/* ============================================================
+   atelier-r3.css — 第三轮 · 协调的网页之美（进修后落地的细化层）
+   ------------------------------------------------------------
+   用法：放在所有站点 CSS 之后（建议紧跟 fx.css 之后，</head> 之前）：
+     <link rel="stylesheet" href="css/atelier-r3.css?v=…" />
+   —— 只加载即生效，不改任何 HTML/既有 CSS。
+   —— 回滚：删掉这一行（以及可选的 atelier-r3.js）。
+   —— 可选的「灯下/纸边」氛围：<html class="atelier-rich">（默认关）。
+   —— 不加载外链字体/图片，不引入库，不提权，不接管滚动，不跟随鼠标。
+   规则只改：光比、字阶、标题用色、入场、悬停与键盘反馈。
+   设计依据见 docs/进修笔记-协调的网页之美-2026-12-25.md。
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   00 · 本层节奏 token（只在本层生效，不覆盖 --radius 等既有风格轴）
+   ------------------------------------------------------------ */
+html {
+  --atelier-ease: cubic-bezier(.22, .8, .22, 1);
+  --atelier-ease-soft: cubic-bezier(.33, .66, .3, 1);
+  --atelier-rise: 10px;
+  --atelier-hair: color-mix(in srgb, var(--fg) 16%, transparent);
+}
+
+/* ------------------------------------------------------------
+   01 · 光比：把承担信息的小字拉回 AA，同时保留三档层次
+   ------------------------------------------------------------
+   look.js 用行内 style 写 token，所以这里必须 !important。
+   60 色实测（叠在各自 --bg 上）：
+     light  --fg-dim .84 → 最低 6.10:1；--fg-faint .76 → 最低 4.89:1
+     dark   --fg-dim .74 → 最低 9.34:1；--fg-faint .56 → 最低 5.62:1
+   三档（fg / dim / faint）仍随字号与字距拉开层次，不靠「看不清」制造层级。
+   ------------------------------------------------------------ */
+html[data-mode="light"] {
+  --fg-dim: color-mix(in srgb, var(--fg) 84%, transparent) !important;
+  --fg-faint: color-mix(in srgb, var(--fg) 76%, transparent) !important;
+  /* 浅色皮肤的强调墨：look.js 的 --a1-t = mix(a1, fg, .48)，15/60 套配色的
+     小号强调字（kicker / go / 索引）只有 3.1–4.5:1。再压向 fg 到 .688：
+     60 色最低 4.75:1，仍然是一滴彩墨，不是第二种黑。深色皮肤原本就 ≥4.96。 */
+  --a1-t: color-mix(in srgb, var(--a1) 31.2%, var(--fg) 68.8%) !important;
+}
+html[data-mode="dark"] {
+  --fg-dim: color-mix(in srgb, var(--fg) 74%, transparent) !important;
+  --fg-faint: color-mix(in srgb, var(--fg) 56%, transparent) !important;
+}
+
+/* 柔化过亮的光：--glow 收小、暗色背景的色团收一点 */
+html {
+  --glow: 0 0 44px -18px color-mix(in srgb, var(--a1) 32%, transparent) !important;
+}
+html[data-mode="dark"] {
+  --mesh-op: .72 !important;
+}
+html[data-mode="dark"] .m-glow {
+  opacity: .64 !important;
+}
+/* 进度条：一根强调色，不再三色渐变 */
+html .scroll-progress {
+  background: var(--a1) !important;
+}
+
+/* ------------------------------------------------------------
+   02 · 标题的克制：一个词用一滴强调色，不再让三色渐变抢戏
+   ------------------------------------------------------------
+   - section-title / atlas-hero h1 / contact-title 的 em 统一为 --a1-t 单色；
+   - 保留 fx.css 的字间拆分与斜体 padding 修正，只覆盖颜色与背景；
+   - 首页名字保留渐变，但从「fg→a1→a2→a3」收成「fg→a1-t」两段光；
+   - 名字下方那圈 1.2px 错位描边调淡（是影子，不是第二个字）。
+   ------------------------------------------------------------ */
+html .section-title em,
+html .atlas-hero h1 em,
+html .tr-hero h1 em,
+html .contact-title em {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: var(--a1-t) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html .section-title em .fx-ch,
+html .atlas-hero h1 em .fx-ch,
+html .tr-hero h1 em .fx-ch,
+html .contact-title em .fx-ch,
+html .section-title em .fx-ch > *,
+html .atlas-hero h1 em .fx-ch > * {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: var(--a1-t) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+/* 未拆分时的斜体尾部安全距（与 fx.css 的 .12em 同步；万一 fx.css 顺序变化也不裁） */
+html .section-title em,
+html .atlas-hero h1 em,
+html .tr-hero h1 em,
+html .contact-title em {
+  padding-inline-end: .12em;
+  margin-inline-end: -.12em;
+}
+html .ln3 em {
+  padding-inline-end: .05em;
+  margin-inline-end: -.05em;
+}
+
+html .ln2 {
+  background-image: linear-gradient(102deg, var(--fg) 0%, var(--fg) 46%, var(--a1-t) 100%) !important;
+  background-size: 220% 100% !important;
+}
+html .ln2::after {
+  -webkit-text-stroke-color: color-mix(in srgb, var(--a1) 30%, transparent) !important;
+  opacity: .55;
+  left: .045em;
+  top: .04em;
+}
+
+/* 首页 eyebrow 的扫光改为安静的静态字；grad/star 动画放慢或停 */
+html .eyebrow.fx-shine-on {
+  background-image: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--fg-dim) !important;
+  /* 不要 !important：要让 [data-reveal]:not(.in) 的 CSS 截止线动画仍能接管它 */
+  animation: none;
+}
+html .fx-grad-on {
+  animation: none !important;
+  background-position: 0 0 !important;
+}
+html .fx-star::before {
+  animation-duration: 9s !important;
+  opacity: .5 !important;
+}
+
+/* ------------------------------------------------------------
+   03 · 微字：把「要读的」抬到 10.5–11px，字距从装订线回到呼吸
+   ------------------------------------------------------------
+   只动 UI 标签/日期/计数/说明；书封、藏书票、版画内的 6–8px
+   属于「印在纸上的字」，是器物的一部分，保持不动。
+   ------------------------------------------------------------ */
+html .kicker {
+  font-size: 11px;
+  letter-spacing: .16em;
+}
+html .pg-head .kicker,
+html .wr .wr-kicker {
+  font-size: 10.5px;
+  letter-spacing: .16em;
+}
+html .section-note {
+  font-size: 14px;
+  line-height: 1.92;
+  color: var(--fg-dim);
+}
+
+/* 首页 */
+html .meta dt {
+  font-size: 10.5px;
+  letter-spacing: .14em;
+}
+html .meta .faint {
+  font-size: 10.5px;
+}
+html #metaHint,
+html .meta-hint {
+  font-size: 10.5px;
+  line-height: 1.7;
+  letter-spacing: .06em;
+}
+html .meta dd {
+  font-size: 13px;
+  line-height: 1.8;
+}
+html .scroll-cue {
+  font-size: 10.5px;
+  letter-spacing: .18em;
+}
+html .c-label {
+  font-size: 10.5px;
+  letter-spacing: .14em;
+}
+html .c-stats span {
+  font-size: 10.5px;
+  letter-spacing: .06em;
+}
+html .r-kicker {
+  font-size: 10.5px;
+  letter-spacing: .14em;
+}
+html .tag {
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  padding: 4px 9px;
+}
+html .work-top {
+  font-size: 10.5px;
+  letter-spacing: .12em;
+}
+html .journey p {
+  font-size: 13.5px;
+  line-height: 1.9;
+}
+html .q-by {
+  font-size: 10.5px;
+  letter-spacing: .14em;
+}
+html .c-sign {
+  font-size: 10.5px;
+}
+html .mail-copy i {
+  font-size: 10.5px;
+  letter-spacing: .12em;
+}
+html .shelf-more {
+  font-size: 10.5px;
+  letter-spacing: .1em;
+}
+html .si-n {
+  font-size: 10px;
+  letter-spacing: .14em;
+}
+html .si-a {
+  font-size: 10px;
+}
+html .footer {
+  font-size: 11px;
+  letter-spacing: .08em;
+}
+html .hero-sub {
+  font-size: 16px;
+  line-height: 1.95;
+}
+
+/* 拾趣 / 散作 的卡片（.wk 本体与立绘由 works-tree / tree-r3 负责；
+   本层不碰 mask / filter / opacity / mix-blend / 悬停位移，只补最小的标签字号） */
+html .branch-bar a span {
+  font-size: 10.5px;
+  letter-spacing: .06em;
+}
+html .wk .n {
+  font-size: 10px;
+  letter-spacing: .16em;
+}
+html .wk .wk-branch {
+  font-size: 9.5px;
+  letter-spacing: .1em;
+}
+html .wmb-link i {
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+html .wmb-link span {
+  font-size: 12px;
+  line-height: 1.8;
+}
+html .wmb-link em {
+  font-size: 10.5px;
+  letter-spacing: .1em;
+}
+
+/* 第三轮「一棵树」新页面的小标签（works / projects / ideas 共用） */
+html .tr-kicker {
+  font-size: 11px;
+  letter-spacing: .16em;
+}
+html .tr-side-cap {
+  font-size: 10.5px;
+  letter-spacing: .12em;
+}
+html .tr-side-sub {
+  font-size: 10px;
+  letter-spacing: .08em;
+  line-height: 1.9;
+}
+html .tr-meta-item span {
+  font-size: 10.5px;
+  letter-spacing: .08em;
+}
+html .tr-rootbar {
+  font-size: 10.5px;
+  letter-spacing: .1em;
+}
+html .tr-branch-kicker {
+  font-size: 10.5px;
+  letter-spacing: .12em;
+}
+html .tr-count {
+  font-size: 10px;
+  letter-spacing: .06em;
+  padding: 2px 8px;
+}
+html .tr-branch-desc {
+  font-size: 14px;
+  line-height: 1.9;
+}
+html .tr-lede {
+  font-size: clamp(14.5px, 1.35vw, 16px);
+  line-height: 1.95;
+}
+html .tr-footnote {
+  font-size: 13px;
+  line-height: 1.9;
+}
+html .pj-note {
+  font-size: 13px;
+  line-height: 1.9;
+}
+html .pj-tree-kicker {
+  font-size: 10.5px;
+  letter-spacing: .14em;
+}
+html .pj-tree-hint {
+  font-size: 12px;
+  line-height: 1.8;
+}
+html .pj-tree-hint kbd {
+  font-size: 10px;
+}
+html .tr-tree-root-main em {
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+html .tr-tree-root-cnt {
+  font-size: 10.5px;
+}
+html .tr-tree-no {
+  font-size: 10px;
+}
+html .tr-tree-name em {
+  font-size: 10px;
+  letter-spacing: .06em;
+}
+html .tr-tree-cnt {
+  font-size: 10px;
+}
+html .pj-tree-foot {
+  font-size: 9.5px;
+  letter-spacing: .08em;
+  line-height: 1.8;
+}
+html .tr-leaf-kind {
+  font-size: 10px;
+  letter-spacing: .06em;
+}
+html .tr-leaf-mark {
+  font-size: 9px;
+}
+html .pj-repo-note {
+  font-size: 10px;
+  letter-spacing: .04em;
+  padding: 2px 7px;
+}
+html .pj-sec-foot {
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+html .idea-no {
+  font-size: 10.5px;
+}
+html .idea-cat {
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+html .idea .tag {
+  font-size: 9.5px;
+  letter-spacing: .04em;
+}
+html .idea-body p {
+  font-size: 14.5px;
+  line-height: 1.95;
+}
+
+/* 画册与画作展签 */
+html .atlas-sub {
+  font-size: 15px;
+  line-height: 1.9;
+}
+html .wt-count {
+  font-size: 10.5px;
+  letter-spacing: .08em;
+}
+html .album .al > span {
+  font-size: 10.5px;
+  letter-spacing: .12em;
+}
+html .ga-bar span {
+  font-size: 10.5px;
+}
+html .ga-no,
+html .ga-m-no {
+  font-size: 10.5px;
+  letter-spacing: .08em;
+}
+html .ga-by,
+html .ga-m-by,
+html .ga-credit,
+html .ga-m-src {
+  font-size: 10.5px;
+  line-height: 1.65;
+  letter-spacing: .04em;
+}
+html .ga-zoom {
+  font-size: 10.5px;
+}
+html .atlas-jump a {
+  font-size: 11px;
+  letter-spacing: .1em;
+}
+
+/* 项目总站（projects.html 的内联样式不少，靠类名 + html 前缀压回来） */
+html .pj-kicker {
+  font-size: 11px;
+  letter-spacing: .16em;
+}
+html .pj-note-tag {
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+html .pj-stat span {
+  font-size: 10.5px;
+  letter-spacing: .1em;
+}
+html .pj-side-cap {
+  font-size: 10.5px;
+  letter-spacing: .14em;
+}
+html .pj-side-sub {
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+html .pj-count {
+  font-size: 10.5px;
+  letter-spacing: .08em;
+}
+html .pj-toc-no {
+  font-size: 10.5px;
+  letter-spacing: .08em;
+}
+html .pj-toc-en {
+  font-size: 10.5px;
+  letter-spacing: .1em;
+}
+html .pj-toc-meta {
+  font-size: 10.5px;
+  letter-spacing: .04em;
+}
+html .pj-toc-cnt {
+  font-size: 10.5px;
+}
+html .pj-toc-zh {
+  font-size: 14.5px;
+}
+html .pj-toc-hint {
+  font-size: 13px;
+}
+html .pj-status,
+html .pj-backnow {
+  font-size: 11px;
+}
+html .pj-sec-en {
+  font-size: 10.5px;
+  letter-spacing: .14em;
+}
+html .pj-sec-cnt {
+  font-size: 10.5px;
+  letter-spacing: .06em;
+}
+html .pj-sec-desc {
+  font-size: 14.5px;
+  line-height: 1.9;
+}
+html .pj-card-top {
+  font-size: 10.5px;
+  letter-spacing: .06em;
+}
+html .pj-desc {
+  font-size: 13.5px;
+  line-height: 1.86;
+}
+html .pj-tag {
+  font-size: 10px;
+  letter-spacing: .02em;
+  padding: 2px 7px;
+}
+html .pj-foot {
+  font-size: 10.5px;
+  letter-spacing: .02em;
+}
+html .pj-btn {
+  font-size: 10.5px;
+  letter-spacing: .06em;
+}
+
+/* 散作 */
+html .more-stats span {
+  font-size: 10.5px;
+  letter-spacing: .08em;
+}
+html .more-next a {
+  font-size: 10.5px;
+  letter-spacing: .06em;
+}
+html .more-sec-head .sn {
+  font-size: 10.5px;
+  letter-spacing: .14em;
+}
+html .more-card-top .n,
+html .more-count {
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+html .more-card-top .more-state {
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+html .more-wk .go {
+  font-size: 10.5px;
+  letter-spacing: .1em;
+}
+html .more-notes {
+  font-size: 11.5px;
+  line-height: 1.85;
+}
+html .more-sec-head p {
+  font-size: 13.5px;
+  line-height: 1.9;
+}
+html .more-off p {
+  font-size: 13px;
+  line-height: 1.88;
+}
+html .more-meta {
+  font-size: 11.5px;
+}
+html .more-how {
+  font-size: 10.5px;
+}
+html .more-method h3 {
+  font-size: 10.5px;
+  letter-spacing: .12em;
+}
+html .more-method p {
+  font-size: 13px;
+}
+
+/* 故事星图与词条索引（stories.html / storysky.js 内联样式） */
+html .st-kicker {
+  font-size: 10.5px;
+  letter-spacing: .14em;
+}
+html .st-legend {
+  font-size: 10.5px;
+  line-height: 1.75;
+  letter-spacing: .06em;
+}
+html .st-listcap,
+html .st-listcap span {
+  font-size: 10.5px;
+  letter-spacing: .08em;
+}
+html .st-pill i {
+  font-size: 10px;
+}
+html .st-count {
+  font-size: 10.5px;
+  letter-spacing: .08em;
+}
+html .st-readtime {
+  font-size: 10px;
+}
+html .lx-en,
+html .lx-cat-en {
+  font-size: 10.5px;
+  letter-spacing: .1em;
+}
+html .lx-side-note {
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+html .lx-embed .lx-side-note {
+  font-size: 10px;
+}
+html .lx-rail-title {
+  font-size: 10.5px;
+}
+html .lx-go,
+html .lx-more {
+  font-size: 10.5px;
+}
+html .lx-chip i {
+  font-size: 10px;
+}
+html .lx-rail-item .re {
+  font-size: 9.5px;
+  letter-spacing: .08em;
+}
+html .lx-rail-item .rn {
+  font-size: 10px;
+}
+html .ax-perm {
+  font-size: 10.5px;
+  line-height: 1.7;
+  letter-spacing: .04em;
+}
+
+/* 写作页：只动界面文字；书封/藏书票/版画小字是器物，保留 */
+html .wr .sub {
+  font-size: 15px;
+  line-height: 1.98;
+}
+html .wr .author span {
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+html .cf-top-l,
+html .cf-top-l i {
+  font-size: 10.5px;
+  letter-spacing: .1em;
+}
+html .cf-count span {
+  font-size: 10.5px;
+}
+html .wr-read,
+html .wr-read-st {
+  font-size: 10.5px;
+}
+html .cf-read .wr-rd-n {
+  font-size: 10px;
+}
+html .cf-read .wr-rd-star {
+  font-size: 10px;
+}
+html .wr-item-go {
+  font-size: 10.5px;
+}
+html .dk-kicker,
+html .arch-k {
+  font-size: 10.5px;
+  letter-spacing: .12em;
+}
+html .arch-idx {
+  font-size: 10px;
+}
+html .wr-sec-desc,
+html .wr-sec-note {
+  font-size: 14px;
+}
+
+/* 声音页 */
+html .vo-kicker {
+  font-size: 10.5px;
+  letter-spacing: .14em;
+}
+html .vo-dotpill {
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+html .vo-panel-head .vo-step {
+  font-size: 10.5px;
+}
+html .vo-panel-head .vo-panel-note {
+  font-size: 10.5px;
+  letter-spacing: .04em;
+}
+html .vo-count {
+  font-size: 10.5px;
+}
+html .vo-quick > span {
+  font-size: 10.5px;
+  letter-spacing: .08em;
+}
+html .vo-tone .ico {
+  font-size: 10.5px;
+}
+html .vo-tone small {
+  font-size: 11px;
+  line-height: 1.6;
+}
+html .vo-orb-label span {
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+html .vo-lede-note {
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+html .vo-speed label {
+  font-size: 10.5px;
+  letter-spacing: .06em;
+}
+html .vo-speed b {
+  font-size: 10.5px;
+}
+html .vo-step {
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+html .vo-stage-live {
+  font-size: 10px;
+}
+html .vo-sample-meta {
+  font-size: 10px;
+  letter-spacing: .02em;
+}
+html .vo-times {
+  font-size: 10px;
+}
+html .vo-busy-meta {
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+html .vo-about-card .k {
+  font-size: 10.5px;
+  letter-spacing: .12em;
+}
+html .vo-about-card p {
+  font-size: 12.5px;
+}
+html #voStatus {
+  font-size: 10px;
+  letter-spacing: .02em;
+}
+
+/* 试玩场：只抬关键标签，控件本身的 11px 输入不改 */
+html .lab-kicker {
+  font-size: 10.5px;
+  letter-spacing: .14em;
+}
+html .lab-card-top,
+html .lab-entry-top {
+  font-size: 10.5px;
+  letter-spacing: .08em;
+}
+html .lab-pill {
+  font-size: 10px;
+}
+html .lab-card-go,
+html .lab-entry-links {
+  font-size: 10.5px;
+}
+html .lab-control-head {
+  font-size: 10.5px;
+  letter-spacing: .08em;
+}
+html .lab-label {
+  font-size: 10.5px;
+}
+html .lab-kv dt {
+  font-size: 10px;
+}
+html .lab-chip i {
+  font-size: 10px;
+}
+
+/* ------------------------------------------------------------
+   04 · 阅读节奏：标题平衡换行、段落避免孤字；正文更从容
+   ------------------------------------------------------------ */
+html main h1,
+html main h2,
+html .section-title,
+html .section-head h2,
+html .pg-title {
+  text-wrap: balance;
+}
+html .hero-sub,
+html .atlas-sub,
+html .section-note,
+html .pj-lede,
+html .pj-desc,
+html .pj-sec-desc,
+html .wr .sub,
+html .wr .author span,
+html .more-notes,
+html .st-legend,
+html .vo-lede,
+html .footer {
+  text-wrap: pretty;
+}
+html .hero-sub {
+  max-width: 42ch;
+}
+/* 卷首/内页标题的悬挂标点（Safari 生效，其他浏览器无害） */
+html main h1,
+html main h2,
+html .section-title,
+html .atlas-hero h1,
+html .wr-h1,
+html .pj-h1 {
+  hanging-punctuation: first allow-end;
+}
+
+/* ------------------------------------------------------------
+   05 · 入场：内容永远会到（CSS 截止线），不再用 blur 绑架首屏
+   ------------------------------------------------------------
+   与 main.js 的 IntersectionObserver 兼容：
+     · 正常：观察器给 .in → 走 560ms 的轻揭幕（10px，无 blur）；
+     · 慢/坏：:not(.in) 的 CSS 动画在 ~0.56s 后自动补上，1.2s 内必定可见；
+     · 无 JS：.js 类不存在，旧规则不隐藏，本来就能读；
+     · 减少动效：直接成品（见 09）。
+   JS 的 1.4s 兜底还会给剩余元素补 .in，双保险。
+   ------------------------------------------------------------ */
+@keyframes atelier-emerge {
+  from { opacity: 0; transform: translate3d(0, var(--atelier-rise), 0); }
+  to { opacity: 1; transform: none; }
+}
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, var(--atelier-rise), 0);
+  filter: none;
+  transition: opacity .56s var(--atelier-ease-soft), transform .68s var(--atelier-ease);
+  transition-delay: calc(min(var(--i, 0), 6) * 42ms);
+  will-change: opacity, transform;
+}
+html.js [data-reveal].in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+html.js [data-reveal]:not(.in) {
+  animation: atelier-emerge .62s var(--atelier-ease) 560ms both;
+}
+
+/* 首屏文字不逐字做 blur 轰炸：fx-ch 只留很轻的上浮 */
+html .fx-ch {
+  transform: translateY(.18em);
+  filter: none;
+  transition: opacity .5s var(--atelier-ease-soft), transform .58s var(--atelier-ease);
+  transition-delay: calc(min(var(--k, 0), 12) * 18ms);
+}
+
+/* ------------------------------------------------------------
+   06 · 微反馈：按下去有回应，键盘有可见的落点
+   ------------------------------------------------------------ */
+html :is(.btn, .pj-btn, .wr-read, .wr-read-st, .lab-btn, .lab-link-btn, .vo-btn, .vo-tone,
+  .soc, .theme-btn, .sun-btn, .branch-bar a, .st-pill, .lx-hit, .more-next a, .atlas-jump a) {
+  transition: transform .2s var(--atelier-ease), background-color .28s var(--atelier-ease),
+    color .28s var(--atelier-ease), border-color .28s var(--atelier-ease), box-shadow .28s var(--atelier-ease);
+}
+html :is(.btn, .pj-btn, .wr-read, .wr-read-st, .lab-btn, .lab-link-btn, .vo-btn, .vo-tone,
+  .soc, .theme-btn, .sun-btn, .branch-bar a, .st-pill, .lx-hit, .more-next a, .atlas-jump a):active {
+  transform: translateY(1px) scale(.985);
+}
+html :is(.btn, .pj-btn, .lab-btn, .lab-link-btn, .vo-btn, .vo-tone, .theme-btn, .sun-btn,
+  .branch-bar a, .lx-hit, .st-pill):focus-visible {
+  outline: 2px solid var(--a1);
+  outline-offset: 3px;
+}
+/* 首页卡片的「纸页抬起」：只改阴影，不动既有 transform/tilt。
+   （.wk / .wk-guest / .wk-ghost 的悬停位移、蒙影、遮罩全部由 tree-r3 负责，本层不碰。） */
+html .card:hover,
+html .record:hover {
+  box-shadow: 0 24px 56px -42px color-mix(in srgb, var(--fg) 36%, transparent);
+}
+
+/* 角标 / 小标签的细线统一 */
+html .tag,
+html .pj-tag,
+html .lab-pill,
+html .more-card-top .more-state {
+  border-color: var(--atelier-hair);
+}
+
+/* ------------------------------------------------------------
+   07 · 角色立绘（由 works-tree 的 tree-r3.css 负责，本层留白）
+   ------------------------------------------------------------
+   19 张叶卡的「蒙影」是两层：.wk-ghost（遮罩剪影，a1/a2 渐变）
+   + .wk-guest（灰度细节），各有自己的 opacity / mask / filter / 悬停位移。
+   这些由 tree-r3.css 统一调校；atelier 只加全站的光、字、入场与按钮反馈，
+   不再叠一份 hover，免得两套 transform 打架。
+   本层只在微字里把 .wk-branch 7.5→9.5、.wk .n 9→10；
+   .wk 的 p / h3 / padding / min-height / .go 完全不改（卡片等高由 tree-r3 管）。
+   ------------------------------------------------------------ */
+
+/* ------------------------------------------------------------
+   08 · 夜：自动调色若命中 graphite，改走一盏暖灯（copper）
+   ------------------------------------------------------------
+   atelier-r3.js 做的判断（22:00–06:00、未手选配色、未带 ?palette、
+   页面未写 data-night="off"，且 look.js 已自动选了 graphite）：
+   用站点已有的「铜 copper」暗夜色替换，不新增硬编码色、不改 60 色表。
+   手选 graphite / 手动选任何色 / 白天都不受影响。
+   下面的 token 只是把暖夜的光再收一点。
+   ------------------------------------------------------------ */
+html.atelier-night {
+  --mesh-op: .6 !important;
+}
+html.atelier-night .m-glow {
+  opacity: .52 !important;
+}
+html.atelier-night .m-halo {
+  opacity: .6 !important;
+}
+
+/* ------------------------------------------------------------
+   09 · 可选氛围（默认关；给 <html> 加 class="atelier-rich" 才开）
+   ------------------------------------------------------------
+   一层很淡的「灯下」暖光（暗色）/「纸边」旧色（浅色），叠在 backdrop 上；
+   不加新颗粒（已有 .grain 与 Tessera 织色，别争），不遮正文，不拦截指针。
+   ------------------------------------------------------------ */
+html.atelier-rich .backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .9;
+}
+html.atelier-rich[data-mode="dark"] .backdrop::after {
+  background:
+    radial-gradient(58% 44% at 78% 8%, color-mix(in srgb, var(--a3) 14%, transparent), transparent 72%),
+    radial-gradient(52% 42% at 12% 96%, color-mix(in srgb, var(--a1) 10%, transparent), transparent 74%);
+}
+html.atelier-rich[data-mode="light"] .backdrop::after {
+  background:
+    radial-gradient(60% 46% at 82% 4%, color-mix(in srgb, var(--a3) 9%, transparent), transparent 72%),
+    radial-gradient(54% 44% at 8% 100%, color-mix(in srgb, var(--a1) 6%, transparent), transparent 74%);
+}
+html.atelier-rich .grain {
+  opacity: calc(var(--grain-op) * .86);
+}
+
+/* ------------------------------------------------------------
+   10 · 减少动效：直接给成品，不靠「快进」游戏
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal],
+  html.js [data-reveal]:not(.in),
+  html.js [data-reveal].in {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  html .fx-ch {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  html .ln2,
+  html .ln2:hover {
+    background-position: 0 50% !important;
+    transition: none !important;
+  }
+  html .eyebrow.fx-shine-on,
+  html .fx-star::before {
+    animation: none !important;
+  }
+}

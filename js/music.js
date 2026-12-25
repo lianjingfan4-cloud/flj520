@@ -12,6 +12,12 @@
 (function () {
   'use strict';
 
+  /* 2026-12-25：右上角的小喇叭现在打开「AI 乐曲 · 现场」大页面（整屏琴房）。
+     旧的合成背景乐仍在 MusicKit 里（start/stop/setTrack），但让位给实时生成器。 */
+  const SCRIPT_SRC = document.currentScript ? document.currentScript.src : '';
+  const SITE_ROOT = SCRIPT_SRC ? new URL('../', SCRIPT_SRC).href : new URL('./', location.href).href;
+  const MUSIC_PAGE = new URL('music/index.html', SITE_ROOT).href;
+
   const SAVE_VOL = 'nova-music-vol';
   const SAVE_TRACK = 'nova-music-track';
   const SAVE_ON = 'nova-music';
@@ -344,7 +350,7 @@
   function paint() {
     if (!btn) return;
     btn.classList.toggle('on', playing);
-    btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    if (btn.tagName === 'BUTTON') btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
     btn.innerHTML = playing
       ? '<span class="mbars" aria-hidden="true"><i></i><i></i><i></i></span>'
       : '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 9.5a3.5 3.5 0 010 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>';
@@ -414,6 +420,109 @@
     panel.setAttribute('aria-hidden', open ? 'false' : 'true');
   }
 
+  /* ---------------- 整屏「AI 乐曲 · 现场」音乐舞台 ---------------- */
+  let stage = null, stageFrame = null, lastFocus = null;
+
+  function injectStageCss() {
+    if (document.getElementById('musicStageCss')) return;
+    const l = document.createElement('link');
+    l.id = 'musicStageCss';
+    l.rel = 'stylesheet';
+    l.href = new URL('css/music-stage.css', SITE_ROOT).href;
+    document.head.appendChild(l);
+  }
+
+  function buildStage() {
+    if (stage) return;
+    injectStageCss();
+    stage = document.createElement('div');
+    stage.className = 'mstage';
+    stage.id = 'musicStage';
+    stage.hidden = true;
+    stage.setAttribute('role', 'dialog');
+    stage.setAttribute('aria-modal', 'true');
+    stage.setAttribute('aria-labelledby', 'mstageTitle');
+    stage.innerHTML =
+      '<div class="mstage-shell">' +
+        '<header class="mstage-bar">' +
+          '<div class="mstage-title-wrap">' +
+            '<span class="mstage-kicker">范连璟 · 听取 / LISTENING ROOM</span>' +
+            '<h2 class="mstage-title" id="mstageTitle">AI 乐曲 <em>· 现场</em></h2>' +
+            '<p class="mstage-sub">钢琴曲 · 电音 · 爵士 · 疗愈（口弦 / 呼麦 / 颂钵）—— 每一次生成，都是这台机器刚刚替你算好的。</p>' +
+          '</div>' +
+          '<div class="mstage-acts">' +
+            '<a class="mstage-link" href="' + MUSIC_PAGE + '" target="_blank" rel="noopener">整页打开 <span aria-hidden="true">↗</span></a>' +
+            '<button class="mstage-close" type="button" aria-label="合上乐曲页，回到这间屋子"><span aria-hidden="true">×</span><i>合上</i></button>' +
+          '</div>' +
+        '</header>' +
+        '<div class="mstage-body">' +
+          '<div class="mstage-load" aria-hidden="true"><span></span><span></span><span></span><i>把琴房搬过来…</i></div>' +
+          '<iframe class="mstage-frame" title="AI 乐曲生成器 · 现场生成" allow="autoplay; fullscreen"></iframe>' +
+        '</div>' +
+        '<footer class="mstage-foot">' +
+          '<span>实时后端 · 范连璟这台电脑</span><i>·</i>' +
+          '<span>尚未配大模型时，旋律由音乐理论规则现场规划</span><i>·</i>' +
+          '<span>轻点合上，声音就回到安静里</span>' +
+        '</footer>' +
+      '</div>';
+    document.body.appendChild(stage);
+    stageFrame = stage.querySelector('.mstage-frame');
+    stage.querySelector('.mstage-close').addEventListener('click', closeStage);
+    stage.addEventListener('click', function (e) { if (e.target === stage) closeStage(); });
+    stageFrame.addEventListener('load', function () {
+      stage.classList.add('is-ready');
+      try {
+        const d = stageFrame.contentDocument;
+        if (d) {
+          const s = d.createElement('style');
+          s.id = 'mstage-embed-style';
+          s.textContent = '.site-return-pill{display:none!important}';
+          d.head.appendChild(s);
+        }
+      } catch (err) { /* cross-origin never happens; fail quietly */ }
+    });
+    document.addEventListener('keydown', stageKey);
+  }
+
+  function stageKey(e) {
+    if (!stage || stage.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeStage(); return; }
+    if (e.key !== 'Tab') return;
+    const items = [stage.querySelector('.mstage-link'), stage.querySelector('.mstage-close')];
+    const first = items[0], last = items[1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+
+  function openStage() {
+    if (!stage) buildStage();
+    lastFocus = document.activeElement;
+    if (playing) stop();
+    stage.classList.remove('is-ready');
+    stage.hidden = false;
+    stageFrame.src = MUSIC_PAGE + '?embed=1';
+    requestAnimationFrame(function () {
+      stage.classList.add('open');
+      document.body.classList.add('mstage-open');
+      const close = stage.querySelector('.mstage-close');
+      if (close) close.focus();
+    });
+  }
+
+  function closeStage() {
+    if (!stage || stage.hidden) return;
+    stage.classList.remove('open');
+    document.body.classList.remove('mstage-open');
+    const f = stageFrame;
+    setTimeout(function () {
+      if (!stage.classList.contains('open')) {
+        stage.hidden = true;
+        f.src = 'about:blank';
+      }
+    }, 360);
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (err) { } }
+  }
+
   function build() {
     if (built) return;
     const right = document.querySelector('.nav-right');
@@ -427,31 +536,21 @@
       if (tr && TRACKS.some(function (t) { return t.id === tr; })) trackId = tr;
     } catch (e) { }
 
-    btn = document.createElement('button');
-    btn.className = 'music-btn';
-    btn.type = 'button';
-    btn.setAttribute('aria-label', '声音设置');
+    btn = document.createElement('a');
+    btn.className = 'music-btn music-btn--stage';
+    btn.href = MUSIC_PAGE;
+    btn.setAttribute('aria-label', '打开 AI 乐曲 · 现场生成为大页面');
+    btn.title = '打开 AI 乐曲 · 现场生成';
     btn.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.stopPropagation();
-      togglePanel();
-      if (!playing) start();
+      e.preventDefault();
+      openStage();
     });
     right.insertBefore(btn, right.firstChild);
 
-    buildPanel();
+    buildStage();
     paint();
-
-    let saved = null;
-    try { saved = localStorage.getItem(SAVE_ON); } catch (e) { }
-    if (saved === 'on') {
-      btn.classList.add('on');
-      const resume = function (e) {
-        if (e.target && e.target.closest && (e.target.closest('.music-btn') || e.target.closest('.music-panel'))) return;
-        document.removeEventListener('pointerdown', resume);
-        if (!playing) start();
-      };
-      document.addEventListener('pointerdown', resume);
-    }
   }
 
   if (document.readyState === 'loading') {

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN" data-palette="copper" data-family="nocturne" data-style="cinematic" data-mode="dark" data-fxbg="dotgrid">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>访册 · 这间屋子的来客与回信 · 范连璟</title>
+<meta name="description" content="范连璟的访册：这间屋子的来客、借条与回信。仅主人可入。" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="color-scheme" content="dark light" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&family=Space+Grotesk:wght@300;400;500;600;700&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
+<script src="js/look.js?v2y4jb6"></script>
+<link rel="stylesheet" href="css/style.css?v2y4jb6" />
+<link rel="stylesheet" href="css/main.css?v2y4jb6" />
+<link rel="stylesheet" href="css/pages.css?v2y4jb6" />
+<link rel="stylesheet" href="css/scene.css?v2y4jb6" />
+<link rel="stylesheet" href="css/fx.css?v2y4jb6" />
+<link rel="stylesheet" href="css/visits.css?v2y4jb6" />
+<script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="css/atelier-r3.css?v2y4jb6" />
+  <script src="js/atelier-r3.js?v2y4jb6" defer></script>
+</head>
+<body class="vg-body">
+<a class="skip" href="#main">跳到正文</a>
+
+<div class="backdrop" aria-hidden="true">
+  <div class="mesh"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+  <div class="motif"><div class="m-grid"></div><div class="m-halftone"></div><div class="m-glow"></div></div>
+  <div class="vignette"></div>
+</div>
+<canvas class="dust-canvas" id="dust" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="scroll-progress" id="progress" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="回到主页">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-word">范连璟</span>
+    <sup class="brand-sup">°</sup>
+  </a>
+  <nav class="nav-links" aria-label="主导航"></nav>
+  <div class="nav-right">
+    <span class="theme-label" id="themeLabel">铜</span>
+    <button class="sun" id="themeBtn" type="button" aria-label="外观设置" aria-expanded="false" aria-controls="themePanel">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <g class="sun-rays" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <line x1="24" y1="3.5" x2="24" y2="9" /><line x1="24" y1="39" x2="24" y2="44.5" />
+          <line x1="3.5" y1="24" x2="9" y2="24" /><line x1="39" y1="24" x2="44.5" y2="24" />
+          <line x1="9.5" y1="9.5" x2="13.4" y2="13.4" /><line x1="34.6" y1="34.6" x2="38.5" y2="38.5" />
+          <line x1="9.5" y1="38.5" x2="13.4" y2="34.6" /><line x1="34.6" y1="13.4" x2="38.5" y2="9.5" />
+        </g>
+        <circle class="sun-core" cx="24" cy="24" r="8" stroke="currentColor" stroke-width="1.5" />
+        <circle class="sun-dot" cx="24" cy="24" r="3" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main id="main" class="vg-main" data-no-i18n>
+  <div class="vg-rules" aria-hidden="true"></div>
+
+  <!-- ============ 锁着的时候：钥匙孔 ============ -->
+  <section class="vg-lock" id="vgLock" aria-labelledby="vgLockTitle">
+    <div class="vg-lock-card">
+      <span class="vg-lock-stamp" aria-hidden="true">主人亲启</span>
+      <p class="vg-kicker">THE LEDGER <i>· 来客与回信</i></p>
+      <div class="vg-keyhole" aria-hidden="true">
+        <svg viewBox="0 0 96 96" fill="none">
+          <circle cx="48" cy="48" r="43" stroke="currentColor" stroke-width="1" opacity=".32" />
+          <circle cx="48" cy="48" r="34" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5" opacity=".5" />
+          <circle cx="48" cy="40" r="12" stroke="currentColor" stroke-width="2" />
+          <path d="M43 50 L40 70 H56 L53 50" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+          <circle cx="48" cy="40" r="3.2" fill="currentColor" />
+        </svg>
+      </div>
+      <h1 class="vg-lock-title" id="vgLockTitle">访册</h1>
+      <p class="vg-lock-sub">这间屋子的来客与回信</p>
+      <p class="vg-lock-lede">门没有锁死，只留了一个钥匙孔。把主人那把钥匙放进来，就能看见今天谁来过、读了什么、借了什么，还有那些还在等回信的话。</p>
+      <form class="vg-keyform" id="vgKeyForm" novalidate>
+        <label class="vg-label" for="vgKey">主人的钥匙</label>
+        <div class="vg-keyrow">
+          <input class="vg-input vg-keyinput" id="vgKey" name="key" type="password" autocomplete="off" spellcheck="false" placeholder="把钥匙放进来…" aria-describedby="vgKeyHint vgKeyErr" />
+          <button class="vg-btn vg-btn-primary" type="submit" id="vgUnlock"><span class="vg-btn-t">推开访册</span> <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="vg-keyopts">
+          <label class="vg-check"><input type="checkbox" id="vgRemember" /><span class="vg-check-mark" aria-hidden="true"></span><span>记住这台设备</span></label>
+          <span class="vg-keyhint" id="vgKeyHint">钥匙只留在这台设备的浏览器里；不勾选的话，关掉标签页就收起来。</span>
+        </div>
+        <p class="vg-err" id="vgKeyErr" role="alert" aria-live="assertive"></p>
+      </form>
+      <p class="vg-lock-privacy">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.4" width="14" height="9.6" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="15" r="1.15" fill="currentColor"/></svg>
+        <span>访册里只记匿名编号、页面与时间、访客愿意留的名字和借条；不记密码，不记输入的其他内容，网络地址只留加盐指纹。</span>
+      </p>
+    </div>
+    <p class="vg-lock-back"><a href="index.html">← 先回屋子</a></p>
+  </section>
+
+  <!-- ============ 推开以后：访册 ============ -->
+  <section class="vg-app" id="vgApp" hidden aria-label="访册">
+    <header class="vg-app-head">
+      <div class="vg-app-head-l">
+        <p class="vg-kicker">THE LEDGER <i>· 访册</i></p>
+        <h1 class="vg-title">这间屋子的<em>来客与回信</em></h1>
+        <p class="vg-lede">谁来过、读了什么、借了什么，都记在这本册子里。借条一封一封回；回信会直接落到访客的借钥帖上。这里看到的，只用来回信和照看这间屋子。</p>
+      </div>
+      <div class="vg-tools">
+        <p class="vg-updated" id="vgUpdated">—</p>
+        <div class="vg-toolrow">
+          <button class="vg-btn vg-btn-ghost vg-btn-sm" id="vgRefresh" type="button">刷新</button>
+          <button class="vg-btn vg-btn-ghost vg-btn-sm" id="vgExport" type="button">导出 JSON</button>
+          <button class="vg-btn vg-btn-ghost vg-btn-sm vg-btn-quiet" id="vgLogout" type="button">合上访册</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="vg-stats" aria-label="今日概况">
+      <div class="vg-stat">
+        <span class="vg-stat-k">今日来客</span>
+        <span class="vg-stat-n" id="vgStatToday">—</span>
+        <span class="vg-stat-s" id="vgStatNew">—</span>
+      </div>
+      <div class="vg-stat">
+        <span class="vg-stat-k">全部来客</span>
+        <span class="vg-stat-n" id="vgStatTotal">—</span>
+        <span class="vg-stat-s">这本册子里记着的</span>
+      </div>
+      <div class="vg-stat">
+        <span class="vg-stat-k">今日足迹</span>
+        <span class="vg-stat-n" id="vgStatPv">—</span>
+        <span class="vg-stat-s" id="vgStatActs">—</span>
+      </div>
+      <div class="vg-stat is-accent">
+        <span class="vg-stat-k">待审批</span>
+        <span class="vg-stat-n" id="vgStatPending">—</span>
+        <span class="vg-stat-s" id="vgStatPendingSub">—</span>
+      </div>
+    </div>
+
+    <div class="vg-grid">
+      <div class="vg-col-main">
+        <section class="vg-sec" id="vgPendingSec" aria-labelledby="vgPendingTitle">
+          <div class="vg-sec-head">
+            <div>
+              <p class="vg-kicker">01 — WAITING FOR A REPLY</p>
+              <h2 class="vg-sec-t" id="vgPendingTitle">还在等回信的借条</h2>
+            </div>
+            <span class="vg-countpill" id="vgPendingCount">—</span>
+          </div>
+          <div class="vg-pending" id="vgPending"></div>
+        </section>
+
+        <section class="vg-sec" aria-labelledby="vgHistoryTitle">
+          <div class="vg-sec-head">
+            <div>
+              <p class="vg-kicker">02 — HANDLED</p>
+              <h2 class="vg-sec-t" id="vgHistoryTitle">已经回过的信</h2>
+            </div>
+            <span class="vg-countpill vg-countpill-quiet" id="vgHistoryCount">—</span>
+          </div>
+          <div class="vg-history" id="vgHistory"></div>
+        </section>
+
+        <section class="vg-sec" aria-labelledby="vgVisitorsTitle">
+          <div class="vg-sec-head vg-sec-head-guests">
+            <div>
+              <p class="vg-kicker">03 — GUESTS</p>
+              <h2 class="vg-sec-t" id="vgVisitorsTitle">来客</h2>
+            </div>
+            <div class="vg-searchbox">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.2" stroke="currentColor" stroke-width="1.5"/><path d="M15.6 15.6 20 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <input id="vgSearch" type="search" autocomplete="off" spellcheck="false" placeholder="按名字或编号找…" aria-label="搜索来客" />
+              <button id="vgSearchClear" type="button" aria-label="清空搜索" hidden>✕</button>
+            </div>
+          </div>
+          <p class="vg-listnote" id="vgVisitorsNote">按最近一次来屋里的时间排。</p>
+          <div class="vg-vlist" id="vgVisitors"></div>
+        </section>
+      </div>
+
+      <aside class="vg-col-side">
+        <section class="vg-digest-card" aria-labelledby="vgDigestTitle">
+          <div class="vg-digest-head">
+            <div>
+              <p class="vg-kicker">TODAY'S BRIEF</p>
+              <h2 class="vg-sec-t" id="vgDigestTitle">今日简报</h2>
+            </div>
+            <span class="vg-digest-date" id="vgDigestDate">—</span>
+          </div>
+          <div class="vg-digest" id="vgDigest"><p class="vg-empty-p">正在写今天这一封…</p></div>
+          <div class="vg-digest-foot">
+            <button id="vgDigestRefresh" class="vg-btn vg-btn-ghost vg-btn-sm" type="button">重写这一封</button>
+            <span class="vg-digest-note">启用 <code>notify_loop.py</code> 后每天 21:00 自动写；没启用时，打开这里也会现写一封，存进 <code>_services/digests/</code>。</span>
+          </div>
+        </section>
+
+        <section class="vg-helpcard" aria-label="照看这间屋子的几件事">
+          <p class="vg-kicker">HOW TO TEND THE ROOM</p>
+          <ul>
+            <li><b>借条一封一封回。</b>批准后钥匙立刻生效，访客刷新页面或点「借一把钥匙」就能看到回信。</li>
+            <li><b>默认的额度。</b>照片每天 5 组、故事每天 5 篇；额外批准的数量是在底数上再加。</li>
+            <li><b>无限制访问</b>会盖过其他几项：照片、故事、放大看照片都不再计数。</li>
+            <li><b>钥匙只在这台设备的浏览器里。</b>不勾「记住这台设备」，关掉标签页就收起来；网页与源码里不写钥匙。</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="footer vg-footer">
+      <span>© 2026 范连璟 · 访册</span>
+      <span class="f-c"><a class="door-link" href="room.html">房间</a><a href="index.html">← 回到主页</a></span>
+    </footer>
+  </section>
+</main>
+
+<!-- 来客详情抽屉 -->
+<div class="vg-drawer-overlay" id="vgDrawerOverlay" hidden>
+  <aside class="vg-drawer" id="vgDrawer" role="dialog" aria-modal="true" aria-labelledby="vgDrawerTitle" tabindex="-1">
+    <button class="vg-x" id="vgDrawerClose" type="button" aria-label="合上来客这一页">✕</button>
+    <div class="vg-drawer-scroll" id="vgDrawerScroll"><div id="vgDrawerBody"></div></div>
+  </aside>
+</div>
+
+<!-- 审批 / 回信弹层 -->
+<div class="vg-modal-overlay" id="vgReviewOverlay" hidden>
+  <div class="vg-modal" id="vgReview" role="dialog" aria-modal="true" aria-labelledby="vgReviewTitle" tabindex="-1">
+    <button class="vg-x" id="vgReviewClose" type="button" aria-label="先不合上，回去看看">✕</button>
+    <div class="vg-modal-body" id="vgReviewBody"></div>
+  </div>
+</div>
+
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="wipe" id="wipe" aria-hidden="true"></div>
+
+<script src="js/kernel.js?v2y4jb6"></script>
+<script src="js/panel.js?v2y4jb6"></script>
+<script src="js/nav.js?v2y4jb6"></script>
+<script src="js/i18n.js?v2y4jb6"></script>
+<script src="js/settings.js?v2y4jb6"></script>
+<script src="js/music.js?v2y4jb6"></script>
+<script src="js/fx.js?v2y4jb6"></script>
+<script src="js/main.js?v2y4jb6"></script>
+<script src="js/eggs.js?v2y4jb6"></script>
+<script src="js/audio.js?v2y4jb6"></script>
+<script src="js/interact.js?v2y4jb6"></script>
+<script src="js/services.js?v2y4jb6"></script>
+<script src="js/visits.js?v2y4jb6"></script>
+<script src="js/polish.js?v2y4jb6"></script>
+<script src="js/fxkit.js?v2y4jb6"></script>
+<script src="js/eras.js?v2y4jb6"></script>
+<script src="js/visits-page.js?v2y4jb6"></script>
+</body>
+</html>

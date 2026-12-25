@@ -4,13 +4,13 @@
    页面可在加载本文件之前用 window.SITE_GATEWAY 覆盖（测试用）。 */
 (function () {
   'use strict';
-  var g = (window.SITE_GATEWAY || 'https://r53ma9-ip-58-247-22-35.tunnelmole.net').replace(/\/+$/, '');
+  var g = (window.SITE_GATEWAY || 'https://flxdba-ip-58-247-22-35.tunnelmole.net').replace(/\/+$/, '');
   window.SITE_GATEWAY = g;
   window.SITE_SERVICES = {
     gateway: g,
     music: g,
     voice: g,
-    updatedAt: '2026-12-24T22:20:00+08:00'
+    updatedAt: '2026-12-25T19:15:00+08:00'
   };
   window.AI_PIANO_API_BASE = window.AI_PIANO_API_BASE || g;
   window.VOICE_API_BASE = window.VOICE_API_BASE || g;
