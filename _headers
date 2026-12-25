@@ -1,0 +1,10 @@
+# Cloudflare Pages 的响应头（GitHub Pages 会忽略；以后上 Cloudflare Pages 时生效）
+# HTML 每次先问服务器；带 ?v 的 JS/CSS 与图片缓存一天，避免旧图/旧脚本长期滞留。
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+/assets/*
+  Cache-Control: public, max-age=86400
+/css/*
+  Cache-Control: public, max-age=86400
+/js/*
+  Cache-Control: public, max-age=86400

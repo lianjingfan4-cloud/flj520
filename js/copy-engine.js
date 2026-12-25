@@ -13,6 +13,19 @@
 (function () {
   'use strict';
 
+  /* 2026-12-25 性能：deck 拆成「默认声部（内嵌）+ 按声部懒加载块」。
+     engine 自己从 script.src 推 copy-voices/ 目录，并继承同一个 ?v= 戳。 */
+  var SCRIPT_SRC = document.currentScript ? document.currentScript.src : '';
+  function boot() {
+  var VOICE_BASE = '';
+  var VOICE_QUERY = '';
+  try {
+    if (SCRIPT_SRC) {
+      VOICE_BASE = new URL('copy-voices/', SCRIPT_SRC).href;
+      VOICE_QUERY = new URL(SCRIPT_SRC).search || '';
+    }
+  } catch (e) { }
+
   var DECK = window.COPY_DECK;
   if (!DECK || !DECK.blocks || !DECK.styles) return;
 
@@ -25,6 +38,10 @@
   };
   var DEFAULT_STYLE = (VOICE_IDS.indexOf(DECK.default) >= 0) ? DECK.default : (VOICE_IDS[0] || 'literary');
   var BLOCKS = DECK.blocks;
+  var loadedVoices = {};
+  var loadingVoices = {};
+  var voiceWaiters = {};
+  loadedVoices[DEFAULT_STYLE] = true;
   var CAND = 'h1,h2,h3,h4,p,blockquote,figcaption,dd,li';
   var SUBTREE_BAD = 'a,button,input,select,textarea,img,svg,script,style,video,canvas,iframe,audio,label,form,code,pre,noscript';
   var SKIP_UI = '.copy-ui,.theme-panel,.settings-panel,.cover,.toast,.cursor,.wipe,[data-copy-skip]';
@@ -149,6 +166,45 @@
     if (!origHTML.has(el)) origHTML.set(el, el.innerHTML);
     el.setAttribute('data-copy-id', id);
   }
+  /* fxkit 若在引擎之前已经把标题拆成 .fx-ch（脚本 async / 切换声部时都会发生），
+     替换 innerHTML 后按同样的规则重新拆字并重放一次入场，避免丢拆字动画/渐变字样式。 */
+  function splitLikeFx(el) {
+    var frag = document.createDocumentFragment();
+    var kids = [];
+    function addText(parent, text) {
+      Array.from(text).forEach(function (ch) {
+        if (/^\s$/.test(ch)) { parent.appendChild(document.createTextNode(ch)); return; }
+        var s = document.createElement('span');
+        s.className = 'fx-ch';
+        s.textContent = ch;
+        parent.appendChild(s);
+        kids.push(s);
+      });
+    }
+    function handle(node, parent) {
+      if (node.nodeType === 3) { addText(parent, node.nodeValue || ''); return; }
+      if (node.nodeType !== 1) return;
+      var tag = node.tagName;
+      if (tag === 'BR') { parent.appendChild(document.createElement('br')); return; }
+      if (tag === 'EM' || tag === 'B' || tag === 'STRONG') {
+        var w = document.createElement(tag.toLowerCase());
+        if (node.className) w.className = node.className;
+        Array.prototype.forEach.call(node.childNodes, function (c) { handle(c, w); });
+        parent.appendChild(w);
+      } else {
+        Array.prototype.forEach.call(node.childNodes, function (c) { handle(c, parent); });
+      }
+    }
+    Array.prototype.slice.call(el.childNodes).forEach(function (n) { handle(n, frag); });
+    el.innerHTML = '';
+    el.appendChild(frag);
+    kids.forEach(function (k, i) { k.style.setProperty('--k', i); });
+    el.classList.add('fx-split-ready');
+    el.classList.remove('fx-in');
+    var start = function () { el.classList.add('fx-in'); };
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(start); });
+    setTimeout(start, 140); // 兜底：后台标签 rAF 被节流时文字也不能一直透明
+  }
   function applyEl(el, id) {
     var blk = blocks[id];
     var rec = state.els.get(el);
@@ -168,7 +224,16 @@
       desired = orig !== undefined ? orig : (blk.h || esc(blk.o));
       mode = 'original';
     }
+    var wasFx = false;
+    try { wasFx = el.classList.contains('fx-split-ready') || el.classList.contains('fx-in') || !!el.querySelector('.fx-ch'); } catch (e) { wasFx = false; }
     if (el.innerHTML !== desired) el.innerHTML = desired;
+    if (wasFx) {
+      // 原稿快照若本来就是拆好字的（async 首载），不用再拆；其余情况按 fxkit 规则重拆并重放入场。
+      try {
+        if (!el.querySelector('.fx-ch')) splitLikeFx(el);
+        else { el.classList.add('fx-split-ready'); el.classList.add('fx-in'); }
+      } catch (e) { try { el.classList.add('fx-in'); } catch (e2) { } }
+    }
     el.classList.toggle('copy-block', !!display);
     if (display) {
       el.setAttribute('data-copy-role', role);
@@ -273,13 +338,56 @@
   }
 
   /* ---------------- 文风切换 / i18n ---------------- */
+  function mergeVoiceChunk(id, chunk) {
+    if (!chunk || !id) return;
+    for (var k in chunk) {
+      if (!Object.prototype.hasOwnProperty.call(chunk, k)) continue;
+      if (!BLOCKS[k]) continue;
+      BLOCKS[k].v = BLOCKS[k].v || {};
+      BLOCKS[k].v[id] = chunk[k];
+    }
+  }
+  function ensureVoice(id, cb) {
+    if (id === 'original' || id === DEFAULT_STYLE || loadedVoices[id]) { if (cb) cb(); return; }
+    if (cb) (voiceWaiters[id] = voiceWaiters[id] || []).push(cb);
+    if (loadingVoices[id]) return;
+    loadingVoices[id] = true;
+    var sc = document.createElement('script');
+    sc.src = VOICE_BASE + encodeURIComponent(id) + '.js' + VOICE_QUERY;
+    sc.async = true;
+    sc.onload = function () {
+      loadingVoices[id] = false;
+      mergeVoiceChunk(id, window.COPY_VOICE_CHUNKS && window.COPY_VOICE_CHUNKS[id]);
+      loadedVoices[id] = true;
+      var w = voiceWaiters[id] || []; voiceWaiters[id] = [];
+      for (var i = 0; i < w.length; i++) { try { w[i](); } catch (e) { } }
+    };
+    sc.onerror = function () {
+      loadingVoices[id] = false;
+      var w = voiceWaiters[id] || []; voiceWaiters[id] = [];
+      for (var i = 0; i < w.length; i++) { try { w[i](); } catch (e) { } }
+    };
+    document.head.appendChild(sc);
+  }
+
   function setStyle(id, opts) {
     if (id !== 'original' && VOICE_IDS.indexOf(id) < 0) return;
     state.style = id;
     saveStyle(id);
     if (state.lang === 'zh') {
-      ROOT.setAttribute('data-copy-style', id);
-      scan({ force: true });
+      if (id === 'original' || loadedVoices[id] || id === DEFAULT_STYLE) {
+        ROOT.setAttribute('data-copy-style', id);
+        scan({ force: true });
+      } else {
+        /* 新声部 ~60KB 懒加载：加载完成再换字；期间保留旧文案，不闪回原稿。 */
+        ensureVoice(id, function () {
+          if (state.lang === 'zh' && state.style === id) {
+            ROOT.setAttribute('data-copy-style', id);
+            scan({ force: true });
+            paintUI();
+          }
+        });
+      }
     } else {
       ROOT.setAttribute('data-copy-style', 'original');
     }
@@ -300,8 +408,18 @@
           try { window.I18n.apply('en'); } catch (e) { }
         }
       } else {
-        ROOT.setAttribute('data-copy-style', state.style === 'original' ? 'original' : state.style);
-        scan({ force: true });
+        if (state.style !== 'original' && state.style !== DEFAULT_STYLE && !loadedVoices[state.style]) {
+          ensureVoice(state.style, function () {
+            if (state.lang === 'zh' && state.style !== 'original') {
+              ROOT.setAttribute('data-copy-style', state.style);
+              scan({ force: true });
+              paintUI();
+            }
+          });
+        } else {
+          ROOT.setAttribute('data-copy-style', state.style === 'original' ? 'original' : state.style);
+          scan({ force: true });
+        }
       }
       paintUI();
     } finally {
@@ -596,6 +714,15 @@
     if (state.lang === 'zh') {
       ROOT.setAttribute('data-copy-style', state.style);
       scan({ force: true });
+      if (state.style !== 'original' && state.style !== DEFAULT_STYLE && !loadedVoices[state.style]) {
+        ensureVoice(state.style, function () {
+          if (state.lang === 'zh' && state.style !== 'original') {
+            ROOT.setAttribute('data-copy-style', state.style);
+            scan({ force: true });
+            paintUI();
+          }
+        });
+      }
       // 等 fxkit / 其它脚本跑完再补一遍（新节点由 observer 接住）
       setTimeout(function () { try { scan(); } catch (e) { } }, 350);
       setTimeout(function () { try { scan(); } catch (e) { } }, 1200);
@@ -646,4 +773,8 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else setTimeout(init, 0);
+  }
+  /* 两个脚本现在都是 async：谁先到都行。deck 先到直接 boot；engine 先到等 deck 的 ready 事件。 */
+  if (window.COPY_DECK) boot();
+  else window.addEventListener('copy-deck-ready', boot, { once: true });
 })();

@@ -45,6 +45,7 @@
     ];
     const EN = ['An aircraft designer from Shandong', 'Eighteen months in Moscow', 'A GeoGuessr nerd', 'Someone who lets things go', 'A person who likes mountains and snow'];
     let phrases = (document.documentElement.getAttribute('lang') === 'en') ? EN : ZH;
+    let pi = 0, ci = phrases[0].length, deleting = true;
     window.addEventListener('langchange', function (ev) {
       phrases = ev.detail === 'en' ? EN : ZH;
       pi = 0; deleting = false; ci = phrases[0].length;
@@ -52,7 +53,6 @@
     });
     if (reduceMotion) { el.textContent = phrases[0]; return; }
 
-    let pi = 0, ci = phrases[0].length, deleting = true;
     el.textContent = phrases[0];
 
     function tick() {

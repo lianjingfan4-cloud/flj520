@@ -697,4 +697,22 @@
     close: closePanel,
     sync: syncUI
   };
+
+  /* 自动换色（设置里「自动换色」默认开，2026-12-25 修好）：
+     narrative.js 原本调用一个不存在的 autoPalette()，被 try 吞掉 → 开关空转。
+     现在每分钟在同一色系里换下一套色；关掉设置即停止；页面在后台不换；
+     带 ?palette= 的固定色页面不换。 */
+  let autoPaletteTimer = null;
+  function autoPalette() {
+    if (autoPaletteTimer) return;
+    let fixedQuery = '';
+    try { fixedQuery = new URLSearchParams(location.search).get('palette') || ''; } catch (e) { }
+    autoPaletteTimer = setInterval(function () {
+      if (document.documentElement.classList.contains('off-autopalette')) return;
+      if (document.hidden) return;
+      if (fixedQuery) return;
+      try { cyclePalette(1); } catch (e) { }
+    }, 60000);
+  }
+  window.autoPalette = autoPalette;
 })();

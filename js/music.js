@@ -498,15 +498,18 @@
     if (!stage) buildStage();
     lastFocus = document.activeElement;
     if (playing) stop();
-    stage.classList.remove('is-ready');
     stage.hidden = false;
-    stageFrame.src = MUSIC_PAGE + '?embed=1';
     requestAnimationFrame(function () {
       stage.classList.add('open');
       document.body.classList.add('mstage-open');
       const close = stage.querySelector('.mstage-close');
       if (close) close.focus();
     });
+    /* 只在第一次打开时加载琴房。之后合上只是把它留在后台（不重载、不丢生成的曲子/输入）。 */
+    if (!stageFrame.getAttribute('src') || stageFrame.getAttribute('src') === 'about:blank') {
+      stage.classList.remove('is-ready');
+      stageFrame.src = MUSIC_PAGE + '?embed=1';
+    }
     /* 冷网络下音频/模块可能拖住 iframe 的 load 事件；只要琴房已经画出内容就先揭幕。 */
     clearInterval(stageRevealTimer);
     stageRevealTimer = setInterval(function () {
@@ -527,11 +530,16 @@
     stage.classList.remove('open');
     document.body.classList.remove('mstage-open');
     clearInterval(stageRevealTimer);
-    const f = stageFrame;
+    /* 合上 = 暂停，不是销毁：点音乐 app 自己的「停止」，保留已生成的曲子与输入；
+       iframe 留在后台，下次打开秒开、不重新下载。 */
+    try {
+      const d = stageFrame && stageFrame.contentDocument;
+      const stopBtn = d && d.querySelector('.stop-btn');
+      if (stopBtn) stopBtn.click();
+    } catch (err) { /* ignore */ }
     setTimeout(function () {
       if (!stage.classList.contains('open')) {
         stage.hidden = true;
-        f.src = 'about:blank';
       }
     }, 360);
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (err) { } }

@@ -1,0 +1,169 @@
+/* ============================================================
+   card-guests.css — 第四轮：散作 / 试玩场 / 项目 / 创意卡右侧的「小客人」蒙影
+   ------------------------------------------------------------
+   与 works 的 .wk-guest / .wk-ghost 同源：灰度、低透明度、mask 淡出、
+   调色板底纱（color-mix + var(--bg)，60 套配色自动跟着换）。
+   注入结构（me/js/card-guests.js）：
+     <host class="cg-host"> …原内容… <span class="cg-figure"><img class="card-guest"></span></host>
+   图是装饰：alt="" aria-hidden，pointer-events:none，不接点击。
+   ============================================================ */
+
+.cg-host { position: relative; }
+.cg-figure {
+  position: absolute; inset: 0; z-index: 0;
+  overflow: hidden; pointer-events: none; border-radius: inherit;
+  isolation: isolate;
+}
+.cg-figure .card-guest {
+  position: absolute; right: -2%; bottom: -5%;
+  width: 46%; height: 94%; max-width: none;
+  object-fit: contain; object-position: right bottom;
+  pointer-events: none; user-select: none; -webkit-user-drag: none;
+  opacity: var(--cg-op, .38);
+  filter: grayscale(1) contrast(1.05) brightness(1.12);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .18) 24%, #000 58%, #000 100%),
+    linear-gradient(180deg, transparent 0%, #000 12%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .18) 24%, #000 58%, #000 100%),
+    linear-gradient(180deg, transparent 0%, #000 12%, #000 86%, transparent 100%);
+  mask-composite: intersect;
+  transform-origin: 82% 100%;
+  transition: opacity .65s var(--ease, ease), transform .8s var(--ease-out, ease);
+  will-change: opacity, transform;
+}
+/* 底纱：压在图上、文字下（works 的 .wk-scrim 同思路），右端留出干净的看见区 */
+.cg-figure::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--bg) 94%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 86%, transparent) 42%,
+      color-mix(in srgb, var(--bg) 26%, transparent) 74%,
+      transparent 100%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bg) 46%, transparent) 0%,
+      transparent 28%, transparent 82%,
+      color-mix(in srgb, var(--bg) 18%, transparent) 100%);
+}
+/* 原内容全部抬到图上（z-index:1），不改变 display / 流式布局 */
+.cg-host > :not(.cg-figure) { position: relative; z-index: 1; }
+.cg-host:hover .card-guest,
+.cg-host:focus-within .card-guest {
+  opacity: calc(var(--cg-op, .38) + .14);
+  transform: translate(-3px, -2px) scale(1.02);
+}
+
+/* ---------------- 散作 more：20 张（16 .more-wk + 4 .more-off） ---------------- */
+.more-wk.cg-host { --cg-op: .31; }
+.more-wk.cg-host .card-guest { width: 50%; height: 100%; right: -4%; bottom: -8%; }
+.more-wk.cg-host .cg-figure::after {
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--bg) 96%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 90%, transparent) 46%,
+      color-mix(in srgb, var(--bg) 36%, transparent) 72%,
+      color-mix(in srgb, var(--bg) 4%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 55%, transparent) 0%, transparent 30%);
+}
+.more-off.cg-host { --cg-op: .25; }
+.more-off.cg-host .card-guest { width: 44%; height: 100%; right: -4%; bottom: -8%; }
+.more-off.cg-host .cg-figure::after {
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--bg) 96%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 88%, transparent) 52%,
+      color-mix(in srgb, var(--bg) 34%, transparent) 76%,
+      transparent 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 52%, transparent) 0%, transparent 28%);
+}
+
+/* ---------------- 试玩场 lab：17 张 .lab-card ---------------- */
+.lab-card.cg-host { --cg-op: .29; }
+.lab-card.cg-host .card-guest { width: 50%; height: 100%; right: -4%; bottom: -8%; }
+.lab-card.cg-host .cg-figure::after {
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--bg) 96%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 88%, transparent) 46%,
+      color-mix(in srgb, var(--bg) 38%, transparent) 72%,
+      color-mix(in srgb, var(--bg) 6%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 54%, transparent) 0%, transparent 30%);
+}
+.lab-card.cg-host h2,
+.lab-card.cg-host .lab-card-lede { max-width: 88%; }
+
+/* ---------------- 项目 projects：57 张 .pj-card（更安静，右缘小像） ---------------- */
+.pj-local.cg-host { --cg-op: .24; }
+.pj-local.cg-host .card-guest { width: 42%; height: 94%; right: -4%; bottom: -7%; }
+.pj-local.cg-host .cg-figure::after {
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--bg) 94%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 84%, transparent) 50%,
+      color-mix(in srgb, var(--bg) 30%, transparent) 76%,
+      transparent 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 42%, transparent) 0%, transparent 28%);
+}
+.pj-card .pj-name,
+.pj-card .pj-desc,
+.pj-card .pj-tags { max-width: 85%; }
+.pj-card .pj-foot { max-width: 92%; }
+
+/* ---------------- 创意 ideas：14 条 details.idea（只在 summary 右缘，展开后不压正文） ---------------- */
+.idea-sum.cg-host { --cg-op: .28; padding-right: clamp(68px, 8vw, 106px); }
+.idea-sum.cg-host .card-guest { width: clamp(54px, 6.6vw, 92px); height: 94%; right: 6px; bottom: -2%; }
+.idea-sum.cg-host .cg-figure::after {
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--bg) 96%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 86%, transparent) 72%,
+      color-mix(in srgb, var(--bg) 30%, transparent) 88%,
+      transparent 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 46%, transparent) 0%, transparent 24%);
+}
+
+/* ---------------- 小屏：更淡、更小，绝不挡标题/正文/按钮 ---------------- */
+@media (max-width: 640px) {
+  .more-wk.cg-host { --cg-op: .19; }
+  .more-off.cg-host { --cg-op: .17; }
+  .lab-card.cg-host { --cg-op: .20; }
+  .pj-local.cg-host { --cg-op: .18; }
+  .idea-sum.cg-host { --cg-op: .25; padding-right: 62px; }
+  .idea-sum.cg-host .card-guest { width: 56px; height: 90%; right: 4px; }
+  .more-wk.cg-host .card-guest,
+  .more-off.cg-host .card-guest,
+  .lab-card.cg-host .card-guest { width: 44%; height: 92%; }
+  .pj-local.cg-host .card-guest { width: 38%; height: 88%; }
+  .lab-card.cg-host h2,
+  .lab-card.cg-host .lab-card-lede { max-width: 84%; }
+  .pj-card .pj-name,
+  .pj-card .pj-desc,
+  .pj-card .pj-tags { max-width: 82%; }
+  .pj-card .pj-foot { max-width: 90%; }
+}
+@media (max-width: 400px) {
+  .idea-sum.cg-host { padding-right: 54px; }
+  .idea-sum.cg-host .card-guest { width: 48px; }
+}
+
+/* 浅色宣纸类配色：压暗一点，白底小客人才不会在米色纸上消失（亮暗都由 --bg/--fg 变量驱动） */
+html[data-mode="light"] .cg-figure .card-guest { filter: grayscale(1) contrast(1.16) brightness(.74); }
+
+/* 键盘焦点环别被裁：原本 outline-offset 在 overflow:clip 的卡片上可能被切，只抬 z-index 不动它 */
+
+/* 减少动态：不浮动、不放大 */
+@media (prefers-reduced-motion: reduce) {
+  .cg-figure .card-guest { transition: none !important; }
+  .cg-host:hover .card-guest,
+  .cg-host:focus-within .card-guest { transform: none !important; }
+}
+
+/* 极淡的署名行（OpenMoji CC BY-SA 要求署名；页面脚注/后记里也有一句） */
+.cg-credit {
+  max-width: 78em; margin: 28px auto 0; padding: 0 clamp(18px, 4vw, 40px); box-sizing: border-box;
+  font-family: var(--font-song); font-size: 10.5px; line-height: 1.95;
+  letter-spacing: .02em; color: var(--fg-faint);
+}
+.cg-credit a { color: var(--fg-dim); text-underline-offset: 3px; }
