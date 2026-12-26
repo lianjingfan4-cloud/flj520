@@ -24,7 +24,7 @@
 (function () {
   'use strict';
 
-  var FALLBACK_GATEWAY = 'https://flxdba-ip-58-247-22-35.tunnelmole.net';
+  var FALLBACK_GATEWAY = 'https://qzfsga-ip-58-247-22-35.tunnelmole.net';
   var DEFAULT_LIMITS = { photos: 5, stories: 5 };
   var LOCAL_KEY = 'nova-access-local';
   var LAST_KEY = 'nova-access-last';
@@ -153,18 +153,17 @@
     extraP = Math.min(500, extraP); extraS = Math.min(500, extraS);
     var allow = { photos: limits.photos + extraP, stories: limits.stories + extraS };
     var used = { photos: loc.used.photos || 0, stories: loc.used.stories || 0, zoom: loc.used.zoom || 0 };
-    var remaining = unl ? { photos: null, stories: null } : {
-      photos: Math.max(0, allow.photos - used.photos), stories: Math.max(0, allow.stories - used.stories)
-    };
+    /* 网关不可达时也按「权限门停用」放行，页面不因为后端掉线而看不了。 */
+    var remaining = { photos: null, stories: null };
     var requests = (last && Array.isArray(last.requests)) ? last.requests : [];
     return {
-      ok: true, offline: true, visitorId: (window.Visits ? window.Visits.id() : ''),
+      ok: true, offline: true, enabled: false, visitorId: (window.Visits ? window.Visits.id() : ''),
       today: today, now: Math.floor(Date.now() / 1000),
       limits: { photos: limits.photos, stories: limits.stories },
       used: used, allowance: allow, remaining: remaining,
-      granted: { extraPhotos: extraP, extraStories: extraS, zoom: zoom, unlimited: unl },
-      unlimited: unl, admin: false, canZoom: zoom || unl, grants: grants, requests: requests,
-      pending: requests.some(function (r) { return r.status === 'pending'; }),
+      granted: { extraPhotos: extraP, extraStories: extraS, zoom: zoom, unlimited: true },
+      unlimited: true, admin: false, canZoom: true, grants: grants, requests: [],
+      pending: false,
       seen: { photoGroups: loc.photoGroups || [], stories: loc.stories || [] }
     };
   }
@@ -231,6 +230,11 @@
     var st = state.status;
     return !!(st && (st.unlimited || st.admin));
   }
+  /* 权限门总开关（服务端 access.enabled）：False 时额度、借钥帖、放大锁全关，
+     照片/故事直接看；界面上也不显示额度条与借钥匙按钮。 */
+  function isOff() {
+    return !!(state.status && state.status.enabled === false);
+  }
 
   /* ---------------- 刷新状态 ---------------- */
   function refresh() {
@@ -239,7 +243,7 @@
       if (res && res.ok && res.data && res.data.ok) {
         state.status = res.data;
         state.offline = false;
-        if (!res.data.admin) { saveLast(res.data); syncLocal(res.data); }
+        if (!res.data.admin && res.data.enabled !== false) { saveLast(res.data); syncLocal(res.data); }
       } else {
         state.offline = true;
         state.status = computeOffline(shDay());
@@ -272,6 +276,9 @@
 
   function fallbackUse(kind, detail) {
     var today = shDay();
+    if (isOff()) {
+      return { allowed: true, already: false, disabled: true, offline: true, status: state.status };
+    }
     var loc = readLocal(today);
     var st = computeOffline(today);
     var out = { offline: true, already: false, allowed: false };
@@ -318,6 +325,7 @@
     detail = detail || {};
     if (!detail.path) detail.path = location.pathname || '/';
     return ready.then(function () {
+      if (isOff()) return { allowed: true, already: false, disabled: true, status: state.status, offline: state.offline };
       return api('/access/use', { method: 'POST', admin: true, body: { kind: kind, detail: detail }, timeout: 7000 })
         .then(function (res) {
           if (res && res.data && res.data.status) {
@@ -350,6 +358,7 @@
      只有多标签并发这种抢跑情况才会真的收到 403，那份也由服务端记下）。 */
   function reportDenied(action, detail) {
     detail = detail || {};
+    if (isOff()) return Promise.resolve(null);
     return api('/trace/action', {
       method: 'POST',
       body: {
@@ -407,6 +416,8 @@
     if (!el) return;
     var mode = el.getAttribute('data-access-mount') === 'stories' ? 'stories' : 'photos';
     var st = state.status;
+    if (!st || st.enabled === false) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
     var c = mountCopy(mode, st);
     el.innerHTML = '<div class="ax-mount-in" data-no-i18n>' +
       '<div class="ax-mount-text">' +
@@ -867,6 +878,7 @@
 
   function openRequest(opts) {
     opts = opts || {};
+    if (isOff()) return;
     var gate = opts.gate || null;
     var mode = opts.mode || (gate === 'stories' ? 'stories' : 'photos');
     state.gate = gate;
@@ -974,6 +986,7 @@
     remaining: remaining,
     canZoom: canZoom,
     unlimited: isUnlimited,
+    isOff: isOff,
     use: use,
     reportDenied: reportDenied,
     openRequest: openRequest,

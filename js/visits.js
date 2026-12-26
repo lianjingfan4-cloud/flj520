@@ -16,7 +16,7 @@
   var NAME_KEY = 'nova-visitor-name';
   var ADMIN_KEY = 'nova-admin-key';
   var GW_OVERRIDE_KEY = 'nova-gateway-override';
-  var FALLBACK_GATEWAY = 'https://flxdba-ip-58-247-22-35.tunnelmole.net';
+  var FALLBACK_GATEWAY = 'https://qzfsga-ip-58-247-22-35.tunnelmole.net';
   var didPageview = false;
 
   function lsGet(k) {

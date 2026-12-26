@@ -7,7 +7,9 @@
   'use strict';
 
   const ITEMS = [
-    { zh: '我', en: 'MYSELF', href: 'index.html#about' },
+    /* 「我」= 回首页的正式门：带 intro=1，粒子聚成名字再散成鸟的开场每次都放。
+       履历 / 联系仍带 # 直接落到那一节，不重播。 */
+    { zh: '我', en: 'MYSELF', href: 'index.html?intro=1#about' },
     { zh: '履历', en: 'LEDGER', href: 'index.html#record' },
     { zh: '画册', en: 'ATLAS', href: 'atlas.html' },
     { zh: '拾趣', en: 'TRIFLES', href: 'works.html' },
@@ -53,6 +55,25 @@
       const on = (!it.href.split('#')[1] && current(it)) ? ' class="on"' : '';
       return '<a href="' + href(it) + '"' + on + '>' + it[lang()] + '</a>';
     }).join('');
+
+    /* 已经站在首页时，再点「我」= 重新进一次门：即使地址已经是 ?intro=1#about（只变 hash 不会重载），
+       也强制刷新把粒子聚名开场重放；带修饰键/中键仍按浏览器默认开新标签。 */
+    const meLink = links.querySelector('a');
+    if (meLink && isIndex) {
+      meLink.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        try { sessionStorage.removeItem('nova-intro-seen'); } catch (err) { }
+        if (location.search === '?intro=1') {
+          if (location.hash !== '#about') {
+            try { history.replaceState(null, '', '?intro=1#about'); } catch (err) { location.hash = '#about'; }
+          }
+          location.reload();
+        } else {
+          location.href = 'index.html?intro=1#about';
+        }
+      });
+    }
 
     // 返回
     if (!document.querySelector('.nav-back')) {

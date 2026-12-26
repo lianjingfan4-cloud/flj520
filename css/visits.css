@@ -571,3 +571,11 @@ html.vg-lock-scroll, html.vg-lock-scroll body { overflow: hidden !important; }
   .vg-app, .vg-keyhole, .vg-spin { animation: none !important; }
   .vg-drawer, .vg-modal, .vg-drawer-overlay, .vg-modal-overlay, .vg-btn, .vg-vrow, .vg-vrow-arrow { transition: none !important; }
 }
+
+/* 权限门总开关（2026-12-26 第六轮）：停用时低调一点，不抢眼 */
+.vg-access-toggle { white-space: nowrap; }
+.vg-access-toggle.is-off { color: var(--fg-dim); border-style: dashed; }
+.vg-access-toggle.is-off:hover { color: var(--fg); border-style: solid; }
+@media (max-width: 720px) {
+  .vg-access-toggle { order: 5; }
+}

@@ -218,3 +218,175 @@ body.mstage-open { overflow: hidden !important; }
 @media print {
   .mstage { display: none !important; }
 }
+
+/* ============================================================
+   2026-12-26 第六轮 · 胶片电台
+   右上角小喇叭 / 首页「璟」圆盘 → 旧曲十首 + AI 乐曲；
+   合上只是收进后台，音乐继续；圆盘外圈跟着真实频谱缓缓起一圈音浪。
+   ============================================================ */
+
+/* ---- 首页「璟」圆盘：小胶片电台 ---- */
+.orbit-wrap { display: flex; flex-direction: column; align-items: center; gap: 9px; width: 100%; max-width: 210px; }
+.orbit-radio {
+  appearance: none; -webkit-appearance: none;
+  border: 0; background: transparent; padding: 0; margin: 0; color: inherit; font: inherit;
+  cursor: pointer; border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .45s var(--ease);
+}
+.orbit-radio .orbit-wave { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
+.orbit-radio svg { z-index: 0; transition: animation-duration .4s; }
+.orbit-radio .orbit-core {
+  position: relative; z-index: 2;
+  background:
+    radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--a1) 40%, transparent), transparent 60%),
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 5px, color-mix(in srgb, var(--fg) 7%, transparent) 5px 5.8px),
+    color-mix(in srgb, var(--bg) 52%, #08070a 32%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 9%, transparent), inset 0 0 26px color-mix(in srgb, var(--a1) 22%, transparent), 0 0 0 0 transparent;
+  transition: transform .5s var(--ease), border-color .4s var(--ease), box-shadow .5s var(--ease);
+}
+.orbit-radio:hover .orbit-core { transform: scale(1.045); border-color: var(--a1); }
+.orbit-radio:focus-visible { outline: 2px solid var(--a1-t, var(--a1)); outline-offset: 7px; }
+.orbit-radio:focus-visible .orbit-core { border-color: var(--a1); }
+.orbit-radio.is-playing .orbit-core {
+  border-color: color-mix(in srgb, var(--a1) 75%, var(--line-strong));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 12%, transparent), inset 0 0 30px color-mix(in srgb, var(--a1) 34%, transparent), 0 0 34px color-mix(in srgb, var(--a1) 26%, transparent);
+  animation: orbitCorePulse 3.8s ease-in-out infinite;
+}
+.orbit-radio.is-playing svg { animation-duration: 22s; }
+.orbit-now {
+  margin: 0; max-width: 220px; min-height: 24px; text-align: center;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px 6px;
+  font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .11em; line-height: 1.65;
+  color: var(--fg-faint); transition: color .35s var(--ease);
+}
+.orbit-dot {
+  display: inline-block; width: 5px; height: 5px; border-radius: 50%; flex: 0 0 auto;
+  border: 1px solid currentColor; background: transparent;
+}
+.orbit-now.is-on { color: var(--a1-t, var(--a1)); }
+.orbit-now.is-on .orbit-dot { background: var(--a2); border-color: var(--a2); box-shadow: 0 0 9px var(--a2); animation: orbitDot 1.7s ease-in-out infinite; }
+@keyframes orbitCorePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@keyframes orbitDot { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ---- 胶片电台面板（旧曲十首 + AI 现场） ---- */
+.fr-panel {
+  position: fixed; top: 78px; right: clamp(10px, 2.4vw, 36px); z-index: 9700;
+  width: min(398px, calc(100vw - 18px)); max-height: min(84vh, 790px); overflow: auto; overscroll-behavior: contain;
+  padding: 20px 18px 14px; border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  color: var(--fg);
+  box-shadow: 0 26px 80px rgba(0, 0, 0, .42), 0 2px 10px rgba(0, 0, 0, .2);
+  backdrop-filter: blur(22px) saturate(1.15); -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  opacity: 0; visibility: hidden; transform: translateY(-10px) scale(.985); transform-origin: top right;
+  transition: opacity .24s var(--ease), transform .24s var(--ease), visibility 0s .24s;
+}
+.fr-panel[hidden] { display: none; }
+.fr-panel.open { opacity: 1; visibility: visible; transform: none; transition: opacity .24s var(--ease), transform .24s var(--ease), visibility 0s; }
+.fr-panel::before {
+  content: ""; position: absolute; left: 18px; right: 18px; top: 8px; height: 4px; border-radius: 2px; pointer-events: none;
+  opacity: .32;
+  background-image: repeating-linear-gradient(90deg, var(--fg) 0 4px, transparent 4px 12px);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.fr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.fr-kicker { margin: 0 0 7px; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .22em; color: var(--a1-t, var(--a1)); }
+.fr-kicker i { font-style: normal; letter-spacing: .1em; color: var(--fg-faint); }
+.fr-title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 22px; line-height: 1.25; letter-spacing: .01em; color: var(--fg); }
+.fr-title em { font-style: italic; color: var(--a1-t, var(--a1)); }
+.fr-close {
+  width: 32px; height: 32px; flex: 0 0 auto; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--fg-dim);
+  font-size: 18px; line-height: 1; cursor: pointer; transition: color .2s, border-color .2s, background .2s;
+}
+.fr-close:hover { color: var(--fg); border-color: var(--a1); background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.fr-close:focus-visible, .fr-btn:focus-visible, .fr-stop:focus-visible, .fr-track:focus-visible { outline: 2px solid var(--a1); outline-offset: 2px; }
+.fr-lede { margin: 10px 0 12px; font-size: 11.5px; line-height: 1.85; color: var(--fg-dim); }
+.fr-lede b { color: var(--fg); font-weight: 600; }
+.fr-now {
+  display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 12px;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--fg) 3.5%, transparent);
+}
+.fr-onair {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .13em;
+  color: var(--fg-faint); border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px;
+}
+.fr-onair i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .55; }
+.fr-onair.on { background: var(--a1); border-color: var(--a1); color: var(--on-accent, #fff); }
+.fr-onair.on i { background: var(--on-accent, #fff); opacity: 1; animation: frPulse 1.4s ease-in-out infinite; }
+.fr-now-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fr-now-txt b { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-now-txt small { font-size: 9px; color: var(--fg-faint); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-stop {
+  flex: 0 0 auto; min-width: 40px; height: 30px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: transparent; color: var(--fg);
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; cursor: pointer; transition: background .2s, color .2s, border-color .2s;
+}
+.fr-stop:not(:disabled):hover { background: var(--a1); border-color: var(--a1); color: var(--on-accent, #fff); }
+.fr-stop:disabled { opacity: .28; cursor: default; }
+.fr-sec { margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--line); }
+.fr-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.fr-sec-head h3, .fr-ai-top h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 15px; color: var(--fg); }
+.fr-sec-head h3 em, .fr-ai-top h3 em { font-style: italic; font-size: 11px; color: var(--a1-t, var(--a1)); letter-spacing: .02em; }
+.fr-sec-note { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .06em; color: var(--fg-faint); text-align: right; }
+.fr-tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.fr-track {
+  display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 8px;
+  border: 1px solid transparent; border-radius: 9px; background: color-mix(in srgb, var(--fg) 3%, transparent);
+  color: var(--fg-dim); text-align: left; cursor: pointer; transition: background .2s, border-color .2s, color .2s;
+}
+.fr-track:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); }
+.fr-track.is-current { color: var(--fg); border-color: color-mix(in srgb, var(--a1) 55%, transparent); }
+.fr-track.is-playing { background: color-mix(in srgb, var(--a1) 12%, transparent); }
+.fr-num { flex: 0 0 auto; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .04em; color: var(--fg-faint); }
+.fr-tname { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.fr-tname b { font-size: 12px; font-weight: 500; line-height: 1.25; }
+.fr-tname i { font-style: normal; font-family: var(--font-mono); font-size: 7px; letter-spacing: .07em; color: var(--fg-faint); }
+.fr-eq { display: none; align-items: flex-end; gap: 1.5px; height: 10px; flex: 0 0 auto; }
+.fr-track.is-playing .fr-eq { display: inline-flex; }
+.fr-eq i { width: 2px; height: 3px; background: var(--a1-t, var(--a1)); border-radius: 1px; animation: frBar .9s ease-in-out infinite; }
+.fr-eq i:nth-child(2) { animation-delay: .16s; }
+.fr-eq i:nth-child(3) { animation-delay: .32s; }
+.fr-oldacts { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.fr-btn {
+  display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; color: var(--fg);
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .05em; cursor: pointer; transition: border-color .2s, color .2s, background .2s;
+}
+.fr-btn:hover { border-color: var(--a1); color: var(--a1-t, var(--a1)); }
+.fr-vol { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 8px; letter-spacing: .07em; color: var(--fg-faint); }
+.fr-vol input[type="range"] { width: 68px; height: 3px; accent-color: var(--a1); cursor: pointer; }
+.fr-vol b { min-width: 17px; text-align: right; color: var(--fg-dim); font-weight: 400; }
+.fr-ai-top { display: flex; align-items: center; gap: 8px; }
+.fr-ai-tag {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--a1) 40%, transparent); color: var(--a1-t, var(--a1));
+  font-family: var(--font-mono); font-size: 7px; letter-spacing: .12em;
+}
+.fr-ai-tag i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: frPulse 1.8s ease-in-out infinite; }
+.fr-ai-p { margin: 8px 0 10px; font-size: 11px; line-height: 1.85; color: var(--fg-dim); }
+.fr-ai-p b { color: var(--fg); font-weight: 600; }
+.fr-ai-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.fr-ai-btn { background: var(--a1); color: var(--on-accent, #fff); border-color: var(--a1); padding: 8px 13px; font-size: 10px; }
+.fr-ai-btn:hover { color: var(--on-accent, #fff); filter: brightness(1.08); }
+.fr-ai-state { font-family: var(--font-mono); font-size: 8px; letter-spacing: .03em; color: var(--fg-faint); }
+.fr-foot { margin: 12px 0 0; padding-top: 9px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .05em; line-height: 1.75; color: var(--fg-faint); }
+@keyframes frPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes frBar { 0%, 100% { height: 3px; } 50% { height: 10px; } }
+
+@media (max-width: 720px) {
+  .fr-panel { top: 64px; right: 8px; width: calc(100vw - 16px); max-height: calc(100dvh - 74px); padding: 18px 14px 12px; border-radius: 16px; }
+  .fr-title { font-size: 19px; }
+  .fr-sec-note { display: none; }
+}
+@media (max-width: 370px) {
+  .fr-tracks { grid-template-columns: 1fr; }
+  .orbit-now { font-size: 8px; letter-spacing: .07em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-radio, .orbit-radio .orbit-core, .fr-panel { transition: none !important; }
+  .orbit-radio.is-playing .orbit-core, .orbit-now.is-on .orbit-dot, .fr-onair.on i, .fr-ai-tag i, .fr-eq i { animation: none !important; }
+}

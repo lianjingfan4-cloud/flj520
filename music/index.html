@@ -15,6 +15,75 @@
     <title>AI 乐曲生成器 · 在线版 · 范连璟</title>
     <!-- Site-owned runtime config: sets window.AI_PIANO_API_BASE (lead supplies me/js/services.js). -->
     <script src="../js/services.js"></script>
+    <!-- 给站内「胶片电台」用的音频探针：不改变播放，只把最终接到 destination 的声音分一路给 analyser。
+         父页面（writing/index 等）同源读取 window.__fljMusicAn，画圆盘周围的音浪；失败则退回程序化起伏。 -->
+    <script>
+      (function () {
+        try {
+          if (!window.AudioNode || !AudioNode.prototype || !AudioNode.prototype.connect) return;
+          var orig = AudioNode.prototype.connect;
+          AudioNode.prototype.connect = function (dest) {
+            try {
+              var isDest = dest && dest.context && dest === dest.context.destination;
+              if (isDest) {
+                var ctx = dest.context;
+                if (!ctx.__fljAn) {
+                  var an = ctx.createAnalyser();
+                  an.fftSize = 256;
+                  an.smoothingTimeConstant = 0.82;
+                  ctx.__fljAn = an;
+                  (window.__fljMusicAns = window.__fljMusicAns || []).push({ ctx: ctx, an: an });
+                  window.__fljMusicAn = an;
+                  window.__fljMusicCtx = ctx;
+                }
+                orig.call(this, ctx.__fljAn);
+                return orig.call(ctx.__fljAn, dest);
+              }
+            } catch (e) { }
+            return orig.apply(this, arguments);
+          };
+          /* 父页面只读这两个纯查询函数；返回 0..1 的音量 / n 段频谱。不改变播放。 */
+          window.__fljMusicLevel = function () {
+            var best = 0, list = window.__fljMusicAns || [];
+            for (var i = 0; i < list.length; i++) {
+              try {
+                if (list[i].ctx.state !== 'running') continue;
+                var d = new Uint8Array(list[i].an.frequencyBinCount);
+                list[i].an.getByteFrequencyData(d);
+                var s = 0;
+                for (var j = 0; j < d.length; j++) s += d[j];
+                best = Math.max(best, s / d.length / 255);
+              } catch (e) { }
+            }
+            return best;
+          };
+          window.__fljMusicBands = function (n) {
+            n = Math.max(8, n | 0 || 32);
+            var out = [], best = null, bestV = 0, list = window.__fljMusicAns || [];
+            for (var k = 0; k < list.length; k++) {
+              try {
+                if (list[k].ctx.state !== 'running') continue;
+                var dd = new Uint8Array(list[k].an.frequencyBinCount);
+                list[k].an.getByteFrequencyData(dd);
+                var v = 0;
+                for (var q = 0; q < dd.length; q++) v += dd[q];
+                if (v > bestV) { bestV = v; best = dd; }
+              } catch (e) { }
+            }
+            for (var i = 0; i < n; i++) out.push(0);
+            if (!best) return out;
+            for (var b = 0; b < n; b++) {
+              var lo = Math.floor(b / n * best.length * 0.68); /* 只看人耳低频段，更像音浪 */
+              var hi = Math.max(lo + 1, Math.floor((b + 1) / n * best.length * 0.68));
+              var s2 = 0, c = 0;
+              for (var x = lo; x < hi && x < best.length; x++) { s2 += best[x]; c++; }
+              out[b] = c ? s2 / c / 255 : 0;
+            }
+            return out;
+          };
+        } catch (e) { }
+      })();
+    </script>
     <script type="module" crossorigin src="./assets/index-BrbHjIcA.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CGci-Zg0.css">
   </head>

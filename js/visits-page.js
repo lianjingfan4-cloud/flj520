@@ -78,7 +78,7 @@
   /* ---------------- 网关 ---------------- */
   function gateway() {
     if (window.Visits && window.Visits.gateway) return window.Visits.gateway();
-    return String(window.SITE_GATEWAY || 'https://flxdba-ip-58-247-22-35.tunnelmole.net').replace(/\/+$/, '');
+    return String(window.SITE_GATEWAY || 'https://qzfsga-ip-58-247-22-35.tunnelmole.net').replace(/\/+$/, '');
   }
   function api(path, opts) {
     opts = opts || {};
@@ -223,11 +223,45 @@
   /* ---------------- 渲染：概况 ---------------- */
   function renderAll() {
     renderStats();
+    renderAccessToggle();
     renderPending();
     renderHistory();
     renderVisitors();
     renderDigest();
     $('vgUpdated').textContent = '更新于 ' + nowClock() + ' · 今日 ' + ((state.ov && state.ov.today) || '');
+  }
+
+  /* 权限门总开关：只改服务端的 access.enabled；看照片/故事的前端会在下一次 /access/status 时自动照做。 */
+  function renderAccessToggle() {
+    var b = $('vgAccessToggle');
+    if (!b) return;
+    var enabled = !!(state.ov && state.ov.accessEnabled);
+    b.textContent = enabled ? '权限门：已启用 · 点此停用' : '权限门：已停用 · 点此启用';
+    b.classList.toggle('is-off', !enabled);
+    b.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+  }
+  function toggleAccessMode() {
+    var b = $('vgAccessToggle');
+    if (!b || b.disabled) return;
+    var next = !(state.ov && state.ov.accessEnabled);
+    if (next && !window.confirm('启用权限门后：照片每天 5 组、故事每天 5 篇，放大看照片要另借钥匙，访客足迹也会重新记录。确定启用？')) return;
+    b.disabled = true;
+    api('/admin/access-mode', { method: 'POST', body: { enabled: next } }).then(function (res) {
+      b.disabled = false;
+      if (res && res.ok && res.data && res.data.ok) {
+        if (state.ov) state.ov.accessEnabled = !!res.data.enabled;
+        renderAccessToggle();
+        toast(res.data.enabled
+          ? '权限门已启用：照片/故事恢复每日额度，借钥帖重新接客。'
+          : '权限门已停用：照片、故事、放大都不限次；额度条和借钥帖先收起。');
+        loadAll();
+      } else {
+        toast((res && res.data && res.data.message) || '总开关没拨动，稍后再试。');
+      }
+    }).catch(function () {
+      b.disabled = false;
+      toast('总开关没拨动，稍后再试。');
+    });
   }
   function renderStats() {
     if (!state.ov) return;
@@ -782,6 +816,8 @@
       tryUnlock(key, false);
     });
     $('vgRefresh').addEventListener('click', doRefresh);
+    var accessToggle = $('vgAccessToggle');
+    if (accessToggle) accessToggle.addEventListener('click', toggleAccessMode);
     $('vgExport').addEventListener('click', doExport);
     $('vgLogout').addEventListener('click', doLogout);
     $('vgDigestRefresh').addEventListener('click', doDigestRefresh);
